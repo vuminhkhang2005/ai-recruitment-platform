@@ -107,10 +107,28 @@ ___
 
 ___
 
-## 6. Phương pháp luận và nguyên tắc ứng dụng Trí tuệ nhân tạo (AI) trong dự án
+## 6. AI hỗ trợ & Nhật ký sử dụng AI (AI Usage Log)
 
-Trong tuần 12, sinh viên tiếp tục thực hiện đúng cam kết **sử dụng AI có trách nhiệm, minh bạch và làm chủ kỹ thuật**, cụ thể:
+**Công cụ sử dụng:** Google Antigravity (Gemini 3.8 Flash / Gemini 2.5 Pro)
 
-- **Vai trò định hướng và kiểm soát**: Sinh viên là người trực tiếp phân tích nguyên nhân gốc rễ của các lỗi logic (như hiện tượng bảng mã Unicode NFD hay lệch múi giờ UTC), đưa ra giải pháp kỹ thuật và sử dụng AI như công cụ hỗ trợ tra cứu cú pháp thư viện (Apache PDFBox) và sinh khung dữ liệu mẫu ban đầu.
-- **Phản biện và kiểm duyệt kết quả sinh tự động**: Khi AI sinh danh sách từ khóa đồng nghĩa bị trùng lặp hoặc quá rộng, sinh viên đã trực tiếp rà soát, loại bỏ các từ gây nhiễu và thiết kế lại bộ từ khóa chuyên ngành chặt chẽ.
-- **Đảm bảo tính chân thực của sản phẩm**: Toàn bộ dữ liệu 22 doanh nghiệp, liên kết hình ảnh và kết quả kiểm thử đều được sinh viên kiểm chứng trực tiếp bằng các lệnh kiểm tra tự động trên cổng mạng thực tế, đảm bảo không sử dụng dữ liệu giả lập không có thật trong hệ thống.
+### 6.1. Các Prompt đã sử dụng
+- *"Rà soát lại các lỗi bóc tách CV tiếng Việt và định dạng PDF 2 cột, DOCX nhiều đoạn văn bản trong AiService.java để không bị mất thông tin Họ tên, tiêu đề và số năm kinh nghiệm."*
+- *"Khắc phục cảnh báo khoảng cách địa lý (GAP) giả khi cả hồ sơ và CV của ứng viên đều không khai báo thành phố cụ thể trong thuật toán ATS."*
+- *"Mở rộng tìm kiếm song ngữ Việt - Anh (Bilingual synonym search) cho các ngành nghề trên trang chủ và trang tìm việc, đồng thời sửa lỗi hiển thị đánh giá độ phù hợp ATS trên JobDetailPanel."*
+- *"Kiểm tra lại toàn bộ các lỗ hổng Business Logic và phân quyền RBAC giữa Ứng viên, Nhà tuyển dụng và Admin trên các chức năng Notes, Interviews, Messages, Analytics, Talent Pool."*
+- *"Bổ sung database cho tôi đi, lâu quá giờ nó toàn job cũ hết hạn thôi, thêm nhiều công ty (đầy đủ ảnh nha) nữa và job đa lĩnh vực lên đừng chỉ loanh quanh IT."*
+- *"Tự động làm mới published_at, created_at và deadline của các tin tuyển dụng để không còn tin nào bị hết hạn, và đảm bảo ảnh logo/banner của tất cả các công ty đều hiển thị tốt."*
+
+### 6.2. AI tạo ra
+- Đoạn mã chuẩn hóa `Normalizer.Form.NFC`, bộ đọc `PDFTextStripper.setSortByPosition(true)` và xử lý ngắt dòng thẻ `<w:p>` DOCX trong `AiService.java`.
+- Danh sách từ khóa đồng nghĩa song ngữ trong `JobServiceImpl.java` và khung bài kiểm thử nghiệp vụ `BusinessWorkflowAuditTest.java`.
+- Tệp Flyway migration `V5__expand_multidomain_companies_and_fresh_jobs.sql` chứa cấu trúc 12 doanh nghiệp lớn, 31 kỹ năng chuẩn hóa, 48 tin tuyển dụng đa ngành, 8 ứng viên mẫu và đánh giá công ty.
+- Các tệp logo vector SVG trong `frontend/public/logos/` và mã cập nhật `DemoAccountInitializer.java` tự động làm mới hạn tin tuyển dụng.
+
+### 6.3. Sinh viên đã sửa & Làm chủ kỹ thuật
+- **Phát hiện lỗi bảng mã Unicode tổ hợp (NFD)**: Nhận thấy một số tệp CV tiếng Việt làm trượt từ khóa Regex; trực tiếp yêu cầu bổ sung bước chuẩn hóa chuỗi `Normalizer.normalize(text, Normalizer.Form.NFC)` ngay tại tầng đọc tệp trước khi đưa vào phân tích cú pháp.
+- **Loại bỏ từ khóa đồng nghĩa quá rộng**: AI ban đầu gợi ý các từ tiếng Anh đơn lẻ như *"design"*, *"financial"*, *"credit"* dẫn đến việc tìm kiếm ngành Thiết kế lại ra công việc *"Design and implement RESTful APIs"* của lập trình viên hoặc phúc lợi *"Grab credits"*; sinh viên đã trực tiếp tinh chỉnh lại thành các cụm từ ngữ cảnh chuyên ngành (`UI/UX Design`, `Architectural Design`, `Credit Appraisal`...).
+- **Khắc phục lỗi lệch múi giờ UTC**: Phát hiện việc dùng hàm `NOW()` trong MySQL bị lệch 7 tiếng so với cấu hình JDBC `serverTimezone=UTC` khiến ngày đăng tin bị đẩy sang thời điểm tương lai ("Just posted"); yêu cầu chuyển đổi toàn bộ sang `UTC_TIMESTAMP()` và kiểm tra lại toàn bộ 88 tin tuyển dụng.
+- **Kiểm soát chất lượng nhận diện thương hiệu thực tế**: Kiểm tra trực tiếp qua giao thức mạng HTTP toàn bộ 44 đường dẫn Logo và Ảnh bìa trụ sở của 22 doanh nghiệp, đảm bảo 100% trả về mã `200 OK`, không sử dụng ảnh giả lập hay để phát sinh lỗi tải ảnh.
+- **Rà soát kiểm thử toàn diện**: Kiểm tra và chạy thành công toàn bộ **111/111 bài kiểm thử JUnit 5** Backend, biên dịch sạch toàn bộ gói TypeScript Frontend và xác minh luồng ứng tuyển thực tế trên giao diện.
+
