@@ -97,13 +97,15 @@ ___
 
 ## 5. Kế hoạch tuần 13 (Dự kiến)
 
-### 5.1. Chuẩn bị Tài liệu Thuyết minh & Nghiệm thu Đề tài
+### 5.1. Viết & Hoàn thiện Tài liệu Báo cáo Thuyết minh Đồ án
+- Hoàn thiện các chương trong báo cáo thuyết minh: tổng quan đề tài, cơ sở lý thuyết, phân tích thiết kế hệ thống và đánh giá kết quả thực nghiệm mô hình AI.
 - Rà soát, chuẩn hóa và đóng gói toàn bộ tài liệu kỹ thuật trong thư mục `docs/`: Đặc tả yêu cầu (Phase 1), Thiết kế cơ sở dữ liệu và kiến trúc hệ thống (Phase 2), Chi tiết hiện thực mã nguồn và kiểm thử (Phase 3).
-- Cập nhật đầy đủ các biểu đồ Use Case tổng thể, biểu đồ triển khai hệ thống (Deployment Diagram) và sơ đồ luồng dữ liệu (Data Flow Diagram) vào báo cáo thuyết minh.
+- Cập nhật đầy đủ các biểu đồ Use Case tổng thể, biểu đồ triển khai hệ thống (Deployment Diagram) và sơ đồ luồng dữ liệu (Data Flow Diagram) vào tài liệu báo cáo.
 
-### 5.2. Hoàn thiện Slide Thuyết trình & Video Demo Sản phẩm
-- Xây dựng slide trình bày đồ án với nội dung súc tích: Bài toán thực tế, Giải pháp kiến trúc của TalentBridge, Điểm nổi bật của Động cơ gợi ý việc làm dựa trên Transformer AI, Quy trình tuyển dụng khép kín và Kết quả kiểm thử đạt được.
-- Ghi hình video kịch bản demo hoàn chỉnh trên hệ thống chạy thực tế thể hiện đầy đủ các vai trò: Ứng viên (nộp CV, theo dõi tiến trình, nhận gợi ý AI), Nhà tuyển dụng (đăng tin đa ngành, lọc hồ sơ, xếp lịch phỏng vấn) và Quản trị viên (kiểm duyệt đánh giá, xuất báo cáo).
+### 5.2. Tiếp tục Rà soát Lỗi, Kiểm thử Hệ thống & Tinh chỉnh Tính năng
+- Tiếp tục rà soát toàn diện các trường hợp biên (edge cases) và kiểm thử lỗi trên các luồng nghiệp vụ thực tế của Ứng viên, Nhà tuyển dụng và Quản trị viên trên môi trường dữ liệu 22 doanh nghiệp đa ngành.
+- Kiểm tra và khắc phục các lỗi giao diện nhỏ (hiển thị trên các kích thước màn hình khác nhau, tính đồng bộ giữa chế độ sáng/tối Dark Mode) và các lỗi logic tiềm ẩn nếu phát sinh.
+- Chạy định kỳ các bộ kiểm thử tự động (JUnit 5 Backend, kiểm tra kiểu dữ liệu TypeScript Frontend) để đảm bảo hệ thống duy trì trạng thái ổn định và sẵn sàng cho việc nghiệm thu.
 
 ___
 
