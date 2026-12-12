@@ -4,27 +4,57 @@ import {
   Sparkles, 
   CheckCircle2, 
   Clock, 
-  BookOpen, 
   ArrowRight, 
   Layers,
-  ChevronRight,
   GraduationCap,
   Target,
-  Zap,
-  Calendar,
   Download,
   X,
   Award,
-  Check,
   Loader2,
-  DollarSign
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CAREER_ROADMAPS } from '../../data/careerRoadmaps';
 
+const ROADMAP_TEXT = {
+  vi: {
+    badge: 'ĐỊNH HƯỚNG NGHỀ NGHIỆP TƯƠNG LAI',
+    headline: 'Vạch rõ Lộ trình Nâng cấp Năng lực (Skill Gap Roadmap)',
+    subtitle: 'Không còn bối rối trước hàng trăm yêu cầu tuyển dụng. AI đối soát hồ sơ của bạn với thị trường việc làm, chỉ ra chính xác các mắt xích kỹ năng còn thiếu và vạch lộ trình chinh phục chi tiết.',
+    track1Title: 'Junior Frontend → Senior Fullstack',
+    track1Duration: '6 Tháng',
+    track2Title: 'Backend Dev → AI/ML Engineer',
+    track2Duration: '9 Tháng',
+    track3Title: 'Software Engineer → Solutions Architect',
+    track3Duration: '12 Tháng',
+    targetTitle: 'Mục tiêu chuyển đổi nghề nghiệp',
+    readinessLabel: 'Độ sẵn sàng hiện tại',
+    skillsGoalLabel: 'KỸ NĂNG MỤC TIÊU',
+    disclaimer: 'Lộ trình được cập nhật định kỳ theo biến động thị trường tuyển dụng Việt Nam và Đông Nam Á.',
+    btnCreateRoadmap: 'Thiết lập Lộ trình Riêng cho Bạn',
+  },
+  en: {
+    badge: 'CAREER NAVIGATION',
+    headline: 'Skill Gap Blueprint & Personalized Roadmap',
+    subtitle: 'Never feel overwhelmed by hundreds of conflicting job requirements again. Let AI audit your profile and map out the exact milestones needed to reach your target role.',
+    track1Title: 'Junior Frontend → Senior Fullstack',
+    track1Duration: '6 Months',
+    track2Title: 'Backend Dev → AI/ML Engineer',
+    track2Duration: '9 Months',
+    track3Title: 'Software Engineer → Solutions Architect',
+    track3Duration: '12 Months',
+    targetTitle: 'Career Transition Goal',
+    readinessLabel: 'Current Readiness',
+    skillsGoalLabel: 'TARGET SKILLS',
+    disclaimer: 'Curriculum periodically refreshed based on live market demand across Vietnam and Southeast Asia.',
+    btnCreateRoadmap: 'Generate My Custom Roadmap',
+  },
+};
+
 export const CareerRoadmapPreview: React.FC = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const isEn = language === 'en';
+  const t = { roadmap: ROADMAP_TEXT[isEn ? 'en' : 'vi'] };
   const [selectedRoadmapIdx, setSelectedRoadmapIdx] = useState(0);
   const currentRoadmap = CAREER_ROADMAPS[selectedRoadmapIdx] || CAREER_ROADMAPS[0];
 
@@ -357,7 +387,7 @@ export const CareerRoadmapPreview: React.FC = () => {
           data-testid="roadmap-generator-modal"
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-md animate-fade-in"
         >
-          <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-soft-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft-xl overflow-hidden flex flex-col max-h-[92vh]">
             
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70">
@@ -565,7 +595,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                   type="button"
                   data-testid="export-roadmap-pdf-btn"
                   onClick={() => showToast(language === 'vi' ? '📄 Đã tải xuống file kế hoạch lộ trình (PDF)!' : '📄 Downloaded career roadmap plan (PDF)!')}
-                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{language === 'vi' ? 'Xuất PDF' : 'Export PDF'}</span>

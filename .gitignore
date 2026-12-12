@@ -50,4 +50,13 @@ backend/uploads/
 !frontend/test_phase_e_full_flow.cjs
 !frontend/test_progress_tracker.cjs
 !frontend/test_language_switch.cjs
+!frontend/test_phase_f_enterprise_flow.cjs
+!frontend/test_phase_g_ai_and_analytics.cjs
+!frontend/test_phase_h_talent_pool_and_recommendations.cjs
+!frontend/test_phase_i_admin_governance.cjs
 !frontend/test_phase_j_week11.cjs
+!frontend/test_phase_k_cv_builder.cjs
+!frontend/test_phase_l_multi_skill.cjs
+!frontend/test_phase_m_vip_plan.cjs
+!frontend/test_phase_n_advanced_search.cjs
+!frontend/test_en_deep_verification.cjs

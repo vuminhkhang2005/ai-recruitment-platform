@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { authApi, SESSION_EXPIRED_EVENT, tokens, type OAuth2LoginPayload } from '../lib/api';
+import { ApiError, authApi, refreshAccessToken, SESSION_EXPIRED_EVENT, tokens, type OAuth2LoginPayload } from '../lib/api';
 import type { AuthResponse, RegisterInput, UserSummary } from '../lib/types';
 
 interface AuthContextValue {
@@ -29,20 +29,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Restore the session from a stored token (refresh happens inside the API client).
   useEffect(() => {
     let active = true;
-    if (!tokens.access) {
-      setInitializing(false);
-      return;
-    }
-    authApi
-      .me()
-      .then((u) => active && setUser(u))
-      .catch(() => {
-        tokens.clear();
-        if (active) setUser(null);
-      })
-      .finally(() => active && setInitializing(false));
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const restore = async (attempt = 0) => {
+      if (!tokens.access && tokens.refresh) {
+        await refreshAccessToken();
+      }
+      if (!tokens.access) {
+        if (active) setInitializing(false);
+        return;
+      }
+      try {
+        const u = await authApi.me();
+        if (active) {
+          setUser(u);
+          setInitializing(false);
+        }
+      } catch (err) {
+        const status = err instanceof ApiError ? err.status : 0;
+        // Only clear tokens when authentication is genuinely rejected (401/403).
+        // Transient network / backend restart errors (0, 502, 503, 504) keep tokens intact and retry once.
+        if (status === 401 || status === 403) {
+          tokens.clear();
+          if (active) {
+            setUser(null);
+            setInitializing(false);
+          }
+        } else if (attempt < 2 && active) {
+          retryTimer = setTimeout(() => {
+            void restore(attempt + 1);
+          }, 2000);
+        } else if (active) {
+          setInitializing(false);
+        }
+      }
+    };
+
+    void restore();
     return () => {
       active = false;
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 

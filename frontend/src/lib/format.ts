@@ -1,6 +1,50 @@
 import type { Stage } from './types';
 
-export const CITIES = ['Ho Chi Minh City', 'Ha Noi', 'Da Nang'];
+export const CITIES = ['Ho Chi Minh City', 'Ha Noi', 'Da Nang', 'Binh Duong', 'Hai Phong'];
+
+const CITY_LABELS_VI: Record<string, string> = {
+  'Ho Chi Minh City': 'TP. Hồ Chí Minh',
+  'Ha Noi': 'Hà Nội',
+  'Da Nang': 'Đà Nẵng',
+  'Binh Duong': 'Bình Dương',
+  'Hai Phong': 'Hải Phòng',
+};
+
+export function getCityLabel(city?: string | null, lang: 'vi' | 'en' = 'vi'): string {
+  if (!city) return '';
+  if (lang === 'vi') return CITY_LABELS_VI[city] ?? city;
+  return city;
+}
+
+export function translateMatchRating(rating?: string | null, lang: 'vi' | 'en' = 'vi'): string {
+  if (!rating) return '';
+  const key = rating.toUpperCase().trim();
+  const map: Record<string, [string, string]> = {
+    'EXCELLENT MATCH': ['Xuất sắc', 'Excellent Match'],
+    'STRONG MATCH': ['Rất phù hợp', 'Strong Match'],
+    'GOOD MATCH': ['Phù hợp tốt', 'Good Match'],
+    'POTENTIAL FIT': ['Tiềm năng', 'Potential Fit'],
+    'LOW MATCH': ['Cần bổ sung', 'Low Match'],
+  };
+  const pair = map[key];
+  return pair ? (lang === 'en' ? pair[1] : pair[0]) : rating;
+}
+
+/** Normalizes and validates an external website URL, blocking javascript:/data:/vbscript: schemes. */
+export function toSafeExternalUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return null;
+  const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
 
 export const EXP_LEVELS_VI: Record<string, string> = {
   INTERN: 'Thực tập sinh',
@@ -89,6 +133,7 @@ export const STAGE_STYLES: Record<string, string> = {
   OFFERED: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
   HIRED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
   REJECTED: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
+  WITHDRAWN: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
 };
 
 export const WITHDRAWABLE_STAGES: Stage[] = ['APPLIED', 'SCREENING'];
@@ -139,6 +184,7 @@ export function formatSalary(value?: string | null, lang: 'vi' | 'en' = 'vi') {
   if (!value) return '';
   if (lang === 'en') {
     return value
+      .replace(/triệu\s*VN[DĐ]/gi, 'M VND')
       .replace(/triệu/gi, 'M VND')
       .replace(/Thoả thuận|Thỏa thuận/gi, 'Negotiable')
       .replace(/Cạnh tranh/gi, 'Competitive')
@@ -147,8 +193,8 @@ export function formatSalary(value?: string | null, lang: 'vi' | 'en' = 'vi') {
   }
   return value
     .replace(/M VND/gi, ' triệu')
-    .replace(/^Negotiable$/i, 'Thỏa thuận')
-    .replace(/^Competitive$/i, 'Cạnh tranh')
+    .replace(/\bNegotiable\b/gi, 'Thỏa thuận')
+    .replace(/\bCompetitive\b/gi, 'Cạnh tranh')
     .replace(/^From\s+/i, 'Từ ')
     .replace(/^Up to\s+/i, 'Lên đến ');
 }

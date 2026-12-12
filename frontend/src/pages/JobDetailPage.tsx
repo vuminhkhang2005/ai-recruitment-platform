@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Briefcase, CalendarClock, CheckCircle2, Clock, ExternalLink, MapPin, Send, Sparkles, Users } from 'lucide-react';
 import { ApiError, companyApi, jobApi } from '../lib/api';
 import type { Company, Job } from '../lib/types';
-import { daysLeft, formatDate, formatSalary, getExpLevels, getJobTypes, label, timeAgo, toLines } from '../lib/format';
+import { daysLeft, formatDate, formatSalary, getExpLevels, getJobTypes, label, timeAgo, toLines, toSafeExternalUrl } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { useMyApplications } from '../context/MyApplicationsContext';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -59,6 +59,8 @@ export const JobDetailPage: React.FC = () => {
   useEffect(() => {
     let active = true;
     setJob(null);
+    setCompany(null);
+    setRelated([]);
     setError(null);
     jobApi
       .get(id!)
@@ -77,7 +79,17 @@ export const JobDetailPage: React.FC = () => {
     };
   }, [id]);
 
-  if (error?.status === 404 || error?.status === 400) return <NotFoundPage message="Tin tuyển dụng không tồn tại hoặc đã bị gỡ." />;
+  if (error?.status === 404 || error?.status === 400) {
+    return (
+      <NotFoundPage
+        message={
+          language === 'en'
+            ? 'This job posting does not exist or has been removed.'
+            : 'Tin tuyển dụng không tồn tại hoặc đã bị gỡ.'
+        }
+      />
+    );
+  }
   if (error)
     return (
       <div className="max-w-5xl mx-auto px-4 py-10">
@@ -205,7 +217,11 @@ export const JobDetailPage: React.FC = () => {
               <span className={metaIcon}>
                 <Clock className="w-4 h-4" />
               </span>
-              <span className="pt-1.5">{language === 'vi' ? `Đăng ${job.postedTimeAgo.toLowerCase()}` : `Posted ${timeAgo(job.createdAt, 'en').toLowerCase()}`}</span>
+              <span className="pt-1.5">
+                {language === 'vi'
+                  ? `Đăng ${(job.postedTimeAgo || timeAgo(job.createdAt, 'vi')).toLowerCase()}`
+                  : `Posted ${timeAgo(job.createdAt, 'en').toLowerCase()}`}
+              </span>
             </div>
             {job.deadline && (
               <div className={metaItem}>
@@ -245,11 +261,11 @@ export const JobDetailPage: React.FC = () => {
 
         {!isRecruiter && isOpen && !applied && (
           <div
-            className="mt-5 rounded-3xl p-5 sm:p-6 border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="mt-5 rounded-2xl p-5 sm:p-6 border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 shadow-soft-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             data-testid="opt-in-ai-cv-jd-banner"
           >
             <div>
-              <p className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
+              <p className="flex items-center gap-2 font-extrabold text-slate-900 dark:text-white">
                 <Sparkles className="w-5 h-5 text-emerald-500 shrink-0" />
                 {language === 'vi'
                   ? 'Phân tích độ phù hợp giữa CV và JD bằng AI'
@@ -309,14 +325,14 @@ export const JobDetailPage: React.FC = () => {
                   <dd className="font-semibold text-slate-800 dark:text-slate-200 text-right">{company.city}</dd>
                 </div>
               )}
-              {company.website && (
+              {company.website && toSafeExternalUrl(company.website) && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500 dark:text-slate-400">Website</dt>
                   <dd className="text-right min-w-0">
                     <a
-                      href={company.website}
+                      href={toSafeExternalUrl(company.website)!}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 break-all"
                     >
                       {company.website.replace(/^https?:\/\//, '')} <ExternalLink className="w-3 h-3 shrink-0" />

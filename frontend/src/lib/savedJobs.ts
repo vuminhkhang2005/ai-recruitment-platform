@@ -25,7 +25,12 @@ const keyFor = (userId?: number) => (userId ? `talentbridge_saved_jobs_${userId}
 
 function read(key: string): SavedJob[] {
   if (!key) return EMPTY;
-  const raw = localStorage.getItem(key);
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    return EMPTY;
+  }
   const hit = cache.get(key);
   if (hit && hit.raw === raw) return hit.value;
   let value: SavedJob[] = EMPTY;
@@ -40,7 +45,11 @@ function read(key: string): SavedJob[] {
 }
 
 function write(key: string, list: SavedJob[]) {
-  localStorage.setItem(key, JSON.stringify(list));
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    /* ignore storage quota / privacy mode errors */
+  }
   listeners.forEach((l) => l());
 }
 

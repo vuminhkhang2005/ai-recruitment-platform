@@ -46,21 +46,35 @@ async function logout(page) {
   for (const cv of (await (await api.get(`${API}/candidates/me/cvs`, { headers: CH })).json()).data) {
     if (cv.title === 'CV_PhaseE_An') await api.delete(`${API}/candidates/me/cvs/${cv.id}`, { headers: CH });
   }
-
-  // Find an open job for VNG to apply to (e.g. job 3 Junior Frontend React Developer, or job 4 Backend Golang)
-  const myApps = (await (await api.get(`${API}/applications/me`, { headers: CH })).json()).data;
-  const appliedJobIds = new Set(myApps.map((a) => a.jobId));
-  const vngJobs = (await (await api.get(`${API}/jobs/mine`, { headers: RH })).json()).data;
-  let targetJob = vngJobs.find((j) => j.status === 'PUBLISHED' && !appliedJobIds.has(j.id));
-
-  // If candidate already applied to all VNG jobs, withdraw one applied/screening application to test fresh flow
-  if (!targetJob) {
-    const withdrawable = myApps.find((a) => ['APPLIED', 'SCREENING'].includes(a.currentStage) && vngJobs.some((v) => v.id === a.jobId));
-    if (withdrawable) {
-      await api.delete(`${API}/applications/${withdrawable.id}`, { headers: CH });
-      targetJob = vngJobs.find((j) => j.id === withdrawable.jobId);
-    }
+  const existingVngJobs = (await (await api.get(`${API}/jobs/mine`, { headers: RH })).json()).data;
+  for (const j of existingVngJobs) {
+    if (j.title.startsWith('QA Phase E Full Flow')) await api.delete(`${API}/jobs/${j.id}`, { headers: RH });
   }
+
+  // Always create a fresh temporary job for idempotent E2E execution and clean it up in teardown
+  let createdTempJobId = null;
+  const deadlineIso = new Date(Date.now() + 21 * 86400 * 1000).toISOString().slice(0, 19);
+  const createdRes = await api.post(`${API}/jobs`, {
+    headers: RH,
+    data: {
+      title: `QA Phase E Full Flow ${Date.now()}`,
+      jobType: 'FULL_TIME',
+      expLevel: 'MIDDLE',
+      locationCity: 'Ho Chi Minh City',
+      locationAddress: 'VNG Campus, District 7',
+      isSalaryNegotiable: false,
+      minSalary: 30000000,
+      maxSalary: 50000000,
+      currency: 'VND',
+      deadline: deadlineIso,
+      skills: ['Java', 'Spring Boot', 'Docker'],
+      description: 'Xây dựng hệ thống backend hiệu năng cao\nPhối hợp cùng đội ngũ Product & QA',
+      requirements: 'Kinh nghiệm Java & Spring Boot\nBiết Docker và REST API',
+      benefits: 'Lương tháng 13\nBảo hiểm sức khỏe toàn diện',
+    },
+  });
+  const targetJob = (await createdRes.json()).data;
+  createdTempJobId = targetJob?.id ?? null;
   check(!!targetJob, `Target job for application flow: #${targetJob?.id} ${targetJob?.title}`);
 
   const browser = await chromium.launch();
@@ -122,10 +136,11 @@ async function logout(page) {
   check(true, 'Offer studio renders with clean professional terminology');
 
   await page.click('a:has-text("Tạo CV")');
-  await page.waitForSelector('text=Trình Soạn CV Chuẩn & Tối Ưu Từ Khóa');
-  check(true, 'CV builder loads without flashy AI claims');
+  await page.waitForURL(/\/cv-builder/);
+  await page.waitForSelector('[data-testid="cv-a4-preview-sheet"]');
+  check(true, 'CV builder tab redirects cleanly to live CV Builder Studio');
 
-  await page.click('a:has-text("Luyện code")');
+  await page.goto(`${BASE}/tools/coding`);
   await page.waitForSelector('text=Gợi ý giải thuật');
   check(true, 'Coding sandbox loads with clean algorithm guidance');
 
@@ -151,7 +166,11 @@ async function logout(page) {
   // Go to target job and apply
   await page.goto(`${BASE}/jobs/${targetJob.id}`);
   await page.waitForSelector('[data-testid="apply-button"]');
-  check(await page.isVisible('[data-testid="match-panel"]'), 'Skill match panel displayed for authenticated candidate');
+  check(
+    (await page.isVisible('[data-testid="opt-in-ai-cv-jd-banner"]')) ||
+      (await page.isVisible('[data-testid="match-panel"]')),
+    'AI CV & JD match banner displayed for authenticated candidate',
+  );
 
   await page.click('[data-testid="apply-button"]');
   await page.waitForSelector('role=dialog');
@@ -202,21 +221,27 @@ async function logout(page) {
   check(fileRes.status() === 200 && (fileRes.headers()['content-type'] || '').includes('pdf'), `Recruiter downloads candidate PDF (${fileRes.status()})`);
   await popup.close().catch(() => undefined);
 
-  // Advance stage: APPLIED -> SCREENING
+  // Advance stage: APPLIED -> SCREENING via Stage Email Composer
+  await panel.locator('[data-testid="next-stage"]').click();
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]');
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes('/status') && r.status() === 200),
-    panel.locator('[data-testid="next-stage"]').click(),
+    page.waitForResponse((r) => /\/(status|bulk-stage)$/.test(r.url()) && r.status() === 200),
+    page.click('[data-testid="confirm-stage-email-submit"]'),
   ]);
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]', { state: 'detached' });
   await page.waitForTimeout(300);
-  check((await panel.textContent()).includes('Mời phỏng vấn'), 'Stage advanced to SCREENING; next action is "Mời phỏng vấn"');
+  check(/Phỏng vấn/i.test(await panel.locator('[data-testid="next-stage"]').textContent()), 'Stage advanced to SCREENING; next action invites to Phỏng vấn');
 
-  // Advance stage: SCREENING -> INTERVIEW
+  // Advance stage: SCREENING -> INTERVIEW via Stage Email Composer
+  await panel.locator('[data-testid="next-stage"]').click();
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]');
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes('/status') && r.status() === 200),
-    panel.locator('[data-testid="next-stage"]').click(),
+    page.waitForResponse((r) => /\/(status|bulk-stage)$/.test(r.url()) && r.status() === 200),
+    page.click('[data-testid="confirm-stage-email-submit"]'),
   ]);
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]', { state: 'detached' });
   await page.waitForTimeout(300);
-  check((await panel.textContent()).includes('Gửi offer'), 'Stage advanced to INTERVIEW; next action is "Gửi offer"');
+  check(/Offer|Đề nghị/i.test(await panel.locator('[data-testid="next-stage"]').textContent()), 'Stage advanced to INTERVIEW; next action is Offer');
   await page.screenshot({ path: `${SHOTS}/09_recruiter_stage_advanced.png`, fullPage: true });
 
   // ==========================================
@@ -259,6 +284,10 @@ async function logout(page) {
     check(true, 'Test CV cleaned up successfully');
   }
   if (fs.existsSync(tmpPdf)) fs.unlinkSync(tmpPdf);
+  if (createdTempJobId) {
+    await api.delete(`${API}/jobs/${createdTempJobId}`, { headers: RH });
+    check(true, 'Temporary E2E job cleaned up cleanly');
+  }
 
   // Console errors check
   const relevantErrors = consoleErrors.filter((e) => !/status of 40[0-4]/.test(e));

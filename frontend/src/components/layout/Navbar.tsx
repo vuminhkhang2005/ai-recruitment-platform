@@ -7,11 +7,14 @@ import {
   Building2,
   Calendar,
   ChevronDown,
+  Crown,
   FileCheck2,
+  FilePlus2,
   LayoutGrid,
   LogOut,
   Menu,
   MessageSquare,
+  MessageSquareText,
   Moon,
   PlusCircle,
   Search,
@@ -33,79 +36,77 @@ import { NotificationBell } from './NotificationBell';
 interface NavItem {
   to: string;
   label: string;
+  shortLabel?: string;
   desc?: string;
   icon: React.ElementType;
   end?: boolean;
 }
 
-const PUBLIC_LINKS: NavItem[] = [
-  { to: '/jobs', label: 'Việc làm', icon: Search },
-  { to: '/companies', label: 'Công ty', icon: Building2 },
-  { to: '/tools', label: 'Công cụ', icon: Wrench },
-];
-
-const RECRUITER_LINKS: NavItem[] = [
-  { to: '/employer', label: 'Tin tuyển dụng', icon: LayoutGrid, end: true },
-  { to: '/employer/applicants', label: 'Ứng viên', icon: Users },
-  { to: '/employer/jobs/new', label: 'Đăng tin', icon: PlusCircle },
-];
-
-/** Original TalentBridge brand mark: gradient tile + optional wordmark + live dot. */
-export const Logo: React.FC<{ to?: string; iconOnly?: boolean }> = ({ to = '/', iconOnly = false }) => (
-  <Link
-    to={to}
-    className="flex items-center gap-2 shrink-0 group relative"
-    aria-label="TalentBridge - Trang chủ"
-    title="TalentBridge - Trang chủ"
-  >
-    <span className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-soft group-hover:scale-105 transition-transform duration-300 shrink-0">
-      <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
-      {iconOnly && (
-        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
-      )}
-    </span>
-    {!iconOnly && (
-      <span className="flex items-center gap-1.5">
-        <span className="text-base sm:text-lg xl:text-xl font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-          TalentBridge
-        </span>
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+/** Original TalentBridge brand mark: gradient tile + wordmark (optionally hidden on smaller viewports). */
+export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boolean }> = ({
+  to = '/',
+  iconOnly = false,
+  darkSurface = false,
+}) => {
+  const { language } = useLanguage();
+  const homeLabel = language === 'vi' ? 'TalentBridge - Trang chủ' : 'TalentBridge - Home';
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-2.5 shrink-0 group relative"
+      aria-label={homeLabel}
+      title={homeLabel}
+    >
+      <span className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-[0_4px_12px_-3px_rgba(5,150,105,0.45)] ring-1 ring-emerald-400/30 group-hover:scale-[1.04] transition-transform duration-200 shrink-0">
+        <Briefcase className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
       </span>
-    )}
-  </Link>
-);
+      <span className={`${iconOnly ? 'hidden xl:inline-flex' : 'inline-flex'} items-center gap-1`}>
+        <span
+          className={`text-[17px] sm:text-[18px] font-extrabold tracking-[-0.025em] whitespace-nowrap ${
+            darkSurface ? 'text-white' : 'text-slate-900 dark:text-white'
+          }`}
+        >
+          Talent<span className="text-emerald-600 dark:text-emerald-400">Bridge</span>
+        </span>
+      </span>
+    </Link>
+  );
+};
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 ${
+  `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] rounded-xl transition-all whitespace-nowrap shrink-0 ${
     isActive
-      ? 'bg-emerald-500/10 dark:bg-emerald-400/12 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/25 dark:ring-emerald-400/25'
-      : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+      ? 'font-semibold bg-emerald-50/95 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/20 dark:ring-emerald-400/25'
+      : 'font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
   }`;
 
 const ThemeSwitch: React.FC = () => {
   const { theme, setTheme } = useTheme();
-  const btn = 'p-1.5 rounded-lg transition-all flex items-center justify-center';
+  const { language } = useLanguage();
+  const lightLabel = language === 'vi' ? 'Giao diện sáng' : 'Light mode';
+  const darkLabel = language === 'vi' ? 'Giao diện tối' : 'Dark mode';
+  const btn = 'p-1.5 rounded-lg transition-all flex items-center justify-center cursor-pointer';
   return (
-    <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl flex items-center border border-slate-200/80 dark:border-slate-700 shadow-soft-xs">
+    <div className="bg-slate-100/80 dark:bg-slate-800/80 p-0.5 rounded-xl flex items-center border border-slate-200/70 dark:border-slate-700/80">
       <button
         type="button"
         onClick={() => setTheme('light')}
-        className={`${btn} ${theme === 'light' ? 'bg-white text-amber-500 shadow-soft-xs ring-1 ring-slate-200/80' : 'text-slate-400 hover:text-slate-200'}`}
-        title="Giao diện sáng"
-        aria-label="Giao diện sáng"
+        className={`${btn} ${theme === 'light' ? 'bg-white text-amber-500 shadow-soft-xs' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'}`}
+        title={lightLabel}
+        aria-label={lightLabel}
         aria-pressed={theme === 'light'}
       >
-        <Sun className="w-4 h-4" />
+        <Sun className="w-3.5 h-3.5" />
       </button>
       <button
         type="button"
         onClick={() => setTheme('dark')}
-        className={`${btn} ${theme === 'dark' ? 'bg-slate-700 text-indigo-300 shadow-soft-xs ring-1 ring-slate-600' : 'text-slate-500 hover:text-slate-800'}`}
-        title="Giao diện tối"
-        aria-label="Giao diện tối"
+        className={`${btn} ${theme === 'dark' ? 'bg-slate-700 text-amber-300 shadow-soft-xs' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+        title={darkLabel}
+        aria-label={darkLabel}
         aria-pressed={theme === 'dark'}
       >
-        <Moon className="w-4 h-4" />
+        <Moon className="w-3.5 h-3.5" />
       </button>
     </div>
   );
@@ -115,16 +116,16 @@ export const LanguageSwitch: React.FC<{ compact?: boolean }> = () => {
   const { language, setLanguage } = useLanguage();
   return (
     <div
-      className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl inline-flex items-center border border-slate-200/80 dark:border-slate-700 shadow-soft-xs"
+      className="bg-slate-100/80 dark:bg-slate-800/80 p-0.5 rounded-xl inline-flex items-center border border-slate-200/70 dark:border-slate-700/80"
       data-testid="language-switcher"
       aria-label="Chuyển đổi ngôn ngữ / Switch Language"
     >
       <button
         type="button"
         onClick={() => setLanguage('vi')}
-        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold tracking-wide transition-all cursor-pointer flex items-center justify-center ${
+        className={`px-2 py-1 rounded-lg text-[11px] font-bold tracking-wide transition-all cursor-pointer flex items-center justify-center ${
           language === 'vi'
-            ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-soft-xs ring-1 ring-slate-200/80 dark:ring-slate-600'
+            ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
         }`}
         title="Tiếng Việt (VI)"
@@ -133,13 +134,12 @@ export const LanguageSwitch: React.FC<{ compact?: boolean }> = () => {
       >
         VI
       </button>
-      <span className="text-[10px] font-bold text-slate-300 dark:text-slate-600 select-none px-0.5">|</span>
       <button
         type="button"
         onClick={() => setLanguage('en')}
-        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold tracking-wide transition-all cursor-pointer flex items-center justify-center ${
+        className={`px-2 py-1 rounded-lg text-[11px] font-bold tracking-wide transition-all cursor-pointer flex items-center justify-center ${
           language === 'en'
-            ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-soft-xs ring-1 ring-slate-200/80 dark:ring-slate-600'
+            ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
         }`}
         title="English (EN)"
@@ -183,7 +183,9 @@ export const Navbar: React.FC = () => {
   const [unreadMsgCount, setUnreadMsgCount] = useState(0);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) {
+      return;
+    }
     let active = true;
     const fetchUnread = () => {
       messageApi
@@ -206,53 +208,74 @@ export const Navbar: React.FC = () => {
       window.removeEventListener('messages-unread-changed', fetchUnread);
       clearInterval(interval);
     };
-  }, [isAuthenticated, subscribeToUserMessages, location.pathname]);
+  }, [isAuthenticated, subscribeToUserMessages]);
 
   const primaryLinks: NavItem[] = isAdmin
     ? [
-        { to: '/admin', label: language === 'vi' ? 'Tổng quan & AI' : 'Overview & AI', icon: BarChart3, end: true },
-        { to: '/admin/users', label: language === 'vi' ? 'Người dùng & RBAC' : 'Users & RBAC', icon: Users },
+        { to: '/admin', label: language === 'vi' ? 'Tổng quan' : 'Overview', icon: BarChart3, end: true },
+        { to: '/admin/users', label: language === 'vi' ? 'Người dùng' : 'Users', icon: Users },
         { to: '/admin/moderation', label: language === 'vi' ? 'Kiểm duyệt' : 'Moderation', icon: ShieldCheck },
-        { to: '/admin/skills', label: language === 'vi' ? 'Từ điển Kỹ năng' : 'AI Skills', icon: Sparkles },
-        { to: '/admin/audit-logs', label: language === 'vi' ? 'Nhật ký Audit' : 'Audit Logs', icon: FileCheck2 },
+        { to: '/admin/reviews', label: language === 'vi' ? 'Đánh giá' : 'Reviews', icon: MessageSquareText },
       ]
     : isRecruiter
     ? [
         { to: '/employer', label: language === 'vi' ? 'Tin tuyển dụng' : 'Jobs', icon: LayoutGrid, end: true },
         { to: '/employer/applicants', label: language === 'vi' ? 'Ứng viên' : 'Applicants', icon: Users },
         { to: '/employer/talent-pool', label: language === 'vi' ? 'Săn nhân tài' : 'Talent Pool', icon: Sparkles },
+        { to: '/pricing', label: language === 'vi' ? 'Gói VIP' : 'VIP Plan', icon: Crown },
       ]
     : [
         { to: '/jobs', label: language === 'vi' ? 'Việc làm' : 'Jobs', icon: Search },
         { to: '/companies', label: language === 'vi' ? 'Công ty' : 'Companies', icon: Building2 },
+        { to: '/cv-builder', label: language === 'vi' ? 'Tạo CV' : 'CV Builder', icon: FilePlus2 },
+        { to: '/pricing', label: language === 'vi' ? 'Gói VIP' : 'VIP Plan', icon: Crown },
         { to: '/tools', label: language === 'vi' ? 'Công cụ' : 'Tools', icon: Wrench },
       ];
 
   const dropdownLinks: NavItem[] = isAdmin
-    ? []
+    ? [
+        {
+          to: '/admin/skills',
+          label: language === 'vi' ? 'Từ điển Kỹ năng AI' : 'AI Skill Taxonomy',
+          shortLabel: language === 'vi' ? 'Kỹ năng AI' : 'AI Skills',
+          desc: language === 'vi' ? 'Chuẩn hóa danh mục kỹ năng cho AI Matching & ATS' : 'Manage canonical skills for AI Matching & ATS',
+          icon: Sparkles,
+        },
+        {
+          to: '/admin/audit-logs',
+          label: language === 'vi' ? 'Nhật ký Audit & Email' : 'Audit & Email Logs',
+          shortLabel: language === 'vi' ? 'Nhật ký' : 'Audit Logs',
+          desc: language === 'vi' ? 'Truy vết thao tác quản trị và nhật ký email hệ thống' : 'Track administrative actions and email delivery logs',
+          icon: FileCheck2,
+        },
+      ]
     : isRecruiter
     ? [
         {
           to: '/employer/interviews',
           label: language === 'vi' ? 'Lịch phỏng vấn' : 'Interview Schedule',
+          shortLabel: language === 'vi' ? 'Lịch hẹn' : 'Interviews',
           desc: language === 'vi' ? 'Quản lý lịch hẹn & hội đồng chấm điểm' : 'Manage interview rounds & panels',
           icon: Calendar,
         },
         {
           to: '/employer/analytics',
           label: language === 'vi' ? 'Thống kê & Phễu tuyển' : 'Analytics & Funnel',
+          shortLabel: language === 'vi' ? 'Thống kê' : 'Analytics',
           desc: language === 'vi' ? 'Báo cáo hiệu quả tuyển dụng & ATS' : 'Hiring funnel & conversion metrics',
           icon: BarChart3,
         },
         {
           to: '/employer/team',
           label: language === 'vi' ? 'Đội ngũ tuyển dụng' : 'Hiring Team',
+          shortLabel: language === 'vi' ? 'Đội ngũ' : 'Team',
           desc: language === 'vi' ? 'Phân quyền HR, Admin & Interviewer' : 'Collaborators & role permissions',
           icon: ShieldCheck,
         },
         {
           to: '/employer/company',
           label: language === 'vi' ? 'Hồ sơ công ty' : 'Company Profile',
+          shortLabel: language === 'vi' ? 'Công ty' : 'Company',
           desc: language === 'vi' ? 'Thông tin thương hiệu nhà tuyển dụng' : 'Employer brand & company details',
           icon: Building2,
         },
@@ -274,6 +297,7 @@ export const Navbar: React.FC = () => {
         { to: '/admin', label: language === 'vi' ? 'Bảng điều khiển Admin' : 'Admin Dashboard', icon: BarChart3 },
         { to: '/admin/users', label: language === 'vi' ? 'Quản lý Người dùng & RBAC' : 'Users & RBAC', icon: Users },
         { to: '/admin/moderation', label: language === 'vi' ? 'Kiểm duyệt Công ty & Tin đăng' : 'Moderation Center', icon: ShieldCheck },
+        { to: '/admin/reviews', label: language === 'vi' ? 'Kiểm duyệt Đánh giá công ty' : 'Company Reviews', icon: MessageSquareText },
         { to: '/admin/skills', label: language === 'vi' ? 'Từ điển Kỹ năng AI' : 'Skill Taxonomy', icon: Sparkles },
         { to: '/admin/audit-logs', label: language === 'vi' ? 'Nhật ký Audit & Email' : 'Audit & Email Logs', icon: FileCheck2 },
         { to: '/profile', label: language === 'vi' ? 'Tài khoản cá nhân' : 'My Account', icon: User },
@@ -287,10 +311,13 @@ export const Navbar: React.FC = () => {
         { to: '/employer/analytics', label: language === 'vi' ? 'Thống kê & Phễu tuyển' : 'Analytics & Funnel', icon: BarChart3 },
         { to: '/employer/team', label: language === 'vi' ? 'Đội ngũ tuyển dụng' : 'Hiring Team', icon: ShieldCheck },
         { to: '/employer/interviews', label: language === 'vi' ? 'Lịch phỏng vấn' : 'Interviews', icon: Calendar },
+        { to: '/pricing', label: language === 'vi' ? 'Gói Doanh nghiệp VIP' : 'Employer VIP Plan', icon: Crown },
         { to: '/messages', label: language === 'vi' ? 'Tin nhắn' : 'Messages', icon: MessageSquare },
       ]
     : [
         { to: '/profile', label: language === 'vi' ? 'Hồ sơ & CV' : 'Profile & CV', icon: User },
+        { to: '/cv-builder', label: language === 'vi' ? 'Tạo & Sửa CV Online' : 'Online CV Builder', icon: FilePlus2 },
+        { to: '/pricing', label: language === 'vi' ? 'Nâng cấp Ứng viên VIP' : 'Candidate VIP Plan', icon: Crown },
         { to: '/applications', label: language === 'vi' ? 'Việc đã ứng tuyển' : 'My Applications', icon: FileCheck2 },
         { to: '/saved-jobs', label: language === 'vi' ? 'Việc đã lưu' : 'Saved Jobs', icon: Bookmark },
         { to: '/messages', label: language === 'vi' ? 'Tin nhắn' : 'Messages', icon: MessageSquare },
@@ -309,13 +336,13 @@ export const Navbar: React.FC = () => {
     : (language === 'vi' ? 'Ứng viên' : 'Candidate');
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 transition-colors duration-300 shadow-soft-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 lg:gap-6">
+    <header className="sticky top-0 z-40 glass-nav transition-colors duration-300">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-[66px] flex items-center justify-between gap-2 sm:gap-3">
         <Logo to={isAdmin ? '/admin' : isRecruiter ? '/employer' : '/'} iconOnly={isAdmin || isRecruiter} />
 
         <nav
-          className="hidden md:flex items-center gap-1"
-          aria-label="Điều hướng chính"
+          className={`${isAdmin || isRecruiter ? 'hidden lg:flex' : 'hidden md:flex'} items-center gap-0.5 xl:gap-1 shrink-0`}
+          aria-label={language === 'vi' ? 'Điều hướng chính' : 'Primary navigation'}
         >
           {primaryLinks.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkCls}>
@@ -332,7 +359,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMoreNavOpen((v) => !v)}
                 aria-expanded={moreNavOpen}
                 data-testid="navbar-more-dropdown"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                   activeDropdownItem || moreNavOpen
                     ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/50 shadow-soft-xs'
                     : 'text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800/80'
@@ -343,7 +370,7 @@ export const Navbar: React.FC = () => {
                 ) : (
                   <Wrench className="w-4 h-4 shrink-0" />
                 )}
-                <span>{activeDropdownItem ? activeDropdownItem.label : dropdownTriggerLabel}</span>
+                <span>{activeDropdownItem ? (activeDropdownItem.shortLabel ?? activeDropdownItem.label) : dropdownTriggerLabel}</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     moreNavOpen ? 'rotate-180' : ''
@@ -399,7 +426,7 @@ export const Navbar: React.FC = () => {
           {isRecruiter && (
             <NavLink
               to="/employer/jobs/new"
-              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-soft-xs transition-all whitespace-nowrap shrink-0"
+              className="ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-soft-xs transition-all whitespace-nowrap shrink-0"
             >
               <PlusCircle className="w-4 h-4 shrink-0" />
               {language === 'vi' ? 'Đăng tin' : 'Post Job'}
@@ -414,24 +441,23 @@ export const Navbar: React.FC = () => {
           </div>
           {!isAuthenticated ? (
             <>
+              <span className="hidden sm:block w-px h-5 bg-slate-200 dark:bg-slate-800 mx-0.5" />
               <Link
                 to={loginHref}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-bold rounded-xl text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300/90 dark:border-emerald-700/80 hover:border-emerald-400 shadow-soft-xs transition-all"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-xl text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-colors"
               >
-                <User className="w-4 h-4" />
                 {language === 'vi' ? 'Đăng nhập' : 'Sign In'}
               </Link>
               <Link
                 to="/register"
-                className="hidden xl:inline-flex px-3 py-2 text-sm font-bold rounded-xl text-slate-700 dark:text-slate-200 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="hidden xl:inline-flex px-3 py-1.5 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
               >
                 {language === 'vi' ? 'Đăng ký' : 'Sign Up'}
               </Link>
               <Link
                 to="/employers"
-                className="hidden lg:inline-flex relative overflow-hidden items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-sm font-bold shadow-soft transition-all whitespace-nowrap"
+                className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13.5px] font-semibold shadow-[0_4px_12px_-3px_rgba(5,150,105,0.4)] hover:shadow-[0_6px_16px_-3px_rgba(5,150,105,0.5)] transition-all whitespace-nowrap"
               >
-                <PlusCircle className="w-4 h-4 text-emerald-100" />
                 {language === 'vi' ? 'Nhà tuyển dụng' : 'Employers'}
               </Link>
             </>
@@ -520,9 +546,17 @@ export const Navbar: React.FC = () => {
             </>
           )}
           <button
-            className="md:hidden p-2 text-slate-700 dark:text-slate-200 hover:text-emerald-600 rounded-xl"
+            className={`${isAdmin ? 'lg:hidden' : 'md:hidden'} p-2 text-slate-700 dark:text-slate-200 hover:text-emerald-600 rounded-xl`}
             onClick={() => setMobileOpen((o) => !o)}
-            aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-label={
+              mobileOpen
+                ? language === 'vi'
+                  ? 'Đóng menu'
+                  : 'Close menu'
+                : language === 'vi'
+                ? 'Mở menu'
+                : 'Open menu'
+            }
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -530,7 +564,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-5 space-y-3 shadow-soft-xl">
+        <div className={`${isAdmin ? 'lg:hidden' : 'md:hidden'} border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-5 space-y-3 shadow-soft-xl`}>
           {isAuthenticated && user && (
             <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center gap-3">
               <Avatar name={user.fullName} url={user.avatarUrl} size="w-10 h-10" />
@@ -551,16 +585,18 @@ export const Navbar: React.FC = () => {
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1">
             {isAuthenticated ? (
               <>
-                {accountLinks.map((l) => (
-                  <Link
-                    key={l.to}
-                    to={l.to}
-                    className="flex items-center gap-2 px-2.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
-                  >
-                    <l.icon className="w-4 h-4 text-emerald-500" />
-                    {l.label}
-                  </Link>
-                ))}
+                {accountLinks
+                  .filter((l) => !links.some((navItem) => navItem.to === l.to))
+                  .map((l) => (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      className="flex items-center gap-2 px-2.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <l.icon className="w-4 h-4 text-emerald-500" />
+                      {l.label}
+                    </Link>
+                  ))}
                 <button
                   onClick={onLogout}
                   className="w-full mt-2 py-2.5 px-4 text-sm font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl flex items-center justify-center gap-2"
@@ -608,8 +644,8 @@ export const Navbar: React.FC = () => {
 };
 
 export const Avatar: React.FC<{ name: string; url?: string | null; size?: string }> = ({ name, url, size = 'w-8 h-8' }) => {
-  const [broken, setBroken] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const initials =
     (name || 'U')
       .replace(/\([^)]*\)/g, '')
@@ -621,7 +657,14 @@ export const Avatar: React.FC<{ name: string; url?: string | null; size?: string
       .join('')
       .toUpperCase() || 'U';
 
-  const showRemoteImg = Boolean(url && !url.includes('ui-avatars.com') && !broken);
+  const broken = Boolean(url && brokenUrl === url);
+  const loaded = Boolean(url && loadedUrl === url);
+  const showRemoteImg = Boolean(
+    url &&
+      !url.includes('ui-avatars.com') &&
+      !url.includes('media.licdn.com') &&
+      !broken
+  );
 
   return (
     <span
@@ -632,8 +675,10 @@ export const Avatar: React.FC<{ name: string; url?: string | null; size?: string
         <img
           src={url!}
           alt=""
-          onLoad={() => setLoaded(true)}
-          onError={() => setBroken(true)}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoadedUrl(url!)}
+          onError={() => setBrokenUrl(url!)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${
             loaded ? 'opacity-100' : 'opacity-0'
           }`}

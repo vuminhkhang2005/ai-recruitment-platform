@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Globe, MapPin, Users, Briefcase, FileText, CheckCircle2, AlertCircle, Save } from 'lucide-react';
+import { Building2, CheckCircle2, AlertCircle, Save } from 'lucide-react';
 import { userApi, companyApi } from '../../lib/api';
 import type { Company, UserProfile } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { usePageTitle } from '../../lib/usePageTitle';
+import { btnPrimary, inputCls } from '../../components/ui/primitives';
 
 export const EmployerCompanyPage: React.FC = () => {
   const { language } = useLanguage();
   const isVi = language === 'vi';
+  usePageTitle(isVi ? 'Hồ sơ Công ty Tuyển dụng' : 'Company Profile');
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
@@ -27,13 +30,15 @@ export const EmployerCompanyPage: React.FC = () => {
   const [description, setDescription] = useState('');
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     userApi
       .getMe()
       .then(async (me) => {
+        if (!active) return;
         setProfile(me);
         if (me.companyId) {
           const comp = await companyApi.get(me.companyId);
+          if (!active) return;
           setCompany(comp);
           setName(comp.name || '');
           setLogoUrl(comp.logoUrl || '');
@@ -46,9 +51,18 @@ export const EmployerCompanyPage: React.FC = () => {
           setDescription(comp.description || '');
         }
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load profile'))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : isVi ? 'Không thể tải hồ sơ công ty' : 'Failed to load company profile');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isVi]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,22 +93,25 @@ export const EmployerCompanyPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="h-48 bg-slate-200 dark:bg-slate-700 animate-pulse rounded-2xl" />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div className="h-48 bg-slate-200/70 dark:bg-slate-800 animate-pulse rounded-2xl" />
       </div>
     );
   }
 
   const isAdmin = profile?.teamRole === 'ADMIN' || profile?.isCompanyAdmin;
+  const fieldCls = `${inputCls} disabled:bg-slate-100/80 dark:disabled:bg-slate-800/70 disabled:text-slate-500`;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-          <Building2 className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="mb-7">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+          <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <Building2 className="w-5 h-5" />
+          </span>
           {isVi ? 'Hồ sơ Công ty Tuyển dụng' : 'Company Profile'}
         </h1>
-        <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5">
           {isVi
             ? 'Cập nhật thương hiệu, thông tin giới thiệu và quy mô doanh nghiệp trên TalentBridge'
             : 'Update company branding, description, and enterprise details on TalentBridge'}
@@ -102,88 +119,93 @@ export const EmployerCompanyPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+        <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-700 dark:text-emerald-300 text-sm flex items-start gap-3">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+        <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-emerald-700 dark:text-emerald-300 text-sm flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{success}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 sm:p-8 shadow-soft-sm border border-slate-200/85 dark:border-slate-800 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            {isVi ? 'Tên công ty' : 'Company Name'} <span className="text-red-500">*</span>
+          <label htmlFor="company-name" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            {isVi ? 'Tên công ty' : 'Company Name'} <span className="text-rose-500">*</span>
           </label>
           <input
+            id="company-name"
             type="text"
             required
             disabled={!isAdmin}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+            className={fieldCls}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="company-logo" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               {isVi ? 'Link ảnh Logo' : 'Logo URL'}
             </label>
             <input
+              id="company-logo"
               type="text"
               disabled={!isAdmin}
               value={logoUrl}
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://.../logo.png"
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="company-banner" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               {isVi ? 'Link ảnh Banner' : 'Banner URL'}
             </label>
             <input
+              id="company-banner"
               type="text"
               disabled={!isAdmin}
               value={bannerUrl}
               onChange={(e) => setBannerUrl(e.target.value)}
               placeholder="https://.../banner.jpg"
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              className={fieldCls}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              {isVi ? 'Website' : 'Website'}
+            <label htmlFor="company-website" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Website
             </label>
             <input
+              id="company-website"
               type="text"
               disabled={!isAdmin}
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://company.com"
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="company-size" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               {isVi ? 'Quy mô công ty' : 'Company Size'}
             </label>
             <select
+              id="company-size"
               disabled={!isAdmin}
               value={companySize}
               onChange={(e) => setCompanySize(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              className={fieldCls}
             >
               <option value="">{isVi ? '-- Chọn quy mô --' : '-- Select size --'}</option>
               <option value="1-50">1-50 {isVi ? 'nhân viên' : 'employees'}</option>
@@ -197,69 +219,69 @@ export const EmployerCompanyPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="company-industry" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               {isVi ? 'Ngành nghề' : 'Industry'}
             </label>
             <input
+              id="company-industry"
               type="text"
               disabled={!isAdmin}
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
               placeholder="Fintech, E-commerce, AI..."
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="company-city" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               {isVi ? 'Thành phố' : 'City'}
             </label>
             <input
+              id="company-city"
               type="text"
               disabled={!isAdmin}
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="TP. Hồ Chí Minh, Hà Nội..."
-              className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+              placeholder={isVi ? 'TP. Hồ Chí Minh, Hà Nội...' : 'Ho Chi Minh City, Ha Noi...'}
+              className={fieldCls}
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="company-address" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             {isVi ? 'Địa chỉ trụ sở' : 'Office Address'}
           </label>
           <input
+            id="company-address"
             type="text"
             disabled={!isAdmin}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Tầng X, Toà nhà Y, Đường Z..."
-            className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+            placeholder={isVi ? 'Tầng X, Toà nhà Y, Đường Z...' : 'Floor X, Building Y, Street Z...'}
+            className={fieldCls}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor="company-desc" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             {isVi ? 'Giới thiệu công ty' : 'About Company'}
           </label>
           <textarea
+            id="company-desc"
             rows={5}
             disabled={!isAdmin}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={isVi ? 'Mô tả về văn hoá, sứ mệnh và môi trường làm việc...' : 'Describe company culture, mission, and work environment...'}
-            className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800"
+            className={fieldCls}
           />
         </div>
 
         {isAdmin ? (
-          <div className="flex justify-end pt-4">
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition disabled:opacity-50"
-            >
+          <div className="flex justify-end pt-3">
+            <button type="submit" disabled={saving} className={btnPrimary}>
               <Save className="w-4 h-4" />
               <span>{saving ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu thông tin công ty' : 'Save Details'}</span>
             </button>

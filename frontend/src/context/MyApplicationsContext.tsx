@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { applicationApi } from '../lib/api';
 import type { Application } from '../lib/types';
 import { useAuth } from './AuthContext';
@@ -17,25 +17,55 @@ export const MyApplicationsProvider: React.FC<{ children: React.ReactNode }> = (
   const { isCandidate, user } = useAuth();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
+  const requestEpochRef = useRef(0);
 
   const refresh = useCallback(async () => {
+    const epoch = ++requestEpochRef.current;
     if (!isCandidate) {
       setApplications([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
     try {
-      setApplications(await applicationApi.mine());
+      const list = await applicationApi.mine();
+      if (epoch === requestEpochRef.current) {
+        setApplications(list);
+      }
     } catch {
-      setApplications([]);
+      if (epoch === requestEpochRef.current) {
+        setApplications([]);
+      }
     } finally {
-      setLoading(false);
+      if (epoch === requestEpochRef.current) {
+        setLoading(false);
+      }
     }
   }, [isCandidate]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh, user?.id]);
+    const epoch = ++requestEpochRef.current;
+    if (!isCandidate) {
+      setApplications([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    applicationApi
+      .mine()
+      .then((list) => {
+        if (epoch === requestEpochRef.current) setApplications(list);
+      })
+      .catch(() => {
+        if (epoch === requestEpochRef.current) setApplications([]);
+      })
+      .finally(() => {
+        if (epoch === requestEpochRef.current) setLoading(false);
+      });
+    return () => {
+      requestEpochRef.current++;
+    };
+  }, [isCandidate, user?.id]);
 
   const value = useMemo(
     () => ({ applications, loading, appliedJobIds: new Set(applications.map((a) => a.jobId)), refresh }),

@@ -2,26 +2,26 @@ import React, { useEffect, useState } from 'react';
 import {
   Users,
   UserPlus,
-  Mail,
   Shield,
   ShieldAlert,
   ShieldCheck,
-  MoreVertical,
   RotateCw,
   Trash2,
   AlertCircle,
   CheckCircle2,
   Clock,
   Send,
-  X,
 } from 'lucide-react';
 import { teamApi } from '../../lib/api';
 import type { TeamOverview, TeamMember, TeamInvitation } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { usePageTitle } from '../../lib/usePageTitle';
+import { Modal, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
 
 export const TeamPage: React.FC = () => {
   const { language } = useLanguage();
   const isVi = language === 'vi';
+  usePageTitle(isVi ? 'Đội ngũ tuyển dụng' : 'Hiring Team');
 
   const [overview, setOverview] = useState<TeamOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,7 +91,7 @@ export const TeamPage: React.FC = () => {
       setSuccess(isVi ? `Đã gửi lại lời mời đến ${inv.email}` : `Resent invitation to ${inv.email}`);
       fetchOverview();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Resend failed');
+      setError(err instanceof Error ? err.message : isVi ? 'Gửi lại lời mời thất bại' : 'Resend failed');
     }
   };
 
@@ -103,7 +103,7 @@ export const TeamPage: React.FC = () => {
       setSuccess(isVi ? 'Đã thu hồi lời mời' : 'Invitation revoked');
       fetchOverview();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Revoke failed');
+      setError(err instanceof Error ? err.message : isVi ? 'Thu hồi lời mời thất bại' : 'Revoke failed');
     }
   };
 
@@ -121,7 +121,7 @@ export const TeamPage: React.FC = () => {
       setEditingMember(null);
       fetchOverview();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Update failed');
+      setError(err instanceof Error ? err.message : isVi ? 'Cập nhật thất bại' : 'Update failed');
     } finally {
       setSavingEdit(false);
     }
@@ -145,14 +145,14 @@ export const TeamPage: React.FC = () => {
       }
       fetchOverview();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Action failed');
+      setError(err instanceof Error ? err.message : isVi ? 'Thao tác thất bại' : 'Action failed');
     }
   };
 
   const roleBadge = (role: string) => {
     if (role === 'ADMIN') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200/80 dark:border-violet-800/70">
           <ShieldAlert className="w-3 h-3" />
           {isVi ? 'Quản trị viên' : 'Admin'}
         </span>
@@ -160,14 +160,14 @@ export const TeamPage: React.FC = () => {
     }
     if (role === 'INTERVIEWER') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/70">
           <Shield className="w-3 h-3" />
           {isVi ? 'Người phỏng vấn' : 'Interviewer'}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
         <ShieldCheck className="w-3 h-3" />
         {isVi ? 'Chuyên viên tuyển dụng' : 'Recruiter'}
       </span>
@@ -180,8 +180,8 @@ export const TeamPage: React.FC = () => {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
-          <div className="h-48 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
+          <div className="h-8 bg-slate-200 dark:bg-slate-800 rounded-xl w-1/4" />
+          <div className="h-48 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
         </div>
       </div>
     );
@@ -192,11 +192,13 @@ export const TeamPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-            <Users className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </span>
             {isVi ? 'Đội ngũ tuyển dụng' : 'Hiring Team'}
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-600 dark:text-slate-400 text-sm mt-1.5">
             {isVi
               ? `Quản lý thành viên và phân quyền trong doanh nghiệp ${overview?.companyName || ''}`
               : `Manage team members and permissions at ${overview?.companyName || ''}`}
@@ -204,10 +206,7 @@ export const TeamPage: React.FC = () => {
         </div>
 
         {isAdmin && (
-          <button
-            onClick={() => setIsInviteOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm transition"
-          >
+          <button onClick={() => setIsInviteOpen(true)} className={btnPrimary}>
             <UserPlus className="w-4 h-4" />
             <span>{isVi ? 'Mời thành viên mới' : 'Invite Member'}</span>
           </button>
@@ -216,82 +215,82 @@ export const TeamPage: React.FC = () => {
 
       {/* Alerts */}
       {error && (
-        <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm flex items-start gap-3">
+        <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/90 dark:border-rose-800/80 rounded-2xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-700 dark:text-emerald-300 text-sm flex items-start gap-3">
+        <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/80 rounded-2xl text-emerald-700 dark:text-emerald-300 text-sm flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <span>{success}</span>
         </div>
       )}
 
       {/* Members list */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
-          <h2 className="font-semibold text-slate-900 dark:text-white">
+      <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden mb-8">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex justify-between items-center">
+          <h2 className="font-extrabold text-slate-900 dark:text-white">
             {isVi ? 'Thành viên hiện tại' : 'Active Members'} ({overview?.members.length || 0})
           </h2>
         </div>
 
-        <div className="divide-y divide-slate-200 dark:divide-slate-700">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {overview?.members.map((m) => (
             <div
               key={m.recruiterProfileId}
               data-testid="team-member-row"
-              className={`p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition hover:bg-slate-50/50 dark:hover:bg-slate-700/30 ${
-                m.status === 'SUSPENDED' ? 'opacity-60 bg-slate-50 dark:bg-slate-900/40' : ''
+              className={`p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40 ${
+                m.status === 'SUSPENDED' ? 'opacity-65 bg-slate-50/80 dark:bg-slate-950/50' : ''
               }`}
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-base">
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-extrabold flex items-center justify-center text-base shrink-0">
                   {m.fullName ? m.fullName.charAt(0).toUpperCase() : m.email?.charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-slate-900 dark:text-white">
                       {m.fullName || m.email}
                     </span>
                     {m.me && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {isVi ? 'Bạn' : 'You'}
                       </span>
                     )}
                     {roleBadge(m.teamRole)}
                     {m.status === 'SUSPENDED' && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                         {isVi ? 'Đã vô hiệu hoá' : 'Suspended'}
                       </span>
                     )}
                   </div>
                   <div className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap gap-x-4">
                     <span>{m.email}</span>
-                    {m.jobTitle && <span className="text-slate-600 dark:text-slate-300">{m.jobTitle}</span>}
+                    {m.jobTitle && <span className="text-slate-600 dark:text-slate-300 font-medium">{m.jobTitle}</span>}
                   </div>
                 </div>
               </div>
 
               {isAdmin && !m.me && (
-                <div className="flex items-center gap-2 self-end sm:self-center">
+                <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                   <button
                     onClick={() => {
                       setEditingMember(m);
                       setEditRole(m.teamRole);
                       setEditTitle(m.jobTitle || '');
                     }}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+                    className="px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                   >
                     {isVi ? 'Chỉnh sửa' : 'Edit'}
                   </button>
                   <button
                     onClick={() => handleToggleDeactivate(m)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition ${
+                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl border transition cursor-pointer ${
                       m.status === 'SUSPENDED'
-                        ? 'border-emerald-300 dark:border-emerald-700 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
-                        : 'border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30'
+                        ? 'border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                        : 'border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
                     }`}
                   >
                     {m.status === 'SUSPENDED'
@@ -307,50 +306,50 @@ export const TeamPage: React.FC = () => {
 
       {/* Pending invitations */}
       {isAdmin && overview?.pendingInvitations && overview.pendingInvitations.length > 0 && (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700">
-            <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800">
+            <h2 className="font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-500" />
               <span>{isVi ? 'Lời mời đang chờ kích hoạt' : 'Pending Invitations'} ({overview.pendingInvitations.length})</span>
             </h2>
           </div>
 
-          <div className="divide-y divide-slate-200 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {overview.pendingInvitations.map((inv) => (
               <div
                 key={inv.id}
-                className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition"
+                className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition"
               >
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">{inv.email}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-slate-900 dark:text-white">{inv.email}</span>
                     {roleBadge(inv.teamRole)}
                     {inv.expired && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                         {isVi ? 'Đã hết hạn' : 'Expired'}
                       </span>
                     )}
                   </div>
                   <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     {inv.fullName && <span className="mr-3">{inv.fullName}</span>}
-                    {inv.jobTitle && <span className="mr-3 text-slate-600 dark:text-slate-300">{inv.jobTitle}</span>}
+                    {inv.jobTitle && <span className="mr-3 text-slate-600 dark:text-slate-300 font-medium">{inv.jobTitle}</span>}
                     {inv.invitedByName && (
                       <span>{isVi ? `Được mời bởi ${inv.invitedByName}` : `Invited by ${inv.invitedByName}`}</span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-center">
+                <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                   <button
                     onClick={() => handleResend(inv)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>{isVi ? 'Gửi lại' : 'Resend'}</span>
                   </button>
                   <button
                     onClick={() => handleRevoke(inv)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{isVi ? 'Thu hồi' : 'Revoke'}</span>
@@ -364,187 +363,148 @@ export const TeamPage: React.FC = () => {
 
       {/* Invite Member Modal */}
       {isInviteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                {isVi ? 'Mời đồng nghiệp vào đội ngũ' : 'Invite Team Member'}
-              </h3>
-              <button
-                onClick={() => setIsInviteOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <Modal
+          title={isVi ? 'Mời đồng nghiệp vào đội ngũ' : 'Invite Team Member'}
+          onClose={() => setIsInviteOpen(false)}
+        >
+          <form onSubmit={handleSendInvite} className="space-y-4">
+            <div>
+              <label htmlFor="invite-email" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Email công việc' : 'Work Email'} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                id="invite-email"
+                type="email"
+                required
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="colleague@company.com"
+                className={inputCls}
+              />
             </div>
 
-            <form onSubmit={handleSendInvite} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Email công việc' : 'Work Email'} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="invite-email"
-                  type="email"
-                  required
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="colleague@company.com"
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label htmlFor="invite-fullname" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Họ và tên' : 'Full Name'}
+              </label>
+              <input
+                id="invite-fullname"
+                type="text"
+                value={inviteName}
+                onChange={(e) => setInviteName(e.target.value)}
+                placeholder={isVi ? 'Nguyễn Văn B' : 'Jane Doe'}
+                className={inputCls}
+              />
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Họ và tên' : 'Full Name'}
-                </label>
-                <input
-                  id="invite-fullname"
-                  type="text"
-                  value={inviteName}
-                  onChange={(e) => setInviteName(e.target.value)}
-                  placeholder={isVi ? 'Nguyễn Văn B' : 'Jane Doe'}
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label htmlFor="invite-title" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Chức danh công việc' : 'Job Title'}
+              </label>
+              <input
+                id="invite-title"
+                type="text"
+                value={inviteTitle}
+                onChange={(e) => setInviteTitle(e.target.value)}
+                placeholder={isVi ? 'Engineering Manager / Lead' : 'Engineering Lead'}
+                className={inputCls}
+              />
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Chức danh công việc' : 'Job Title'}
-                </label>
-                <input
-                  id="invite-title"
-                  type="text"
-                  value={inviteTitle}
-                  onChange={(e) => setInviteTitle(e.target.value)}
-                  placeholder={isVi ? 'Engineering Manager / Lead' : 'Engineering Lead'}
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label htmlFor="invite-role" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Phân quyền vai trò' : 'Assigned Role'} <span className="text-rose-500">*</span>
+              </label>
+              <select
+                id="invite-role"
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value as 'ADMIN' | 'RECRUITER' | 'INTERVIEWER')}
+                className={inputCls}
+              >
+                <option value="RECRUITER">
+                  {isVi ? 'Chuyên viên tuyển dụng (Đăng tin, duyệt hồ sơ, nhắn tin)' : 'Recruiter (Post jobs, manage candidates)'}
+                </option>
+                <option value="INTERVIEWER">
+                  {isVi ? 'Người phỏng vấn (Chỉ xem hồ sơ được phân công, chấm điểm)' : 'Interviewer (Review assigned panel, submit scorecards)'}
+                </option>
+                <option value="ADMIN">
+                  {isVi ? 'Quản trị viên công ty (Toàn quyền quản lý đội ngũ & công ty)' : 'Admin (Full enterprise permissions)'}
+                </option>
+              </select>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Phân quyền vai trò' : 'Assigned Role'} <span className="text-red-500">*</span>
-                </label>
-                <select
-                  id="invite-role"
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as any)}
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                >
-                  <option value="RECRUITER">
-                    {isVi ? 'Chuyên viên tuyển dụng (Đăng tin, duyệt hồ sơ, nhắn tin)' : 'Recruiter (Post jobs, manage candidates)'}
-                  </option>
-                  <option value="INTERVIEWER">
-                    {isVi ? 'Người phỏng vấn (Chỉ xem hồ sơ được phân công, chấm điểm)' : 'Interviewer (Review assigned panel, submit scorecards)'}
-                  </option>
-                  <option value="ADMIN">
-                    {isVi ? 'Quản trị viên công ty (Toàn quyền quản lý đội ngũ & công ty)' : 'Admin (Full enterprise permissions)'}
-                  </option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
-                <button
-                  type="button"
-                  onClick={() => setIsInviteOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
-                >
-                  {isVi ? 'Hủy' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={inviting}
-                  className="px-5 py-2 text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition disabled:opacity-50 flex items-center gap-2"
-                >
-                  {inviting ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>{isVi ? 'Gửi thư mời' : 'Send Invite'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+              <button type="button" onClick={() => setIsInviteOpen(false)} className={btnSecondary}>
+                {isVi ? 'Hủy' : 'Cancel'}
+              </button>
+              <button type="submit" disabled={inviting} className={btnPrimary}>
+                {inviting ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>{isVi ? 'Gửi thư mời' : 'Send Invite'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* Edit Member Modal */}
       {editingMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700">
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {isVi ? 'Cập nhật thành viên' : 'Edit Member'}
-              </h3>
-              <button
-                onClick={() => setEditingMember(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <Modal
+          title={isVi ? 'Cập nhật thành viên' : 'Edit Member'}
+          onClose={() => setEditingMember(null)}
+        >
+          <form onSubmit={handleSaveMember} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                {isVi ? 'Họ tên & Email' : 'Name & Email'}
+              </label>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                {editingMember.fullName || editingMember.email} ({editingMember.email})
+              </p>
             </div>
 
-            <form onSubmit={handleSaveMember} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Họ tên & Email' : 'Name & Email'}
-                </label>
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {editingMember.fullName || editingMember.email} ({editingMember.email})
-                </p>
-              </div>
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Chức danh' : 'Job Title'}
+              </label>
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className={inputCls}
+              />
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Chức danh' : 'Job Title'}
-                </label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Vai trò phân quyền' : 'Role'}
+              </label>
+              <select
+                value={editRole}
+                onChange={(e) => setEditRole(e.target.value)}
+                className={inputCls}
+              >
+                <option value="ADMIN">{isVi ? 'Quản trị viên công ty' : 'Company Admin'}</option>
+                <option value="RECRUITER">{isVi ? 'Chuyên viên tuyển dụng' : 'Recruiter'}</option>
+                <option value="INTERVIEWER">{isVi ? 'Người phỏng vấn' : 'Interviewer'}</option>
+              </select>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  {isVi ? 'Vai trò phân quyền' : 'Role'}
-                </label>
-                <select
-                  value={editRole}
-                  onChange={(e) => setEditRole(e.target.value)}
-                  className="w-full px-3.5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                >
-                  <option value="ADMIN">{isVi ? 'Quản trị viên công ty' : 'Company Admin'}</option>
-                  <option value="RECRUITER">{isVi ? 'Chuyên viên tuyển dụng' : 'Recruiter'}</option>
-                  <option value="INTERVIEWER">{isVi ? 'Người phỏng vấn' : 'Interviewer'}</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
-                <button
-                  type="button"
-                  onClick={() => setEditingMember(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
-                >
-                  {isVi ? 'Hủy' : 'Cancel'}
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingEdit}
-                  className="px-5 py-2 text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition disabled:opacity-50"
-                >
-                  {savingEdit ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu thay đổi' : 'Save Changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+              <button type="button" onClick={() => setEditingMember(null)} className={btnSecondary}>
+                {isVi ? 'Hủy' : 'Cancel'}
+              </button>
+              <button type="submit" disabled={savingEdit} className={btnPrimary}>
+                {savingEdit ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu thay đổi' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

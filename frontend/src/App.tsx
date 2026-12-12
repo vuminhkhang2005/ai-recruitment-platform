@@ -1,19 +1,19 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Component, Suspense, lazy, useEffect } from 'react';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
-import { JobsPage } from './pages/JobsPage';
-import { JobDetailPage } from './pages/JobDetailPage';
-import { CompaniesPage } from './pages/CompaniesPage';
-import { CompanyDetailPage } from './pages/CompanyDetailPage';
-import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RequireRole } from './routes/RequireRole';
 import { PageLoader } from './components/ui/primitives';
 
-// Public browsing pages stay in the main bundle for a fast first paint; dashboards, admin and
-// account pages are code-split and only downloaded when the user opens them.
+// Keep HomePage eager for instant first paint; code-split all secondary routes & workspaces.
+const JobsPage = lazy(() => import('./pages/JobsPage').then((m) => ({ default: m.JobsPage })));
+const JobDetailPage = lazy(() => import('./pages/JobDetailPage').then((m) => ({ default: m.JobDetailPage })));
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage').then((m) => ({ default: m.CompaniesPage })));
+const CompanyDetailPage = lazy(() => import('./pages/CompanyDetailPage').then((m) => ({ default: m.CompanyDetailPage })));
+const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage })));
 const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage').then((m) => ({ default: m.AcceptInvitationPage })));
 const AdminAuditLogsPage = lazy(() => import('./pages/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage })));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
@@ -35,6 +35,8 @@ const SavedJobsPage = lazy(() => import('./pages/SavedJobsPage').then((m) => ({ 
 const TalentPoolPage = lazy(() => import('./pages/employer/TalentPoolPage').then((m) => ({ default: m.TalentPoolPage })));
 const TeamPage = lazy(() => import('./pages/employer/TeamPage').then((m) => ({ default: m.TeamPage })));
 const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
+const CvBuilderPage = lazy(() => import('./pages/CvBuilderPage').then((m) => ({ default: m.CvBuilderPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -44,17 +46,76 @@ function ScrollToTop() {
   return null;
 }
 
+class RouteErrorBoundary extends Component<
+  { children: React.ReactNode; resetKey: string },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected application error' };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const isEn = typeof window !== 'undefined' && localStorage.getItem('app_lang') === 'en';
+      return (
+        <div className="max-w-lg mx-auto px-4 py-20 text-center">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-soft-md space-y-4">
+            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+              {isEn ? 'Something went wrong' : 'Đã xảy ra sự cố hiển thị'}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {isEn
+                ? 'An unexpected error interrupted this page. Please reload to continue.'
+                : 'Trang gặp sự cố ngoài ý muốn. Vui lòng tải lại để tiếp tục sử dụng.'}
+            </p>
+            <div className="flex justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+              >
+                {isEn ? 'Reload page' : 'Tải lại trang'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, message: '' });
+                  window.location.href = '/';
+                }}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                {isEn ? 'Go Home' : 'Về Trang chủ'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const Layout: React.FC = () => {
   const { pathname } = useLocation();
   const isFullHeightApp = pathname.startsWith('/messages');
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen flex flex-col bg-[#F6F8FB] dark:bg-[#090E1A] text-slate-900 dark:text-slate-100 transition-colors duration-300">
       <ScrollToTop />
       <Navbar />
       <main className="flex-1">
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <RouteErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </RouteErrorBoundary>
       </main>
       {!isFullHeightApp && <Footer />}
     </div>
@@ -73,8 +134,11 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="employers" element={<EmployersPage />} />
+        <Route path="pricing" element={<PricingPage />} />
         <Route path="tools" element={<ToolsPage />} />
         <Route path="tools/:tool" element={<ToolsPage />} />
+        <Route path="cv-builder" element={<CvBuilderPage />} />
+        <Route path="cv-builder/:id" element={<CvBuilderPage />} />
         <Route
           path="profile"
           element={

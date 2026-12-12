@@ -111,6 +111,7 @@ interface FormState {
   expLevel: string;
   locationCity: string;
   locationAddress: string;
+  currency: 'VND' | 'USD';
   negotiable: boolean;
   minSalary: string;
   maxSalary: string;
@@ -129,15 +130,22 @@ const defaultDeadline = () => {
 };
 
 function fromJob(job: Job): FormState {
+  const cur: 'VND' | 'USD' = (job.currency ?? 'VND').toUpperCase() === 'USD' ? 'USD' : 'VND';
+  const divisor = cur === 'USD' ? 1 : 1_000_000;
+  const isNeg =
+    (job.minSalary == null && job.maxSalary == null) ||
+    job.salaryFormatted === 'Thỏa thuận' ||
+    job.salaryFormatted === 'Negotiable';
   return {
     title: job.title,
     jobType: job.jobType ?? 'FULL_TIME',
     expLevel: job.expLevel ?? 'MIDDLE',
     locationCity: job.locationCity ?? CITIES[0],
     locationAddress: job.locationAddress ?? '',
-    negotiable: job.salaryFormatted === 'Thỏa thuận',
-    minSalary: job.minSalary ? String(Math.round(job.minSalary / 1_000_000)) : '',
-    maxSalary: job.maxSalary ? String(Math.round(job.maxSalary / 1_000_000)) : '',
+    currency: cur,
+    negotiable: isNeg,
+    minSalary: job.minSalary != null ? String(Math.round(job.minSalary / divisor)) : '',
+    maxSalary: job.maxSalary != null ? String(Math.round(job.maxSalary / divisor)) : '',
     deadline: toDateInput(job.deadline),
     skills: job.skills,
     description: job.description ?? '',
@@ -152,6 +160,7 @@ const EMPTY: FormState = {
   expLevel: 'MIDDLE',
   locationCity: CITIES[0],
   locationAddress: '',
+  currency: 'VND',
   negotiable: false,
   minSalary: '',
   maxSalary: '',
@@ -163,7 +172,7 @@ const EMPTY: FormState = {
 };
 
 const Label: React.FC<{ htmlFor: string; children: React.ReactNode; required?: boolean }> = ({ htmlFor, children, required }) => (
-  <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
+  <label htmlFor={htmlFor} className="text-sm font-semibold text-slate-700 dark:text-slate-300">
     {children}
     {required && <span className="text-rose-500"> *</span>}
   </label>
@@ -187,16 +196,28 @@ export const JobFormPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!editing) return;
+    if (!editing) {
+      setForm(EMPTY);
+      setNotFound(false);
+      setError(null);
+      return;
+    }
+    let active = true;
     // Load from the recruiter's own jobs (does not count as a public view).
     jobApi
       .mine()
       .then((list) => {
+        if (!active) return;
         const job = list.find((j) => String(j.id) === id);
         if (job) setForm(fromJob(job));
         else setNotFound(true);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
   }, [editing, id]);
 
   if (notFound) return <NotFoundPage message={t.notFound} />;
@@ -237,6 +258,7 @@ export const JobFormPage: React.FC = () => {
     if (!f.deadline) return setError(t.errDeadlineMissing);
     if (new Date(`${f.deadline}T23:59:59`) < new Date()) return setError(t.errDeadlinePast);
 
+    const multiplier = f.currency === 'USD' ? 1 : 1_000_000;
     const payload: JobInput = {
       title: f.title.trim(),
       jobType: f.jobType,
@@ -244,9 +266,9 @@ export const JobFormPage: React.FC = () => {
       locationCity: f.locationCity,
       locationAddress: f.locationAddress.trim(),
       isSalaryNegotiable: f.negotiable,
-      minSalary: f.negotiable ? null : min !== null ? min * 1_000_000 : null,
-      maxSalary: f.negotiable ? null : max !== null ? max * 1_000_000 : null,
-      currency: 'VND',
+      minSalary: f.negotiable ? null : min !== null ? min * multiplier : null,
+      maxSalary: f.negotiable ? null : max !== null ? max * multiplier : null,
+      currency: f.currency,
       deadline: `${f.deadline}T23:59:59`,
       skills: f.skills,
       description: f.description.trim(),
@@ -273,14 +295,14 @@ export const JobFormPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <Link to="/employer" className="text-sm text-slate-500 hover:text-slate-800">
+      <Link to="/employer" className="text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
         {t.back}
       </Link>
-      <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">{editing ? t.editTitle : t.createTitle}</h1>
+      <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{editing ? t.editTitle : t.createTitle}</h1>
 
       <form onSubmit={submit} className="mt-6 space-y-6">
-        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-7 space-y-4 shadow-soft-xs">
-          <h2 className="font-black text-slate-900 dark:text-white">{t.general}</h2>
+        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
+          <h2 className="font-extrabold text-slate-900 dark:text-white">{t.general}</h2>
           <div>
             <Label htmlFor="title" required>
               {t.jobTitle}
@@ -301,9 +323,9 @@ export const JobFormPage: React.FC = () => {
             <div>
               <Label htmlFor="jobType">{t.jobType}</Label>
               <select id="jobType" value={form.jobType} onChange={set('jobType')} className={`${inputCls} mt-1`}>
-                {['FULL_TIME', 'HYBRID', 'INTERNSHIP'].map((k) => (
+                {Object.entries(jobTypes).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {jobTypes[k]}
+                    {v}
                   </option>
                 ))}
               </select>
@@ -325,13 +347,28 @@ export const JobFormPage: React.FC = () => {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="minSalary">{t.salary}</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="minSalary">
+                  {form.currency === 'USD'
+                    ? language === 'en' ? 'Salary (USD / month)' : 'Mức lương (USD / tháng)'
+                    : t.salary}
+                </Label>
+                <select
+                  aria-label={language === 'en' ? 'Currency' : 'Đơn vị tiền tệ'}
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value === 'USD' ? 'USD' : 'VND' })}
+                  className="text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 cursor-pointer"
+                >
+                  <option value="VND">{language === 'en' ? 'VND (M)' : 'VND (tr)'}</option>
+                  <option value="USD">USD ($)</option>
+                </select>
+              </div>
               <div className="mt-1 flex items-center gap-2">
                 <input id="minSalary" type="number" min={0} disabled={form.negotiable} value={form.minSalary} onChange={set('minSalary')} placeholder={t.salaryFrom} className={inputCls} />
                 <span className="text-slate-400">–</span>
                 <input aria-label={t.salaryMaxAria} type="number" min={0} disabled={form.negotiable} value={form.maxSalary} onChange={set('maxSalary')} placeholder={t.salaryTo} className={inputCls} />
               </div>
-              <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+              <label className="mt-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
                 <input type="checkbox" checked={form.negotiable} onChange={(e) => setForm({ ...form, negotiable: e.target.checked })} className="accent-emerald-600" />
                 {t.negotiable}
               </label>
@@ -366,11 +403,11 @@ export const JobFormPage: React.FC = () => {
               </button>
             </div>
             {form.skills.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5" data-testid="job-skills">
+              <div className="mt-2.5 flex flex-wrap gap-1.5" data-testid="job-skills">
                 {form.skills.map((s) => (
-                  <span key={s} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full border border-slate-300 bg-slate-50 text-sm">
+                  <span key={s} className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
                     {s}
-                    <button type="button" aria-label={t.removeSkill(s)} onClick={() => setForm({ ...form, skills: form.skills.filter((x) => x !== s) })} className="p-0.5 text-slate-400 hover:text-rose-600">
+                    <button type="button" aria-label={t.removeSkill(s)} onClick={() => setForm({ ...form, skills: form.skills.filter((x) => x !== s) })} className="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </span>
@@ -380,9 +417,9 @@ export const JobFormPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-7 space-y-4 shadow-soft-xs">
-          <h2 className="font-black text-slate-900 dark:text-white">{t.content}</h2>
-          <p className="text-xs text-slate-500 -mt-2">{t.contentHint}</p>
+        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
+          <h2 className="font-extrabold text-slate-900 dark:text-white">{t.content}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{t.contentHint}</p>
           <div>
             <Label htmlFor="description" required>
               {t.description}

@@ -2,12 +2,13 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronRight, Clock, Flame, MapPin, Send, Sparkles, Users } from 'lucide-react';
 import type { Job, MatchScore } from '../../lib/types';
-import { EXP_LEVELS, JOB_TYPES, daysLeft, formatSalary, getExpLevels, getJobTypes, label, timeAgo } from '../../lib/format';
+import { daysLeft, formatSalary, getExpLevels, getJobTypes, label, timeAgo } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useSavedJobs } from '../../lib/savedJobs';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CompanyAvatar } from '../ui/primitives';
+import { TierBadge } from '../ui/TierBadge';
 
 export const SaveJobButton: React.FC<{ job: Job; className?: string; withLabel?: boolean }> = ({ job, className = '', withLabel }) => {
   const { isAuthenticated, isCandidate } = useAuth();
@@ -78,6 +79,7 @@ export interface JobCardProps {
   selected?: boolean;
   compact?: boolean;
   preserveSearch?: boolean;
+  highlightedSkills?: string[];
   onClick?: (e: React.MouseEvent) => void;
 }
 
@@ -88,6 +90,7 @@ export const JobCard: React.FC<JobCardProps> = ({
   selected = false,
   compact = false,
   preserveSearch = false,
+  highlightedSkills = [],
   onClick,
 }) => {
   const { language } = useLanguage();
@@ -98,7 +101,23 @@ export const JobCard: React.FC<JobCardProps> = ({
   const salaryDisplay = formatSalary(job.salaryFormatted, language);
   const postedText = timeAgo(job.createdAt, language) || job.postedTimeAgo;
   const chip = 'px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300';
+  const highlightedLower = highlightedSkills.map((s) => s.toLowerCase());
+  const isSkillHighlighted = (skillName: string) => {
+    const sl = skillName.toLowerCase();
+    return highlightedLower.some((h) => sl === h || (h.length >= 4 && h !== 'java' && sl.includes(h)));
+  };
+  const orderedSkills = highlightedLower.length > 0
+    ? [...job.skills].sort((a, b) => Number(isSkillHighlighted(b)) - Number(isSkillHighlighted(a)))
+    : job.skills;
   const targetTo = preserveSearch ? `/jobs/${job.id}${location.search}` : `/jobs/${job.id}`;
+  const companyTier = (job.companyPlanTier ?? 'FREE').toUpperCase();
+  const isVipCard = companyTier === 'VIP' && Boolean(job.featured);
+  const isProCard = (companyTier === 'PRO' && Boolean(job.featured)) || (companyTier === 'VIP' && !job.featured);
+  const unselectedBorder = isVipCard
+    ? 'border border-amber-300/90 dark:border-amber-500/45 bg-white dark:bg-slate-900/95 shadow-vip-glow hover:border-amber-400 dark:hover:border-amber-400/70'
+    : isProCard
+      ? 'border border-emerald-300/75 dark:border-emerald-600/50 bg-white dark:bg-slate-900/95 shadow-soft-xs hover:border-emerald-400 dark:hover:border-emerald-500'
+      : 'border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-soft-xs hover:border-emerald-400/80 dark:hover:border-emerald-500/60';
 
   // In split-view lists (desktop), a plain left-click should only select the job and show
   // the preview panel on the right instead of navigating to the full detail page.
@@ -116,23 +135,31 @@ export const JobCard: React.FC<JobCardProps> = ({
       <Link
         to={targetTo}
         onClick={handleClick}
-        className={`group flex flex-col relative transition-all duration-200 cursor-pointer p-3 sm:p-3.5 rounded-2xl ${
+        className={`group flex flex-col relative overflow-hidden transition-all duration-200 cursor-pointer p-4 rounded-2xl ${
           selected
-            ? 'border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 shadow-[0_6px_20px_-4px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/20'
-            : 'border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/95 hover:border-emerald-400 dark:hover:border-emerald-500/60 hover:shadow-soft-xs hover:-translate-y-0.5'
+            ? 'border-2 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 shadow-soft-sm ring-1 ring-emerald-500/15'
+            : `${unselectedBorder} hover:shadow-soft hover:-translate-y-0.5`
         }`}
         data-testid="job-card"
         data-testid-id={`job-card-${job.id}`}
+        data-featured={job.featured ? 'true' : 'false'}
+        data-company-tier={companyTier}
       >
-        {selected && <div className="absolute left-0 top-2.5 bottom-2.5 w-1.5 bg-emerald-500 rounded-r-full" />}
+        {isVipCard && !selected && (
+          <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
+        )}
+        {selected && <div className="absolute left-0 top-2.5 bottom-2.5 w-1 bg-emerald-500 rounded-r-full" />}
         <div className="flex items-start gap-2.5">
           <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <p className="flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
-                <span className="truncate">{job.companyName}</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-              </p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                  <span className="truncate">{job.companyName}</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                </p>
+                <TierBadge tier={job.companyPlanTier} featured={job.featured} kind="job" />
+              </div>
               <SaveJobButton job={job} className="shrink-0 -mt-1 -mr-1" />
             </div>
 
@@ -159,18 +186,26 @@ export const JobCard: React.FC<JobCardProps> = ({
             </div>
 
             {/* Skills pills */}
-            {job.skills.length > 0 && (
+            {orderedSkills.length > 0 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {job.skills.slice(0, 3).map((s) => (
-                  <span
-                    key={s}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-600 dark:text-slate-300"
-                  >
-                    {s}
-                  </span>
-                ))}
-                {job.skills.length > 3 && (
-                  <span className="text-[10px] text-slate-400">+{job.skills.length - 3}</span>
+                {orderedSkills.slice(0, 4).map((s) => {
+                  const matched = isSkillHighlighted(s);
+                  return (
+                    <span
+                      key={s}
+                      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] ${
+                        matched
+                          ? 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 font-extrabold ring-1 ring-emerald-400/60'
+                          : 'bg-slate-100 dark:bg-slate-800 font-medium text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {matched && <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-300 shrink-0" />}
+                      {s}
+                    </span>
+                  );
+                })}
+                {orderedSkills.length > 4 && (
+                  <span className="text-[10px] text-slate-400">+{orderedSkills.length - 4}</span>
                 )}
               </div>
             )}
@@ -206,14 +241,19 @@ export const JobCard: React.FC<JobCardProps> = ({
     <Link
       to={targetTo}
       onClick={handleClick}
-      className={`group flex flex-col relative transition-all duration-200 cursor-pointer p-6 rounded-3xl ${
+      className={`group flex flex-col relative overflow-hidden transition-all duration-200 cursor-pointer p-5 sm:p-6 rounded-2xl ${
         selected
-          ? 'border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 shadow-[0_6px_20px_-4px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/20'
-          : 'border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/95 hover:border-emerald-400 dark:hover:border-emerald-500/60 hover:shadow-[0_12px_35px_-10px_rgba(16,185,129,0.2)] hover:-translate-y-0.5'
+          ? 'border-2 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 shadow-soft ring-1 ring-emerald-500/15'
+          : `${unselectedBorder} hover:shadow-card-hover hover:-translate-y-0.5`
       }`}
       data-testid="job-card"
       data-testid-id={`job-card-${job.id}`}
+      data-featured={job.featured ? 'true' : 'false'}
+      data-company-tier={companyTier}
     >
+      {isVipCard && !selected && (
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
+      )}
       {selected && <div className="absolute left-0 top-2.5 bottom-2.5 w-1.5 bg-emerald-500 rounded-r-full" />}
       <div className="flex items-start gap-2.5">
         <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="sm" />
@@ -238,6 +278,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       </div>
 
       <div className={`${compact ? 'mt-2' : 'mt-3'} flex flex-wrap items-center gap-1.5 empty:hidden`}>
+        <TierBadge tier={job.companyPlanTier} featured={job.featured} kind="job" />
         {job.urgent && (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 text-[11px] font-extrabold">
             <Flame className="w-3 h-3" />
@@ -254,8 +295,8 @@ export const JobCard: React.FC<JobCardProps> = ({
 
       <h3
         className={`${
-          compact ? 'mt-1.5 text-sm sm:text-base font-bold line-clamp-1' : 'mt-3 text-lg font-black line-clamp-2'
-        } text-slate-900 dark:text-white leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors`}
+          compact ? 'mt-1.5 text-sm font-bold line-clamp-1' : 'mt-3 text-[16px] font-bold line-clamp-2'
+        } tracking-[-0.012em] text-slate-900 dark:text-white leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors`}
       >
         {job.title}
       </h3>
@@ -264,7 +305,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <span
           className={`${
             compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
-          } rounded-lg bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-black border border-emerald-200/90 dark:border-emerald-800/60`}
+          } rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums border border-emerald-200/80 dark:border-emerald-500/30`}
         >
           {salaryDisplay}
         </span>

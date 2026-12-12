@@ -6,12 +6,14 @@ import type { NotificationItem } from '../../lib/types';
 import { timeAgo } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useRealtime } from '../../realtime/RealtimeContext';
 
 const POLL_MS = 60_000;
 
 export const NotificationBell: React.FC = () => {
   const { user, isRecruiter } = useAuth();
   const { language } = useLanguage();
+  const { subscribeToNotifications } = useRealtime();
   const isVi = language === 'vi';
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -20,7 +22,12 @@ export const NotificationBell: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setCount(0);
+      setItems(null);
+      setOpen(false);
+      return;
+    }
     let active = true;
     const load = () =>
       notificationApi
@@ -28,12 +35,18 @@ export const NotificationBell: React.FC = () => {
         .then((r) => active && setCount(r.count))
         .catch(() => undefined);
     void load();
+    const unsubWs = subscribeToNotifications((notif) => {
+      if (!active) return;
+      setCount((c) => c + 1);
+      setItems((prev) => (prev ? [notif, ...prev.filter((x) => x.id !== notif.id)].slice(0, 15) : null));
+    });
     const t = setInterval(load, POLL_MS);
     return () => {
       active = false;
+      unsubWs();
       clearInterval(t);
     };
-  }, [user]);
+  }, [user, subscribeToNotifications]);
 
   useEffect(() => {
     if (!open) return;
@@ -63,8 +76,17 @@ export const NotificationBell: React.FC = () => {
       setItems((list) => list?.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)) ?? null);
     }
     setOpen(false);
-    if (n.referenceType === 'APPLICATION') navigate(isRecruiter ? '/employer/applicants' : '/applications');
-    if (n.referenceType === 'JOB' && n.referenceId) navigate(`/jobs/${n.referenceId}`);
+    if (n.referenceType === 'APPLICATION') {
+      navigate(isRecruiter ? (n.referenceId ? `/employer/applicants?id=${n.referenceId}` : '/employer/applicants') : '/applications');
+    } else if (n.referenceType === 'INTERVIEW') {
+      navigate(isRecruiter ? '/employer/interviews' : '/applications');
+    } else if (n.referenceType === 'MESSAGE') {
+      navigate(n.referenceId ? `/messages?applicationId=${n.referenceId}` : '/messages');
+    } else if (n.referenceType === 'SUBSCRIPTION') {
+      navigate('/pricing');
+    } else if (n.referenceType === 'JOB' && n.referenceId) {
+      navigate(`/jobs/${n.referenceId}`);
+    }
   };
 
   const markAll = async () => {

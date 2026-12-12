@@ -19,11 +19,12 @@ import {
 } from 'lucide-react';
 import { aiApi } from '../../lib/api';
 import type { AtsMatchAnalysis, Company, Job, MatchScore, RecommendedJob } from '../../lib/types';
-import { EXP_LEVELS, JOB_TYPES, daysLeft, formatDate, formatSalary, getExpLevels, getJobTypes, label, timeAgo, toLines } from '../../lib/format';
+import { daysLeft, formatDate, formatSalary, getExpLevels, getJobTypes, label, timeAgo, toLines, toSafeExternalUrl } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useMyApplications } from '../../context/MyApplicationsContext';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CompanyAvatar, Tag, cardCls } from '../ui/primitives';
+import { TierBadge } from '../ui/TierBadge';
 import { SaveJobButton } from './JobCard';
 import { ApplyModal } from './ApplyModal';
 
@@ -171,18 +172,27 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
   const metaIcon = 'w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5';
 
   return (
-    <div className={`flex flex-col bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-soft-sm overflow-hidden ${standalone ? '' : 'h-full'}`}>
+    <div className={`flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/85 dark:border-slate-800 shadow-soft-sm overflow-hidden ${standalone ? '' : 'h-full'}`}>
       {/* Sticky Header inside panel */}
       <div className="relative p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-b from-emerald-50/40 via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900 shrink-0">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+        <div
+          className={`absolute inset-x-0 top-0 h-1 ${
+            (job.companyPlanTier ?? '').toUpperCase() === 'VIP'
+              ? 'bg-gradient-to-r from-amber-400 via-yellow-500 to-emerald-500'
+              : 'bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500'
+          }`}
+        />
         
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="md" />
             <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-snug">
-                {job.title}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-snug">
+                  {job.title}
+                </h1>
+                <TierBadge tier={job.companyPlanTier} featured={job.featured} kind="job" size="sm" />
+              </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <Link
                   to={`/companies/${job.companyId}`}
@@ -321,22 +331,22 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         {/* Advanced ATS Match & Interview Prep Panel */}
         {atsData ? (
           <div
-            className="rounded-2xl p-4 sm:p-5 border border-indigo-200/90 dark:border-indigo-800/60 bg-gradient-to-br from-indigo-50/70 via-purple-50/40 to-white dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 shadow-soft-xs space-y-3.5"
+            className="rounded-2xl p-4 sm:p-5 border border-emerald-200/90 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3.5"
             data-testid="ats-match-panel"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shadow-soft-xs shrink-0">
                   {atsData.matchScore}%
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     {language === 'vi' ? 'Độ phù hợp hồ sơ ATS' : 'ATS Profile Match Score'}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {language === 'vi' ? 'Đánh giá mức độ: ' : 'Rating level: '}
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase" data-testid="ats-match-rating-label">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400 uppercase" data-testid="ats-match-rating-label">
                       {atsData.matchRating === 'STRONG MATCH' || atsData.matchRating === 'HIGH'
                         ? (language === 'vi' ? 'Rất cao (Ưu tiên phỏng vấn)' : 'Strong Match (Interview Priority)')
                         : atsData.matchRating === 'GOOD MATCH'
@@ -348,12 +358,22 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   </p>
                 </div>
               </div>
-              <span className={`text-[11px] font-black px-2.5 py-1 rounded-full ${
+              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
                 atsData.matchScore >= 75 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
                 atsData.matchScore >= 50 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
                 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
               }`}>
-                {atsData.matchScore >= 75 ? 'Top Candidate' : atsData.matchScore >= 50 ? 'Good Match' : 'Skill Gap'}
+                {language === 'vi'
+                  ? atsData.matchScore >= 75
+                    ? 'Ứng viên nổi bật'
+                    : atsData.matchScore >= 50
+                      ? 'Phù hợp tốt'
+                      : 'Cần bổ sung kỹ năng'
+                  : atsData.matchScore >= 75
+                    ? 'Top Candidate'
+                    : atsData.matchScore >= 50
+                      ? 'Good Match'
+                      : 'Skill Gap'}
               </span>
             </div>
 
@@ -365,16 +385,16 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
             )}
 
             {/* Progress bar */}
-            <div className="h-2 rounded-full bg-indigo-100 dark:bg-indigo-950 overflow-hidden">
+            <div className="h-2 rounded-full bg-emerald-100 dark:bg-emerald-950 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 transition-all duration-500"
+                className="h-full rounded-full bg-emerald-600 transition-all duration-500"
                 style={{ width: `${atsData.matchScore}%` }}
               />
             </div>
 
             {/* 3-Criteria Comparison (Skills, Experience, Location) */}
             {atsData.jdCriteriaComparison && atsData.jdCriteriaComparison.length > 0 && (
-              <div className="rounded-xl bg-white/95 dark:bg-slate-900/90 border border-indigo-200/70 dark:border-indigo-900/60 divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {atsData.jdCriteriaComparison.map((row) => {
                   const isMatch = row.status === 'MATCH';
                   const isPartial = row.status === 'PARTIAL';
@@ -392,7 +412,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                           <span className="font-semibold">{language === 'vi' ? 'Hồ sơ của bạn:' : 'Your CV:'}</span> {row.cvValue}
                         </p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-md font-extrabold text-[10px] shrink-0 ${
+                      <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] shrink-0 ${
                         isMatch
                           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : isPartial
@@ -409,7 +429,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
 
             {/* Matched vs Missing Skills */}
             <div className="grid sm:grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl bg-white/90 dark:bg-slate-900/80 border border-emerald-200/80 dark:border-emerald-900/60 p-3">
+              <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3">
                 <p className="text-emerald-700 dark:text-emerald-400 font-bold mb-1.5 flex items-center gap-1">
                   <Check className="w-3.5 h-3.5" />
                   {language === 'vi' ? `Kỹ năng đã khớp (${atsData.matchedSkills.length})` : `Matched Skills (${atsData.matchedSkills.length})`}
@@ -427,7 +447,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white/90 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-900/60 p-3">
+              <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3">
                 <p className="text-amber-700 dark:text-amber-400 font-bold mb-1.5 flex items-center gap-1">
                   <HelpCircle className="w-3.5 h-3.5" />
                   {language === 'vi' ? `Kỹ năng còn thiếu (${atsData.missingSkills.length})` : `Skill Gap (${atsData.missingSkills.length})`}
@@ -441,7 +461,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                     ))
                   ) : (
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium text-[11px]">
-                      {language === 'vi' ? '✓ Bạn đáp ứng đầy đủ yêu cầu!' : '✓ All skills matched!'}
+                      {language === 'vi' ? 'Bạn đáp ứng đầy đủ yêu cầu!' : 'All skills matched!'}
                     </span>
                   )}
                 </div>
@@ -450,15 +470,15 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
 
             {/* AI Strengths */}
             {atsData.keyStrengths && atsData.keyStrengths.length > 0 && (
-              <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
-                <p className="text-xs font-bold text-indigo-900 dark:text-indigo-200 mb-1 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   {language === 'vi' ? 'Điểm mạnh nổi bật của bạn đối với vị trí này:' : 'Your key strengths for this position:'}
                 </p>
-                <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
                   {atsData.keyStrengths.map((str: string, i: number) => (
                     <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-indigo-500 font-bold mt-0.5">•</span>
+                      <span className="text-emerald-600 font-bold mt-0.5">•</span>
                       <span>{str}</span>
                     </li>
                   ))}
@@ -468,24 +488,24 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
 
             {/* AI Interview Prep Accordion */}
             {atsData.preparationTips && atsData.preparationTips.length > 0 && (
-              <div className="border border-purple-200/80 dark:border-purple-900/60 rounded-xl overflow-hidden bg-purple-50/40 dark:bg-purple-950/20">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900">
                 <button
                   type="button"
                   onClick={() => setShowTips(!showTips)}
                   data-testid="btn-toggle-interview-tips"
-                  className="w-full p-2.5 flex items-center justify-between text-xs font-bold text-purple-900 dark:text-purple-200 hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors"
+                  className="w-full p-2.5 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    {language === 'vi' ? '💡 Gợi ý chuẩn bị phỏng vấn từ AI' : '💡 AI Interview Preparation Tips'}
+                    <Lightbulb className="w-4 h-4 text-amber-500" />
+                    {language === 'vi' ? 'Gợi ý chuẩn bị phỏng vấn từ AI' : 'AI Interview Preparation Tips'}
                   </span>
                   {showTips ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
                 {showTips && (
-                  <div className="p-3 pt-1 space-y-2 text-xs border-t border-purple-100 dark:border-purple-900/50 bg-white/70 dark:bg-slate-900/60">
+                  <div className="p-3 pt-2 space-y-2 text-xs border-t border-slate-100 dark:border-slate-800">
                     {atsData.preparationTips.map((tip: string, idx: number) => (
-                      <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-purple-50/60 dark:bg-purple-950/40 border border-purple-100/80 dark:border-purple-900/40 text-slate-700 dark:text-slate-300">
-                        <span className="w-5 h-5 rounded-full bg-purple-200 dark:bg-purple-800 text-purple-800 dark:text-purple-200 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                      <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300">
+                        <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <p className="flex-1 leading-relaxed">{tip}</p>
@@ -497,14 +517,14 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
             )}
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                📄 CV: <strong className="text-slate-700 dark:text-slate-200">{atsData.analyzedCvName || 'CV mặc định'}</strong> ↔ 💼 JD: <strong className="text-slate-700 dark:text-slate-200">{job.title}</strong>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                CV: <strong className="text-slate-700 dark:text-slate-200">{atsData.analyzedCvName || (language === 'vi' ? 'CV mặc định' : 'Default CV')}</strong>
               </span>
               {!applied && isOpen && (
                 <button
                   type="button"
                   onClick={() => onApplyClick(true)}
-                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   {language === 'vi' ? 'Đổi CV khác để so sánh →' : 'Compare another CV →'}
                 </button>
@@ -513,49 +533,38 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           </div>
         ) : !isRecruiter ? (
           <div
-            className="rounded-2xl p-4 border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-br from-emerald-50/70 via-teal-50/30 to-white dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 shadow-soft-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="rounded-2xl p-3.5 border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             data-testid="opt-in-ai-cv-jd-banner"
           >
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 font-black text-xs sm:text-sm text-slate-900 dark:text-white">
+              <p className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
                 <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 {language === 'vi'
-                  ? 'So sánh độ phù hợp giữa CV và JD bằng AI'
-                  : 'Compare your CV with this JD using AI'}
+                  ? 'Kiểm tra độ phù hợp CV với vị trí này bằng AI'
+                  : 'Check your CV fit for this role with AI'}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                 {language === 'vi'
-                  ? 'Khi ứng tuyển, bạn có thể chọn CV và tích cho phép AI đối chiếu trực tiếp nội dung CV với bản Mô tả công việc (JD) này.'
-                  : 'Select your CV and allow AI to compare your resume directly against this Job Description (JD).'}
+                  ? 'Xem nhanh điểm khớp kỹ năng, điểm còn thiếu và gợi ý phỏng vấn trước khi nộp hồ sơ.'
+                  : 'Review skill match score, gaps, and interview tips before submitting your application.'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleQuickAnalyzeCvJd}
-                disabled={analyzingCvJd}
-                data-testid="btn-quick-analyze-cv-jd"
-                className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 font-bold text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
-              >
-                <Sparkles className={`w-3.5 h-3.5 ${analyzingCvJd ? 'animate-spin' : ''}`} />
-                {analyzingCvJd
-                  ? language === 'vi'
-                    ? 'Đang so sánh CV & JD...'
-                    : 'Comparing CV & JD...'
-                  : language === 'vi'
-                  ? 'Phân tích CV & JD ngay'
-                  : 'Analyze CV & JD Now'}
-              </button>
-              {!applied && isOpen && (
-                <button
-                  type="button"
-                  onClick={() => onApplyClick(true)}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all cursor-pointer"
-                >
-                  {language === 'vi' ? 'Chọn CV & Ứng tuyển' : 'Select CV & Apply'}
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={handleQuickAnalyzeCvJd}
+              disabled={analyzingCvJd}
+              data-testid="btn-quick-analyze-cv-jd"
+              className="shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 font-bold text-xs transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-soft-xs"
+            >
+              <Sparkles className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${analyzingCvJd ? 'animate-spin' : ''}`} />
+              {analyzingCvJd
+                ? language === 'vi'
+                  ? 'Đang phân tích...'
+                  : 'Analyzing...'
+                : language === 'vi'
+                ? 'Phân tích CV & JD'
+                : 'Analyze CV & JD'}
+            </button>
           </div>
         ) : null}
 
@@ -613,14 +622,14 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   <dd className="font-semibold text-slate-800 dark:text-slate-200 text-right">{company.city}</dd>
                 </div>
               )}
-              {company.website && (
+              {company.website && toSafeExternalUrl(company.website) && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500 dark:text-slate-400">Website</dt>
                   <dd className="text-right min-w-0">
                     <a
-                      href={company.website}
+                      href={toSafeExternalUrl(company.website)!}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 break-all"
                     >
                       {company.website.replace(/^https?:\/\//, '')} <ExternalLink className="w-3 h-3 shrink-0" />
@@ -661,11 +670,23 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   return (
                     <div
                       key={sj.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (onSelectJob) {
                           onSelectJob(sj);
                         } else {
                           navigate(`/jobs/${sj.id}`);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (onSelectJob) {
+                            onSelectJob(sj);
+                          } else {
+                            navigate(`/jobs/${sj.id}`);
+                          }
                         }
                       }}
                       className="group p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 hover:border-emerald-400 dark:hover:border-emerald-700 hover:bg-white dark:hover:bg-slate-900 transition-all cursor-pointer flex flex-col justify-between gap-2"

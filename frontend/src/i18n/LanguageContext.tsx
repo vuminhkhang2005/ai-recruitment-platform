@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { translations, type Language, type Translations } from './translations';
 import { Sparkles } from 'lucide-react';
+
+export type Language = 'vi' | 'en';
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: Translations;
   toggleLanguage: () => void;
   isLanguageLoading: boolean;
 }
@@ -14,8 +14,12 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('app_lang');
-    return saved === 'en' ? 'en' : 'vi';
+    try {
+      const saved = localStorage.getItem('app_lang');
+      return saved === 'en' ? 'en' : 'vi';
+    } catch {
+      return 'vi';
+    }
   });
 
   const [isLanguageLoading, setIsLanguageLoading] = useState(false);
@@ -23,13 +27,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const setLanguage = (lang: Language) => {
     if (lang === language) return;
-    
+
     // 1. Activate loading state & set target
     setIsLanguageLoading(true);
     setTargetLang(lang);
     setLanguageState(lang);
 
-    // 2. Immediately scroll to top of page as requested: "(nhảy về đầu trang)"
+    // 2. Immediately scroll to top of page
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
@@ -38,10 +42,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     document.body.scrollTop = 0;
 
     // 3. Save language preference to localStorage and document root
-    localStorage.setItem('app_lang', lang);
+    try {
+      localStorage.setItem('app_lang', lang);
+    } catch {
+      // Ignore storage errors in private browsing
+    }
     document.documentElement.lang = lang;
 
-    // 4. Brief smooth loading transition before page reload: "(sẽ load và tải lại trang chứ không nhảy liền)"
+    // 4. Brief smooth loading transition before page reload
     setTimeout(() => {
       window.location.reload();
     }, 450);
@@ -61,7 +69,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const value: LanguageContextType = {
     language,
     setLanguage,
-    t: translations[language],
     toggleLanguage,
     isLanguageLoading,
   };
@@ -73,7 +80,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       {/* Elegant Full-screen Language Switcher Loader */}
       {isLanguageLoading && (
         <div className="fixed inset-0 z-[9999] bg-white/85 dark:bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in select-none">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-soft-2xl flex flex-col items-center gap-4 text-center max-w-xs mx-4 transform animate-scale-up">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 rounded-2xl shadow-soft-xl flex flex-col items-center gap-4 text-center max-w-xs mx-4 transform animate-scale-up">
             <div className="relative">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-soft animate-pulse">
                 <Sparkles className="w-7 h-7" />

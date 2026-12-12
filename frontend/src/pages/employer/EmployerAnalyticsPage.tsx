@@ -1,15 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDownRight,
-  ArrowRight,
   BarChart3,
   Briefcase,
-  Calendar,
   CheckCircle2,
   Clock,
   ExternalLink,
-  Filter,
   Layers,
   Plus,
   RefreshCw,
@@ -76,23 +72,23 @@ export const EmployerAnalyticsPage: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 no-print">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
           <ExportMenu testId="export-analytics" disabled={!data} onExportCsv={(l) => exportApi.analytics(l)} />
           <button
             type="button"
             onClick={fetchAnalytics}
             disabled={loading}
-            className={`${btnSecondary} text-xs font-bold`}
+            className={`${btnSecondary} text-xs font-bold whitespace-nowrap shrink-0`}
             title={isEn ? 'Refresh data' : 'Làm mới dữ liệu'}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${loading ? 'animate-spin' : ''}`} />
             {isEn ? 'Refresh' : 'Làm mới'}
           </button>
-          <Link to="/employer" className={`${btnSecondary} text-xs font-bold`}>
+          <Link to="/employer" className={`${btnSecondary} text-xs font-bold whitespace-nowrap shrink-0`}>
             {isEn ? 'Manage Jobs' : 'Quản lý tin'}
           </Link>
-          <Link to="/employer/post-job" className={`${btnPrimary} text-xs font-bold`}>
-            <Plus className="w-4 h-4" />
+          <Link to="/employer/jobs/new" className={`${btnPrimary} text-xs font-bold whitespace-nowrap shrink-0`}>
+            <Plus className="w-4 h-4 shrink-0" />
             {isEn ? 'Post Job' : 'Đăng tin mới'}
           </Link>
         </div>
@@ -262,25 +258,33 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
             {/* Funnel Dropoff Stepper Bar */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>{isEn ? 'Funnel Conversion Progress' : 'Tiến trình chuyển đổi phễu'}</span>
-                <span>{data.funnel.hireRate}% {isEn ? 'end-to-end efficiency' : 'hiệu suất trọn gói'}</span>
+                <span className="tabular-nums">{data.funnel.hireRate}% {isEn ? 'end-to-end efficiency' : 'hiệu suất trọn gói'}</span>
               </div>
-              <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                <div style={{ width: `${Math.max(10, data.funnel.hireRate)}%` }} className="bg-emerald-500 h-full rounded-full transition-all duration-500" />
-                <div style={{ width: `${Math.max(5, data.funnel.offerRate - data.funnel.hireRate)}%` }} className="bg-amber-400 h-full opacity-80" />
-                <div style={{ width: `${Math.max(10, data.funnel.interviewRate - data.funnel.offerRate)}%` }} className="bg-purple-400 h-full opacity-70" />
-                <div style={{ width: `${Math.max(15, data.funnel.screeningRate - data.funnel.interviewRate)}%` }} className="bg-sky-400 h-full opacity-60" />
-              </div>
+              {(() => {
+                const hireW = Math.max(0, Math.min(100, data.funnel.hireRate));
+                const offerW = Math.max(0, Math.min(100 - hireW, data.funnel.offerRate - data.funnel.hireRate));
+                const intW = Math.max(0, Math.min(100 - hireW - offerW, data.funnel.interviewRate - data.funnel.offerRate));
+                const screenW = Math.max(0, Math.min(100 - hireW - offerW - intW, data.funnel.screeningRate - data.funnel.interviewRate));
+                return (
+                  <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                    {hireW > 0 && <div style={{ width: `${hireW}%` }} className="bg-emerald-500 h-full transition-all duration-500" />}
+                    {offerW > 0 && <div style={{ width: `${offerW}%` }} className="bg-amber-400 h-full opacity-85" />}
+                    {intW > 0 && <div style={{ width: `${intW}%` }} className="bg-purple-400 h-full opacity-75" />}
+                    {screenW > 0 && <div style={{ width: `${screenW}%` }} className="bg-sky-400 h-full opacity-65" />}
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
           {/* Quality Distribution & Top Jobs Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* ATS Match Quality Breakdown */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-5">
+            <div className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 border border-slate-200/85 dark:border-slate-800 shadow-soft-sm space-y-5">
               <div>
-                <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                   {isEn ? 'Applicant Quality Distribution' : 'Phân Bổ Chất Lượng ATS'}
                 </h2>
@@ -367,10 +371,10 @@ export const EmployerAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Top Performing Jobs Table */}
-            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-4">
+            <div className="lg:col-span-2 bg-white dark:bg-slate-900/95 rounded-2xl p-6 border border-slate-200/85 dark:border-slate-800 shadow-soft-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                     <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     {isEn ? 'Top Job Openings by Volume' : 'Hiệu Quả Theo Từng Tin Tuyển Dụng'}
                   </h2>
@@ -389,12 +393,12 @@ export const EmployerAnalyticsPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                        <th className="pb-3 font-bold">{isEn ? 'Position' : 'Vị trí tuyển dụng'}</th>
-                        <th className="pb-3 font-bold text-center">{isEn ? 'Applications' : 'Hồ sơ'}</th>
-                        <th className="pb-3 font-bold text-center">{isEn ? 'Interviews' : 'Phỏng vấn'}</th>
-                        <th className="pb-3 font-bold text-center">{isEn ? 'Hired' : 'Tiếp nhận'}</th>
-                        <th className="pb-3 font-bold text-right">{isEn ? 'Hire Rate' : 'Tỷ lệ tuyển'}</th>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                        <th className="pb-3 pr-3 font-semibold whitespace-nowrap">{isEn ? 'Position' : 'Vị trí tuyển dụng'}</th>
+                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Applications' : 'Hồ sơ'}</th>
+                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Interviews' : 'Phỏng vấn'}</th>
+                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Hired' : 'Tiếp nhận'}</th>
+                        <th className="pb-3 pl-2 font-semibold text-right whitespace-nowrap">{isEn ? 'Hire Rate' : 'Tỷ lệ tuyển'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

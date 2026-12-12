@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -7,12 +7,21 @@ import { useLanguage } from '../../i18n/LanguageContext';
 const BRAND_LOGOS: { match: string[]; src: string; pad?: string }[] = [
   { match: ['vng'], src: '/logos/vng.svg' },
   { match: ['fpt'], src: '/logos/fpt.svg' },
-  { match: ['vinai', 'vingroup', 'vinfast'], src: '/logos/vinai.svg' },
+  { match: ['vinhomes'], src: '/logos/vinhomes.svg', pad: 'p-1' },
+  { match: ['vinmec'], src: '/logos/vinmec.svg', pad: 'p-1' },
+  { match: ['vinfast'], src: '/logos/vingroup.svg', pad: 'p-1' },
+  { match: ['vinai', 'vingroup'], src: '/logos/vinai.svg' },
   { match: ['viettel'], src: '/logos/viettel.svg' },
   { match: ['momo'], src: '/logos/momo.svg', pad: 'p-1' },
-  { match: ['shopee'], src: '/logos/shopee.svg' },
-  { match: ['techcombank', 'tcb'], src: '/logos/techcombank-icon.png' },
-  { match: ['grab'], src: '/logos/grab.svg' },
+  { match: ['shopee'], src: '/logos/shopee.svg', pad: 'p-1.5' },
+  { match: ['techcombank', 'tcb'], src: '/logos/techcombank-icon.png', pad: 'p-1' },
+  { match: ['grab'], src: '/logos/grab.svg', pad: 'p-1.5' },
+  { match: ['unilever'], src: '/logos/unilever.svg', pad: 'p-1' },
+  { match: ['pwc', 'pricewaterhouse'], src: '/logos/pwc.svg', pad: 'p-1' },
+  { match: ['gemadept'], src: '/logos/gemadept.svg', pad: 'p-1' },
+  { match: ['vus', 'vietnam usa society'], src: '/logos/vus.svg', pad: 'p-1' },
+  { match: ['pnj', 'phu nhuan jewelry'], src: '/logos/pnj.svg', pad: 'p-1' },
+  { match: ['golden gate'], src: '/logos/goldengate.svg', pad: 'p-1' },
   { match: ['onemount', 'one mount', 'vinid'], src: '/logos/onemount.svg', pad: 'p-1' },
   { match: ['tiki'], src: '/logos/tiki.png', pad: 'p-1' },
   { match: ['nab', 'national australia bank'], src: '/logos/nab.svg', pad: 'p-1' },
@@ -33,8 +42,18 @@ const BRAND_BANNERS: { match: string[]; src: string }[] = [
   { match: ['kms'], src: '/companies/kms-hq.jpg' },
   { match: ['nashtech', 'nash tech', 'harvey nash'], src: '/companies/nashtech-hq.jpg' },
   { match: ['axon'], src: '/companies/axon-hq.jpg' },
+  { match: ['vinhomes'], src: '/companies/vinhomes-hq.jpg' },
+  { match: ['vinmec'], src: '/companies/vinmec-hq.jpg' },
   { match: ['vinai', 'vingroup', 'vinfast'], src: '/companies/landmark81-vinai.jpg' },
   { match: ['techcombank', 'tcb'], src: '/companies/techcombank-hq.jpg' },
+  { match: ['shopee'], src: '/companies/shopee-hq.jpg' },
+  { match: ['grab'], src: '/companies/grab-hq.jpg' },
+  { match: ['unilever'], src: '/companies/unilever-hq.jpg' },
+  { match: ['pwc', 'pricewaterhouse'], src: '/companies/pwc-hq.jpg' },
+  { match: ['gemadept'], src: '/companies/gemadept-hq.jpg' },
+  { match: ['vus', 'vietnam usa society'], src: '/companies/vus-hq.jpg' },
+  { match: ['pnj', 'phu nhuan jewelry'], src: '/companies/pnj-hq.jpg' },
+  { match: ['golden gate'], src: '/companies/goldengate-hq.jpg' },
 ];
 
 export function resolveCompanyBanner(name: string, bannerUrl?: string | null): string | undefined {
@@ -59,23 +78,24 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
   logoUrl,
   size = 'md',
 }) => {
-  const [broken, setBroken] = useState(false);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const box = { sm: 'w-10 h-10 text-xs', md: 'w-14 h-14 text-sm', lg: 'w-20 h-20 text-lg', xl: 'w-28 h-28 text-2xl' }[size];
   const lower = name.toLowerCase();
   const brand = BRAND_LOGOS.find((b) => b.match.some((m) => lower.includes(m)));
-  const src = brand?.src ?? (logoUrl && !broken ? logoUrl : undefined);
-  if (src && !(broken && !brand)) {
+  const rawSrc = brand?.src ?? (logoUrl || undefined);
+  const broken = Boolean(rawSrc && brokenSrc === rawSrc);
+  if (rawSrc && !broken) {
     const pad = brand?.pad ?? 'p-1.5';
     return (
       <div
         className={`${box} bg-[#fff] ${pad} shrink-0 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-soft-xs flex items-center justify-center overflow-hidden select-none`}
       >
         <img
-          src={src}
+          src={rawSrc}
           alt={name}
           loading="lazy"
           className="w-full h-full object-contain pointer-events-none"
-          onError={() => setBroken(true)}
+          onError={() => setBrokenSrc(rawSrc)}
         />
       </div>
     );
@@ -90,7 +110,7 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
     .toUpperCase();
   const tint = INITIAL_TINTS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % INITIAL_TINTS.length];
   return (
-    <div className={`${box} ${tint} shrink-0 rounded-2xl font-black border shadow-soft-xs flex items-center justify-center select-none`}>
+    <div className={`${box} ${tint} shrink-0 rounded-2xl font-extrabold border shadow-soft-xs flex items-center justify-center select-none`}>
       {initials}
     </div>
   );
@@ -111,8 +131,8 @@ export const EmptyState: React.FC<{ title: string; description?: string; action?
   description,
   action,
 }) => (
-  <div className="text-center py-16 px-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900/60">
-    <p className="font-black text-slate-800 dark:text-slate-100">{title}</p>
+  <div className="text-center py-16 px-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900/60 shadow-soft-xs">
+    <p className="font-extrabold text-slate-800 dark:text-slate-100">{title}</p>
     {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>
@@ -191,38 +211,55 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
   onClose,
   children,
   wide,
-}) => (
-  <div
-    className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto"
-    onMouseDown={onClose}
-  >
+}) => {
+  const { language } = useLanguage();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-soft-xl my-8`}
-      onMouseDown={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+      onMouseDown={onClose}
     >
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-        <h2 className="font-black text-slate-900 dark:text-white">{title}</h2>
-        <button
-          onClick={onClose}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-white text-xl leading-none"
-          aria-label="Đóng"
-        >
-          ×
-        </button>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft-xl my-8`}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="font-extrabold text-slate-900 dark:text-white">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-white text-xl leading-none cursor-pointer"
+            aria-label={language === 'en' ? 'Close' : 'Đóng'}
+          >
+            ×
+          </button>
+        </div>
+        <div className="p-6">{children}</div>
       </div>
-      <div className="p-6">{children}</div>
     </div>
-  </div>
-);
+  );
+};
 
 export const cardCls =
-  'bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-soft-xs';
+  'bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-soft-sm';
 export const inputCls =
-  'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500';
+  'w-full rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all';
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-soft-xs hover:bg-emerald-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold tracking-tight text-white shadow-soft-sm hover:bg-emerald-700 hover:shadow-soft active:scale-[0.985] transition-all disabled:opacity-60 disabled:cursor-not-allowed';
 export const btnSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold tracking-tight text-slate-700 dark:text-slate-200 shadow-soft-xs hover:border-emerald-400/80 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/40 dark:hover:bg-slate-800 transition-all disabled:opacity-60';

@@ -245,7 +245,7 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={isVi ? 'Đóng' : 'Close'}
             className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -552,14 +552,14 @@ const SocialOAuth2Buttons: React.FC<{
 );
 
 const AuthShell: React.FC<{ title: string; subtitle?: React.ReactNode; children: React.ReactNode }> = ({ title, subtitle, children }) => (
-  <div className="relative min-h-[calc(100vh-5rem)] py-12 px-4 overflow-hidden">
-    <div className="absolute inset-0 hero-grid-pattern pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-    <div className="relative max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-7 sm:p-8 shadow-[0_15px_45px_-12px_rgba(16,185,129,0.18)]">
-      <span className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-soft">
-        <Briefcase className="w-6 h-6" />
+  <div className="relative bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] py-12 px-4 overflow-hidden">
+    <div className="absolute inset-0 bg-dot-subtle opacity-60 pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_72%)]" />
+    <div className="relative max-w-md mx-auto bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-7 sm:p-8 shadow-soft-xl">
+      <span className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-500 flex items-center justify-center text-white shadow-soft">
+        <Briefcase className="w-5 h-5" />
       </span>
-      <h1 className="mt-5 text-2xl font-black text-slate-900 dark:text-white">{title}</h1>
-      {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+      <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{title}</h1>
+      {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
       <div className="mt-6">{children}</div>
     </div>
   </div>
@@ -592,8 +592,8 @@ export const LoginPage: React.FC = () => {
       if (oauthError === 'invalid_scope_error') {
         setError(
           isVi
-            ? 'Ứng dụng LinkedIn (86h3lfjflpzwb7) chưa bật sản phẩm "Sign In with LinkedIn using OpenID Connect". Vui lòng vào tab Products trên LinkedIn Developer Portal -> bấm "Request access" ở mục "Sign In with LinkedIn using OpenID Connect" rồi thử lại.'
-            : 'LinkedIn App (86h3lfjflpzwb7) has not enabled "Sign In with LinkedIn using OpenID Connect". Please open the Products tab in LinkedIn Developer Portal -> click "Request access" on "Sign In with LinkedIn using OpenID Connect" and try again.'
+            ? 'Ứng dụng LinkedIn OAuth2 chưa bật sản phẩm "Sign In with LinkedIn using OpenID Connect". Vui lòng kiểm tra cấu hình quyền OpenID Connect trên LinkedIn Developer Portal rồi thử lại.'
+            : 'The LinkedIn OAuth2 app does not have "Sign In with LinkedIn using OpenID Connect" enabled. Please check OpenID Connect permissions in the LinkedIn Developer Portal and retry.'
         );
       } else {
         setError(oauthErrorDesc || oauthError);

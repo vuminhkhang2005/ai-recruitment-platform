@@ -363,7 +363,7 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
             <button type="button" onClick={() => setEditing(true)} className={btnSecondary} data-testid="review-edit">
               <Pencil className="w-4 h-4" /> {isVi ? 'Chỉnh sửa' : 'Edit'}
             </button>
-            <button type="button" onClick={handleDelete} className={`${btnSecondary} text-rose-600`} data-testid="review-delete">
+            <button type="button" onClick={handleDelete} className={`${btnSecondary} !text-rose-600 dark:!text-rose-400`} data-testid="review-delete">
               <Trash2 className="w-4 h-4" /> {isVi ? 'Xoá' : 'Delete'}
             </button>
           </div>

@@ -113,6 +113,9 @@ export interface Job {
   postedTimeAgo: string;
   createdAt: string | null;
   urgent: boolean;
+  featured?: boolean;
+  companyPlanTier?: 'FREE' | 'PRO' | 'VIP' | string;
+  priorityWeight?: number;
 }
 
 export interface JobInput {
@@ -133,15 +136,59 @@ export interface JobInput {
   status?: string;
 }
 
+export type SkillMatchMode = 'ALL' | 'ANY';
+
+export interface PublicSkill {
+  id: number;
+  name: string;
+  slug: string;
+  category: string;
+  openJobsCount: number;
+}
+
+export type JobSortBy = 'newest' | 'salary' | 'salary_asc' | 'deadline' | 'views' | 'applicants';
+
+export interface FacetCount {
+  value: string;
+  count: number;
+}
+
+export interface JobFilterOptions {
+  totalOpenJobs: number;
+  urgentCount: number;
+  featuredCount: number;
+  disclosedSalaryCount: number;
+  verifiedCompanyCount: number;
+  cities: FacetCount[];
+  industries: FacetCount[];
+  expLevels: FacetCount[];
+  jobTypes: FacetCount[];
+  companySizes: FacetCount[];
+}
+
 export interface JobSearchParams {
   keyword?: string;
+  skills?: string[];
+  skillMatchMode?: SkillMatchMode;
   city?: string;
+  cities?: string[];
   expLevel?: string;
+  expLevels?: string[];
   jobType?: string;
+  jobTypes?: string[];
+  industries?: string[];
+  companySizes?: string[];
+  companyId?: number;
   minSalary?: number;
+  maxSalary?: number;
+  disclosedSalaryOnly?: boolean;
+  postedWithinDays?: number;
+  urgentOnly?: boolean;
+  featuredOnly?: boolean;
+  verifiedCompanyOnly?: boolean;
   page?: number;
   size?: number;
-  sortBy?: 'newest' | 'salary' | 'views';
+  sortBy?: JobSortBy;
 }
 
 export interface Company {
@@ -162,6 +209,10 @@ export interface Company {
   /** Average of published candidate reviews (1 decimal); null when there is no review yet. */
   ratingAverage?: number | null;
   reviewCount?: number;
+  planTier?: 'FREE' | 'PRO' | 'VIP' | string;
+  featured?: boolean;
+  priorityWeight?: number;
+  featuredUntil?: string | null;
 }
 
 export type ReviewExperienceLevel = 'APPLIED' | 'INTERVIEWED' | 'HIRED';
@@ -257,6 +308,9 @@ export interface Application {
   cvTitle: string | null;
   cvFileName: string | null;
   cvDownloadable: boolean | null;
+  candidatePlanTier?: 'FREE' | 'PRO' | 'VIP' | string;
+  candidateFeatured?: boolean;
+  candidatePriorityWeight?: number;
   history: StageHistoryItem[];
 }
 
@@ -274,6 +328,7 @@ export interface CvItem {
   fileSizeBytes: number | null;
   isDefault: boolean;
   downloadable: boolean;
+  builderDocumentId?: number | null;
   createdAt: string;
 }
 
@@ -623,6 +678,9 @@ export interface TalentPoolCandidate {
   matchScore?: number;
   matchRating?: string;
   matchedSkills?: string[];
+  planTier?: 'FREE' | 'PRO' | 'VIP' | string;
+  featuredProfile?: boolean;
+  priorityWeight?: number;
 }
 
 export interface InviteCandidateRequest {
@@ -703,6 +761,7 @@ export interface PlatformOverview {
   suspendedOrBannedUsers: number;
   totalCandidates: number;
   totalRecruiters: number;
+  totalAdmins?: number;
   totalCompanies: number;
   verifiedCompanies: number;
   pendingCompanies: number;
@@ -712,6 +771,9 @@ export interface PlatformOverview {
   totalApplications: number;
   totalInterviews: number;
   totalSkills: number;
+  activeSkills?: number;
+  totalReviews?: number;
+  hiddenReviews?: number;
   overallHireRate: number;
   averagePlatformMatchScore: number;
   applicationsByStage: StageCountMetric[];
@@ -768,10 +830,12 @@ export interface AdminJob {
   minSalary?: number;
   maxSalary?: number;
   currency: string;
+  isSalaryNegotiable?: boolean;
   description?: string;
   requirements?: string;
   benefits?: string;
   status: 'DRAFT' | 'PENDING_APPROVAL' | 'PUBLISHED' | 'PAUSED' | 'CLOSED' | 'EXPIRED' | string;
+  deadline?: string | null;
   viewsCount: number;
   applicationsCount: number;
   publishedAt?: string;
@@ -822,5 +886,269 @@ export interface EmailLogEntry {
   referenceId?: number;
   createdAt: string;
 }
+
+// ---------------------------------------------------------------- Online CV Builder (TopCV-style)
+
+export type CvLayoutKey = 'MODERN_SIDEBAR' | 'CLASSIC_ATS' | 'EXECUTIVE_BANNER' | 'CREATIVE_ACCENT';
+export type CvFontKey = 'BE_VIETNAM_PRO' | 'INTER_CLEAN' | 'SERIF_ACADEMIC';
+export type CvSourceType = 'SCRATCH' | 'TEMPLATE' | 'PDF_IMPORT';
+
+export interface CvPersonalInfo {
+  fullName: string;
+  headline: string;
+  email: string;
+  phone: string;
+  location: string;
+  dateOfBirth: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+  avatarUrl: string;
+}
+
+export interface CvExperienceEntry {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  location: string;
+  bullets: string[];
+}
+
+export interface CvEducationEntry {
+  id: string;
+  school: string;
+  degree: string;
+  year: string;
+  details: string;
+}
+
+export interface CvSkillEntry {
+  name: string;
+  level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT' | string;
+  category: string;
+}
+
+export interface CvProjectEntry {
+  id: string;
+  name: string;
+  role: string;
+  period: string;
+  techStack: string;
+  link: string;
+  bullets: string[];
+}
+
+export interface CvCertificationEntry {
+  id: string;
+  name: string;
+  issuer: string;
+  year: string;
+}
+
+export interface CvLanguageEntry {
+  id: string;
+  name: string;
+  level: string;
+}
+
+export interface CvAwardEntry {
+  id: string;
+  name: string;
+  issuer: string;
+  year: string;
+}
+
+export interface CvSectionVisibility {
+  showAvatar: boolean;
+  showSummary: boolean;
+  showExperience: boolean;
+  showEducation: boolean;
+  showSkills: boolean;
+  showProjects: boolean;
+  showCertifications: boolean;
+  showLanguages: boolean;
+  showAwards: boolean;
+}
+
+export type CvReorderableSectionKey =
+  | 'summary'
+  | 'experience'
+  | 'projects'
+  | 'education'
+  | 'skills'
+  | 'languages'
+  | 'certifications'
+  | 'awards';
+
+export type CvFontSizeKey = 'sm' | 'md' | 'lg';
+export type CvLineSpacingKey = 'compact' | 'normal' | 'relaxed';
+
+export interface CvStyleConfig {
+  fontSize: CvFontSizeKey;
+  lineSpacing: CvLineSpacingKey;
+}
+
+export interface CvContent {
+  personal: CvPersonalInfo;
+  summary: string;
+  experiences: CvExperienceEntry[];
+  educations: CvEducationEntry[];
+  skills: CvSkillEntry[];
+  projects: CvProjectEntry[];
+  certifications: CvCertificationEntry[];
+  languages: CvLanguageEntry[];
+  awards: CvAwardEntry[];
+  sections: CvSectionVisibility;
+  sectionOrder?: CvReorderableSectionKey[];
+  style?: CvStyleConfig;
+}
+
+export interface CvTemplateItem {
+  id: number;
+  slug: string;
+  name: string;
+  language: 'vi' | 'en' | string;
+  category: string;
+  layoutKey: CvLayoutKey;
+  accentColor: string;
+  fontFamily: CvFontKey;
+  description: string;
+  tags: string[];
+  isFeatured: boolean;
+  sampleContent: CvContent;
+}
+
+export interface CvDocumentItem {
+  id: number;
+  uuid: string;
+  linkedCvId: number | null;
+  isDefaultCv: boolean;
+  title: string;
+  templateKey: CvLayoutKey;
+  accentColor: string;
+  fontFamily: CvFontKey;
+  cvLanguage: 'vi' | 'en' | string;
+  sourceType: CvSourceType;
+  content: CvContent;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveCvDocumentInput {
+  title: string;
+  templateKey: CvLayoutKey;
+  accentColor: string;
+  fontFamily: CvFontKey;
+  cvLanguage: 'vi' | 'en';
+  sourceType?: CvSourceType;
+  content: CvContent;
+  publishToProfile?: boolean;
+  setAsDefault?: boolean;
+}
+
+export interface ImportPdfCvResponse {
+  suggestedTitle: string;
+  detectedLanguage: 'vi' | 'en' | string;
+  qualityScore: number;
+  fileName: string;
+  content: CvContent;
+}
+
+// ---------------------------------------------------------------- VIP / Pro Subscription Plans
+
+export type PlanTier = 'FREE' | 'PRO' | 'VIP';
+export type BillingCycle = 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+export type PaymentMethod = 'VNPAY_QR' | 'MOMO' | 'CARD' | 'BANK_TRANSFER';
+
+export interface SubscriptionPlan {
+  id: number;
+  code: string;
+  targetRole: 'RECRUITER' | 'CANDIDATE' | string;
+  tier: PlanTier | string;
+  nameVi: string;
+  nameEn: string;
+  taglineVi: string;
+  taglineEn: string;
+  priceMonthly: number;
+  priceQuarterly: number;
+  priceYearly: number;
+  currency: string;
+  durationDays: number;
+  maxFeaturedJobs: number;
+  companySpotlight: boolean;
+  profileBoost: boolean;
+  priorityWeight: number;
+  badgeLabel: string;
+  featuresVi: string[];
+  featuresEn: string[];
+  isPopular: boolean;
+}
+
+export interface SubscriptionRecord {
+  id: number;
+  uuid: string;
+  planCode: string;
+  planNameVi: string;
+  planNameEn: string;
+  targetRole: string;
+  tier: PlanTier | string;
+  status: string;
+  billingCycle: BillingCycle | string;
+  amountPaid: number;
+  currency: string;
+  paymentMethod: PaymentMethod | string;
+  transactionRef: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  autoRenew: boolean;
+  createdAt: string | null;
+}
+
+export interface MySubscriptionStatus {
+  targetRole: 'RECRUITER' | 'CANDIDATE' | string;
+  activeTier: PlanTier | string;
+  activePlanCode: string;
+  activePlanNameVi: string;
+  activePlanNameEn: string;
+  isActivePaidPlan: boolean;
+  featuredUntil: string | null;
+  daysRemaining: number;
+  priorityWeight: number;
+  maxFeaturedJobs: number;
+  featuredJobsUsed: number;
+  companySpotlight: boolean;
+  profileBoost: boolean;
+  companyId?: number | null;
+  companyName?: string | null;
+  currentSubscription: SubscriptionRecord | null;
+  history: SubscriptionRecord[];
+}
+
+export interface CheckoutInput {
+  planCode: string;
+  billingCycle: BillingCycle;
+  paymentMethod: PaymentMethod;
+  autoRenew?: boolean;
+}
+
+export interface CheckoutResponse {
+  transactionRef: string;
+  amountPaid: number;
+  currency: string;
+  message: string;
+  status: MySubscriptionStatus;
+}
+
+export interface ToggleJobFeatureResponse {
+  jobId: number;
+  featured: boolean;
+  priorityWeight: number;
+  featuredJobsUsed: number;
+  maxFeaturedJobs: number;
+  message: string;
+}
+
+
 
 

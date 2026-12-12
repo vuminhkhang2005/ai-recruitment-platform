@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Calculator, ArrowRight, HelpCircle, Building2, User, CheckCircle2 } from 'lucide-react';
+import { Calculator, ArrowRight, Building2 } from 'lucide-react';
 import { btnPrimary, inputCls } from '../ui/primitives';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -344,12 +344,12 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         };
       }
     }
-  }, [mode, rawNumber, rawCustomIns, dependents, regionId, insuranceType, tranBhtn]);
+  }, [mode, rawNumber, rawCustomIns, dependents, insuranceType, tranBhtn]);
 
   return (
     <div className="space-y-6">
       {/* Mode switcher */}
-      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs">
+      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
           <div className="flex items-center gap-2">
             <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -442,139 +442,141 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+        <div className="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
           <p>{t.regulationNote}</p>
         </div>
       </div>
 
       {/* Main KPI cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs" data-testid="gross-card">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.grossCardLabel}</span>
+        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm" data-testid="gross-card">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t.grossCardLabel}</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white" data-testid="gross-amount">{fmt(result.gross)}</span>
-            <span className="text-sm font-medium text-slate-500">{t.currency}</span>
+            <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums" data-testid="gross-amount">{fmt(result.gross)}</span>
+            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{t.currency}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             {t.grossCardDesc}
           </p>
         </div>
 
-        <div className="rounded-3xl p-6 border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 shadow-[0_12px_35px_-12px_rgba(16,185,129,0.3)]" data-testid="net-card">
+        <div className="rounded-2xl p-6 border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 shadow-[0_12px_35px_-12px_rgba(16,185,129,0.28)]" data-testid="net-card">
           <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">{t.netCardLabel}</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent" data-testid="net-amount">{fmt(result.net)}</span>
+            <span className="text-3xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent tabular-nums" data-testid="net-amount">{fmt(result.net)}</span>
             <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{t.currency}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-600">
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
             {t.netCardDesc}
           </p>
         </div>
       </div>
 
       {/* Detailed breakdown table */}
-      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl overflow-hidden shadow-soft-xs">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center justify-between">
+      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-sm">
+        <div className="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center justify-between">
           <h3 className="font-black text-slate-900 dark:text-white text-sm">{t.breakdownTitle}</h3>
-          <span className="text-xs text-slate-500">{t.unit}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{t.unit}</span>
         </div>
 
-        <table className="w-full text-sm">
-          <tbody className="divide-y divide-slate-100">
-            <tr className="bg-slate-50/50 font-medium">
-              <td className="px-6 py-3 text-slate-900">{t.rowGross}</td>
-              <td className="px-6 py-3 text-right font-bold text-slate-900">{fmt(result.gross)}</td>
+        <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[320px]">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr className="bg-slate-50/60 dark:bg-slate-800/40 font-medium">
+              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowGross}</td>
+              <td className="px-6 py-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">{fmt(result.gross)}</td>
             </tr>
 
             <tr>
-              <td className="px-6 py-3 text-slate-700 pl-10">
-                {t.rowBhxh}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 ml-1">{t.capped468}</span>}
+              <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
+                {t.rowBhxh}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped468}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400">-{fmt(result.bhxh)}</td>
+              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhxh)}</td>
             </tr>
 
             <tr>
-              <td className="px-6 py-3 text-slate-700 pl-10">
-                {t.rowBhyt}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 ml-1">{t.capped468}</span>}
+              <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
+                {t.rowBhyt}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped468}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400">-{fmt(result.bhyt)}</td>
+              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhyt)}</td>
             </tr>
 
             <tr>
-              <td className="px-6 py-3 text-slate-700 pl-10">
-                {t.rowBhtn}{result.gross > tranBhtn && <span className="text-xs text-slate-400 ml-1">{t.capped}</span>}
+              <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
+                {t.rowBhtn}{result.gross > tranBhtn && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400">-{fmt(result.bhtn)}</td>
+              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhtn)}</td>
             </tr>
 
-            <tr className="font-medium bg-slate-50/30">
-              <td className="px-6 py-3 text-slate-900">{t.rowIncomeBeforeTax}</td>
-              <td className="px-6 py-3 text-right font-semibold text-slate-900">{fmt(result.incomeBeforeTax)}</td>
+            <tr className="font-medium bg-slate-50/40 dark:bg-slate-800/30">
+              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowIncomeBeforeTax}</td>
+              <td className="px-6 py-3 text-right font-semibold text-slate-900 dark:text-white tabular-nums">{fmt(result.incomeBeforeTax)}</td>
             </tr>
 
             <tr>
-              <td className="px-6 py-3 text-slate-700 pl-10">{t.rowPersonalDeduction}</td>
-              <td className="px-6 py-3 text-right text-slate-600">-{fmt(GIAM_TRU_BAN_THAN)}</td>
+              <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">{t.rowPersonalDeduction}</td>
+              <td className="px-6 py-3 text-right text-slate-600 dark:text-slate-300 tabular-nums">-{fmt(GIAM_TRU_BAN_THAN)}</td>
             </tr>
 
             {dependents > 0 && (
               <tr>
-                <td className="px-6 py-3 text-slate-700 pl-10">
+                <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
                   {isEn ? (
                     <>- Dependent deduction ({dependents} {dependents === 1 ? 'person' : 'people'} × 4,400,000)</>
                   ) : (
                     <>- Giảm trừ người phụ thuộc ({dependents} người x 4.400.000)</>
                   )}
                 </td>
-                <td className="px-6 py-3 text-right text-slate-600">
+                <td className="px-6 py-3 text-right text-slate-600 dark:text-slate-300 tabular-nums">
                   -{fmt(dependents * GIAM_TRU_PHU_THUOC)}
                 </td>
               </tr>
             )}
 
-            <tr className="font-medium bg-slate-50/30">
-              <td className="px-6 py-3 text-slate-900">{t.rowTaxable}</td>
-              <td className="px-6 py-3 text-right font-semibold text-slate-900">{fmt(result.taxableIncome)}</td>
+            <tr className="font-medium bg-slate-50/40 dark:bg-slate-800/30">
+              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowTaxable}</td>
+              <td className="px-6 py-3 text-right font-semibold text-slate-900 dark:text-white tabular-nums">{fmt(result.taxableIncome)}</td>
             </tr>
 
             <tr>
-              <td className="px-6 py-3 text-slate-700 pl-10">{t.rowPit}</td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400">-{fmt(result.totalTax)}</td>
+              <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">{t.rowPit}</td>
+              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.totalTax)}</td>
             </tr>
 
-            <tr className="bg-emerald-50/70 dark:bg-emerald-950/30 font-black text-base">
-              <td className="px-6 py-4 text-slate-900">{t.rowNet}</td>
-              <td className="px-6 py-4 text-right text-emerald-700 dark:text-emerald-400">{fmt(result.net)} {t.currency}</td>
+            <tr className="bg-emerald-50/70 dark:bg-emerald-950/35 font-black text-base">
+              <td className="px-6 py-4 text-slate-900 dark:text-white">{t.rowNet}</td>
+              <td className="px-6 py-4 text-right text-emerald-700 dark:text-emerald-400 tabular-nums">{fmt(result.net)} {t.currency}</td>
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Tax Brackets Breakdown */}
       {result.taxableIncome > 0 && (
-        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs">
+        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm">
           <h4 className="font-black text-slate-900 dark:text-white text-sm mb-3">
             {t.bracketsTitle}
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-500 font-medium">
+              <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-semibold">
                 <tr>
-                  <th className="px-4 py-2">{t.thBracket}</th>
-                  <th className="px-4 py-2">{t.thRange}</th>
-                  <th className="px-4 py-2">{t.thRate}</th>
-                  <th className="px-4 py-2 text-right">{t.thTaxable}</th>
-                  <th className="px-4 py-2 text-right">{t.thTax}</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap">{t.thBracket}</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap">{t.thRange}</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap">{t.thRate}</th>
+                  <th className="px-4 py-2.5 text-right whitespace-nowrap">{t.thTaxable}</th>
+                  <th className="px-4 py-2.5 text-right whitespace-nowrap">{t.thTax}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {result.brackets.map((b) => (
-                  <tr key={b.bracket} className={b.taxableAmount > 0 ? 'bg-amber-50/50 dark:bg-amber-950/20 font-semibold' : 'text-slate-400'}>
-                    <td className="px-4 py-2">{t.bracket} {b.bracket}</td>
-                    <td className="px-4 py-2">{isEn ? BRACKET_RANGE_EN[b.bracket] ?? b.range : b.range}</td>
-                    <td className="px-4 py-2">{b.rate}%</td>
-                    <td className="px-4 py-2 text-right">{fmt(b.taxableAmount)} {t.dong}</td>
-                    <td className="px-4 py-2 text-right font-semibold text-slate-900">{fmt(b.taxAmount)} {t.dong}</td>
+                  <tr key={b.bracket} className={b.taxableAmount > 0 ? 'bg-amber-50/50 dark:bg-amber-950/20 font-semibold text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}>
+                    <td className="px-4 py-2 whitespace-nowrap">{t.bracket} {b.bracket}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">{isEn ? BRACKET_RANGE_EN[b.bracket] ?? b.range : b.range}</td>
+                    <td className="px-4 py-2 tabular-nums">{b.rate}%</td>
+                    <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">{fmt(b.taxableAmount)} {t.dong}</td>
+                    <td className="px-4 py-2 text-right font-semibold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">{fmt(b.taxAmount)} {t.dong}</td>
                   </tr>
                 ))}
               </tbody>
@@ -584,19 +586,19 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
       )}
 
       {/* Employer Cost Info Box */}
-      <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft-sm">
         <div>
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <Building2 className="w-4 h-4 text-emerald-500" />
+          <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+            <Building2 className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>{t.employerTitle}</span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {t.employerDesc}
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-xs text-slate-500 uppercase tracking-wide">{t.employerTotal}</p>
-          <p className="text-xl font-black text-slate-900 dark:text-white">{fmt(result.employerTotalCost)} {t.currency}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t.employerTotal}</p>
+          <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{fmt(result.employerTotalCost)} {t.currency}</p>
         </div>
       </div>
 

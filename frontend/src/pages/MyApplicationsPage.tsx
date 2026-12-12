@@ -46,8 +46,8 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
   const activeIndex = currentIndex >= 0 ? currentIndex : 0;
 
   return (
-    <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800" aria-label={isVi ? 'Tiến độ hồ sơ' : 'Application progress'}>
-      <div className="relative">
+    <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 overflow-x-auto pb-1" aria-label={isVi ? 'Tiến độ hồ sơ' : 'Application progress'}>
+      <div className="relative min-w-[330px]">
         {/* Track Line */}
         <div className="absolute top-3 left-3 right-3 h-1 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 rounded-full overflow-hidden">
           <div
@@ -74,7 +74,7 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold z-10 transition-all ${
                     isCompleted
-                      ? 'bg-emerald-500 text-white shadow-xs'
+                      ? 'bg-emerald-500 text-white shadow-soft-xs'
                       : isCurrent
                         ? 'bg-emerald-600 text-white ring-4 ring-emerald-400/30'
                         : isRejected && idx === activeIndex
@@ -151,8 +151,20 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
 
   const timeline = [...(app.history ?? [])].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
+  const interviewStatusLabel = (status: string) => {
+    const map: Record<string, [string, string]> = {
+      SCHEDULED: ['Đã lên lịch', 'Scheduled'],
+      COMPLETED: ['Hoàn thành', 'Completed'],
+      CANCELLED: ['Đã hủy', 'Cancelled'],
+      RESCHEDULED: ['Đã dời lịch', 'Rescheduled'],
+      NO_SHOW: ['Vắng mặt', 'No show'],
+    };
+    const pair = map[status];
+    return pair ? (isVi ? pair[0] : pair[1]) : status;
+  };
+
   return (
-    <li className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-soft-xs hover:border-emerald-300 transition-colors" data-testid="application-row">
+    <li className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors" data-testid="application-row">
       <div className="p-5 flex gap-4">
         <CompanyAvatar name={app.companyName} logoUrl={app.companyLogo} />
         <div className="flex-1 min-w-0">
@@ -161,28 +173,28 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
               <Link to={`/jobs/${app.jobId}`} className="font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
                 {app.jobTitle}
               </Link>
-              <p className="text-sm text-slate-600">{app.companyName}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">{app.companyName}</p>
             </div>
             <StageBadge stage={app.currentStage} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
             <span>{isVi ? `Nộp ngày ${formatDate(app.appliedAt, 'vi')}` : `Applied on ${formatDate(app.appliedAt, 'en')}`}</span>
             {app.jobSalary && <span>{formatSalary(app.jobSalary, lang)}</span>}
             {app.cvTitle && <span>CV: {app.cvTitle}</span>}
-            {jobClosed && <span className="text-slate-400">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>}
+            {jobClosed && <span className="text-slate-400 dark:text-slate-500">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>}
           </div>
           <ApplicationProgressTracker stage={app.currentStage} />
           {interviews.length > 0 && (
             <div className="mt-3 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-xs space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
-                  <Calendar className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
                   {isVi
                     ? `Lịch phỏng vấn: Vòng ${interviews[0].roundNumber} (${interviews[0].title || 'Phỏng vấn'})`
                     : `Interview Schedule: Round ${interviews[0].roundNumber} (${interviews[0].title || 'Interview'})`}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/80 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100 uppercase">
-                  {interviews[0].status}
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/80 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100 uppercase whitespace-nowrap">
+                  {interviewStatusLabel(interviews[0].status)}
                 </span>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-700 dark:text-slate-300">

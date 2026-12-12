@@ -4,6 +4,8 @@ import { ExternalLink, MapPin, Users, Building2, BadgeCheck } from 'lucide-react
 import { ApiError, companyApi } from '../lib/api';
 import type { Company, Job } from '../lib/types';
 import { CompanyAvatar, EmptyState, ErrorBox, PageLoader, resolveCompanyBanner } from '../components/ui/primitives';
+import { toSafeExternalUrl } from '../lib/format';
+import { TierBadge } from '../components/ui/TierBadge';
 import { JobCard } from '../components/jobs/JobCard';
 import { useMatchScores } from '../lib/useMatchScores';
 import { useMyApplications } from '../context/MyApplicationsContext';
@@ -49,9 +51,16 @@ export const CompanyDetailPage: React.FC = () => {
   return (
     <>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-[2rem] overflow-hidden shadow-soft-sm">
+        <div className={`relative bg-white dark:bg-slate-900/95 border rounded-2xl overflow-hidden ${
+          (company.planTier ?? '').toUpperCase() === 'VIP'
+            ? 'border-amber-300/80 dark:border-amber-700/60 shadow-vip-glow'
+            : 'border-slate-200/85 dark:border-slate-800 shadow-soft-sm'
+        }`}>
+          {(company.planTier ?? '').toUpperCase() === 'VIP' && (
+            <div className="absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
+          )}
           {/* Tall Cover Banner with Real Company Photo */}
-          <div className="relative h-56 sm:h-72 lg:h-80 overflow-hidden bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700">
+          <div className="relative h-56 sm:h-72 lg:h-80 overflow-hidden bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600">
             {bannerSrc ? (
               <img
                 src={bannerSrc}
@@ -60,7 +69,7 @@ export const CompanyDetailPage: React.FC = () => {
                 onError={() => setBannerFailed(true)}
               />
             ) : (
-              <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:14px_14px]" />
+              <div className="absolute inset-0 bg-dot-subtle opacity-25" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent" />
           </div>
@@ -68,17 +77,18 @@ export const CompanyDetailPage: React.FC = () => {
           {/* Company Header + Integrated About Company Section */}
           <div className="relative px-5 sm:px-8 pb-7">
             <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
-              <div className="-mt-12 sm:-mt-14 p-1.5 bg-white dark:bg-slate-900 rounded-[1.4rem] shadow-soft-md ring-4 ring-white dark:ring-slate-900 w-fit shrink-0">
+              <div className="-mt-12 sm:-mt-14 p-1.5 bg-white dark:bg-slate-900 rounded-2xl shadow-soft-md ring-4 ring-white dark:ring-slate-900 w-fit shrink-0">
                 <CompanyAvatar name={company.name} logoUrl={company.logoUrl} size="xl" />
               </div>
               <div className="min-w-0 flex-1 pt-1 sm:pt-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     {company.name}
                   </h1>
                   {company.verificationStatus === 'VERIFIED' && (
                     <BadgeCheck className="w-6 h-6 text-emerald-500 shrink-0" />
                   )}
+                  <TierBadge tier={company.planTier} kind="company" size="sm" />
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
                   {company.city && (
@@ -145,11 +155,11 @@ export const CompanyDetailPage: React.FC = () => {
                       </span>
                     </p>
                   )}
-                  {company.website && (
+                  {company.website && toSafeExternalUrl(company.website) && (
                     <a
-                      href={company.website}
+                      href={toSafeExternalUrl(company.website)!}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                     >
                       {company.website.replace(/^https?:\/\//, '')}
@@ -169,7 +179,7 @@ export const CompanyDetailPage: React.FC = () => {
           {jobs
             ? isVi
               ? `${jobs.length} việc làm đang tuyển`
-              : `${jobs.length} open jobs hiring`
+              : `${jobs.length} open ${jobs.length === 1 ? 'job' : 'jobs'} hiring`
             : isVi
             ? 'Việc làm đang tuyển'
             : 'Open jobs'}

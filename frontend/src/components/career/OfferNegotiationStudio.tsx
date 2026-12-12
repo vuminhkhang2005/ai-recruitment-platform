@@ -1,24 +1,14 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  Sparkles, 
-  DollarSign, 
-  TrendingUp, 
-  Scale, 
-  Copy, 
-  Check, 
-  Download, 
-  Building2, 
-  Gift, 
-  Award, 
-  ShieldCheck, 
-  HelpCircle, 
-  Zap, 
-  ArrowRight,
+import {
+  Scale,
+  Copy,
+  Check,
+  Download,
   FileText,
-  Percent,
-  CheckCircle2
+  CheckCircle2,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface OfferPackage {
   company: string;
@@ -29,9 +19,11 @@ interface OfferPackage {
   annualBenefits: number; // Health, allowances in VNĐ
 }
 
-export const OfferNegotiationStudio: React.FC<{ onFindMatchingJobs?: () => void }> = ({ onFindMatchingJobs }) => {
+export const OfferNegotiationStudio: React.FC<{ onFindMatchingJobs?: () => void }> = ({ onFindMatchingJobs: _onFindMatchingJobs }) => {
   const { language } = useLanguage();
+  const { user } = useAuth();
   const isVi = language === 'vi';
+  const senderName = user?.fullName?.trim() || (isVi ? '[Tên của bạn]' : '[Your Name]');
 
   // Current package vs Target Offer package
   const [currentOffer, setCurrentOffer] = useState<OfferPackage>({
@@ -74,13 +66,17 @@ export const OfferNegotiationStudio: React.FC<{ onFindMatchingJobs?: () => void 
   const proposedBase = Math.round(newOffer.monthlyBase * (1 + counterTargetPercent / 100));
   const proposedTC = Math.round(newTC + (proposedBase - newOffer.monthlyBase) * newOffer.monthsPerYear);
 
-  // Formatter
+  // Formatter (respects active language)
   const formatVnd = (num: number) => {
-    if (num >= 1000000000) {
-      return (num / 1000000000).toFixed(2) + ' Tỷ VNĐ';
+    const abs = Math.abs(num);
+    if (abs >= 1_000_000_000) {
+      return (num / 1_000_000_000).toFixed(2) + (isVi ? ' Tỷ VNĐ' : 'B VND');
     }
-    return (num / 1000000).toFixed(0) + ' Triệu VNĐ';
+    return (num / 1_000_000).toFixed(0) + (isVi ? ' Triệu VNĐ' : 'M VND');
   };
+
+  // Positive, sensible sign-on bonus proposal (6 months of monthly delta, min 15M VND)
+  const suggestedSignOnBonus = Math.max(15_000_000, Math.round(Math.max(0, proposedBase - newOffer.monthlyBase) * 6));
 
   // AI Generated Counter-Offer Email Script
   const counterScript = useMemo(() => {
@@ -98,7 +94,7 @@ Nếu mức điều chỉnh trên được đồng thuận, tôi sẵn sàng xá
 
 Rất mong nhận được phản hồi từ Quý công ty.
 Trân trọng,
-Vũ Minh Khang`;
+${senderName}`;
       } else if (negotiationTone === 'competitive') {
         return `Kính gửi Ban Tuyển dụng ${newOffer.company},
 
@@ -110,7 +106,7 @@ Hiện tại, tôi cũng đang nhận được một lời mời làm việc t�
 
 Rất hy vọng chúng ta có thể thống nhất được con số phù hợp cho cả hai bên.
 Trân trọng,
-Vũ Minh Khang`;
+${senderName}`;
       } else {
         return `Kính gửi Ban Tuyển dụng ${newOffer.company},
 
@@ -118,12 +114,34 @@ Tôi xin cảm ơn Quý công ty đã gửi thư mời làm việc. Tôi đánh 
 
 Về mức lương cơ bản ${formatVnd(newOffer.monthlyBase)}/tháng, tôi hoàn toàn tôn trọng khung ngân sách hiện tại của công ty. Tuy nhiên, để tạo điều kiện làm việc tối ưu và gắn kết lâu dài, tôi xin phép đề xuất bổ sung thêm quyền lợi:
 1. Hỗ trợ chế độ Hybrid linh hoạt (2 ngày làm việc từ xa/tuần).
-2. Hỗ trợ khoản Sign-on Bonus một lần trị giá ${formatVnd(proposedBase - newOffer.monthlyBase * 2)} hoặc nâng số ngày phép năm lên 16 ngày.
+2. Hỗ trợ khoản Sign-on Bonus một lần trị giá ${formatVnd(suggestedSignOnBonus)} hoặc nâng số ngày phép năm lên 16 ngày.
 
 Tôi rất mong sớm có cơ hội được đồng hành và cống hiến cho sự phát triển của ${newOffer.company}.
 Trân trọng,
-Vũ Minh Khang`;
+${senderName}`;
       }
+    } else if (negotiationTone === 'competitive') {
+      return `Dear ${newOffer.company} Hiring Team,
+
+Thank you very much for extending the offer. ${newOffer.company} remains my top choice given the product vision and engineering challenges ahead.
+
+I am currently holding a competing offer valued at approximately ${formatVnd(proposedTC)}/year. That said, I strongly prefer joining ${newOffer.company}. If we could align on a monthly base salary of ${formatVnd(proposedBase)}, I would be delighted to sign and commit immediately.
+
+Thank you for your consideration, and I look forward to hearing from you.
+Warm regards,
+${senderName}`;
+    } else if (negotiationTone === 'benefits') {
+      return `Dear ${newOffer.company} Hiring Team,
+
+Thank you for the offer and for the transparent interview process. I respect the proposed base salary of ${formatVnd(newOffer.monthlyBase)}/month within your current band.
+
+To help bridge the overall package, I would love to explore adding:
+1. Flexible Hybrid arrangement (2 remote days per week).
+2. A one-time sign-on bonus of ${formatVnd(suggestedSignOnBonus)} or 16 annual leave days.
+
+I am genuinely excited to contribute to ${newOffer.company} and look forward to finalizing the details together.
+Warm regards,
+${senderName}`;
     } else {
       return `Dear ${newOffer.company} Hiring Team,
 
@@ -135,14 +153,17 @@ At this rate, I am confident in delivering immediate value to the engineering ro
 
 Thank you for your consideration, and I look forward to your thoughts.
 Warm regards,
-Vu Minh Khang`;
+${senderName}`;
     }
-  }, [isVi, negotiationTone, newOffer, proposedBase, proposedTC]);
+  }, [isVi, negotiationTone, newOffer, proposedBase, proposedTC, suggestedSignOnBonus, senderName]);
 
   const handleCopyScript = () => {
-    navigator.clipboard.writeText(counterScript);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    navigator.clipboard.writeText(counterScript)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      })
+      .catch(() => undefined);
   };
 
   const handleDownloadTxt = () => {
@@ -154,13 +175,14 @@ Vu Minh Khang`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
-    <div className="space-y-8 animate-fade-in" data-testid="offer-negotiation-studio">
+    <div className="space-y-8" data-testid="offer-negotiation-studio">
       
       {/* 1. Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 border border-emerald-800/60 text-white shadow-soft-xl relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 border border-emerald-800/60 text-white shadow-soft-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
@@ -184,8 +206,12 @@ Vu Minh Khang`;
               {isVi ? 'Tăng trưởng đãi ngộ' : 'Income Uplift'}
             </span>
             <div className="flex items-baseline justify-end gap-1.5 mt-1">
-              <span className="text-3xl font-black text-emerald-400">+{tcPercentIncrease}%</span>
-              <span className="text-xs font-bold text-slate-200">({formatVnd(tcDiff)}/năm)</span>
+              <span className={`text-3xl font-black ${tcPercentIncrease >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {tcPercentIncrease >= 0 ? `+${tcPercentIncrease}` : tcPercentIncrease}%
+              </span>
+              <span className="text-xs font-bold text-slate-200">
+                ({formatVnd(tcDiff)}/{isVi ? 'năm' : 'yr'})
+              </span>
             </div>
             <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-black">
               {isVi ? '🔥 Top 12% Thị trường Tech' : '🔥 Top 12% in Market'}
@@ -212,7 +238,7 @@ Vu Minh Khang`;
               </div>
             </div>
             <span className="text-xs font-black text-slate-600 dark:text-slate-300">
-              {formatVnd(currentTC)}/năm
+              {formatVnd(currentTC)}/{isVi ? 'năm' : 'yr'}
             </span>
           </div>
 
@@ -233,7 +259,7 @@ Vu Minh Khang`;
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VNĐ)'}
+                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VND)'}
                 </label>
                 <input
                   type="number"
@@ -253,10 +279,10 @@ Vu Minh Khang`;
                   onChange={(e) => setCurrentOffer({ ...currentOffer, monthsPerYear: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
                 >
-                  <option value={12}>12 tháng (Chuẩn)</option>
-                  <option value={13}>13 tháng (Tháng 13)</option>
-                  <option value={14}>14 tháng</option>
-                  <option value={15}>15 tháng</option>
+                  <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
+                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th Bonus)'}</option>
+                  <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
+                  <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
               </div>
             </div>
@@ -264,7 +290,7 @@ Vu Minh Khang`;
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Thưởng KPI/năm (VNĐ)' : 'Annual Bonus (VNĐ)'}
+                  {isVi ? 'Thưởng KPI/năm (VNĐ)' : 'Annual Bonus (VND)'}
                 </label>
                 <input
                   type="number"
@@ -309,7 +335,7 @@ Vu Minh Khang`;
               </div>
             </div>
             <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-              {formatVnd(newTC)}/năm
+              {formatVnd(newTC)}/{isVi ? 'năm' : 'yr'}
             </span>
           </div>
 
@@ -330,7 +356,7 @@ Vu Minh Khang`;
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VNĐ)'}
+                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VND)'}
                 </label>
                 <input
                   type="number"
@@ -350,10 +376,10 @@ Vu Minh Khang`;
                   onChange={(e) => setNewOffer({ ...newOffer, monthsPerYear: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
                 >
-                  <option value={12}>12 tháng (Chuẩn)</option>
-                  <option value={13}>13 tháng (Tháng 13)</option>
-                  <option value={14}>14 tháng</option>
-                  <option value={15}>15 tháng</option>
+                  <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
+                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th Bonus)'}</option>
+                  <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
+                  <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
               </div>
             </div>
@@ -424,7 +450,7 @@ Vu Minh Khang`;
               type="button"
               data-testid="btn-copy-counter-script"
               onClick={handleCopyScript}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? (isVi ? 'Đã sao chép!' : 'Copied!') : (isVi ? 'Sao chép thư' : 'Copy Script')}</span>
@@ -443,7 +469,7 @@ Vu Minh Khang`;
         </div>
 
         {/* Tone and Target Sliders */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200/80 dark:border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
           
           {/* Tone Selector */}
           <div className="space-y-2">
@@ -497,7 +523,7 @@ Vu Minh Khang`;
             <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
               <span>{isVi ? 'Mức đề xuất tăng thêm (Counter Target):' : 'Counter Target Uplift:'}</span>
               <span className="text-emerald-600 dark:text-emerald-400 text-sm font-black">
-                +{counterTargetPercent}% ({formatVnd(proposedBase)}/tháng)
+                +{counterTargetPercent}% ({formatVnd(proposedBase)}/{isVi ? 'tháng' : 'mo'})
               </span>
             </div>
             <input
@@ -510,9 +536,9 @@ Vu Minh Khang`;
               className="w-full accent-emerald-600 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
-              <span>+5% (An toàn)</span>
-              <span>+12% (Khuyến nghị chuẩn)</span>
-              <span>+25% (Đột phá)</span>
+              <span>{isVi ? '+5% (An toàn)' : '+5% (Conservative)'}</span>
+              <span>{isVi ? '+12% (Khuyến nghị chuẩn)' : '+12% (Recommended)'}</span>
+              <span>{isVi ? '+25% (Đột phá)' : '+25% (Ambitious)'}</span>
             </div>
           </div>
 
@@ -536,40 +562,48 @@ Vu Minh Khang`;
           <div className="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 space-y-1">
             <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>Chờ văn bản chính thức</span>
+              <span>{isVi ? 'Chờ văn bản chính thức' : 'Wait for Written Offer'}</span>
             </span>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              Chỉ bắt đầu đàm phán khi đã có Written Offer chính thức từ HR.
+              {isVi
+                ? 'Chỉ bắt đầu đàm phán khi đã có Written Offer chính thức từ HR.'
+                : 'Start negotiating only after receiving the formal written offer from HR.'}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 space-y-1">
             <span className="font-bold text-teal-800 dark:text-teal-300 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-              <span>Nhìn vào Total Comp (TC)</span>
+              <span>{isVi ? 'Nhìn vào Total Comp (TC)' : 'Focus on Total Comp'}</span>
             </span>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              Đừng chỉ nhìn lương cơ bản, tính cả thưởng, RSU và chính sách bảo hiểm.
+              {isVi
+                ? 'Đừng chỉ nhìn lương cơ bản, tính cả thưởng, RSU và chính sách bảo hiểm.'
+                : 'Look beyond base salary—factor in bonuses, equity/RSUs, and benefits.'}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 space-y-1">
             <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-              <span>Gắn với Giá trị tạo ra</span>
+              <span>{isVi ? 'Gắn với Giá trị tạo ra' : 'Anchor on Impact'}</span>
             </span>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              Chứng minh mức lương đề xuất sẽ mang lại ROI vượt trội cho công ty.
+              {isVi
+                ? 'Chứng minh mức lương đề xuất sẽ mang lại ROI vượt trội cho công ty.'
+                : 'Tie your counter-offer to measurable impact and ROI you will deliver.'}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-1">
             <span className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>Thái độ xây dựng</span>
+              <span>{isVi ? 'Thái độ xây dựng' : 'Stay Collaborative'}</span>
             </span>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              Thể hiện sự hào hứng muốn gia nhập và tinh thần hợp tác tích cực.
+              {isVi
+                ? 'Thể hiện sự hào hứng muốn gia nhập và tinh thần hợp tác tích cực.'
+                : 'Express genuine enthusiasm to join while negotiating constructively.'}
             </p>
           </div>
         </div>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { aiApi, applicationApi, candidateApi } from '../../lib/api';
 import type { AtsMatchAnalysis, CvItem, Job } from '../../lib/types';
-import { formatDate, formatFileSize, formatSalary } from '../../lib/format';
+import { formatDate, formatFileSize, formatSalary, translateMatchRating } from '../../lib/format';
 import { ErrorBox, Modal, Spinner, btnPrimary, btnSecondary, inputCls } from '../ui/primitives';
 import { useToast } from '../../context/ToastContext';
 import { useMyApplications } from '../../context/MyApplicationsContext';
@@ -133,22 +133,27 @@ export const ApplyModal: React.FC<{
       });
   }, [job.id]);
 
+  const analysisEpochRef = useRef(0);
+
   const runCvJdAnalysis = async (cvChoice: number | 'new' | null, uploadedFile: File | null) => {
     if (cvChoice === 'new' && !uploadedFile) {
       setAtsAnalysis(null);
       return;
     }
+    const epoch = ++analysisEpochRef.current;
     setAnalyzingAi(true);
     setError(null);
     try {
       const cvIdParam = typeof cvChoice === 'number' ? cvChoice : null;
       const fileParam = cvChoice === 'new' ? uploadedFile : null;
       const res = await aiApi.matchAnalysis(job.id, cvIdParam, fileParam);
+      if (epoch !== analysisEpochRef.current) return;
       setAtsAnalysis(res);
     } catch (err) {
+      if (epoch !== analysisEpochRef.current) return;
       setError((err as Error).message);
     } finally {
-      setAnalyzingAi(false);
+      if (epoch === analysisEpochRef.current) setAnalyzingAi(false);
     }
   };
 
@@ -215,6 +220,10 @@ export const ApplyModal: React.FC<{
       if (selected === 'new' && file) {
         const uploaded = await candidateApi.uploadCv(file);
         cvId = uploaded.id;
+        // Persist uploaded CV selection immediately so retrying submit won't re-upload a duplicate file
+        setCvs((prev) => (prev ? [uploaded, ...prev] : [uploaded]));
+        setSelected(uploaded.id);
+        setFile(null);
       }
       await applicationApi.apply(job.id, cvId, coverLetter.trim(), {
         allowAiMatching: allowAiMatch,
@@ -429,11 +438,13 @@ export const ApplyModal: React.FC<{
                     }`}
                   >
                     <span className="text-xl leading-none">{atsAnalysis.matchScore}%</span>
-                    <span className="text-[9px] uppercase tracking-wider opacity-90 mt-0.5">Match</span>
+                    <span className="text-[9px] uppercase tracking-wider opacity-90 mt-0.5">
+                      {lang === 'en' ? 'Match' : 'Phù hợp'}
+                    </span>
                   </div>
                   <div className="sm:hidden">
                     <p className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-400">
-                      {atsAnalysis.matchRating}
+                      {translateMatchRating(atsAnalysis.matchRating, lang)}
                     </p>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{atsAnalysis.summaryComment}</p>
                   </div>
@@ -443,12 +454,12 @@ export const ApplyModal: React.FC<{
                   <div className="hidden sm:flex items-center justify-between gap-2">
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{atsAnalysis.summaryComment}</p>
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 shrink-0">
-                      {atsAnalysis.matchRating}
+                      {translateMatchRating(atsAnalysis.matchRating, lang)}
                     </span>
                   </div>
 
                   {/* 3 Sub-score progress bars */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                     {[
                       {
                         label: lang === 'en' ? 'Skills vs JD' : 'Kỹ năng chuyên môn',
@@ -485,32 +496,34 @@ export const ApplyModal: React.FC<{
 
               {/* Direct CV <-> JD Criteria Comparison Table */}
               {atsAnalysis.jdCriteriaComparison && atsAnalysis.jdCriteriaComparison.length > 0 && (
-                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-xs">
-                  <div className="grid grid-cols-12 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-2 font-black text-slate-700 dark:text-slate-300">
-                    <div className="col-span-3">{lang === 'en' ? 'Criterion' : 'Tiêu chí đối chiếu'}</div>
-                    <div className="col-span-4">{lang === 'en' ? 'In Your CV' : 'Trong CV của bạn'}</div>
-                    <div className="col-span-4">{lang === 'en' ? 'Required in JD' : 'Yêu cầu trong JD'}</div>
-                    <div className="col-span-1 text-right">{lang === 'en' ? 'Fit' : 'Khớp'}</div>
-                  </div>
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {atsAnalysis.jdCriteriaComparison.map((row, idx) => (
-                      <div key={idx} className="grid grid-cols-12 px-3 py-2.5 items-center gap-2 bg-white dark:bg-slate-900">
-                        <div className="col-span-3 font-bold text-slate-800 dark:text-slate-200">{row.criterion}</div>
-                        <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.cvValue}</div>
-                        <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.jdValue}</div>
-                        <div className="col-span-1 flex justify-end">
-                          {row.status === 'MATCH' ? (
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                              <Check className="w-3.5 h-3.5" />
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                              ~
-                            </span>
-                          )}
+                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs">
+                  <div className="min-w-[460px]">
+                    <div className="grid grid-cols-12 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-2 font-black text-slate-700 dark:text-slate-300">
+                      <div className="col-span-3">{lang === 'en' ? 'Criterion' : 'Tiêu chí đối chiếu'}</div>
+                      <div className="col-span-4">{lang === 'en' ? 'In Your CV' : 'Trong CV của bạn'}</div>
+                      <div className="col-span-4">{lang === 'en' ? 'Required in JD' : 'Yêu cầu trong JD'}</div>
+                      <div className="col-span-1 text-right">{lang === 'en' ? 'Fit' : 'Khớp'}</div>
+                    </div>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {atsAnalysis.jdCriteriaComparison.map((row, idx) => (
+                        <div key={idx} className="grid grid-cols-12 px-3 py-2.5 items-center gap-2 bg-white dark:bg-slate-900">
+                          <div className="col-span-3 font-bold text-slate-800 dark:text-slate-200">{row.criterion}</div>
+                          <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.cvValue}</div>
+                          <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.jdValue}</div>
+                          <div className="col-span-1 flex justify-end">
+                            {row.status === 'MATCH' ? (
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                <Check className="w-3.5 h-3.5" />
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                ~
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -647,10 +660,16 @@ export const ApplyModal: React.FC<{
 
         {error && <ErrorBox message={error} />}
 
-        <div className="flex items-center justify-between gap-3">
-          <Link to="/profile" className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-            {t.manageCvs}
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-sm font-semibold">
+            <Link to="/profile" className="text-emerald-600 dark:text-emerald-400 hover:underline">
+              {t.manageCvs}
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <Link to="/cv-builder" onClick={onClose} className="text-teal-600 dark:text-teal-400 hover:underline">
+              {lang === 'en' ? 'Create Online CV' : 'Tạo CV Online'}
+            </Link>
+          </div>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className={btnSecondary}>
               {t.cancel}

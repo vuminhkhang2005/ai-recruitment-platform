@@ -35,6 +35,7 @@ import type { Application, Job, Stage, InterviewDto, NoteDto, MessageDto, TeamMe
 import { STAGES, getStageLabels, formatDate, formatDateTime, timeAgo } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
+import { TierBadge } from '../../components/ui/TierBadge';
 import { ExportMenu } from '../../components/ui/ExportMenu';
 import { Avatar } from '../../components/layout/Navbar';
 import { StageBadge } from '../MyApplicationsPage';
@@ -313,17 +314,22 @@ function renderPreviewText(
   app: Application | undefined,
   stageLabel: string,
   rejectionReason: string,
+  lang: 'vi' | 'en' = 'vi',
 ): string {
   if (!rawText) return '';
+  const isVi = lang === 'vi';
   return rawText
-    .replace(/\{\{candidate_name\}\}/g, app?.candidateName || 'Nguyễn Văn An')
+    .replace(/\{\{candidate_name\}\}/g, app?.candidateName || (isVi ? 'Nguyễn Văn An' : 'Alex Nguyen'))
     .replace(/\{\{candidate_email\}\}/g, app?.candidateEmail || 'candidate@email.com')
     .replace(/\{\{job_title\}\}/g, app?.jobTitle || 'Senior Software Engineer')
-    .replace(/\{\{company_name\}\}/g, app?.companyName || 'Công ty Công nghệ')
+    .replace(/\{\{company_name\}\}/g, app?.companyName || (isVi ? 'Công ty Công nghệ' : 'Tech Company'))
     .replace(/\{\{stage_name\}\}/g, stageLabel)
     .replace(
       /\{\{rejection_reason\}\}/g,
-      rejectionReason.trim() || 'Chưa phù hợp với yêu cầu ưu tiên tại thời điểm hiện tại',
+      rejectionReason.trim() ||
+        (isVi
+          ? 'Chưa phù hợp với yêu cầu ưu tiên tại thời điểm hiện tại'
+          : 'Not aligned with priority requirements at this time'),
     );
 }
 
@@ -450,8 +456,8 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
 
   const previewTarget = targets[Math.min(previewIndex, targets.length - 1)] || targets[0];
   const stageLabel = stageLabels[targetStage] || targetStage;
-  const previewSubject = renderPreviewText(subject, previewTarget, stageLabel, rejectionReason);
-  const previewBody = renderPreviewText(body, previewTarget, stageLabel, rejectionReason);
+  const previewSubject = renderPreviewText(subject, previewTarget, stageLabel, rejectionReason, isVi ? 'vi' : 'en');
+  const previewBody = renderPreviewText(body, previewTarget, stageLabel, rejectionReason, isVi ? 'vi' : 'en');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -571,7 +577,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5"
       data-testid="stage-email-modal"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-soft-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-soft-xl overflow-hidden">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 bg-slate-50/70 dark:bg-slate-900/80">
           <div className="flex items-start gap-3">
@@ -609,7 +615,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            aria-label="Close"
+            aria-label={isVi ? 'Đóng' : 'Close'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -737,7 +743,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                   onClick={() => setComposeMode('TEMPLATE')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     composeMode === 'TEMPLATE'
-                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                   }`}
                 >
@@ -750,7 +756,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                   onClick={() => setComposeMode('CUSTOM')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     composeMode === 'CUSTOM'
-                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                   }`}
                 >
@@ -908,7 +914,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                         <span className="font-bold text-slate-900 dark:text-white">{previewSubject}</span>
                       </div>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-2xs">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-soft-xs">
                       <div className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         {previewTarget?.companyName || 'TalentBridge'} · {isVi ? 'Bộ phận Tuyển dụng' : 'Recruitment'}
                       </div>
@@ -1025,12 +1031,14 @@ const CandidatePanel: React.FC<{
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [scheduleData, setScheduleData] = useState({
     roundNumber: 1,
-    title: 'Phỏng vấn chuyên môn',
+    title: isVi ? 'Phỏng vấn chuyên môn' : 'Technical Interview',
     scheduledStart: '',
     durationMinutes: 45,
     format: 'ONLINE' as 'ONLINE' | 'OFFLINE',
     location: 'https://meet.google.com/demo-interview',
-    notesToCandidate: 'Vui lòng chuẩn bị máy tính có camera và micro ổn định.',
+    notesToCandidate: isVi
+      ? 'Vui lòng chuẩn bị máy tính có camera và micro ổn định.'
+      : 'Please prepare a laptop with a working camera and stable microphone.',
     panelistUserIds: [] as number[],
   });
   const [evaluatingInterview, setEvaluatingInterview] = useState<InterviewDto | null>(null);
@@ -1055,9 +1063,14 @@ const CandidatePanel: React.FC<{
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [quickMsg, setQuickMsg] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
+  const [tabLoadError, setTabLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     setError(null);
+    setTabLoadError(null);
+    setInterviews([]);
+    setNotes([]);
+    setMessages([]);
     setActiveTab('profile');
     if (window.innerWidth < 1024) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [app.id]);
@@ -1065,43 +1078,64 @@ const CandidatePanel: React.FC<{
   // Load Interviews when tab is active
   useEffect(() => {
     if (activeTab === 'interviews') {
+      let active = true;
       setLoadingInterviews(true);
+      setTabLoadError(null);
       interviewApi
         .listForApplication(app.id)
-        .then(setInterviews)
-        .catch(() => {})
-        .finally(() => setLoadingInterviews(false));
+        .then((list) => active && setInterviews(list))
+        .catch((err: unknown) => {
+          if (active) setTabLoadError(err instanceof Error ? err.message : isVi ? 'Không thể tải lịch phỏng vấn' : 'Failed to load interviews');
+        })
+        .finally(() => active && setLoadingInterviews(false));
 
       teamApi
         .members()
-        .then(setTeamMembers)
+        .then((members) => active && setTeamMembers(members))
         .catch(() => {});
+      return () => {
+        active = false;
+      };
     }
-  }, [activeTab, app.id]);
+  }, [activeTab, app.id, isVi]);
 
   // Load Notes when tab is active
   useEffect(() => {
     if (activeTab === 'notes') {
+      let active = true;
       setLoadingNotes(true);
+      setTabLoadError(null);
       noteApi
         .list(app.id)
-        .then(setNotes)
-        .catch(() => {})
-        .finally(() => setLoadingNotes(false));
+        .then((list) => active && setNotes(list))
+        .catch((err: unknown) => {
+          if (active) setTabLoadError(err instanceof Error ? err.message : isVi ? 'Không thể tải ghi chú' : 'Failed to load notes');
+        })
+        .finally(() => active && setLoadingNotes(false));
+      return () => {
+        active = false;
+      };
     }
-  }, [activeTab, app.id]);
+  }, [activeTab, app.id, isVi]);
 
   // Load Messages when tab is active
   useEffect(() => {
     if (activeTab === 'messages') {
+      let active = true;
       setLoadingMessages(true);
+      setTabLoadError(null);
       messageApi
         .list(app.id)
-        .then(setMessages)
-        .catch(() => {})
-        .finally(() => setLoadingMessages(false));
+        .then((list) => active && setMessages(list))
+        .catch((err: unknown) => {
+          if (active) setTabLoadError(err instanceof Error ? err.message : isVi ? 'Không thể tải tin nhắn' : 'Failed to load messages');
+        })
+        .finally(() => active && setLoadingMessages(false));
+      return () => {
+        active = false;
+      };
     }
-  }, [activeTab, app.id]);
+  }, [activeTab, app.id, isVi]);
 
   const move = async (stage: Stage, rejectionReason?: string) => {
     setBusy(true);
@@ -1133,7 +1167,7 @@ const CandidatePanel: React.FC<{
   const handleScheduleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!scheduleData.scheduledStart) {
-      toast('Vui lòng chọn thời gian bắt đầu');
+      toast(isVi ? 'Vui lòng chọn thời gian bắt đầu' : 'Please select a start time', 'error');
       return;
     }
 
@@ -1155,12 +1189,17 @@ const CandidatePanel: React.FC<{
 
       setInterviews((prev) => [...prev, created]);
       setShowScheduleModal(false);
-      toast('Đã lên lịch phỏng vấn và gửi email đính kèm lịch (.ics) cho ứng viên.');
+      toast(
+        isVi
+          ? 'Đã lên lịch phỏng vấn và gửi email đính kèm lịch (.ics) cho ứng viên.'
+          : 'Interview scheduled and calendar invite (.ics) sent to candidate.',
+        'success',
+      );
       if (app.currentStage === 'SCREENING' || app.currentStage === 'APPLIED') {
         move('INTERVIEW');
       }
-    } catch (err: any) {
-      toast(err.response?.data?.message || 'Lỗi lên lịch phỏng vấn');
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : isVi ? 'Lỗi lên lịch phỏng vấn' : 'Failed to schedule interview', 'error');
     } finally {
       setBusy(false);
     }
@@ -1189,9 +1228,9 @@ const CandidatePanel: React.FC<{
         prev.map((i) => (i.id === evaluatingInterview.id ? { ...i, myEvaluation: res } : i)),
       );
       setEvaluatingInterview(null);
-      toast('Đã lưu bảng đánh giá phỏng vấn.');
-    } catch (err: any) {
-      toast(err.response?.data?.message || 'Lỗi gửi đánh giá');
+      toast(isVi ? 'Đã lưu bảng đánh giá phỏng vấn.' : 'Interview scorecard saved.', 'success');
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : isVi ? 'Lỗi gửi đánh giá' : 'Failed to submit scorecard', 'error');
     } finally {
       setBusy(false);
     }
@@ -1210,22 +1249,22 @@ const CandidatePanel: React.FC<{
       setNotes((prev) => [saved, ...prev]);
       setNewNoteContent('');
       setNewNotePrivate(false);
-      toast('Đã thêm ghi chú nội bộ.');
-    } catch (err: any) {
-      toast(err.response?.data?.message || 'Lỗi thêm ghi chú');
+      toast(isVi ? 'Đã thêm ghi chú nội bộ.' : 'Internal note added.', 'success');
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : isVi ? 'Lỗi thêm ghi chú' : 'Failed to add note', 'error');
     } finally {
       setSubmittingNote(false);
     }
   };
 
   const handleDeleteNote = async (noteId: number) => {
-    if (!confirm('Bạn chắc chắn muốn xóa ghi chú này?')) return;
+    if (!window.confirm(isVi ? 'Bạn chắc chắn muốn xóa ghi chú này?' : 'Are you sure you want to delete this note?')) return;
     try {
       await noteApi.delete(noteId);
       setNotes((prev) => prev.filter((n) => n.id !== noteId));
-      toast('Đã xóa ghi chú.');
-    } catch (err: any) {
-      toast(err.response?.data?.message || 'Lỗi xóa ghi chú');
+      toast(isVi ? 'Đã xóa ghi chú.' : 'Note deleted.', 'success');
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : isVi ? 'Lỗi xóa ghi chú' : 'Failed to delete note', 'error');
     }
   };
 
@@ -1238,9 +1277,9 @@ const CandidatePanel: React.FC<{
       const saved = await messageApi.send(app.id, quickMsg.trim());
       setMessages((prev) => [...prev, saved]);
       setQuickMsg('');
-      toast('Đã gửi tin nhắn.');
-    } catch (err: any) {
-      toast(err.response?.data?.message || 'Lỗi gửi tin nhắn');
+      toast(isVi ? 'Đã gửi tin nhắn.' : 'Message sent.', 'success');
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : isVi ? 'Lỗi gửi tin nhắn' : 'Failed to send message', 'error');
     } finally {
       setSendingMsg(false);
     }
@@ -1255,7 +1294,7 @@ const CandidatePanel: React.FC<{
   return (
     <div
       ref={panelRef}
-      className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-soft-xs scroll-mt-24 overflow-hidden"
+      className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xs scroll-mt-24 overflow-hidden"
       data-testid="candidate-panel"
     >
       {/* Candidate Top Header */}
@@ -1263,7 +1302,10 @@ const CandidatePanel: React.FC<{
         <div className="flex items-start gap-3">
           <Avatar name={app.candidateName} size="w-12 h-12" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-bold text-slate-900 dark:text-white">{app.candidateName}</h2>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="font-bold text-slate-900 dark:text-white">{app.candidateName}</h2>
+              <TierBadge tier={app.candidatePlanTier} kind="candidate" />
+            </div>
             {app.candidateHeadline && (
               <p className="text-sm text-slate-600 dark:text-slate-300">{app.candidateHeadline}</p>
             )}
@@ -1301,12 +1343,12 @@ const CandidatePanel: React.FC<{
       </div>
 
       {/* Tabs Header */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-4 pt-2 gap-1 text-xs font-bold">
+      <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-2.5 sm:px-4 pt-2 gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-bold">
         <button
           type="button"
           data-testid="tab-profile"
           onClick={() => setActiveTab('profile')}
-          className={`pb-2.5 px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'profile'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1319,7 +1361,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-interviews"
           onClick={() => setActiveTab('interviews')}
-          className={`pb-2.5 px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'interviews'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1332,7 +1374,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-notes"
           onClick={() => setActiveTab('notes')}
-          className={`pb-2.5 px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'notes'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1345,7 +1387,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-messages"
           onClick={() => setActiveTab('messages')}
-          className={`pb-2.5 px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'messages'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1366,7 +1408,7 @@ const CandidatePanel: React.FC<{
                 {isVi ? 'Tiến trình tuyển dụng (Nhấn vào vòng để gửi mail & chuyển trạng thái)' : 'Hiring Pipeline (Click stage to compose email & transition)'}
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               {(['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED', 'HIRED'] as Stage[]).map((st, idx) => {
                 const currentIdx = ['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED', 'HIRED'].indexOf(app.currentStage);
                 const isCurrent = app.currentStage === st;
@@ -1379,7 +1421,7 @@ const CandidatePanel: React.FC<{
                     onClick={() => onOpenComposer('ADVANCE', st)}
                     className={`px-2 py-1.5 rounded-xl text-[11px] font-bold text-center border transition-all ${
                       isCurrent
-                        ? 'border-emerald-500 bg-emerald-600 text-white shadow-2xs'
+                        ? 'border-emerald-500 bg-emerald-600 text-white shadow-soft-xs'
                         : isPassed
                           ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400 cursor-pointer'
                           : finished
@@ -1504,24 +1546,34 @@ const CandidatePanel: React.FC<{
       {/* TAB 2: INTERVIEWS */}
       {activeTab === 'interviews' && (
         <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 dark:text-white text-sm">Lịch phỏng vấn ứng viên</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+              {isVi ? 'Lịch phỏng vấn ứng viên' : 'Candidate Interview Schedule'}
+            </h3>
             <button
               onClick={() => setShowScheduleModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all shadow-soft-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all shadow-soft-xs cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> Lên lịch phỏng vấn
+              <Plus className="w-3.5 h-3.5" /> {isVi ? 'Lên lịch phỏng vấn' : 'Schedule Interview'}
             </button>
           </div>
 
+          {tabLoadError && <ErrorBox message={tabLoadError} />}
+
           {loadingInterviews ? (
-            <p className="text-xs text-slate-400 py-4 text-center">Đang tải lịch phỏng vấn...</p>
+            <p className="text-xs text-slate-400 py-4 text-center">
+              {isVi ? 'Đang tải lịch phỏng vấn...' : 'Loading interviews...'}
+            </p>
           ) : interviews.length === 0 ? (
             <div className="border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">
               <Calendar className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-              <p className="font-medium">Chưa có buổi phỏng vấn nào cho ứng viên này.</p>
+              <p className="font-medium">
+                {isVi ? 'Chưa có buổi phỏng vấn nào cho ứng viên này.' : 'No interviews scheduled for this candidate yet.'}
+              </p>
               <p className="mt-1 text-slate-400">
-                Nhấn "Lên lịch phỏng vấn" để gửi thư mời kèm file lịch (.ics) và phân công người phỏng vấn.
+                {isVi
+                  ? 'Nhấn "Lên lịch phỏng vấn" để gửi thư mời kèm file lịch (.ics) và phân công người phỏng vấn.'
+                  : 'Click "Schedule Interview" to send a calendar invite (.ics) and assign panelists.'}
               </p>
             </div>
           ) : (
@@ -1534,10 +1586,10 @@ const CandidatePanel: React.FC<{
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                        Vòng {item.roundNumber}
+                        {isVi ? `Vòng ${item.roundNumber}` : `Round ${item.roundNumber}`}
                       </span>
                       <h4 className="font-bold text-slate-900 dark:text-white text-sm">
-                        {item.title || 'Phỏng vấn'}
+                        {item.title || (isVi ? 'Phỏng vấn' : 'Interview')}
                       </h4>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
@@ -1548,7 +1600,7 @@ const CandidatePanel: React.FC<{
                   <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{formatDateTime(item.scheduledStart)}</span>
+                      <span>{formatDateTime(item.scheduledStart, lang)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {item.format === 'ONLINE' ? (
@@ -1557,22 +1609,31 @@ const CandidatePanel: React.FC<{
                         <Building className="w-3.5 h-3.5 text-teal-500" />
                       )}
                       <span>
-                        {item.format === 'ONLINE' ? 'Trực tuyến' : 'Trực tiếp'}:{' '}
+                        {item.format === 'ONLINE'
+                          ? isVi
+                            ? 'Trực tuyến'
+                            : 'Online'
+                          : isVi
+                            ? 'Trực tiếp'
+                            : 'In-person'}
+                        :{' '}
                         {item.location ? (
                           item.location.startsWith('http') ? (
                             <a
                               href={item.location}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-emerald-600 hover:underline"
+                              className="text-emerald-600 dark:text-emerald-400 hover:underline"
                             >
                               {item.location}
                             </a>
                           ) : (
                             item.location
                           )
-                        ) : (
+                        ) : isVi ? (
                           'Chưa cập nhật'
+                        ) : (
+                          'TBD'
                         )}
                       </span>
                     </div>
@@ -1580,7 +1641,9 @@ const CandidatePanel: React.FC<{
 
                   {item.panelists && item.panelists.length > 0 && (
                     <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                      <p className="text-[11px] font-bold text-slate-500 mb-1">Người phỏng vấn:</p>
+                      <p className="text-[11px] font-bold text-slate-500 mb-1">
+                        {isVi ? 'Người phỏng vấn:' : 'Panelists:'}
+                      </p>
                       <div className="flex flex-wrap gap-1">
                         {item.panelists.map((p) => (
                           <span
@@ -1591,7 +1654,7 @@ const CandidatePanel: React.FC<{
                               {p.fullName}
                             </span>
                             {p.evaluated && (
-                              <span title="Đã đánh giá">
+                              <span title={isVi ? 'Đã đánh giá' : 'Evaluated'}>
                                 <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                               </span>
                             )}
@@ -1605,15 +1668,17 @@ const CandidatePanel: React.FC<{
                   <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
                     {item.myEvaluation ? (
                       <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> Đã gửi đánh giá (Đề xuất:{' '}
+                        <CheckCircle2 className="w-4 h-4" />{' '}
+                        {isVi ? 'Đã gửi đánh giá (Đề xuất: ' : 'Scorecard submitted (Recommendation: '}
                         {item.myEvaluation.recommendation})
                       </span>
                     ) : (
                       <button
                         onClick={() => setEvaluatingInterview(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300/80 rounded-lg hover:bg-emerald-100 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300/80 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
                       >
-                        <Star className="w-3.5 h-3.5 text-amber-500" /> Đánh giá ứng viên (Scorecard)
+                        <Star className="w-3.5 h-3.5 text-amber-500" />{' '}
+                        {isVi ? 'Đánh giá ứng viên (Scorecard)' : 'Evaluate Candidate (Scorecard)'}
                       </button>
                     )}
                   </div>
@@ -1625,15 +1690,15 @@ const CandidatePanel: React.FC<{
           {/* Schedule Form Modal */}
           {showScheduleModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
-                  Lên lịch phỏng vấn mới
+                  {isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
                 </h3>
                 <form onSubmit={handleScheduleSubmit} className="space-y-4 text-xs sm:text-sm">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                        Vòng phỏng vấn
+                        {isVi ? 'Vòng phỏng vấn' : 'Interview Round'}
                       </label>
                       <input
                         type="number"
@@ -1648,7 +1713,7 @@ const CandidatePanel: React.FC<{
                     </div>
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                        Thời lượng (phút)
+                        {isVi ? 'Thời lượng (phút)' : 'Duration (minutes)'}
                       </label>
                       <input
                         type="number"
@@ -1666,7 +1731,7 @@ const CandidatePanel: React.FC<{
 
                   <div>
                     <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                      Tiêu đề buổi PV
+                      {isVi ? 'Tiêu đề buổi PV' : 'Interview Title'}
                     </label>
                     <input
                       type="text"
@@ -1679,7 +1744,7 @@ const CandidatePanel: React.FC<{
 
                   <div>
                     <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                      Thời gian bắt đầu
+                      {isVi ? 'Thời gian bắt đầu' : 'Start Time'}
                     </label>
                     <input
                       type="datetime-local"
@@ -1690,10 +1755,10 @@ const CandidatePanel: React.FC<{
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                        Hình thức
+                        {isVi ? 'Hình thức' : 'Format'}
                       </label>
                       <select
                         value={scheduleData.format}
@@ -1705,13 +1770,13 @@ const CandidatePanel: React.FC<{
                         }
                         className={inputCls}
                       >
-                        <option value="ONLINE">Trực tuyến (Online)</option>
-                        <option value="OFFLINE">Trực tiếp (Tại văn phòng)</option>
+                        <option value="ONLINE">{isVi ? 'Trực tuyến (Online)' : 'Online (Video Call)'}</option>
+                        <option value="OFFLINE">{isVi ? 'Trực tiếp (Tại văn phòng)' : 'In-person (On-site)'}</option>
                       </select>
                     </div>
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                        Link họp / Địa chỉ
+                        {isVi ? 'Link họp / Địa chỉ' : 'Meeting Link / Address'}
                       </label>
                       <input
                         type="text"
@@ -1719,7 +1784,11 @@ const CandidatePanel: React.FC<{
                         onChange={(e) => setScheduleData({ ...scheduleData, location: e.target.value })}
                         className={inputCls}
                         placeholder={
-                          scheduleData.format === 'ONLINE' ? 'https://meet.google.com/...' : 'Địa chỉ cty'
+                          scheduleData.format === 'ONLINE'
+                            ? 'https://meet.google.com/...'
+                            : isVi
+                              ? 'Địa chỉ công ty'
+                              : 'Office address'
                         }
                         required
                       />
@@ -1729,7 +1798,7 @@ const CandidatePanel: React.FC<{
                   {teamMembers.length > 0 && (
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                        Phân công người phỏng vấn (Panelists)
+                        {isVi ? 'Phân công người phỏng vấn (Panelists)' : 'Assign Panelists'}
                       </label>
                       <div className="max-h-32 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2 space-y-1">
                         {teamMembers.map((m) => {
@@ -1761,7 +1830,7 @@ const CandidatePanel: React.FC<{
 
                   <div>
                     <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                      Ghi chú gửi ứng viên (email)
+                      {isVi ? 'Ghi chú gửi ứng viên (email)' : 'Notes to Candidate (email)'}
                     </label>
                     <textarea
                       rows={2}
@@ -1779,10 +1848,16 @@ const CandidatePanel: React.FC<{
                       onClick={() => setShowScheduleModal(false)}
                       className={btnSecondary}
                     >
-                      Hủy
+                      {isVi ? 'Hủy' : 'Cancel'}
                     </button>
                     <button type="submit" disabled={busy} className={btnPrimary}>
-                      {busy ? 'Đang lên lịch...' : 'Xác nhận & Gửi thư mời'}
+                      {busy
+                        ? isVi
+                          ? 'Đang lên lịch...'
+                          : 'Scheduling...'
+                        : isVi
+                          ? 'Xác nhận & Gửi thư mời'
+                          : 'Confirm & Send Invite'}
                     </button>
                   </div>
                 </form>
@@ -1793,24 +1868,28 @@ const CandidatePanel: React.FC<{
           {/* Evaluation Form Modal */}
           {evaluatingInterview && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                  Đánh giá phỏng vấn — Vòng {evaluatingInterview.roundNumber}
+                  {isVi
+                    ? `Đánh giá phỏng vấn — Vòng ${evaluatingInterview.roundNumber}`
+                    : `Interview Scorecard — Round ${evaluatingInterview.roundNumber}`}
                 </h3>
                 <p className="text-xs text-slate-500 mb-4">
-                  Thang điểm 1 (kém) đến 5 (xuất sắc). Điểm số chỉ hiển thị với Admin & Recruiter phụ trách.
+                  {isVi
+                    ? 'Thang điểm 1 (kém) đến 5 (xuất sắc). Điểm số chỉ hiển thị với Admin & Recruiter phụ trách.'
+                    : 'Scale 1 (poor) to 5 (excellent). Scores are visible only to hiring admins and recruiters.'}
                 </p>
 
                 <form onSubmit={handleEvaluationSubmit} className="space-y-3.5 text-xs sm:text-sm">
                   {[
-                    { key: 'technical', label: '1. Kỹ năng chuyên môn' },
-                    { key: 'communication', label: '2. Giao tiếp & Trình bày' },
-                    { key: 'problemSolving', label: '3. Tư duy giải quyết vấn đề' },
-                    { key: 'cultureFit', label: '4. Phù hợp văn hóa & Thái độ' },
+                    { key: 'technical', label: isVi ? '1. Kỹ năng chuyên môn' : '1. Technical Skills' },
+                    { key: 'communication', label: isVi ? '2. Giao tiếp & Trình bày' : '2. Communication' },
+                    { key: 'problemSolving', label: isVi ? '3. Tư duy giải quyết vấn đề' : '3. Problem Solving' },
+                    { key: 'cultureFit', label: isVi ? '4. Phù hợp văn hóa & Thái độ' : '4. Culture Fit' },
                   ].map((field) => (
-                    <div key={field.key} className="flex items-center justify-between">
+                    <div key={field.key} className="flex items-center justify-between gap-2">
                       <span className="font-medium text-slate-700 dark:text-slate-300">{field.label}</span>
-                      <div className="flex gap-1">
+                      <div className="flex gap-1 shrink-0">
                         {[1, 2, 3, 4, 5].map((score) => (
                           <button
                             key={score}
@@ -1821,9 +1900,9 @@ const CandidatePanel: React.FC<{
                                 [field.key]: score,
                               })
                             }
-                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${
-                              (evaluationData as any)[field.key] >= score
-                                ? 'bg-amber-400 text-amber-950 font-black'
+                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                              (evaluationData as Record<string, unknown>)[field.key] as number >= score
+                                ? 'bg-amber-500 text-white font-black shadow-soft-xs'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                             }`}
                           >
@@ -1836,29 +1915,29 @@ const CandidatePanel: React.FC<{
 
                   <div className="pt-2">
                     <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                      Đề xuất tuyển dụng
+                      {isVi ? 'Đề xuất tuyển dụng' : 'Hiring Recommendation'}
                     </label>
                     <select
                       value={evaluationData.recommendation}
                       onChange={(e) =>
                         setEvaluationData({
                           ...evaluationData,
-                          recommendation: e.target.value as any,
+                          recommendation: e.target.value as typeof evaluationData.recommendation,
                         })
                       }
                       className={inputCls}
                     >
-                      <option value="STRONG_HIRE">Rất muốn tuyển (Strong Hire)</option>
-                      <option value="HIRE">Đồng ý tuyển (Hire)</option>
-                      <option value="NEUTRAL">Phân vân / Trung lập (Neutral)</option>
-                      <option value="NO_HIRE">Không tuyển (No Hire)</option>
-                      <option value="STRONG_NO_HIRE">Kiên quyết từ chối (Strong No Hire)</option>
+                      <option value="STRONG_HIRE">{isVi ? 'Rất muốn tuyển (Strong Hire)' : 'Strong Hire'}</option>
+                      <option value="HIRE">{isVi ? 'Đồng ý tuyển (Hire)' : 'Hire'}</option>
+                      <option value="NEUTRAL">{isVi ? 'Phân vân / Trung lập (Neutral)' : 'Neutral'}</option>
+                      <option value="NO_HIRE">{isVi ? 'Không tuyển (No Hire)' : 'No Hire'}</option>
+                      <option value="STRONG_NO_HIRE">{isVi ? 'Kiên quyết từ chối (Strong No Hire)' : 'Strong No Hire'}</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
-                      Nhận xét chi tiết
+                      {isVi ? 'Nhận xét chi tiết' : 'Detailed Feedback'}
                     </label>
                     <textarea
                       rows={3}
@@ -1866,7 +1945,11 @@ const CandidatePanel: React.FC<{
                       onChange={(e) =>
                         setEvaluationData({ ...evaluationData, notes: e.target.value })
                       }
-                      placeholder="Ưu điểm, nhược điểm, mức lương đề xuất..."
+                      placeholder={
+                        isVi
+                          ? 'Ưu điểm, nhược điểm, mức lương đề xuất...'
+                          : 'Strengths, gaps, recommended level/offer...'
+                      }
                       className={inputCls}
                     />
                   </div>
@@ -1877,10 +1960,16 @@ const CandidatePanel: React.FC<{
                       onClick={() => setEvaluatingInterview(null)}
                       className={btnSecondary}
                     >
-                      Đóng
+                      {isVi ? 'Đóng' : 'Close'}
                     </button>
                     <button type="submit" disabled={busy} className={btnPrimary}>
-                      {busy ? 'Đang lưu...' : 'Gửi bảng đánh giá'}
+                      {busy
+                        ? isVi
+                          ? 'Đang lưu...'
+                          : 'Saving...'
+                        : isVi
+                          ? 'Gửi bảng đánh giá'
+                          : 'Submit Scorecard'}
                     </button>
                   </div>
                 </form>
@@ -1899,10 +1988,14 @@ const CandidatePanel: React.FC<{
               rows={2}
               value={newNoteContent}
               onChange={(e) => setNewNoteContent(e.target.value)}
-              placeholder="Thêm ghi chú nội bộ về ứng viên này (chỉ hội đồng tuyển dụng xem được)..."
+              placeholder={
+                isVi
+                  ? 'Thêm ghi chú nội bộ về ứng viên này (chỉ hội đồng tuyển dụng xem được)...'
+                  : 'Add an internal note about this candidate (visible only to your hiring team)...'
+              }
               className={inputCls}
             />
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1910,23 +2003,31 @@ const CandidatePanel: React.FC<{
                   onChange={(e) => setNewNotePrivate(e.target.checked)}
                 />
                 <Lock className="w-3.5 h-3.5 text-amber-500" />
-                <span>Chỉ mình tôi và Quản trị viên xem được (Private)</span>
+                <span>
+                  {isVi ? 'Chỉ mình tôi và Quản trị viên xem được (Private)' : 'Visible only to me and Admins (Private)'}
+                </span>
               </label>
               <button
                 type="submit"
                 disabled={!newNoteContent.trim() || submittingNote}
-                className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
               >
-                {submittingNote ? 'Đang lưu...' : 'Thêm ghi chú'}
+                {submittingNote ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Thêm ghi chú' : 'Add Note'}
               </button>
             </div>
           </form>
 
+          {tabLoadError && <ErrorBox message={tabLoadError} />}
+
           <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
             {loadingNotes ? (
-              <p className="text-xs text-slate-400 text-center py-4">Đang tải ghi chú...</p>
+              <p className="text-xs text-slate-400 text-center py-4">
+                {isVi ? 'Đang tải ghi chú...' : 'Loading notes...'}
+              </p>
             ) : notes.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">Chưa có ghi chú nào.</p>
+              <p className="text-xs text-slate-400 text-center py-4">
+                {isVi ? 'Chưa có ghi chú nào.' : 'No internal notes yet.'}
+              </p>
             ) : (
               <div className="space-y-2.5">
                 {notes.map((n) => (
@@ -1940,21 +2041,22 @@ const CandidatePanel: React.FC<{
                         <span className="text-[10px] text-slate-400">({n.authorRole})</span>
                         {n.isPrivate ? (
                           <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                            <Lock className="w-2.5 h-2.5" /> Riêng tư
+                            <Lock className="w-2.5 h-2.5" /> {isVi ? 'Riêng tư' : 'Private'}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
-                            <Globe className="w-2.5 h-2.5" /> Toàn đội ngũ
+                            <Globe className="w-2.5 h-2.5" /> {isVi ? 'Toàn đội ngũ' : 'Team'}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400">{timeAgo(n.createdAt)}</span>
+                        <span className="text-[10px] text-slate-400">{timeAgo(n.createdAt, lang)}</span>
                         {n.mine && (
                           <button
                             onClick={() => handleDeleteNote(n.id)}
-                            className="text-slate-400 hover:text-rose-500 transition-colors"
-                            title="Xóa ghi chú"
+                            className="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                            title={isVi ? 'Xóa ghi chú' : 'Delete note'}
+                            aria-label={isVi ? 'Xóa ghi chú' : 'Delete note'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1975,21 +2077,27 @@ const CandidatePanel: React.FC<{
         <div className="p-4 space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              Trao đổi nhanh với {app.candidateName}
+              {isVi ? `Trao đổi nhanh với ${app.candidateName}` : `Quick chat with ${app.candidateName}`}
             </span>
             <Link
               to={`/messages?applicationId=${app.id}`}
               className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
             >
-              Mở trang chat đầy đủ <ExternalLink className="w-3 h-3" />
+              {isVi ? 'Mở trang chat đầy đủ' : 'Open full chat'} <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
 
+          {tabLoadError && <ErrorBox message={tabLoadError} />}
+
           <div className="max-h-60 overflow-y-auto space-y-2 p-2 bg-slate-50 dark:bg-slate-950/40 rounded-xl">
             {loadingMessages ? (
-              <p className="text-xs text-slate-400 text-center py-4">Đang tải tin nhắn...</p>
+              <p className="text-xs text-slate-400 text-center py-4">
+                {isVi ? 'Đang tải tin nhắn...' : 'Loading messages...'}
+              </p>
             ) : messages.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">Chưa có tin nhắn nào.</p>
+              <p className="text-xs text-slate-400 text-center py-4">
+                {isVi ? 'Chưa có tin nhắn nào.' : 'No messages yet.'}
+              </p>
             ) : (
               messages.map((m) => {
                 const isMe = m.senderUserId === user?.id;
@@ -2003,7 +2111,7 @@ const CandidatePanel: React.FC<{
                     }`}
                   >
                     <p className="font-bold text-[10px] opacity-75 mb-0.5">
-                      {isMe ? 'Bạn' : m.senderName} · {formatDateTime(m.createdAt)}
+                      {isMe ? (isVi ? 'Bạn' : 'You') : m.senderName} · {formatDateTime(m.createdAt, lang)}
                     </p>
                     <p className="whitespace-pre-wrap">{m.content}</p>
                   </div>
@@ -2017,15 +2125,15 @@ const CandidatePanel: React.FC<{
               type="text"
               value={quickMsg}
               onChange={(e) => setQuickMsg(e.target.value)}
-              placeholder="Nhập tin nhắn..."
+              placeholder={isVi ? 'Nhập tin nhắn...' : 'Type a message...'}
               className={`${inputCls} text-xs`}
             />
             <button
               type="submit"
               disabled={!quickMsg.trim() || sendingMsg}
-              className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-1 shrink-0"
+              className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-1 shrink-0 cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" /> Gửi
+              <Send className="w-3.5 h-3.5" /> {isVi ? 'Gửi' : 'Send'}
             </button>
           </form>
         </div>
@@ -2041,9 +2149,9 @@ export const ApplicantsPage: React.FC = () => {
   const stageLabels = getStageLabels(lang);
   usePageTitle(isVi ? 'Ứng viên' : 'Applicants');
   const [params, setParams] = useSearchParams();
-  const jobFilter = params.get('job') ?? '';
+  const jobFilter = params.get('job') ?? params.get('jobId') ?? '';
   const stageFilter = params.get('stage') ?? '';
-  const selectedId = params.get('id');
+  const selectedId = params.get('id') ?? params.get('appId');
   const [apps, setApps] = useState<Application[] | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [query, setQuery] = useState('');
@@ -2096,7 +2204,11 @@ export const ApplicantsPage: React.FC = () => {
             .toLowerCase()
             .includes(q),
       )
-      .sort((a, b) => new Date(b.appliedAt).getTime() - new Date(a.appliedAt).getTime());
+      .sort(
+        (a, b) =>
+          (b.candidatePriorityWeight ?? 0) - (a.candidatePriorityWeight ?? 0) ||
+          new Date(b.appliedAt).getTime() - new Date(a.appliedAt).getTime(),
+      );
   }, [byJob, stageFilter, query]);
 
   const eligibleVisible = useMemo(
@@ -2246,7 +2358,7 @@ export const ApplicantsPage: React.FC = () => {
                   targets: selectedAppsForBulk,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-soft-xs transition-colors cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               {isVi
@@ -2265,7 +2377,7 @@ export const ApplicantsPage: React.FC = () => {
                   targets: selectedAppsForBulk,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-soft-xs transition-colors cursor-pointer"
             >
               <XCircle className="w-3.5 h-3.5" />
               {isVi
@@ -2333,6 +2445,7 @@ export const ApplicantsPage: React.FC = () => {
                 {visible.map((a) => {
                   const isFinal = a.currentStage === 'HIRED' || a.currentStage === 'REJECTED';
                   const isChecked = checkedIds.includes(a.id);
+                  const isVipCandidate = (a.candidatePlanTier ?? '').toUpperCase() === 'VIP' || Boolean(a.candidateFeatured);
                   return (
                     <li key={a.id}>
                       <div
@@ -2340,16 +2453,23 @@ export const ApplicantsPage: React.FC = () => {
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') update({ id: String(a.id) });
+                          if (e.target !== e.currentTarget) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            update({ id: String(a.id) });
+                          }
                         }}
-                        className={`w-full text-left bg-white dark:bg-slate-900/95 border rounded-2xl p-3.5 flex items-center gap-3 hover:border-emerald-300 transition-colors cursor-pointer ${
+                        className={`w-full text-left border rounded-2xl p-3.5 flex items-center gap-3 hover:border-emerald-300 transition-colors cursor-pointer ${
                           selected?.id === a.id
                             ? 'border-emerald-500 ring-1 ring-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20'
                             : isChecked
                               ? 'border-emerald-400/70 bg-emerald-50/20 dark:bg-emerald-950/10'
-                              : 'border-slate-200 dark:border-slate-800'
+                              : isVipCandidate
+                                ? 'bg-gradient-to-r from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-900/95 dark:to-slate-900/95 border-amber-300/90 dark:border-amber-700/70'
+                                : 'bg-white dark:bg-slate-900/95 border-slate-200 dark:border-slate-800'
                         }`}
                         data-testid="applicant-item"
+                        data-candidate-tier={(a.candidatePlanTier ?? 'FREE').toUpperCase()}
                       >
                         <button
                           type="button"
@@ -2377,8 +2497,11 @@ export const ApplicantsPage: React.FC = () => {
                         </button>
                         <Avatar name={a.candidateName} size="w-10 h-10" />
                         <span className="flex-1 min-w-0">
-                          <span className="block font-medium text-slate-900 dark:text-white truncate">
-                            {a.candidateName}
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-medium text-slate-900 dark:text-white truncate">
+                              {a.candidateName}
+                            </span>
+                            <TierBadge tier={a.candidatePlanTier} kind="candidate" />
                           </span>
                           <span className="block text-xs text-slate-500 dark:text-slate-400 truncate">
                             {a.jobTitle} · {timeAgo(a.appliedAt, lang)}
@@ -2417,7 +2540,7 @@ export const ApplicantsPage: React.FC = () => {
               }
             />
           ) : (
-            <div className="hidden lg:block border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-3xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="hidden lg:block border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
               {isVi ? 'Chọn một ứng viên để xem hồ sơ.' : 'Select an applicant to view their profile.'}
             </div>
           )}

@@ -3,27 +3,21 @@ import {
   Sparkles,
   Upload,
   FileText,
-  CheckCircle2,
-  AlertCircle,
   Check,
-  X,
-  ArrowRight,
   RefreshCw,
   Cpu,
   ShieldCheck,
-  User,
   MapPin,
   Mail,
   Phone,
   Briefcase,
-  GraduationCap,
   Plus,
 } from 'lucide-react';
 import { aiApi } from '../../lib/api';
-import type { AiResumeParseResult, CvItem, ExtractedSkillItem, SkillItem } from '../../lib/types';
+import type { AiResumeParseResult, CvItem, SkillItem } from '../../lib/types';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Modal, btnPrimary, btnSecondary, Spinner, ErrorBox } from '../ui/primitives';
+import { Modal, btnPrimary, btnSecondary, ErrorBox } from '../ui/primitives';
 
 interface AiResumeParserModalProps {
   onClose: () => void;
@@ -225,7 +219,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   inputMode === 'text'
                     ? 'bg-emerald-600 text-white shadow-soft-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 inline mr-1.5" />
@@ -235,13 +229,41 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
 
             {/* Upload Area */}
             {inputMode === 'upload' && (
-              <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center hover:border-emerald-500 transition-colors">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const dropped = e.dataTransfer.files?.[0];
+                  if (!dropped) return;
+                  if (dropped.size > 5 * 1024 * 1024) {
+                    setError(isVi ? 'Tệp CV vượt quá giới hạn tối đa 5MB.' : 'CV file exceeds the 5MB maximum size.');
+                    setFile(null);
+                    return;
+                  }
+                  setFile(dropped);
+                  setError(null);
+                }}
+                className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center hover:border-emerald-500 transition-colors"
+              >
                 <input
                   type="file"
                   id="ai-cv-file"
                   accept=".pdf,.doc,.docx,.txt"
                   className="hidden"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0] || null;
+                    if (picked && picked.size > 5 * 1024 * 1024) {
+                      setError(isVi ? 'Tệp CV vượt quá giới hạn tối đa 5MB.' : 'CV file exceeds the 5MB maximum size.');
+                      setFile(null);
+                      return;
+                    }
+                    setFile(picked);
+                    setError(null);
+                  }}
                 />
                 <label htmlFor="ai-cv-file" className="cursor-pointer block space-y-2">
                   <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -348,7 +370,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
         {result && (
           <div className="space-y-5" data-testid="ai-parse-results">
             {/* Score & Profile Summary Header */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs flex flex-wrap items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-black text-slate-900 dark:text-white">{result.fullName}</h3>
@@ -388,7 +410,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
             </div>
 
             {/* Extracted Skills Section */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Cpu className="w-4 h-4 text-emerald-500" />
@@ -434,13 +456,19 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                       {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-slate-400" />}
                       <span>{s.name}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded font-extrabold ${
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold ${
                           selected
                             ? 'bg-emerald-700 text-emerald-100'
                             : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
                         }`}
                       >
-                        {s.yearsExperience} {isVi ? 'năm' : 'yr'} · {s.proficiency}
+                        {s.yearsExperience} {isVi ? 'năm' : 'yr'} ·{' '}
+                        {({
+                          BEGINNER: isVi ? 'Cơ bản' : 'Beginner',
+                          INTERMEDIATE: isVi ? 'Trung cấp' : 'Intermediate',
+                          ADVANCED: isVi ? 'Thành thạo' : 'Advanced',
+                          EXPERT: isVi ? 'Chuyên gia' : 'Expert',
+                        } as Record<string, string>)[s.proficiency?.toUpperCase()] ?? s.proficiency}
                       </span>
                     </button>
                   );
@@ -450,7 +478,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
 
             {/* Extracted Experiences Preview */}
             {result.experiences.length > 0 && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/90 dark:border-slate-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 space-y-2">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Briefcase className="w-4 h-4 text-emerald-500" />
                   <span>{isVi ? 'Kinh nghiệm phát hiện:' : 'Detected Experience:'}</span>

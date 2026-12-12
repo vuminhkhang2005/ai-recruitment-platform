@@ -35,7 +35,7 @@ const SUITE_FEATURES_VI = [
   {
     icon: Calendar,
     title: 'Quản lý Lịch phỏng vấn & Chấm điểm Scorecard',
-    desc: 'Thiết lập lịch phỏng vấn Online/Offline, phân công hội đồng phỏng vấn (Panelists) và tổng hợp phiếu đánhgia đa tiêu chí.',
+    desc: 'Thiết lập lịch phỏng vấn Online/Offline, phân công hội đồng phỏng vấn (Panelists) và tổng hợp phiếu đánh giá đa tiêu chí.',
     to: '/employer/interviews',
     cta: 'Quản lý Lịch phỏng vấn',
   },
@@ -111,26 +111,26 @@ export const EmployersPage: React.FC = () => {
   usePageTitle(t.title);
   const { isRecruiter } = useAuth();
   return (
-    <>
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-        <div className="relative overflow-hidden rounded-[2rem] border-2 border-emerald-500/45 bg-gradient-to-b from-emerald-50/70 via-white/90 to-white/95 dark:from-emerald-950/35 dark:via-slate-900/70 dark:to-slate-900/90 ring-1 ring-emerald-400/25 shadow-[0_15px_45px_-12px_rgba(16,185,129,0.18)] px-6 py-12 sm:px-12 sm:py-16">
-          <div className="absolute inset-0 hero-grid-pattern pointer-events-none [mask-image:radial-gradient(ellipse_at_top_left,black_40%,transparent_75%)]" />
-          <div className="relative max-w-2xl">
-            <span className="inline-flex px-3 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-700/70 bg-white/80 dark:bg-slate-900/70 text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+    <div className="pb-16">
+      <section className="relative bg-hero-atmosphere border-b border-slate-200/75 dark:border-slate-800/75 overflow-hidden">
+        <div className="absolute inset-0 bg-dot-subtle opacity-60 pointer-events-none [mask-image:radial-gradient(ellipse_75%_65%_at_30%_30%,black_30%,transparent_80%)]" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <div className="max-w-2xl">
+            <span className="inline-flex px-3 py-1 rounded-full border border-emerald-200/90 dark:border-emerald-500/30 bg-white/90 dark:bg-slate-900/80 text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-700 dark:text-emerald-300 shadow-soft-xs">
               {t.title}
             </span>
-            <h1 className="mt-4 text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+            <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] text-slate-900 dark:text-white leading-[1.15]">
               {t.headline}{' '}
-              <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent">TalentBridge</span>
+              <span className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">TalentBridge</span>
             </h1>
-            <p className="mt-4 text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+            <p className="mt-4 text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
               {t.subtitle}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {isRecruiter ? (
                 <Link
                   to="/employer"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-soft"
+                  className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-soft-sm transition-colors"
                 >
                   {t.dashboard}
                 </Link>
@@ -138,13 +138,13 @@ export const EmployersPage: React.FC = () => {
                 <>
                   <Link
                     to="/register?role=recruiter"
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-soft"
+                    className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-soft-sm transition-colors"
                   >
                     {t.register}
                   </Link>
                   <Link
                     to="/login?next=/employer"
-                    className="px-6 py-3 rounded-xl border border-emerald-300/90 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400 font-bold text-sm"
+                    className="px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-sm shadow-soft-xs transition-colors"
                   >
                     {t.login}
                   </Link>
@@ -159,12 +159,12 @@ export const EmployersPage: React.FC = () => {
         {steps.map((s, i) => (
           <div
             key={s.title}
-            className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs hover:border-emerald-300 transition-colors"
+            className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-card-hover transition-all"
           >
-            <span className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 font-black flex items-center justify-center">
-              {i + 1}
+            <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 font-extrabold tabular-nums flex items-center justify-center">
+              0{i + 1}
             </span>
-            <h2 className="mt-4 font-black text-slate-900 dark:text-white">{s.title}</h2>
+            <h2 className="mt-4 font-extrabold text-slate-900 dark:text-white">{s.title}</h2>
             <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{s.text}</p>
           </div>
         ))}
@@ -172,7 +172,7 @@ export const EmployersPage: React.FC = () => {
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-14">
         <div className="mb-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{t.suiteHeading}</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{t.suiteHeading}</h2>
           <p className="mt-1.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">{t.suiteSub}</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -181,19 +181,19 @@ export const EmployersPage: React.FC = () => {
             return (
               <div
                 key={f.title}
-                className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs flex flex-col justify-between gap-4 hover:border-emerald-400/60 transition"
+                className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm flex flex-col justify-between gap-4 hover:border-emerald-400/70 hover:shadow-card-hover transition-all"
               >
                 <div>
-                  <span className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </span>
-                  <h3 className="mt-4 text-lg font-black text-slate-900 dark:text-white">{f.title}</h3>
+                  <h3 className="mt-4 text-lg font-extrabold text-slate-900 dark:text-white">{f.title}</h3>
                   <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{f.desc}</p>
                 </div>
                 <div>
                   <Link
                     to={isRecruiter ? f.to : `/login?next=${encodeURIComponent(f.to)}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline"
                   >
                     <span>{f.cta} &rarr;</span>
                   </Link>
@@ -203,6 +203,6 @@ export const EmployersPage: React.FC = () => {
           })}
         </div>
       </section>
-    </>
+    </div>
   );
 };

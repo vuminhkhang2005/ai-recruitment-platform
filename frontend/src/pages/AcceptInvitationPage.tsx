@@ -5,6 +5,8 @@ import { teamApi } from '../lib/api';
 import type { InvitationPreview } from '../lib/types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import { usePageTitle } from '../lib/usePageTitle';
+import { btnPrimary, inputCls } from '../components/ui/primitives';
 
 export const AcceptInvitationPage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
@@ -12,11 +14,14 @@ export const AcceptInvitationPage: React.FC = () => {
   const { setUserSession } = useAuth();
   const { language } = useLanguage();
   const isVi = language === 'vi';
+  usePageTitle(isVi ? 'Chấp nhận lời mời đội ngũ' : 'Accept Team Invitation');
 
   const [preview, setPreview] = useState<InvitationPreview | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(token));
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    token ? null : isVi ? 'Liên kết lời mời không hợp lệ.' : 'Invalid invitation link.'
+  );
 
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
@@ -24,18 +29,25 @@ export const AcceptInvitationPage: React.FC = () => {
 
   useEffect(() => {
     if (!token) return;
-    setLoading(true);
+    let active = true;
     teamApi
       .previewInvitation(token)
       .then((data) => {
+        if (!active) return;
         setPreview(data);
         if (data.fullName) setFullName(data.fullName);
       })
       .catch((err) => {
+        if (!active) return;
         setError(err instanceof Error ? err.message : isVi ? 'Lời mời không hợp lệ hoặc đã hết hạn' : 'Invalid or expired invitation');
       })
-      .finally(() => setLoading(false));
-  }, [token, isVi]);
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,27 +86,24 @@ export const AcceptInvitationPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-600"></div>
+      <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-600" />
       </div>
     );
   }
 
   if (error && !preview) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 text-center border border-slate-200 dark:border-slate-700">
-          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-8 h-8" />
+      <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-xl p-8 text-center border border-slate-200/85 dark:border-slate-800">
+          <div className="w-14 h-14 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-2">
             {isVi ? 'Không thể mở lời mời' : 'Unable to open invitation'}
           </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-sm mb-6">{error}</p>
-          <Link
-            to="/login"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
-          >
+          <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">{error}</p>
+          <Link to="/login" className={btnPrimary}>
             {isVi ? 'Quay lại Đăng nhập' : 'Back to Login'}
           </Link>
         </div>
@@ -103,13 +112,13 @@ export const AcceptInvitationPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4 py-12">
-      <div className="max-w-lg w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-8 text-white text-center">
-          <div className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+    <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4 py-12">
+      <div className="max-w-lg w-full bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-xl overflow-hidden border border-slate-200/85 dark:border-slate-800">
+        <div className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 p-8 text-white text-center">
+          <div className="w-14 h-14 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3">
             <Building2 className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl font-bold mb-1">
+          <h1 className="text-2xl font-extrabold tracking-tight mb-1">
             {isVi ? 'Gia nhập Đội ngũ Tuyển dụng' : 'Join the Hiring Team'}
           </h1>
           <p className="text-emerald-100 text-sm">
@@ -117,13 +126,13 @@ export const AcceptInvitationPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="p-8">
-          <div className="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700 mb-6 space-y-2 text-sm">
-            <div className="flex justify-between">
+        <div className="p-7 sm:p-8">
+          <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 mb-6 space-y-2 text-sm">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Email công việc:' : 'Work Email:'}</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{preview?.email}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{preview?.email}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Vai trò phân công:' : 'Assigned Role:'}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="w-4 h-4" />
@@ -131,7 +140,7 @@ export const AcceptInvitationPage: React.FC = () => {
               </span>
             </div>
             {preview?.invitedByName && (
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Người mời:' : 'Invited by:'}</span>
                 <span className="text-slate-700 dark:text-slate-300">{preview.invitedByName}</span>
               </div>
@@ -139,19 +148,19 @@ export const AcceptInvitationPage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mb-6 p-3.5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm flex items-start gap-2.5">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div className="mb-6 p-3.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                {isVi ? 'Họ và tên' : 'Full Name'} <span className="text-red-500">*</span>
+              <label htmlFor="accept-fullname" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Họ và tên' : 'Full Name'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
                   id="accept-fullname"
                   type="text"
@@ -159,17 +168,17 @@ export const AcceptInvitationPage: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={isVi ? 'Nguyễn Văn A' : 'John Doe'}
-                  className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className={`${inputCls} pl-10`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                {isVi ? 'Thiết lập mật khẩu' : 'Create Password'} <span className="text-red-500">*</span>
+              <label htmlFor="accept-password" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {isVi ? 'Thiết lập mật khẩu' : 'Create Password'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
                   id="accept-password"
                   type="password"
@@ -177,38 +186,35 @@ export const AcceptInvitationPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isVi ? 'Tối thiểu 8 ký tự gồm chữ & số' : 'Min 8 chars with letters & numbers'}
-                  className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className={`${inputCls} pl-10`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label htmlFor="accept-phone" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Số điện thoại (tùy chọn)' : 'Phone Number (optional)'}
               </label>
               <div className="relative">
-                <Phone className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 <input
+                  id="accept-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0912345678"
-                  className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className={`${inputCls} pl-10`}
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full mt-6 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
-            >
+            <button type="submit" disabled={submitting} className={`${btnPrimary} w-full py-3 mt-4`}>
               {submitting ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <span>{isVi ? 'Kích hoạt tài khoản & Tham gia' : 'Activate Account & Join'}</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>

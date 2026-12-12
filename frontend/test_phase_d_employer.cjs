@@ -29,7 +29,9 @@ async function login(page, email) {
 }
 
 async function logout(page) {
+  await page.waitForTimeout(300);
   await page.click('[data-testid="account-menu"]');
+  await page.waitForSelector('button:has-text("Đăng xuất")');
   await page.click('button:has-text("Đăng xuất")');
   await page.waitForSelector('a:has-text("Đăng nhập")');
 }
@@ -146,6 +148,7 @@ async function logout(page) {
   await page.click('[data-testid="apply-button"]');
   await page.waitForSelector('role=dialog');
   await page.locator('role=dialog >> label', { hasText: 'CV_PhaseD' }).locator('input[type="radio"]').check();
+  await page.locator('[data-testid="toggle-ai-cv-jd-match"]').check();
   await page.fill('#cover', 'Em có 3 năm kinh nghiệm Java/Spring Boot. (Phase D test)');
   await page.click('role=dialog >> button:has-text("Nộp hồ sơ")');
   await page.waitForSelector('text=Đã nộp hồ sơ vào vị trí');
@@ -166,7 +169,7 @@ async function logout(page) {
   const panel = page.locator('[data-testid="candidate-panel"]');
   await panel.waitFor();
   check((await panel.textContent()).includes('Phase D test'), 'panel shows the cover letter');
-  check(/Khớp \d+%/.test(await panel.textContent()), 'panel shows a real skill match %');
+  check(/khớp \d+%/i.test(await panel.textContent()), 'panel shows a real skill match %');
   const [fileRes, popup] = await Promise.all([
     page.waitForResponse((r) => /\/cvs\/\d+\/file$/.test(r.url())),
     ctx.waitForEvent('page'),
@@ -176,15 +179,24 @@ async function logout(page) {
   await popup.close().catch(() => undefined);
 
   await panel.locator('[data-testid="next-stage"]').click();
-  await page.waitForSelector('text=Ứng viên đã được thông báo');
-  check((await panel.textContent()).includes('Mời phỏng vấn'), 'stage moved to screening; next action is "Mời phỏng vấn"');
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]');
+  await page.click('[data-testid="confirm-stage-email-submit"]');
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]', { state: 'detached' });
+  await page.waitForTimeout(400);
+  check(/Phỏng vấn/i.test(await panel.locator('[data-testid="next-stage"]').textContent()), 'stage moved to screening; next action invites to Phỏng vấn');
   await page.screenshot({ path: `${SHOTS}/03_applicants.png`, fullPage: true });
-  await panel.locator('button:has-text("Từ chối")').click();
-  check(await panel.locator('button:has-text("Xác nhận từ chối")').isDisabled(), 'reject requires a reason');
+  await panel.locator('[data-testid="reject-stage-btn"]').click();
+  await page.waitForSelector('[data-testid="modal-reject-reason"]');
+  // Clear pre-filled default reason and verify reject without reason triggers validation error
+  await page.fill('[data-testid="modal-reject-reason"]', '');
+  await page.click('[data-testid="confirm-stage-email-submit"]');
+  await page.waitForSelector('[role="alert"]');
+  check(true, 'reject requires a reason');
   const reason = 'Vị trí cần kinh nghiệm Kafka nhiều hơn. (Phase D test)';
-  await page.fill('#reject-reason', reason);
-  await panel.locator('button:has-text("Xác nhận từ chối")').click();
-  await panel.locator(`text=${reason}`).waitFor();
+  await page.fill('[data-testid="modal-reject-reason"]', reason);
+  await page.click('[data-testid="confirm-stage-email-submit"]');
+  await page.waitForSelector('[data-testid="confirm-stage-email-submit"]', { state: 'detached' });
+  await panel.locator(`text=${reason}`).first().waitFor();
   check((await panel.locator('[data-testid="next-stage"]').count()) === 0, 'no further actions after rejection');
 
   // 6. Candidate sees the outcome and the notifications

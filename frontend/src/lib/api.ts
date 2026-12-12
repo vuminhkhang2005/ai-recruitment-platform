@@ -5,6 +5,7 @@ import type {
   Company,
   CvItem,
   Job,
+  JobFilterOptions,
   JobInput,
   JobSearchParams,
   MatchScore,
@@ -45,6 +46,20 @@ import type {
   CompanyReviewEligibility,
   CompanyReviewInput,
   CompanyReviewPage,
+  PublicSkill,
+  SkillMatchMode,
+  CvContent,
+  CvDocumentItem,
+  CvFontKey,
+  CvLayoutKey,
+  CvTemplateItem,
+  ImportPdfCvResponse,
+  SaveCvDocumentInput,
+  SubscriptionPlan,
+  MySubscriptionStatus,
+  CheckoutInput,
+  CheckoutResponse,
+  ToggleJobFeatureResponse,
 } from './types';
 
 /** Same-origin base path; Vite proxies /api to the Spring Boot server. */
@@ -62,6 +77,8 @@ export class ApiError extends Error {
   }
 }
 
+let sessionEpoch = 0;
+
 export const tokens = {
   get access() {
     return localStorage.getItem(ACCESS_KEY);
@@ -70,14 +87,24 @@ export const tokens = {
     return localStorage.getItem(REFRESH_KEY);
   },
   set(auth: Pick<AuthResponse, 'accessToken' | 'refreshToken'>) {
+    sessionEpoch++;
     localStorage.setItem(ACCESS_KEY, auth.accessToken);
     if (auth.refreshToken) localStorage.setItem(REFRESH_KEY, auth.refreshToken);
   },
   clear() {
+    sessionEpoch++;
     localStorage.removeItem(ACCESS_KEY);
     localStorage.removeItem(REFRESH_KEY);
   },
 };
+
+function isEnglishUi(): boolean {
+  try {
+    return localStorage.getItem('app_lang') === 'en';
+  } catch {
+    return false;
+  }
+}
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
@@ -93,7 +120,8 @@ function buildUrl(path: string, query?: Query) {
 }
 
 async function parseError(res: Response): Promise<ApiError> {
-  let message = `Lỗi ${res.status}`;
+  const isEn = isEnglishUi();
+  let message = isEn ? `Error ${res.status}` : `Lỗi ${res.status}`;
   try {
     const body = await res.json();
     if (body?.message) message = body.message;
@@ -103,7 +131,11 @@ async function parseError(res: Response): Promise<ApiError> {
       if (typeof first === 'string') message = first;
     }
   } catch {
-    if (res.status >= 500) message = 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.';
+    if (res.status >= 500) {
+      message = isEn
+        ? 'The server encountered an error. Please try again shortly.'
+        : 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.';
+    }
   }
   return new ApiError(res.status, message);
 }
@@ -113,6 +145,7 @@ let refreshing: Promise<boolean> | null = null;
 async function tryRefresh(): Promise<boolean> {
   const refreshToken = tokens.refresh;
   if (!refreshToken) return false;
+  const startEpoch = sessionEpoch;
   if (!refreshing) {
     refreshing = (async () => {
       try {
@@ -123,6 +156,8 @@ async function tryRefresh(): Promise<boolean> {
         });
         if (!res.ok) return false;
         const body = (await res.json()) as ApiEnvelope<AuthResponse>;
+        // Guard against race: do NOT resurrect tokens if logout() cleared the session mid-flight
+        if (sessionEpoch !== startEpoch) return false;
         tokens.set(body.data);
         return true;
       } catch {
@@ -142,7 +177,10 @@ export const refreshAccessToken = tryRefresh;
 export function isJwtExpired(token: string, skewMs = 15_000): boolean {
   try {
     const payload = token.split('.')[1];
-    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    if (!payload) return true;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const json = JSON.parse(atob(padded));
     return typeof json.exp !== 'number' || json.exp * 1000 <= Date.now() + skewMs;
   } catch {
     return true;
@@ -155,6 +193,7 @@ interface RequestOptions {
   body?: unknown;
   form?: FormData;
   raw?: boolean;
+  signal?: AbortSignal;
 }
 
 async function request<T>(path: string, opts: RequestOptions = {}, retried = false): Promise<T> {
@@ -176,9 +215,15 @@ async function request<T>(path: string, opts: RequestOptions = {}, retried = fal
       headers,
       body,
       credentials: 'same-origin',
+      signal: opts.signal,
     });
   } catch {
-    throw new ApiError(0, 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.');
+    throw new ApiError(
+      0,
+      isEnglishUi()
+        ? 'Could not reach the server. Please check your connection and retry.'
+        : 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.'
+    );
   }
 
   if (res.status === 401 && access && !retried) {
@@ -191,8 +236,15 @@ async function request<T>(path: string, opts: RequestOptions = {}, retried = fal
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   if (!text) return undefined as T;
-  const json = JSON.parse(text) as ApiEnvelope<T>;
-  return json.data;
+  try {
+    const json = JSON.parse(text) as ApiEnvelope<T>;
+    return json.data;
+  } catch {
+    throw new ApiError(
+      res.status,
+      isEnglishUi() ? 'Unexpected server response format.' : 'Định dạng phản hồi máy chủ không hợp lệ.'
+    );
+  }
 }
 
 // ---------------------------------------------------------------- endpoints
@@ -268,8 +320,54 @@ export const userApi = {
   },
 };
 
+export const skillApi = {
+  list: (keyword?: string, limit = 150) =>
+    request<PublicSkill[]>('/skills', { query: { keyword: keyword || undefined, limit } }),
+};
+
 export const jobApi = {
-  search: (params: JobSearchParams) => request<Page<Job>>('/jobs', { query: { ...params } }),
+  search: (params: JobSearchParams) => {
+    const {
+      skills,
+      skillMatchMode,
+      cities,
+      expLevels,
+      jobTypes,
+      industries,
+      companySizes,
+      disclosedSalaryOnly,
+      urgentOnly,
+      featuredOnly,
+      verifiedCompanyOnly,
+      ...rest
+    } = params;
+    const clean = (arr?: string[]) => (arr ?? []).map((s) => s.trim()).filter(Boolean);
+    const cleanSkills = clean(skills);
+    const cleanCities = clean(cities);
+    const cleanExpLevels = clean(expLevels);
+    const cleanJobTypes = clean(jobTypes);
+    const cleanIndustries = clean(industries);
+    const cleanCompanySizes = clean(companySizes);
+
+    return request<Page<Job>>('/jobs', {
+      query: {
+        ...rest,
+        skills: cleanSkills.length > 0 ? cleanSkills.join(',') : undefined,
+        skillMatchMode: cleanSkills.length > 0 ? (skillMatchMode ?? 'ALL') : undefined,
+        cities: cleanCities.length > 0 ? cleanCities.join(',') : undefined,
+        expLevels: cleanExpLevels.length > 0 ? cleanExpLevels.join(',') : undefined,
+        jobTypes: cleanJobTypes.length > 0 ? cleanJobTypes.join(',') : undefined,
+        // Use pipe '|' delimiter so commas inside names ("Auditing, Tax & Advisory", "1,000-5,000") stay intact
+        industries: cleanIndustries.length > 0 ? cleanIndustries.join('|') : undefined,
+        companySizes: cleanCompanySizes.length > 0 ? cleanCompanySizes.join('|') : undefined,
+        disclosedSalaryOnly: disclosedSalaryOnly ? true : undefined,
+        urgentOnly: urgentOnly ? true : undefined,
+        featuredOnly: featuredOnly ? true : undefined,
+        verifiedCompanyOnly: verifiedCompanyOnly ? true : undefined,
+      },
+    });
+  },
+  filterOptions: () => request<JobFilterOptions>('/jobs/filter-options'),
   get: (id: number | string) => request<Job>(`/jobs/${id}`),
   featured: () => request<Job[]>('/jobs/featured'),
   mine: () => request<Job[]>('/jobs/mine'),
@@ -398,12 +496,22 @@ export const candidateApi = {
 /** Downloads a CV through the authenticated endpoint and opens it in a new tab. */
 export async function openCvFile(cvId: number) {
   const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
   try {
     const res = await request<Response>(`/cvs/${cvId}/file`, { raw: true });
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
-    if (tab) tab.location.href = url;
-    else window.location.href = url;
+    if (tab) {
+      tab.location.href = url;
+    } else {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   } catch (e) {
     tab?.close();
@@ -577,8 +685,18 @@ export const analyticsApi = {
 };
 
 export const talentPoolApi = {
-  search: (params?: { keyword?: string; city?: string; jobId?: number }) =>
-    request<TalentPoolCandidate[]>('/employer/talent-pool', { query: params }),
+  search: (params?: { keyword?: string; skills?: string[]; skillMatchMode?: SkillMatchMode; city?: string; jobId?: number }) => {
+    const cleanSkills = (params?.skills ?? []).map((s) => s.trim()).filter(Boolean);
+    return request<TalentPoolCandidate[]>('/employer/talent-pool', {
+      query: {
+        keyword: params?.keyword,
+        skills: cleanSkills.length > 0 ? cleanSkills.join(',') : undefined,
+        skillMatchMode: cleanSkills.length > 0 ? (params?.skillMatchMode ?? 'ALL') : undefined,
+        city: params?.city,
+        jobId: params?.jobId,
+      },
+    });
+  },
   invite: (data: InviteCandidateRequest) =>
     request<InviteCandidateResponse>('/employer/talent-pool/invite', { method: 'POST', body: data }),
 };
@@ -609,8 +727,85 @@ export const adminApi = {
     request<AdminSkill>(`/admin/skills/${id}`, { method: 'DELETE' }),
   getAuditLogs: (params?: { action?: string; entityName?: string; keyword?: string; limit?: number }) =>
     request<AuditLogEntry[]>('/admin/audit-logs', { query: params }),
-  getEmailLogs: (params?: { status?: string; limit?: number }) =>
+  getEmailLogs: (params?: { status?: string; keyword?: string; limit?: number }) =>
     request<EmailLogEntry[]>('/admin/email-logs', { query: params }),
 };
+
+function triggerBlobDownload(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5_000);
+}
+
+export const cvBuilderApi = {
+  listTemplates: (params?: { language?: string; category?: string }) =>
+    request<CvTemplateItem[]>('/cv-builder/templates', { query: params }),
+  getTemplate: (slug: string) =>
+    request<CvTemplateItem>(`/cv-builder/templates/${encodeURIComponent(slug)}`),
+  profilePrefill: (language: 'vi' | 'en' = 'vi') =>
+    request<CvContent>('/cv-builder/profile-prefill', { query: { language } }),
+  listDocuments: () => request<CvDocumentItem[]>('/cv-builder/documents'),
+  getDocument: (id: number) => request<CvDocumentItem>(`/cv-builder/documents/${id}`),
+  createDocument: (input: SaveCvDocumentInput) =>
+    request<CvDocumentItem>('/cv-builder/documents', { method: 'POST', body: input }),
+  updateDocument: (id: number, input: SaveCvDocumentInput) =>
+    request<CvDocumentItem>(`/cv-builder/documents/${id}`, { method: 'PUT', body: input }),
+  duplicateDocument: (id: number) =>
+    request<CvDocumentItem>(`/cv-builder/documents/${id}/duplicate`, { method: 'POST' }),
+  deleteDocument: (id: number, deleteLinkedCv = false) =>
+    request<void>(`/cv-builder/documents/${id}`, { method: 'DELETE', query: { deleteLinkedCv } }),
+  importPdf: (opts: { file?: File | null; cvId?: number | null; rawText?: string | null }) => {
+    const form = new FormData();
+    if (opts.file) form.append('file', opts.file);
+    if (opts.cvId != null) form.append('cvId', String(opts.cvId));
+    if (opts.rawText && opts.rawText.trim()) form.append('rawText', opts.rawText.trim());
+    return request<ImportPdfCvResponse>('/cv-builder/import-pdf', { method: 'POST', form });
+  },
+  downloadDocumentPdf: async (id: number, suggestedFileName = 'TalentBridge_CV.pdf') => {
+    const res = await request<Response>(`/cv-builder/documents/${id}/pdf`, { raw: true });
+    const blob = await res.blob();
+    triggerBlobDownload(blob, suggestedFileName);
+  },
+  downloadPreviewPdf: async (
+    payload: {
+      title: string;
+      templateKey: CvLayoutKey;
+      accentColor: string;
+      fontFamily: CvFontKey;
+      cvLanguage: 'vi' | 'en';
+      content: CvContent;
+    },
+    suggestedFileName = 'TalentBridge_CV.pdf'
+  ) => {
+    const res = await request<Response>('/cv-builder/preview-pdf', {
+      method: 'POST',
+      body: payload,
+      raw: true,
+    });
+    const blob = await res.blob();
+    triggerBlobDownload(blob, suggestedFileName);
+  },
+};
+
+export const subscriptionApi = {
+  listPlans: (role?: 'RECRUITER' | 'CANDIDATE') =>
+    request<SubscriptionPlan[]>('/subscriptions/plans', { query: role ? { role } : undefined }),
+  getMyStatus: () => request<MySubscriptionStatus>('/subscriptions/me'),
+  checkout: (input: CheckoutInput) =>
+    request<CheckoutResponse>('/subscriptions/checkout', { method: 'POST', body: input }),
+  cancel: () => request<MySubscriptionStatus>('/subscriptions/cancel', { method: 'POST' }),
+  toggleJobFeature: (jobId: number, featured: boolean) =>
+    request<ToggleJobFeatureResponse>(`/subscriptions/jobs/${jobId}/feature`, {
+      method: 'POST',
+      body: { featured },
+    }),
+};
+
+
 
 

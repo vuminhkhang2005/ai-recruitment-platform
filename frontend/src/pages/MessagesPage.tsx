@@ -21,10 +21,11 @@ import {
   PanelRightOpen,
   Calendar,
   CheckCircle2,
-  UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useToast } from '../context/ToastContext';
+import { usePageTitle } from '../lib/usePageTitle';
 import { useRealtime } from '../realtime/RealtimeContext';
 import { messageApi, applicationApi } from '../lib/api';
 import type { MessageDto, ReadReceiptDto, ThreadSummary } from '../lib/types';
@@ -92,17 +93,18 @@ const CounterpartAvatar: React.FC<{
   isCompany?: boolean;
   size?: string;
 }> = ({ name, url, isCompany = false, size = 'w-10 h-10' }) => {
-  const [broken, setBroken] = useState(false);
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  const broken = Boolean(url && brokenUrl === url);
   if (url && !broken && isCompany) {
     return (
       <div
-        className={`${size} rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 p-1.5 flex items-center justify-center shrink-0 shadow-2xs`}
+        className={`${size} rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 p-1.5 flex items-center justify-center shrink-0 shadow-soft-xs`}
       >
         <img
           src={url}
           alt={name}
           className="w-full h-full object-contain"
-          onError={() => setBroken(true)}
+          onError={() => setBrokenUrl(url)}
         />
       </div>
     );
@@ -110,11 +112,11 @@ const CounterpartAvatar: React.FC<{
   return <Avatar name={name} url={url} size={size} />;
 };
 
-function formatClockTime(iso: string | null | undefined): string {
+function formatClockTime(iso: string | null | undefined, lang: 'vi' | 'en' = 'vi'): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(lang === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
 function formatDayLabel(iso: string, lang: 'vi' | 'en'): string {
@@ -179,7 +181,9 @@ function renderMessageContentWithLinks(text: string, isMe: boolean): React.React
 export const MessagesPage: React.FC = () => {
   const { user, isRecruiter } = useAuth();
   const { language } = useLanguage();
+  const toast = useToast();
   const isVi = language === 'vi';
+  usePageTitle(isVi ? 'Tin nhắn' : 'Messages');
   const mySide: 'CANDIDATE' | 'COMPANY' = isRecruiter ? 'COMPANY' : 'CANDIDATE';
   const { subscribeToThread, subscribeToUserMessages, connected } = useRealtime();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -188,8 +192,14 @@ export const MessagesPage: React.FC = () => {
   const [loadingThreads, setLoadingThreads] = useState(true);
   const [selectedAppId, setSelectedAppId] = useState<number | null>(() => {
     const raw = searchParams.get('applicationId');
-    return raw ? Number(raw) : null;
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
   });
+  const selectedAppIdRef = useRef<number | null>(selectedAppId);
+  useEffect(() => {
+    selectedAppIdRef.current = selectedAppId;
+  }, [selectedAppId]);
+  const seenRealtimeMsgIdsRef = useRef<Set<number>>(new Set());
 
   const [messages, setMessages] = useState<MessageDto[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
@@ -412,7 +422,20 @@ export const MessagesPage: React.FC = () => {
 
   const handleIncomingRealtimeMessage = useCallback(
     (newMsg: MessageDto) => {
-      const isCurrentThread = newMsg.applicationId === selectedAppId;
+      // Deduplicate when both /topic/applications/{id} and /user/queue/messages fire for the same message
+      if (newMsg.id && seenRealtimeMsgIdsRef.current.has(newMsg.id)) {
+        return;
+      }
+      if (newMsg.id) {
+        seenRealtimeMsgIdsRef.current.add(newMsg.id);
+        if (seenRealtimeMsgIdsRef.current.size > 500) {
+          const oldest = seenRealtimeMsgIdsRef.current.values().next().value;
+          if (oldest !== undefined) seenRealtimeMsgIdsRef.current.delete(oldest);
+        }
+      }
+
+      const currentAppId = selectedAppIdRef.current;
+      const isCurrentThread = newMsg.applicationId === currentAppId;
       const isFromMe = newMsg.senderUserId === user?.id;
 
       if (isCurrentThread) {
@@ -424,18 +447,19 @@ export const MessagesPage: React.FC = () => {
           return [...withoutMatchingOptimistic, newMsg];
         });
 
-        if (!isFromMe && selectedAppId) {
+        if (!isFromMe && currentAppId) {
           messageApi
-            .markRead(selectedAppId)
+            .markRead(currentAppId)
             .then(() => window.dispatchEvent(new Event('messages-unread-changed')))
             .catch(() => {});
         }
       }
 
+      let missingThread = false;
       setThreads((prev) => {
         const exists = prev.some((t) => t.applicationId === newMsg.applicationId);
         if (!exists) {
-          loadThreads();
+          missingThread = true;
           return prev;
         }
         const updated = prev.map((t) => {
@@ -455,8 +479,13 @@ export const MessagesPage: React.FC = () => {
         });
         return sortThreads(updated);
       });
+      if (missingThread) {
+        queueMicrotask(() => {
+          void loadThreads();
+        });
+      }
     },
-    [selectedAppId, user?.id, loadThreads, sortThreads]
+    [user?.id, loadThreads, sortThreads]
   );
 
   const handleRealtimeReadReceipt = useCallback(
@@ -522,12 +551,13 @@ export const MessagesPage: React.FC = () => {
 
   const sendTextMessage = async (rawText: string) => {
     const text = rawText.trim();
-    if (!selectedAppId || !text || sending) return;
+    const targetAppId = selectedAppId;
+    if (!targetAppId || !text || sending) return;
 
     const tempId = -Date.now();
     const optimisticMsg: MessageDto = {
       id: tempId,
-      applicationId: selectedAppId,
+      applicationId: targetAppId,
       senderUserId: user?.id ?? 0,
       senderName: user?.fullName ?? (isVi ? 'Bạn' : 'You'),
       senderAvatar: user?.avatarUrl ?? null,
@@ -548,20 +578,23 @@ export const MessagesPage: React.FC = () => {
     setSending(true);
 
     try {
-      const saved = await messageApi.send(selectedAppId, text);
-      setMessages((prev) => {
-        const replaced = prev.map((m) => (m.id === tempId ? saved : m));
-        const seen = new Set<number>();
-        return replaced.filter((m) => {
-          if (seen.has(m.id)) return false;
-          seen.add(m.id);
-          return true;
+      const saved = await messageApi.send(targetAppId, text);
+      if (saved.id) seenRealtimeMsgIdsRef.current.add(saved.id);
+      if (selectedAppIdRef.current === targetAppId) {
+        setMessages((prev) => {
+          const replaced = prev.map((m) => (m.id === tempId ? saved : m));
+          const seen = new Set<number>();
+          return replaced.filter((m) => {
+            if (seen.has(m.id)) return false;
+            seen.add(m.id);
+            return true;
+          });
         });
-      });
+      }
 
       setThreads((prev) => {
         const updated = prev.map((t) =>
-          t.applicationId === selectedAppId
+          t.applicationId === targetAppId
             ? {
                 ...t,
                 lastMessage: saved.content,
@@ -577,10 +610,12 @@ export const MessagesPage: React.FC = () => {
       });
 
       textareaRef.current?.focus();
-    } catch (err: any) {
-      setMessages((prev) => prev.filter((m) => m.id !== tempId));
-      setContent(text);
-      alert(err?.message || (isVi ? 'Lỗi gửi tin nhắn' : 'Failed to send message'));
+    } catch (err: unknown) {
+      if (selectedAppIdRef.current === targetAppId) {
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        setContent(text);
+      }
+      toast((err as Error)?.message || (isVi ? 'Lỗi gửi tin nhắn' : 'Failed to send message'), 'error');
     } finally {
       setSending(false);
     }
@@ -652,14 +687,14 @@ export const MessagesPage: React.FC = () => {
           <div className="p-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-3 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-2xs">
+                <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-soft-xs">
                   <MessageSquare className="w-4 h-4" />
                 </span>
                 <div>
                   <h1 className="text-sm font-black text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
                     {isVi ? 'Tin nhắn Tuyển dụng' : 'Messages'}
                     {totalUnreadThreads > 0 && (
-                      <span className="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-emerald-600 text-white">
+                      <span className="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-600 text-white">
                         {totalUnreadThreads}
                       </span>
                     )}
@@ -718,7 +753,7 @@ export const MessagesPage: React.FC = () => {
                     data-testid={`thread-filter-${tab.id}`}
                     className={`py-1.5 px-2 rounded-lg text-[11px] font-bold text-center transition-all cursor-pointer truncate ${
                       active
-                        ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                        ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-soft-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -815,7 +850,7 @@ export const MessagesPage: React.FC = () => {
                           {thread.jobTitle}
                         </p>
                         <span
-                          className={`shrink-0 text-[9px] px-1.5 py-0.2 rounded border font-bold uppercase ${stageInfo.cls}`}
+                          className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded border font-bold uppercase ${stageInfo.cls}`}
                         >
                           {isVi ? stageInfo.vi : stageInfo.en}
                         </span>
@@ -852,7 +887,7 @@ export const MessagesPage: React.FC = () => {
                         )}
 
                         {hasUnread && (
-                          <span className="shrink-0 min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white flex items-center justify-center shadow-2xs">
+                          <span className="shrink-0 min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white flex items-center justify-center shadow-soft-xs">
                             {thread.unreadCount}
                           </span>
                         )}
@@ -971,7 +1006,7 @@ export const MessagesPage: React.FC = () => {
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center p-4 max-w-lg mx-auto">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 shadow-2xs">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 shadow-soft-xs">
                       <Sparkles className="w-6 h-6" />
                     </div>
                     <p className="text-sm font-black text-slate-900 dark:text-white">
@@ -1002,7 +1037,7 @@ export const MessagesPage: React.FC = () => {
                               textareaRef.current?.focus();
                             }, 10);
                           }}
-                          className="p-2.5 rounded-xl text-left text-xs font-bold bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/90 dark:border-slate-700 hover:border-emerald-300 transition cursor-pointer shadow-2xs flex items-center gap-2"
+                          className="p-2.5 rounded-xl text-left text-xs font-bold bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/90 dark:border-slate-700 hover:border-emerald-300 transition cursor-pointer shadow-soft-xs flex items-center gap-2"
                         >
                           <span className="truncate">{tpl.label}</span>
                         </button>
@@ -1062,7 +1097,7 @@ export const MessagesPage: React.FC = () => {
                                     {isMe ? (isVi ? 'Bạn' : 'You') : msg.senderName}
                                   </span>
                                   <span
-                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
+                                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
                                       msg.senderSide === 'COMPANY'
                                         ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
                                         : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
@@ -1081,7 +1116,7 @@ export const MessagesPage: React.FC = () => {
 
                               <div
                                 title={formatDateTime(msg.createdAt, language)}
-                                className={`px-3.5 py-2.5 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed shadow-2xs transition-opacity ${
+                                className={`px-3.5 py-2.5 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed shadow-soft-xs transition-opacity ${
                                   msg.optimistic ? 'opacity-75' : 'opacity-100'
                                 } ${
                                   isMe
@@ -1272,7 +1307,7 @@ export const MessagesPage: React.FC = () => {
         {activeThread && showContextDrawer && (
           <aside className="hidden lg:flex w-[280px] xl:w-[300px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/50 flex-col h-full overflow-y-auto p-3.5 space-y-2.5">
             {/* Counterpart Summary Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 text-center shadow-2xs">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 text-center shadow-soft-xs">
               <div className="inline-flex relative">
                 <CounterpartAvatar
                   name={
@@ -1334,7 +1369,7 @@ export const MessagesPage: React.FC = () => {
             </div>
 
             {/* Recruitment Pipeline Progress */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-soft-xs space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {isVi ? 'Tiến độ Tuyển dụng' : 'Pipeline Stage'}
@@ -1362,7 +1397,7 @@ export const MessagesPage: React.FC = () => {
                     return (
                       <div key={st.key} className="flex items-center gap-2 text-xs">
                         <div
-                          className={`w-4.5 h-4.5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                          className={`w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
                             done
                               ? 'bg-emerald-600 text-white'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700'
@@ -1389,7 +1424,7 @@ export const MessagesPage: React.FC = () => {
             </div>
 
             {/* Job Context Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-soft-xs space-y-2.5">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
                 {isVi ? 'Vị trí Ứng tuyển' : 'Target Position'}

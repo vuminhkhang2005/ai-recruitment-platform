@@ -4,7 +4,6 @@ import {
   Play, 
   Sparkles, 
   CheckCircle2, 
-  XCircle, 
   Clock, 
   RotateCcw, 
   Copy, 
@@ -12,15 +11,9 @@ import {
   Award, 
   Zap, 
   Cpu, 
-  ShieldCheck, 
   ChevronRight, 
-  Flame, 
   FileCode, 
-  Download,
-  AlertCircle,
-  HelpCircle,
   Pause,
-  Maximize2
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -808,7 +801,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
           </div>
 
           {/* Interactive Code Editor Box */}
-          <div className="relative rounded-3xl bg-slate-950 border border-slate-800 shadow-soft-2xl overflow-hidden font-mono text-xs">
+          <div className="relative rounded-2xl bg-slate-950 border border-slate-800 shadow-soft-xl overflow-hidden font-mono text-xs">
             <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 text-[11px] text-slate-400">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
@@ -926,8 +919,8 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                         <span>{isVi ? 'Tất cả 3/3 Test cases đã vượt qua thành công! (100% Passed)' : 'All 3/3 Test cases passed successfully! (100% Passed)'}</span>
                       </div>
                       <div className="flex items-center gap-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        <span>Thời gian: {testResults.durationMs}ms</span>
-                        <span>Bộ nhớ: {testResults.memoryMb}MB</span>
+                        <span>{isVi ? 'Thời gian:' : 'Runtime:'} {testResults.durationMs}ms</span>
+                        <span>{isVi ? 'Bộ nhớ:' : 'Memory:'} {testResults.memoryMb}MB</span>
                       </div>
                     </div>
 
@@ -1037,7 +1030,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
       {/* Submission Success Modal / Certified Report */}
       {isSubmitted && (
         <div data-testid="assessment-success-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-soft-2xl space-y-6 text-center">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-soft-xl space-y-6 text-center">
             
             <div className="w-16 h-16 rounded-3xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-soft-sm">
               <Award className="w-8 h-8" />

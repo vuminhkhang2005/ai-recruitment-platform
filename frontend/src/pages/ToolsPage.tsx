@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { SalaryCalculatorSection } from '../components/career/SalaryCalculatorSection';
-import { OfferNegotiationStudio } from '../components/career/OfferNegotiationStudio';
-import { TechAssessmentSandbox } from '../components/career/TechAssessmentSandbox';
-import { AiResumeBuilderSection } from '../components/career/AiResumeBuilderSection';
-import { CareerRoadmapPreview } from '../components/home/CareerRoadmapPreview';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useLanguage } from '../i18n/LanguageContext';
+import { PageLoader } from '../components/ui/primitives';
+
+const SalaryCalculatorSection = lazy(() =>
+  import('../components/career/SalaryCalculatorSection').then((m) => ({ default: m.SalaryCalculatorSection }))
+);
+const OfferNegotiationStudio = lazy(() =>
+  import('../components/career/OfferNegotiationStudio').then((m) => ({ default: m.OfferNegotiationStudio }))
+);
+const TechAssessmentSandbox = lazy(() =>
+  import('../components/career/TechAssessmentSandbox').then((m) => ({ default: m.TechAssessmentSandbox }))
+);
+const CareerRoadmapPreview = lazy(() =>
+  import('../components/home/CareerRoadmapPreview').then((m) => ({ default: m.CareerRoadmapPreview }))
+);
 
 const getTools = (lang: string) => [
   { slug: 'salary', label: lang === 'vi' ? 'Tính lương Gross / Net' : 'Gross / Net Salary', description: lang === 'vi' ? 'Quy đổi lương Gross sang Net theo bảo hiểm và thuế TNCN hiện hành.' : 'Convert Gross to Net salary based on current insurance and personal income tax.' },
@@ -26,34 +35,39 @@ export const ToolsPage: React.FC = () => {
   usePageTitle(current ? current.label : (isVi ? 'Công cụ' : 'Tools'));
 
   if (!current) return <Navigate to="/tools/salary" replace />;
+  if (current.slug === 'cv-builder') return <Navigate to="/cv-builder" replace />;
 
   const goJobs = () => navigate('/jobs');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
         {isVi ? 'Công cụ nghề nghiệp' : 'Career Tools'}
       </h1>
-      <nav className="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="Công cụ">
+      <nav
+        className="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800"
+        aria-label={isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
+      >
         {tools.map((t) => (
           <NavLink
             key={t.slug}
             to={`/tools/${t.slug}`}
             className={({ isActive }) =>
-              `px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px ${isActive ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400' : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-emerald-600'}`
+              `px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors ${isActive ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400' : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400'}`
             }
           >
             {t.label}
           </NavLink>
         ))}
       </nav>
-      <p className="mt-4 text-sm text-slate-500">{current.description}</p>
+      <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{current.description}</p>
       <div className="mt-4">
-        {current.slug === 'salary' && <SalaryCalculatorSection onFindMatchingJobs={goJobs} />}
-        {current.slug === 'offer' && <OfferNegotiationStudio onFindMatchingJobs={goJobs} />}
-        {current.slug === 'cv-builder' && <AiResumeBuilderSection onFindMatchingJobs={goJobs} />}
-        {current.slug === 'coding' && <TechAssessmentSandbox />}
-        {current.slug === 'roadmap' && <CareerRoadmapPreview />}
+        <Suspense fallback={<PageLoader />}>
+          {current.slug === 'salary' && <SalaryCalculatorSection onFindMatchingJobs={goJobs} />}
+          {current.slug === 'offer' && <OfferNegotiationStudio onFindMatchingJobs={goJobs} />}
+          {current.slug === 'coding' && <TechAssessmentSandbox />}
+          {current.slug === 'roadmap' && <CareerRoadmapPreview />}
+        </Suspense>
       </div>
     </div>
   );
