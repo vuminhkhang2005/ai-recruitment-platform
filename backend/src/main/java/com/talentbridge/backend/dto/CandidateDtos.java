@@ -44,6 +44,8 @@ public final class CandidateDtos {
         private Boolean isDefault;
         /** False for legacy seeded rows whose file is not stored on this server. */
         private Boolean downloadable;
+        /** Non-null when this CV was created/synced from the Online CV Builder. */
+        private Long builderDocumentId;
         private LocalDateTime createdAt;
     }
 }

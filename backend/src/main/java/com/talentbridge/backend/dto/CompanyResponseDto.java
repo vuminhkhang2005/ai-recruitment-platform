@@ -60,4 +60,16 @@ public class CompanyResponseDto {
 
     @Schema(description = "Number of published candidate reviews", example = "12")
     private Long reviewCount;
+
+    @Schema(description = "Active employer subscription tier: FREE | PRO | VIP", example = "VIP")
+    private String planTier;
+
+    @Schema(description = "True when company has active PRO or VIP spotlight", example = "true")
+    private Boolean featured;
+
+    @Schema(description = "Priority weight for Homepage & directory ranking", example = "20")
+    private Integer priorityWeight;
+
+    @Schema(description = "Expiration timestamp of active spotlight plan")
+    private java.time.LocalDateTime featuredUntil;
 }

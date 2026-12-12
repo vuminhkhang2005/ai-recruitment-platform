@@ -46,6 +46,12 @@ public class TalentPoolDtos {
         private String matchRating;
         @Builder.Default
         private List<String> matchedSkills = new ArrayList<>();
+        @Builder.Default
+        private String planTier = "FREE"; // FREE | PRO | VIP
+        @Builder.Default
+        private Boolean featuredProfile = false;
+        @Builder.Default
+        private Integer priorityWeight = 0;
     }
 
     @Data

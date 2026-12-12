@@ -86,6 +86,17 @@ public class Job {
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
 
+    @Column(name = "is_featured", nullable = false)
+    @Builder.Default
+    private Boolean isFeatured = false;
+
+    @Column(name = "featured_until")
+    private LocalDateTime featuredUntil;
+
+    @Column(name = "priority_weight", nullable = false)
+    @Builder.Default
+    private Integer priorityWeight = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -75,6 +75,9 @@ public class ApplicationResponseDto {
     private String candidateHeadline;
     private String candidateCity;
     private java.util.List<String> candidateSkills;
+    private String candidatePlanTier;       // FREE | PRO | VIP
+    private Boolean candidateFeatured;
+    private Integer candidatePriorityWeight;
 
     // ---- CV used for this application
     private Long cvId;

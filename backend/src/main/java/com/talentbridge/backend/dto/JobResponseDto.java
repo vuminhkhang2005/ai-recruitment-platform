@@ -97,4 +97,13 @@ public class JobResponseDto {
 
     @Schema(description = "True when the application deadline is within 7 days", example = "true")
     private Boolean urgent;
+
+    @Schema(description = "True when this job has an active Spotlight boost from an Employer Pro/VIP plan", example = "true")
+    private Boolean featured;
+
+    @Schema(description = "Active subscription tier of the hiring company: FREE | PRO | VIP", example = "VIP")
+    private String companyPlanTier;
+
+    @Schema(description = "Computed priority weight used for Homepage & search ranking", example = "30")
+    private Integer priorityWeight;
 }

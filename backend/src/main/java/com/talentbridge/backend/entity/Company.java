@@ -59,6 +59,17 @@ public class Company {
     @Column(name = "verification_status", nullable = false)
     private String verificationStatus;
 
+    @Column(name = "plan_tier", nullable = false, length = 20)
+    @Builder.Default
+    private String planTier = "FREE";
+
+    @Column(name = "featured_until")
+    private LocalDateTime featuredUntil;
+
+    @Column(name = "priority_weight", nullable = false)
+    @Builder.Default
+    private Integer priorityWeight = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
