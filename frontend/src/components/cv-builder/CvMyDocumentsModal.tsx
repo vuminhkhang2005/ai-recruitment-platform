@@ -1,0 +1,209 @@
+import React, { useEffect } from 'react';
+import {
+  Copy,
+  Download,
+  FileEdit,
+  FileText,
+  FolderOpen,
+  Plus,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type { CvDocumentItem } from '../../lib/types';
+import { formatDate } from '../../lib/format';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { btnPrimary } from '../ui/primitives';
+
+interface CvMyDocumentsModalProps {
+  documents: CvDocumentItem[];
+  currentDocId: number | null;
+  busy?: boolean;
+  onClose: () => void;
+  onSelect: (doc: CvDocumentItem) => void;
+  onCreateNew: () => void;
+  onDuplicate: (doc: CvDocumentItem) => void;
+  onDownloadPdf: (doc: CvDocumentItem) => void;
+  onDelete: (doc: CvDocumentItem) => void;
+}
+
+const SOURCE_LABELS = {
+  vi: { SCRATCH: 'Tạo từ đầu', TEMPLATE: 'Từ mẫu sẵn', PDF_IMPORT: 'Import PDF AI' },
+  en: { SCRATCH: 'From Scratch', TEMPLATE: 'From Template', PDF_IMPORT: 'AI PDF Import' },
+} as const;
+
+export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
+  documents,
+  currentDocId,
+  busy = false,
+  onClose,
+  onSelect,
+  onCreateNew,
+  onDuplicate,
+  onDownloadPdf,
+  onDelete,
+}) => {
+  const { language } = useLanguage();
+  const lang: 'vi' | 'en' = language === 'en' ? 'en' : 'vi';
+  const isVi = lang === 'vi';
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      data-testid="cv-my-documents-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <FolderOpen className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                {isVi ? `CV đã tạo trên hệ thống (${documents.length})` : `My Online CVs (${documents.length})`}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isVi
+                  ? 'Mở lại bất kỳ CV nào để chỉnh sửa, nhân bản hoặc tải file PDF.'
+                  : 'Re-open any saved CV to edit, duplicate for another role, or export PDF.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onCreateNew} className={btnPrimary}>
+              <Plus className="w-4 h-4" />
+              <span>{isVi ? 'Tạo CV mới' : 'New CV'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={isVi ? 'Đóng' : 'Close'}
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          {documents.length === 0 ? (
+            <div className="py-12 text-center space-y-3">
+              <FileText className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                {isVi ? 'Bạn chưa lưu CV trực tuyến nào.' : 'You have no saved online CVs yet.'}
+              </p>
+              <p className="text-xs text-slate-500">
+                {isVi
+                  ? 'Hãy tạo CV từ đầu, chọn từ kho mẫu VI/EN hoặc import file PDF bằng AI rồi bấm Lưu.'
+                  : 'Create from scratch, pick a VI/EN template, or import from PDF with AI and click Save.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {documents.map((doc) => {
+                const isCurrent = doc.id === currentDocId;
+                const srcLabel = SOURCE_LABELS[lang][doc.sourceType] ?? doc.sourceType;
+                return (
+                  <div
+                    key={doc.id}
+                    data-testid={`saved-cv-doc-${doc.id}`}
+                    className={`p-4 rounded-2xl border transition-all flex flex-wrap items-center gap-3 ${
+                      isCurrent
+                        ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'
+                    }`}
+                  >
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-soft-xs"
+                      style={{ backgroundColor: doc.accentColor || '#059669' }}
+                    >
+                      <FileText className="w-5 h-5" />
+                    </span>
+
+                    <div className="flex-1 min-w-[200px]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-sm font-black text-slate-900 dark:text-white">{doc.title}</p>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          {(doc.cvLanguage || 'vi').toUpperCase()}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                          {srcLabel}
+                        </span>
+                        {doc.isDefaultCv && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                            <Star className="w-2.5 h-2.5 fill-current" />
+                            {isVi ? 'CV mặc định' : 'Default CV'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {doc.content?.personal?.fullName || '—'} · {doc.templateKey} ·{' '}
+                        {isVi ? 'Cập nhật ' : 'Updated '}
+                        {formatDate(doc.updatedAt, lang)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-testid={`btn-edit-doc-${doc.id}`}
+                        disabled={busy}
+                        onClick={() => onSelect(doc)}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                      >
+                        <FileEdit className="w-3.5 h-3.5" />
+                        {isVi ? 'Mở sửa' : 'Edit'}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`btn-duplicate-doc-${doc.id}`}
+                        disabled={busy}
+                        onClick={() => onDuplicate(doc)}
+                        title={isVi ? 'Nhân bản CV' : 'Duplicate CV'}
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onDownloadPdf(doc)}
+                        title={isVi ? 'Tải file PDF' : 'Download PDF'}
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`btn-delete-doc-${doc.id}`}
+                        disabled={busy}
+                        onClick={() => onDelete(doc)}
+                        title={isVi ? 'Xóa CV' : 'Delete CV'}
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
