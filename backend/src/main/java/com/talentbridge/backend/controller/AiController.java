@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,13 @@ public class AiController {
 
     private final AiService aiService;
 
+    private static Long requireUserId(UserPrincipal userPrincipal) {
+        if (userPrincipal == null || userPrincipal.getId() == null) {
+            throw new AccessDeniedException("Yêu cầu đăng nhập để sử dụng tính năng AI");
+        }
+        return userPrincipal.getId();
+    }
+
     @PostMapping(value = "/parse-cv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Parse CV File using AI (PDF, DOCX, TXT)")
@@ -37,7 +45,7 @@ public class AiController {
             @RequestPart("file") MultipartFile file,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         AiResumeParseResultDto result = aiService.parseCv(userId, file, null, null);
         return ResponseEntity.ok(ApiResponse.ok("Bóc tách thông tin CV thành công", result));
     }
@@ -49,7 +57,7 @@ public class AiController {
             @RequestBody ParseCvTextRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         AiResumeParseResultDto result = aiService.parseCv(userId, null, request != null ? request.getText() : null, request != null ? request.getCvId() : null);
         return ResponseEntity.ok(ApiResponse.ok("Bóc tách thông tin CV thành công", result));
     }
@@ -61,7 +69,7 @@ public class AiController {
             @Valid @RequestBody SyncSkillsRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         List<SkillItem> updated = aiService.syncSkills(userId, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã đồng bộ kỹ năng vào hồ sơ", updated));
     }
@@ -73,7 +81,7 @@ public class AiController {
             @Valid @RequestBody CoverLetterGenerateRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         CoverLetterResponseDto response = aiService.generateCoverLetter(userId, request);
         return ResponseEntity.ok(ApiResponse.ok("Tạo thư giới thiệu thành công", response));
     }
@@ -86,7 +94,7 @@ public class AiController {
             @RequestParam(required = false) Long cvId,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         AtsMatchAnalysisResponseDto analysis = cvId != null
                 ? aiService.analyzeAtsMatch(userId, jobId, cvId, null)
                 : aiService.analyzeAtsMatch(userId, jobId);
@@ -102,7 +110,7 @@ public class AiController {
             @RequestPart(value = "file", required = false) MultipartFile file,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         AtsMatchAnalysisResponseDto analysis = aiService.analyzeAtsMatch(userId, jobId, cvId, file);
         return ResponseEntity.ok(ApiResponse.ok(analysis));
     }
@@ -116,7 +124,7 @@ public class AiController {
             @RequestParam(defaultValue = "45") int minScore,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long userId = requireUserId(userPrincipal);
         List<RecommendedJobDto> recommended = aiService.getRecommendedJobsForCandidate(userId, cvId, limit, minScore);
         return ResponseEntity.ok(ApiResponse.ok(recommended));
     }

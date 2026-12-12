@@ -58,6 +58,7 @@ public class MessageService {
     public String sideOf(Long userId, JobApplication app) {
         RecruiterProfile rp = hiringTeamService.findMember(userId).orElse(null);
         if (rp != null && rp.getCompanyId() != null
+                && HiringTeamService.isManager(rp)
                 && rp.getCompanyId().equals(HiringTeamService.companyIdOf(app.getJob()))) {
             return COMPANY;
         }
@@ -235,21 +236,26 @@ public class MessageService {
                     .map(cp -> List.of(cp.getUserId()))
                     .orElse(List.of());
         } else {
-            Set<Long> recipients = new LinkedHashSet<>();
+            // Only deliver to CURRENT active ADMIN/RECRUITER managers of the owning company (prevent ex-recruiter/demoted leaks)
+            Set<Long> candidateIds = new LinkedHashSet<>();
             if (app.getJob() != null) {
-                recruiterProfileRepository.findById(app.getJob().getRecruiterId())
-                        .map(RecruiterProfile::getUserId)
-                        .ifPresent(recipients::add);
                 Long companyId = HiringTeamService.companyIdOf(app.getJob());
                 if (companyId != null) {
-                    recipients.addAll(hiringTeamService.managerUserIds(companyId));
+                    candidateIds.addAll(hiringTeamService.managerUserIds(companyId));
+                } else if (app.getJob().getRecruiterId() != null) {
+                    recruiterProfileRepository.findById(app.getJob().getRecruiterId())
+                            .filter(HiringTeamService::isManager)
+                            .map(RecruiterProfile::getUserId)
+                            .ifPresent(candidateIds::add);
                 }
             }
-            messageRepository.findByApplicationIdOrderByCreatedAtAscIdAsc(app.getId()).stream()
-                    .filter(m -> COMPANY.equals(m.getSenderSide()))
-                    .map(ApplicationMessage::getSenderUserId)
-                    .forEach(recipients::add);
-            return List.copyOf(recipients);
+            if (candidateIds.isEmpty()) {
+                return List.of();
+            }
+            return userRepository.findAllById(candidateIds).stream()
+                    .filter(u -> u.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(u.getStatus()))
+                    .map(User::getId)
+                    .toList();
         }
     }
 
@@ -283,14 +289,14 @@ public class MessageService {
         User u = userRepository.findById(userId).orElse(null);
         boolean isRecruiterUser = u != null && u.getRoles().stream().anyMatch(r -> "ROLE_RECRUITER".equals(r.getName()));
         RecruiterProfile rp = hiringTeamService.findMember(userId).orElse(null);
-        if (isRecruiterUser && rp != null && rp.getCompanyId() != null) {
+        if (isRecruiterUser && rp != null && rp.getCompanyId() != null && HiringTeamService.isManager(rp)) {
             return new Context(COMPANY, applicationRepository.findAllForCompany(rp.getCompanyId()));
         }
         CandidateProfile cp = candidateProfileRepository.findByUserId(userId).orElse(null);
         if (cp != null) {
             return new Context(CANDIDATE, applicationRepository.findByCandidateProfileId(cp.getId()));
         }
-        if (rp != null && rp.getCompanyId() != null) {
+        if (rp != null && rp.getCompanyId() != null && HiringTeamService.isManager(rp)) {
             return new Context(COMPANY, applicationRepository.findAllForCompany(rp.getCompanyId()));
         }
         return null;

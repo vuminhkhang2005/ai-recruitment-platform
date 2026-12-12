@@ -27,6 +27,7 @@ public class ExportService {
     private final ApplicationService applicationService;
     private final AnalyticsService analyticsService;
     private final AdminService adminService;
+    private final HiringTeamService hiringTeamService;
 
     private static final Map<String, String[]> STAGE_LABELS = Map.of(
             "APPLIED", new String[]{"Mới ứng tuyển", "Applied"},
@@ -62,6 +63,9 @@ public class ExportService {
     @Transactional(readOnly = true)
     public byte[] exportApplications(Long jobId, Long userId, boolean isAdmin, String lang) {
         boolean vi = vi(lang);
+        if (!isAdmin) {
+            hiringTeamService.requireManager(userId);
+        }
         List<ApplicationResponseDto> apps = jobId != null
                 ? applicationService.getApplicationsForJob(jobId, userId, isAdmin)
                 : applicationService.getApplicationsForRecruiter(userId);

@@ -83,7 +83,8 @@ public class HiringTeamService {
     @Transactional(readOnly = true)
     public RecruiterProfile assertCanManageJob(Long userId, Job job, String message) {
         RecruiterProfile rp = findMember(userId).orElseThrow(() -> new AccessDeniedException(message));
-        if (!isManager(rp) || !rp.getCompanyId().equals(companyIdOf(job))) {
+        Long jobCompanyId = companyIdOf(job);
+        if (!isManager(rp) || rp.getCompanyId() == null || jobCompanyId == null || !rp.getCompanyId().equals(jobCompanyId)) {
             throw new AccessDeniedException(message);
         }
         return rp;
@@ -95,11 +96,12 @@ public class HiringTeamService {
         return assertCanManageJob(userId, app.getJob(), message);
     }
 
-    /** Viewing an application: managers of the company, or an interviewer on one of its panels. */
+    /** Viewing an application: managers of the company, or an interviewer on one of its active panels. */
     @Transactional(readOnly = true)
     public RecruiterProfile assertCanViewApplication(Long userId, JobApplication app, String message) {
         RecruiterProfile rp = findMember(userId).orElseThrow(() -> new AccessDeniedException(message));
-        if (!rp.getCompanyId().equals(companyIdOf(app.getJob()))) {
+        Long jobCompanyId = companyIdOf(app.getJob());
+        if (rp.getCompanyId() == null || jobCompanyId == null || !rp.getCompanyId().equals(jobCompanyId)) {
             throw new AccessDeniedException(message);
         }
         if (isManager(rp) || isPanelist(userId, app.getId())) {
@@ -121,6 +123,7 @@ public class HiringTeamService {
     @Transactional(readOnly = true)
     public boolean isPanelist(Long userId, Long applicationId) {
         return interviewRepository.findByApplicationIdOrderByRoundNumberAscScheduledStartAsc(applicationId).stream()
+                .filter(i -> !"CANCELLED".equalsIgnoreCase(i.getStatus()))
                 .anyMatch(i -> i.getPanelistUserIds().contains(userId));
     }
 

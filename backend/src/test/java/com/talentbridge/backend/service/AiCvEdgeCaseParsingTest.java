@@ -99,7 +99,7 @@ class AiCvEdgeCaseParsingTest {
         assertTrue(salesTerms.contains("b2b"));
 
         List<String> financeTerms = JobServiceImpl.expandBilingualSearchKeywords("Tài chính");
-        assertTrue(financeTerms.contains("financial"));
+        assertTrue(financeTerms.contains("financial audit"));
         assertTrue(financeTerms.contains("accounting"));
 
         List<String> designTerms = JobServiceImpl.expandBilingualSearchKeywords("Thiết kế");
@@ -108,6 +108,25 @@ class AiCvEdgeCaseParsingTest {
 
         List<String> hrTerms = JobServiceImpl.expandBilingualSearchKeywords("Nhân sự");
         assertTrue(hrTerms.contains("talent acquisition"));
-        assertTrue(hrTerms.contains("recruiter"));
+        assertTrue(hrTerms.contains("hrbp"));
+    }
+
+    @Test
+    void oversizedDocxZipBomb_isRejectedSafelyWithoutOom() throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+            zos.putNextEntry(new ZipEntry("word/document.xml"));
+            // > 2 MB XML compresses tightly in ZIP but must be rejected by bounded reader
+            String filler = "<w:p><w:r><w:t>" + "A".repeat(1000) + "</w:t></w:r></w:p>";
+            for (int i = 0; i < 2300; i++) {
+                zos.write(filler.getBytes(StandardCharsets.UTF_8));
+            }
+            zos.closeEntry();
+        }
+        AiService aiService = new AiService(null, null, null, null, null, null, null, null, null);
+        assertThrows(
+                com.talentbridge.backend.exception.BadRequestException.class,
+                () -> aiService.extractDocumentText(baos.toByteArray(), "bomb.docx")
+        );
     }
 }

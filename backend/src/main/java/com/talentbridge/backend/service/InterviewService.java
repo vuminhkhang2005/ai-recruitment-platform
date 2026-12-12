@@ -61,25 +61,25 @@ public class InterviewService {
         return interviews.stream().map(i -> toTeamDto(i, app, userId, manager)).toList();
     }
 
-    /** Personal agenda: candidate → own interviews; manager → company; interviewer → panels they sit on. */
+    /** Personal agenda: recruiter/interviewer → company or active panels; candidate → own interviews. */
     @Transactional(readOnly = true)
     public List<InterviewDtos.InterviewDto> upcoming(Long userId) {
         LocalDateTime now = LocalDateTime.now();
+        RecruiterProfile rp = hiringTeamService.findMember(userId).orElse(null);
+        if (rp != null && rp.getCompanyId() != null) {
+            boolean manager = HiringTeamService.isManager(rp);
+            List<Interview> list = manager
+                    ? interviewRepository.findUpcomingForCompany(rp.getCompanyId(), now)
+                    : interviewRepository.findUpcomingForPanelist(userId, rp.getCompanyId(), now);
+            return list.stream().map(i -> toTeamDto(i, findApp(i.getApplicationId()), userId, manager)).toList();
+        }
         CandidateProfile cp = candidateProfileRepository.findByUserId(userId).orElse(null);
         if (cp != null) {
             return interviewRepository.findUpcomingForCandidate(cp.getId(), now).stream()
                     .map(i -> toCandidateDto(i, findApp(i.getApplicationId())))
                     .toList();
         }
-        RecruiterProfile rp = hiringTeamService.findMember(userId).orElse(null);
-        if (rp == null) {
-            return List.of();
-        }
-        boolean manager = HiringTeamService.isManager(rp);
-        List<Interview> list = manager
-                ? interviewRepository.findUpcomingForCompany(rp.getCompanyId(), now)
-                : interviewRepository.findUpcomingForPanelist(userId, now);
-        return list.stream().map(i -> toTeamDto(i, findApp(i.getApplicationId()), userId, manager)).toList();
+        return List.of();
     }
 
     // ------------------------------------------------------------------ commands
@@ -88,8 +88,14 @@ public class InterviewService {
     public InterviewDtos.InterviewDto schedule(Long applicationId, Long userId, InterviewDtos.ScheduleRequest req) {
         JobApplication app = findApp(applicationId);
         RecruiterProfile scheduler = hiringTeamService.assertCanManageApplication(userId, app, "Bạn không có quyền lên lịch phỏng vấn cho hồ sơ này");
-        if (Set.of("HIRED", "REJECTED").contains(app.getCurrentStage())) {
+        if (Set.of("HIRED", "REJECTED", "WITHDRAWN").contains(app.getCurrentStage())) {
             throw new BadRequestException("Hồ sơ đã kết thúc, không thể lên lịch phỏng vấn.");
+        }
+        if (app.getJob() == null || app.getJob().getDeletedAt() != null
+                || (app.getJob().getStatus() != null && Set.of("DRAFT", "PENDING_APPROVAL", "CLOSED").contains(app.getJob().getStatus().toUpperCase()))
+                || (app.getJob().getCompany() != null && (app.getJob().getCompany().getDeletedAt() != null
+                        || "REJECTED".equalsIgnoreCase(app.getJob().getCompany().getVerificationStatus())))) {
+            throw new BadRequestException("Tin tuyển dụng hoặc doanh nghiệp không còn hoạt động, không thể lên lịch phỏng vấn.");
         }
 
         validateTimes(req.getScheduledStart(), req.getScheduledEnd());
@@ -97,7 +103,11 @@ public class InterviewService {
         String location = requireLocation(format, req.getLocation());
         Set<Long> panel = resolvePanel(req.getPanelistUserIds(), scheduler);
 
-        int round = (int) interviewRepository.countByApplicationId(applicationId) + 1;
+        int round = interviewRepository.findByApplicationIdOrderByRoundNumberAscScheduledStartAsc(applicationId).stream()
+                .filter(i -> !"CANCELLED".equalsIgnoreCase(i.getStatus()) && i.getRoundNumber() != null)
+                .mapToInt(Interview::getRoundNumber)
+                .max()
+                .orElse(0) + 1;
         Interview saved = interviewRepository.save(Interview.builder()
                 .uuid(UUID.randomUUID().toString())
                 .applicationId(applicationId)
@@ -134,6 +144,9 @@ public class InterviewService {
         JobApplication app = findApp(interview.getApplicationId());
         RecruiterProfile actor = hiringTeamService.assertCanManageApplication(userId, app, "Bạn không có quyền cập nhật lịch phỏng vấn này");
 
+        if (Set.of("HIRED", "REJECTED", "WITHDRAWN").contains(app.getCurrentStage())) {
+            throw new BadRequestException("Hồ sơ đã kết thúc, không thể cập nhật lịch phỏng vấn.");
+        }
         if (!ACTIVE.contains(interview.getStatus())) {
             throw new BadRequestException("Buổi phỏng vấn đã " + ("COMPLETED".equals(interview.getStatus()) ? "hoàn thành" : "bị hủy") + ", không thể chỉnh sửa.");
         }
@@ -215,6 +228,9 @@ public class InterviewService {
         if (!panelist && !HiringTeamService.isManager(rp)) {
             throw new AccessDeniedException("Chỉ thành viên hội đồng phỏng vấn mới gửi được phiếu đánh giá");
         }
+        if (Set.of("HIRED", "REJECTED", "WITHDRAWN").contains(app.getCurrentStage())) {
+            throw new BadRequestException("Hồ sơ đã kết thúc, không thể gửi hoặc sửa đánh giá phỏng vấn.");
+        }
         if ("CANCELLED".equals(interview.getStatus())) {
             throw new BadRequestException("Buổi phỏng vấn đã bị hủy, không thể đánh giá.");
         }
@@ -222,7 +238,7 @@ public class InterviewService {
         if (!RECOMMENDATIONS.contains(recommendation)) {
             throw new BadRequestException("Đề xuất tuyển dụng không hợp lệ: " + req.getRecommendation());
         }
-        for (Integer score : List.of(req.getTechnicalScore(), req.getCommunicationScore(), req.getProblemSolvingScore(), req.getCultureFitScore())) {
+        for (Integer score : java.util.Arrays.asList(req.getTechnicalScore(), req.getCommunicationScore(), req.getProblemSolvingScore(), req.getCultureFitScore())) {
             if (score == null || score < 1 || score > 5) {
                 throw new BadRequestException("Điểm đánh giá phải từ 1 đến 5");
             }
@@ -245,7 +261,7 @@ public class InterviewService {
             interviewRepository.save(interview);
         }
 
-        if (isNew) {
+        if (isNew && app.getJob() != null && app.getJob().getRecruiterId() != null) {
             String evaluator = userRepository.findById(userId).map(User::getFullName).orElse("");
             recruiterProfileRepository.findById(app.getJob().getRecruiterId())
                     .map(RecruiterProfile::getUserId)
@@ -305,10 +321,16 @@ public class InterviewService {
         }
         Set<Long> companyUserIds = recruiterProfileRepository.findByCompanyIdOrderByIdAsc(actor.getCompanyId()).stream()
                 .map(RecruiterProfile::getUserId).collect(Collectors.toSet());
+        Map<Long, User> panelUsers = userRepository.findAllById(requested.stream().filter(Objects::nonNull).toList()).stream()
+                .collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
         for (Long id : requested) {
             if (id == null) continue;
             if (!companyUserIds.contains(id)) {
                 throw new BadRequestException("Người phỏng vấn #" + id + " không thuộc đội tuyển dụng của công ty");
+            }
+            User panelUser = panelUsers.get(id);
+            if (panelUser == null || panelUser.getDeletedAt() != null || !"ACTIVE".equalsIgnoreCase(panelUser.getStatus())) {
+                throw new BadRequestException("Thành viên hội đồng phỏng vấn #" + id + " hiện không còn hoạt động");
             }
             panel.add(id);
         }

@@ -59,7 +59,7 @@ public class InterviewController {
     @Operation(summary = "Cập nhật, dời lịch hoặc huỷ buổi phỏng vấn")
     public ResponseEntity<ApiResponse<InterviewDtos.InterviewDto>> updateInterview(
             @PathVariable Long interviewId,
-            @RequestBody InterviewDtos.UpdateRequest request,
+            @Valid @RequestBody InterviewDtos.UpdateRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
         InterviewDtos.InterviewDto updated = interviewService.update(interviewId, userPrincipal.getId(), request);

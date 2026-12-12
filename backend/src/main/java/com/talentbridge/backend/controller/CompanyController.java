@@ -72,10 +72,10 @@ public class CompanyController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
     @SecurityRequirement(name = OpenApiConfig.COOKIE_AUTH)
-    @Operation(summary = "Create Company (Recruiter / Admin)", description = "Register a new enterprise company profile.")
+    @Operation(summary = "Create Company (Admin only)", description = "Register a new verified enterprise company profile. Recruiters create pending companies via registration.")
     public ResponseEntity<ApiResponse<CompanyResponseDto>> createCompany(
             @Valid @RequestBody CompanyCreateRequestDto request
     ) {

@@ -30,6 +30,8 @@ public class UserPrincipal implements UserDetails {
                 .map(role -> new SimpleGrantedAuthority(role.getName()))
                 .collect(Collectors.toList());
 
+        String effectiveStatus = user.getDeletedAt() != null ? "DELETED" : user.getStatus();
+
         return UserPrincipal.builder()
                 .id(user.getId())
                 .uuid(user.getUuid())
@@ -37,7 +39,7 @@ public class UserPrincipal implements UserDetails {
                 .password(user.getPasswordHash())
                 .fullName(user.getFullName())
                 .authorities(authorities)
-                .status(user.getStatus())
+                .status(effectiveStatus)
                 .build();
     }
 
@@ -48,12 +50,12 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        return true;
+        return !"DELETED".equalsIgnoreCase(status);
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !"BANNED".equalsIgnoreCase(status) && !"SUSPENDED".equalsIgnoreCase(status);
     }
 
     @Override

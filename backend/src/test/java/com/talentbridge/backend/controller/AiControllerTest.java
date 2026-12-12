@@ -5,6 +5,8 @@ import com.talentbridge.backend.dto.AiDtos.*;
 import com.talentbridge.backend.dto.CandidateDtos.SkillItem;
 import com.talentbridge.backend.security.*;
 import com.talentbridge.backend.service.AiService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -53,6 +56,18 @@ class AiControllerTest {
 
     @MockBean
     private CustomAccessDeniedHandler customAccessDeniedHandler;
+
+    @BeforeEach
+    void setUpSecurityContext() {
+        UserPrincipal p = candidatePrincipal();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(p, null, p.getAuthorities()));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     private UserPrincipal candidatePrincipal() {
         return UserPrincipal.builder()

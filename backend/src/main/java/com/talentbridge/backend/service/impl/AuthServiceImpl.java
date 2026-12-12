@@ -54,10 +54,10 @@ public class AuthServiceImpl implements AuthService {
     private final ObjectMapper objectMapper;
 
     @Value("${app.oauth2.google.client-id:}")
-    private String googleClientId;
+    private volatile String googleClientId;
 
     @Value("${app.oauth2.google.client-secret:}")
-    private String googleClientSecret;
+    private volatile String googleClientSecret;
 
     /**
      * Local sandbox mode lets the in-app OAuth dialog sign in with any e-mail WITHOUT verifying it
@@ -80,10 +80,10 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Value("${app.oauth2.linkedin.client-id:}")
-    private String linkedinClientId;
+    private volatile String linkedinClientId;
 
     @Value("${app.oauth2.linkedin.client-secret:}")
-    private String linkedinClientSecret;
+    private volatile String linkedinClientSecret;
 
     private String resolveLinkedinClientId() {
         return cleanConfigValue(linkedinClientId, "talentbridge-linkedin-client-id");
@@ -293,7 +293,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = BadRequestException.class)
     public AuthResponseDto refreshToken(String rawRefreshToken, String ipAddress, String userAgent) {
         if (!StringUtils.hasText(rawRefreshToken)) {
             throw new BadRequestException("Refresh token không được để trống");
@@ -303,20 +303,20 @@ public class AuthServiceImpl implements AuthService {
         UserToken userToken = userTokenRepository.findByTokenHashAndIsRevokedFalse(tokenHash)
                 .orElseThrow(() -> new BadRequestException("Refresh token không hợp lệ hoặc đã bị thu hồi"));
 
+        // Atomically consume single-use refresh token to eliminate concurrent rotation race conditions
+        int revokedRows = userTokenRepository.revokeIfActive(tokenHash);
+        if (revokedRows == 0) {
+            throw new BadRequestException("Refresh token không hợp lệ hoặc đã được sử dụng");
+        }
+
         if (userToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            userToken.setIsRevoked(true);
-            userTokenRepository.save(userToken);
             throw new BadRequestException("Refresh token đã hết hạn, vui lòng đăng nhập lại");
         }
 
         User user = userRepository.findById(userToken.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng liên kết với token không tồn tại"));
 
-        // Thu hồi token cũ và phát hành cặp token mới (Token Rotation pattern)
-        userToken.setIsRevoked(true);
-        userTokenRepository.save(userToken);
-
-        if (!"ACTIVE".equals(user.getStatus())) {
+        if (user.getDeletedAt() != null || !"ACTIVE".equals(user.getStatus())) {
             throw new BadRequestException("Tài khoản đã bị vô hiệu hoá. Vui lòng liên hệ quản trị viên.");
         }
 
@@ -429,7 +429,7 @@ public class AuthServiceImpl implements AuthService {
 
         if (existingUserOpt.isPresent()) {
             user = existingUserOpt.get();
-            if (!"ACTIVE".equals(user.getStatus())) {
+            if (user.getDeletedAt() != null || !"ACTIVE".equals(user.getStatus())) {
                 throw new BadRequestException("Tài khoản đã bị vô hiệu hoá. Vui lòng liên hệ quản trị viên.");
             }
             if (StringUtils.hasText(avatarUrl) && !StringUtils.hasText(user.getAvatarUrl())) {
@@ -615,6 +615,9 @@ public class AuthServiceImpl implements AuthService {
                 if (!StringUtils.hasText(email)) {
                     throw new BadRequestException("Tài khoản Google không cung cấp địa chỉ email hợp lệ.");
                 }
+                if (!isEmailVerified(node)) {
+                    throw new BadRequestException("Địa chỉ email Google chưa được xác minh (email_verified=false).");
+                }
                 String name = node.hasNonNull("name")
                         ? node.get("name").asText()
                         : email.split("@")[0];
@@ -639,6 +642,9 @@ public class AuthServiceImpl implements AuthService {
                 String email = node.hasNonNull("email") ? node.get("email").asText().trim().toLowerCase() : null;
                 if (!StringUtils.hasText(email)) {
                     throw new BadRequestException("Tài khoản LinkedIn không cung cấp địa chỉ email (yêu cầu quyền openid email profile).");
+                }
+                if (!isEmailVerified(node)) {
+                    throw new BadRequestException("Địa chỉ email LinkedIn chưa được xác minh (email_verified=false).");
                 }
                 String name = node.hasNonNull("name")
                         ? node.get("name").asText()
@@ -725,6 +731,14 @@ public class AuthServiceImpl implements AuthService {
                 .status(user.getStatus())
                 .roles(roles)
                 .build();
+    }
+
+    private static boolean isEmailVerified(JsonNode node) {
+        if (node == null || !node.hasNonNull("email_verified")) {
+            return false;
+        }
+        JsonNode v = node.get("email_verified");
+        return v.isBoolean() ? v.asBoolean() : "true".equalsIgnoreCase(v.asText());
     }
 
     private String hashToken(String rawToken) {

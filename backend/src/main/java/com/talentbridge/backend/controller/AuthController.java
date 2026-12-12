@@ -204,7 +204,7 @@ public class AuthController {
     @Operation(summary = "Cấp mã uỷ quyền OAuth2 (Authorization Code Flow)", description = "Sinh mã Authorization Code dùng 1 lần (TTL 5 phút) sau khi người dùng xác nhận uỷ quyền trên màn hình OAuth2 Consent Screen.")
     public ResponseEntity<ApiResponse<Map<String, String>>> authorizeOAuth2(
             @PathVariable String provider,
-            @RequestBody OAuth2LoginRequestDto request) {
+            @Valid @RequestBody OAuth2LoginRequestDto request) {
         request.setProvider(provider.toUpperCase());
         Map<String, String> grant = authService.issueOAuth2AuthorizationCode(request);
         return ResponseEntity.ok(ApiResponse.<Map<String, String>>builder()

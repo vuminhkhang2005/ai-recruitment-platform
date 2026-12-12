@@ -48,13 +48,19 @@ public class CvController {
         Cv cv = cvRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV"));
 
         boolean isAdmin = hasRole(user, "ROLE_ADMIN");
-        boolean isOwner = candidateProfileRepository.findByUserId(user.getId())
+        boolean isOwner = cv.getDeletedAt() == null && candidateProfileRepository.findByUserId(user.getId())
                 .map(p -> p.getId().equals(cv.getCandidateProfileId())).orElse(false);
-        boolean isCompanyRecruiter = hasRole(user, "ROLE_RECRUITER") && recruiterProfileRepository.findByUserId(user.getId())
+        var recruiterProfile = hasRole(user, "ROLE_RECRUITER")
+                ? recruiterProfileRepository.findByUserId(user.getId()).filter(rp -> rp.getCompanyId() != null)
+                : java.util.Optional.<com.talentbridge.backend.entity.RecruiterProfile>empty();
+        boolean isCompanyManager = recruiterProfile
+                .filter(com.talentbridge.backend.service.HiringTeamService::isManager)
                 .map(rp -> jobApplicationRepository.existsByCvIdAndJobCompanyId(cv.getId(), rp.getCompanyId())).orElse(false);
-        boolean isPanelist = hasRole(user, "ROLE_RECRUITER") && jobApplicationRepository.existsByCvIdForPanelist(cv.getId(), user.getId());
+        boolean isPanelist = recruiterProfile
+                .map(rp -> jobApplicationRepository.existsByCvIdForPanelist(cv.getId(), user.getId(), rp.getCompanyId()))
+                .orElse(false);
 
-        if (!isAdmin && !isOwner && !isCompanyRecruiter && !isPanelist) {
+        if (!isAdmin && !isOwner && !isCompanyManager && !isPanelist) {
             throw new AccessDeniedException("Bạn không có quyền xem CV này");
         }
 
@@ -63,12 +69,19 @@ public class CvController {
             throw new ResourceNotFoundException("File CV này không được lưu trên hệ thống (dữ liệu mẫu).");
         }
 
-        String name = cv.getFileName().toLowerCase();
-        MediaType type = name.endsWith(".pdf") ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
+        String rawName = cv.getFileName() != null ? cv.getFileName() : "cv.pdf";
+        String safeFileName = rawName.replaceAll("[\\r\\n\"\\\\/]+", "_").trim();
+        if (safeFileName.isEmpty()) safeFileName = "cv.pdf";
+        String lowerName = safeFileName.toLowerCase();
+        MediaType type = lowerName.endsWith(".pdf") ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
+        ContentDisposition disposition = lowerName.endsWith(".pdf")
+                ? ContentDisposition.inline().filename(safeFileName, StandardCharsets.UTF_8).build()
+                : ContentDisposition.attachment().filename(safeFileName, StandardCharsets.UTF_8).build();
         return ResponseEntity.ok()
                 .contentType(type)
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
-                        .filename(cv.getFileName(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "sandbox")
                 .body(new FileSystemResource(file));
     }
 

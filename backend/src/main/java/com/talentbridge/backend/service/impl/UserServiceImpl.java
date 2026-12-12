@@ -31,10 +31,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    private static final Set<String> VALID_ACCOUNT_STATUSES = Set.of("ACTIVE", "PENDING_VERIFY", "SUSPENDED", "BANNED");
+
     private final UserRepository userRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final RecruiterProfileRepository recruiterProfileRepository;
     private final CompanyRepository companyRepository;
+    private final com.talentbridge.backend.repository.UserTokenRepository userTokenRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -89,10 +92,20 @@ public class UserServiceImpl implements UserService {
                 cp.setPortfolioUrl(request.getPortfolioUrl().trim());
             }
             if (request.getExpectedSalaryMin() != null) {
+                if (request.getExpectedSalaryMin().signum() < 0) {
+                    throw new com.talentbridge.backend.exception.BadRequestException("Mức lương mong muốn không được nhỏ hơn 0");
+                }
                 cp.setExpectedSalaryMin(request.getExpectedSalaryMin());
             }
             if (request.getExpectedSalaryMax() != null) {
+                if (request.getExpectedSalaryMax().signum() < 0) {
+                    throw new com.talentbridge.backend.exception.BadRequestException("Mức lương mong muốn không được nhỏ hơn 0");
+                }
                 cp.setExpectedSalaryMax(request.getExpectedSalaryMax());
+            }
+            if (cp.getExpectedSalaryMin() != null && cp.getExpectedSalaryMax() != null
+                    && cp.getExpectedSalaryMin().compareTo(cp.getExpectedSalaryMax()) > 0) {
+                throw new com.talentbridge.backend.exception.BadRequestException("Mức lương tối thiểu không được lớn hơn mức lương tối đa");
             }
             candidateProfileRepository.save(cp);
         });
@@ -111,7 +124,9 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserProfileResponseDto> getAllUsers(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 100));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<User> userPage = userRepository.findAll(pageable);
 
         List<UserProfileResponseDto> dtos = userPage.getContent().stream()
@@ -132,11 +147,18 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserProfileResponseDto updateUserStatus(Long userId, String status) {
+        String normalized = status != null ? status.trim().toUpperCase() : "";
+        if (!VALID_ACCOUNT_STATUSES.contains(normalized)) {
+            throw new com.talentbridge.backend.exception.BadRequestException("Trạng thái tài khoản không hợp lệ: " + normalized);
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
-        user.setStatus(status.toUpperCase());
+        user.setStatus(normalized);
         User saved = userRepository.save(user);
+        if (!"ACTIVE".equals(normalized)) {
+            userTokenRepository.revokeAllByUserId(userId);
+        }
         return buildProfileDto(saved);
     }
 

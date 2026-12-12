@@ -30,10 +30,10 @@ class CsvBuilderTest {
     }
 
     @Test
-    @DisplayName("Formula injection is neutralised but negative numbers are kept")
+    @DisplayName("Formula injection is neutralised including leading spaces/newlines while negative numbers are kept")
     void formulaInjection() {
-        String text = new CsvBuilder().row("=HYPERLINK(\"http://evil\")", "+1+1", "@SUM(A1)", "-5", "-2.5").asString();
-        assertThat(text).startsWith("\"'=HYPERLINK(\"\"http://evil\"\")\",'+1+1,'@SUM(A1),-5,-2.5");
+        String text = new CsvBuilder().row("=HYPERLINK(\"http://evil\")", "+1+1", "@SUM(A1)", "-5", "-2.5", " =1+1", "\n=CMD()").asString();
+        assertThat(text).startsWith("\"'=HYPERLINK(\"\"http://evil\"\")\",'+1+1,'@SUM(A1),-5,-2.5,' =1+1,\"'\n=CMD()\"");
     }
 
     @Test

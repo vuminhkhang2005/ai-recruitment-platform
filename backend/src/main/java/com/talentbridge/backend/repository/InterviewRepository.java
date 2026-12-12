@@ -20,9 +20,10 @@ public interface InterviewRepository extends JpaRepository<Interview, Long> {
             + "AND i.status IN ('SCHEDULED', 'RESCHEDULED') AND i.scheduledEnd >= :from ORDER BY i.scheduledStart ASC")
     List<Interview> findUpcomingForCompany(@Param("companyId") Long companyId, @Param("from") LocalDateTime from);
 
-    @Query("SELECT i FROM Interview i WHERE :userId MEMBER OF i.panelistUserIds "
+    @Query("SELECT i FROM Interview i, JobApplication a WHERE a.id = i.applicationId AND a.job.company.id = :companyId "
+            + "AND :userId MEMBER OF i.panelistUserIds "
             + "AND i.status IN ('SCHEDULED', 'RESCHEDULED') AND i.scheduledEnd >= :from ORDER BY i.scheduledStart ASC")
-    List<Interview> findUpcomingForPanelist(@Param("userId") Long userId, @Param("from") LocalDateTime from);
+    List<Interview> findUpcomingForPanelist(@Param("userId") Long userId, @Param("companyId") Long companyId, @Param("from") LocalDateTime from);
 
     @Query("SELECT i FROM Interview i, JobApplication a WHERE a.id = i.applicationId AND a.candidateProfileId = :candidateProfileId "
             + "AND i.status IN ('SCHEDULED', 'RESCHEDULED') AND i.scheduledEnd >= :from ORDER BY i.scheduledStart ASC")

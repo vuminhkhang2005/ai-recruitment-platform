@@ -100,6 +100,15 @@ public class TeamService {
     @Transactional
     public TeamDtos.InvitationDto invite(Long adminUserId, TeamDtos.InviteRequest request) {
         RecruiterProfile admin = hiringTeamService.requireCompanyAdmin(adminUserId);
+        Company company = companyRepository.findById(admin.getCompanyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
+        if (company.getDeletedAt() != null || "REJECTED".equalsIgnoreCase(company.getVerificationStatus())) {
+            throw new BadRequestException("Doanh nghiệp đã bị từ chối xác minh hoặc ngừng hoạt động, không thể mời thêm thành viên.");
+        }
+        String teamRole = StringUtils.hasText(request.getTeamRole()) ? request.getTeamRole().trim().toUpperCase(Locale.ROOT) : HiringTeamService.RECRUITER;
+        if (!HiringTeamService.TEAM_ROLES.contains(teamRole)) {
+            throw new BadRequestException("Vai trò thành viên không hợp lệ: " + teamRole);
+        }
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByEmail(email)) {
@@ -114,7 +123,7 @@ public class TeamService {
                 .email(email)
                 .fullName(trimOrNull(request.getFullName()))
                 .jobTitle(trimOrNull(request.getJobTitle()))
-                .teamRole(request.getTeamRole())
+                .teamRole(teamRole)
                 .token(newToken())
                 .invitedByUserId(adminUserId)
                 .status(PENDING)
@@ -129,6 +138,12 @@ public class TeamService {
         CompanyInvitation invitation = loadInvitationForAdmin(adminUserId, invitationId);
         if (!PENDING.equals(invitation.getStatus())) {
             throw new BadRequestException("Lời mời này không còn hiệu lực");
+        }
+        Company company = companyRepository.findById(invitation.getCompanyId())
+                .filter(c -> c.getDeletedAt() == null && !"REJECTED".equalsIgnoreCase(c.getVerificationStatus()))
+                .orElseThrow(() -> new BadRequestException("Doanh nghiệp hiện không còn hoạt động để gửi lại lời mời"));
+        if (userRepository.existsByEmail(invitation.getEmail())) {
+            throw new BadRequestException("Email này đã đăng ký tài khoản trên hệ thống");
         }
         invitation.setToken(newToken());
         invitation.setExpiresAt(LocalDateTime.now().plusDays(invitationTtlDays));
@@ -177,6 +192,11 @@ public class TeamService {
         if (invitation.isExpired()) {
             throw new BadRequestException("Lời mời đã hết hạn. Vui lòng liên hệ quản trị viên công ty để được mời lại.");
         }
+        Company company = companyRepository.findById(invitation.getCompanyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
+        if (company.getDeletedAt() != null || "REJECTED".equalsIgnoreCase(company.getVerificationStatus())) {
+            throw new BadRequestException("Doanh nghiệp đã ngừng hoạt động hoặc bị từ chối xác minh.");
+        }
         if (userRepository.existsByEmail(invitation.getEmail())) {
             throw new BadRequestException("Email đã có tài khoản. Vui lòng đăng nhập.");
         }
@@ -221,21 +241,29 @@ public class TeamService {
         RecruiterProfile admin = hiringTeamService.requireCompanyAdmin(adminUserId);
         RecruiterProfile member = loadMemberOfCompany(admin, recruiterProfileId);
 
-        if (StringUtils.hasText(request.getTeamRole()) && !request.getTeamRole().equals(member.getTeamRole())) {
-            if (HiringTeamService.isAdmin(member) && activeAdminCount(admin.getCompanyId()) <= 1) {
-                throw new BadRequestException("Công ty cần ít nhất một quản trị viên đang hoạt động");
+        User targetUser = userRepository.findById(member.getUserId()).orElse(null);
+        boolean targetIsActive = targetUser != null && targetUser.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(targetUser.getStatus());
+
+        if (StringUtils.hasText(request.getTeamRole())) {
+            String nextRole = request.getTeamRole().trim().toUpperCase(Locale.ROOT);
+            if (!HiringTeamService.TEAM_ROLES.contains(nextRole)) {
+                throw new BadRequestException("Vai trò thành viên không hợp lệ: " + nextRole);
             }
-            member.setTeamRole(request.getTeamRole());
-            member.setIsCompanyAdmin(HiringTeamService.ADMIN.equals(request.getTeamRole()));
-            notificationService.notify(member.getUserId(), "TEAM_ROLE_CHANGED", "Vai trò của bạn đã thay đổi",
-                    "Quản trị viên đã chuyển vai trò của bạn thành " + roleLabel(request.getTeamRole()) + ".", "TEAM", member.getCompanyId());
+            if (!nextRole.equals(member.getTeamRole())) {
+                if (HiringTeamService.isAdmin(member) && targetIsActive && activeAdminCount(admin.getCompanyId()) <= 1) {
+                    throw new BadRequestException("Công ty cần ít nhất một quản trị viên đang hoạt động");
+                }
+                member.setTeamRole(nextRole);
+                member.setIsCompanyAdmin(HiringTeamService.ADMIN.equals(nextRole));
+                notificationService.notify(member.getUserId(), "TEAM_ROLE_CHANGED", "Vai trò của bạn đã thay đổi",
+                        "Quản trị viên đã chuyển vai trò của bạn thành " + roleLabel(nextRole) + ".", "TEAM", member.getCompanyId());
+            }
         }
         if (request.getJobTitle() != null) {
             member.setJobTitle(trimOrNull(request.getJobTitle()));
         }
         recruiterProfileRepository.save(member);
-        User user = userRepository.findById(member.getUserId()).orElse(null);
-        return toMember(member, user, adminUserId);
+        return toMember(member, targetUser, adminUserId);
     }
 
     /** Offboarding: the account is suspended (history such as notes and scorecards is kept). */
@@ -246,11 +274,12 @@ public class TeamService {
         if (member.getUserId().equals(adminUserId)) {
             throw new BadRequestException("Bạn không thể tự vô hiệu hoá tài khoản của mình");
         }
-        if (HiringTeamService.isAdmin(member) && activeAdminCount(admin.getCompanyId()) <= 1) {
-            throw new BadRequestException("Công ty cần ít nhất một quản trị viên đang hoạt động");
-        }
         User user = userRepository.findById(member.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+        boolean targetIsActive = user.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(user.getStatus());
+        if (HiringTeamService.isAdmin(member) && targetIsActive && activeAdminCount(admin.getCompanyId()) <= 1) {
+            throw new BadRequestException("Công ty cần ít nhất một quản trị viên đang hoạt động");
+        }
         user.setStatus("SUSPENDED");
         userRepository.save(user);
         userTokenRepository.revokeAllByUserId(user.getId());
@@ -263,6 +292,9 @@ public class TeamService {
         RecruiterProfile member = loadMemberOfCompany(admin, recruiterProfileId);
         User user = userRepository.findById(member.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+        if ("BANNED".equalsIgnoreCase(user.getStatus()) || user.getDeletedAt() != null) {
+            throw new BadRequestException("Tài khoản đã bị Quản trị viên nền tảng khóa vĩnh viễn, không thể tự kích hoạt lại.");
+        }
         user.setStatus("ACTIVE");
         userRepository.save(user);
         return toMember(member, user, adminUserId);

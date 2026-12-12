@@ -175,6 +175,7 @@ public class CompanyReviewService {
 
     @Transactional
     public ReviewDto updateMine(Long companyId, Long userId, ReviewRequestDto req) {
+        Company company = ensureCompany(companyId);
         CompanyReview review = reviewRepository.findByCompanyIdAndAuthorUserId(companyId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có đánh giá nào cho công ty này."));
         validateContent(req);
@@ -185,13 +186,17 @@ public class CompanyReviewService {
         review.setIsAnonymous(!Boolean.FALSE.equals(req.getAnonymous()));
         // Hidden reviews stay hidden after an edit until an admin re-publishes them.
         CompanyReview saved = reviewRepository.save(review);
-        return toDto(saved, userRepository.findById(userId).orElse(null), userId, null, false);
+        return toDto(saved, userRepository.findById(userId).orElse(null), userId, company.getName(), false);
     }
 
     @Transactional
     public void deleteMine(Long companyId, Long userId) {
+        ensureCompany(companyId);
         CompanyReview review = reviewRepository.findByCompanyIdAndAuthorUserId(companyId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có đánh giá nào cho công ty này."));
+        if (HIDDEN.equalsIgnoreCase(review.getStatus())) {
+            throw new BadRequestException("Đánh giá này đang bị quản trị viên ẩn kiểm duyệt nên không thể xóa để đăng lại.");
+        }
         reviewRepository.delete(review);
     }
 
@@ -200,15 +205,29 @@ public class CompanyReviewService {
     @Transactional(readOnly = true)
     public List<ReviewDto> listForModeration(String status, String keyword) {
         String st = StringUtils.hasText(status) && !"ALL".equalsIgnoreCase(status) ? status.toUpperCase() : null;
-        String kw = StringUtils.hasText(keyword) ? "%" + keyword.trim().toLowerCase() + "%" : null;
-        List<CompanyReview> reviews = reviewRepository.searchForModeration(st, kw);
+        String kw = StringUtils.hasText(keyword) ? keyword.trim().toLowerCase() : null;
+        List<CompanyReview> reviews = reviewRepository.searchForModeration(st, null);
         Map<Long, User> authors = loadUsers(reviews.stream().map(CompanyReview::getAuthorUserId).toList());
         Map<Long, String> companyNames = companyRepository.findAllById(
                         reviews.stream().map(CompanyReview::getCompanyId).collect(Collectors.toSet()))
                 .stream().collect(Collectors.toMap(Company::getId, Company::getName));
         return reviews.stream()
                 .map(r -> toDto(r, authors.get(r.getAuthorUserId()), null, companyNames.get(r.getCompanyId()), true))
+                .filter(dto -> {
+                    if (kw == null) return true;
+                    return containsIgnoreCase(dto.getTitle(), kw)
+                            || containsIgnoreCase(dto.getPros(), kw)
+                            || containsIgnoreCase(dto.getCons(), kw)
+                            || containsIgnoreCase(dto.getCompanyName(), kw)
+                            || containsIgnoreCase(dto.getAuthorName(), kw)
+                            || containsIgnoreCase(dto.getAuthorEmail(), kw)
+                            || containsIgnoreCase(dto.getJobTitle(), kw);
+                })
                 .toList();
+    }
+
+    private static boolean containsIgnoreCase(String value, String lowerKw) {
+        return value != null && value.toLowerCase().contains(lowerKw);
     }
 
     @Transactional
@@ -317,6 +336,28 @@ public class CompanyReviewService {
 
     private static String jsonString(String s) {
         if (s == null) return "null";
-        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        sb.append('"');
+        return sb.toString();
     }
 }

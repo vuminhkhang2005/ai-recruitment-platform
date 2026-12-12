@@ -89,19 +89,19 @@ public class JwtCookieHelper {
     }
 
     public String extractRefreshToken(HttpServletRequest request) {
-        // 1. Check HttpOnly Cookie
+        // 1. Prefer explicit custom header (consistent with extractAccessToken precedence)
+        String tokenHeader = request.getHeader("X-Refresh-Token");
+        if (StringUtils.hasText(tokenHeader)) {
+            return tokenHeader;
+        }
+
+        // 2. Fall back to HttpOnly Cookie
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
                 if (refreshTokenCookieName.equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
                     return cookie.getValue();
                 }
             }
-        }
-
-        // 2. Check Custom Header
-        String tokenHeader = request.getHeader("X-Refresh-Token");
-        if (StringUtils.hasText(tokenHeader)) {
-            return tokenHeader;
         }
 
         return null;

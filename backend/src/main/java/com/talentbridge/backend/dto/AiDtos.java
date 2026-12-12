@@ -64,11 +64,59 @@ public class AiDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
+    public static class ExtractedProjectItem {
+        private String name;
+        private String role;
+        private String period;
+        private String techStack;
+        private String link;
+        @Builder.Default
+        private List<String> highlights = new ArrayList<>();
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ExtractedCertItem {
+        private String name;
+        private String issuer;
+        private String year;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ExtractedLanguageItem {
+        private String name;
+        private String level;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ExtractedAwardItem {
+        private String name;
+        private String issuer;
+        private String year;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
     public static class AiResumeParseResultDto {
         private String fullName;
         private String email;
         private String phone;
         private String city;
+        private String dateOfBirth;
+        private String linkedin;
+        private String github;
+        private String portfolio;
+        private String detectedLanguage; // "vi" or "en"
         private String headline;
         private String summary;
         @Builder.Default
@@ -77,6 +125,14 @@ public class AiDtos {
         private List<ExtractedExperienceItem> experiences = new ArrayList<>();
         @Builder.Default
         private List<ExtractedEducationItem> educations = new ArrayList<>();
+        @Builder.Default
+        private List<ExtractedProjectItem> projects = new ArrayList<>();
+        @Builder.Default
+        private List<ExtractedCertItem> certifications = new ArrayList<>();
+        @Builder.Default
+        private List<ExtractedLanguageItem> languages = new ArrayList<>();
+        @Builder.Default
+        private List<ExtractedAwardItem> awards = new ArrayList<>();
         @Builder.Default
         private List<String> suggestedJobRoles = new ArrayList<>();
         private Integer overallQualityScore; // 0-100

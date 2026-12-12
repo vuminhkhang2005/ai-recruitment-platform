@@ -38,9 +38,10 @@ public class CandidateController {
 
     @PutMapping("/skills")
     public ResponseEntity<ApiResponse<List<SkillItem>>> replaceSkills(
-            @RequestBody SkillsUpdateRequest request,
+            @jakarta.validation.Valid @RequestBody SkillsUpdateRequest request,
             @AuthenticationPrincipal UserPrincipal user) {
-        return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật kỹ năng", candidateService.replaceSkills(user.getId(), request.getSkills())));
+        List<SkillItem> skills = request != null && request.getSkills() != null ? request.getSkills() : List.of();
+        return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật kỹ năng", candidateService.replaceSkills(user.getId(), skills)));
     }
 
     @GetMapping("/match-scores")

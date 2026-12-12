@@ -15,6 +15,10 @@ public interface UserTokenRepository extends JpaRepository<UserToken, Long> {
     Optional<UserToken> findByTokenHashAndIsRevokedFalse(String tokenHash);
 
     @Modifying
+    @Query("UPDATE UserToken ut SET ut.isRevoked = true WHERE ut.tokenHash = :tokenHash AND ut.isRevoked = false")
+    int revokeIfActive(@Param("tokenHash") String tokenHash);
+
+    @Modifying
     @Query("UPDATE UserToken ut SET ut.isRevoked = true WHERE ut.userId = :userId")
     void revokeAllByUserId(@Param("userId") Long userId);
 }

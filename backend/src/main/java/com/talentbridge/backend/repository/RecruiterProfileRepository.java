@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface RecruiterProfileRepository extends JpaRepository<RecruiterProfile, Long> {
     Optional<RecruiterProfile> findByUserId(Long userId);
 
+    List<RecruiterProfile> findByUserIdIn(java.util.Collection<Long> userIds);
+
     List<RecruiterProfile> findByCompanyIdOrderByIdAsc(Long companyId);
 
     long countByCompanyIdAndTeamRole(Long companyId, String teamRole);

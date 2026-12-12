@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @Component
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
-    private static final Pattern THREAD_TOPIC = Pattern.compile("^/topic/applications/(\\d+)$");
+    private static final Pattern THREAD_TOPIC = Pattern.compile("^/topic/applications/(\\d+)(?:/read)?$");
 
     private final JwtTokenProvider tokenProvider;
     private final UserDetailsServiceImpl userDetailsService;
@@ -68,6 +68,9 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
             throw new AccessDeniedException("WebSocket: thiếu hoặc sai access token");
         }
         UserPrincipal user = (UserPrincipal) userDetailsService.loadUserByUsername(tokenProvider.getEmailFromToken(token));
+        if (!user.isEnabled() || !user.isAccountNonLocked() || !user.isAccountNonExpired()) {
+            throw new AccessDeniedException("WebSocket: tài khoản đã bị khóa hoặc vô hiệu hóa");
+        }
         return new StompPrincipal(user.getId(), user.getEmail(),
                 user.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet()));
     }

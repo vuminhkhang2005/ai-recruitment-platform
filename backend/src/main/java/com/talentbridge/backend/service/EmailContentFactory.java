@@ -116,9 +116,11 @@ public class EmailContentFactory {
                 resolveCompanyReplyToEmail(job, company)
         );
 
-        // 2. Email to company hiring managers
+        // 2. Email only active, non-deleted company hiring managers
         List<Long> managerIds = hiringTeamService.managerUserIds(company.getId());
-        List<User> managers = userRepository.findAllById(managerIds);
+        List<User> managers = userRepository.findAllById(managerIds).stream()
+                .filter(u -> u.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(u.getStatus()))
+                .toList();
         for (User manager : managers) {
             String recruiterSubject = "[Hồ sơ mới] " + candidate.getFullName() + " ứng tuyển " + job.getTitle();
             Map<String, String> recDetails = new LinkedHashMap<>();
@@ -415,8 +417,11 @@ public class EmailContentFactory {
                 resolveCompanyReplyToEmail(job, company)
         );
 
-        // 2. Send to panelists
+        // 2. Send only to active, non-deleted panelists
         for (User panelist : panelists) {
+            if (panelist.getDeletedAt() != null || !"ACTIVE".equalsIgnoreCase(panelist.getStatus())) {
+                continue;
+            }
             String panSubject = subjectPrefix + "Phỏng vấn ứng viên " + candidate.getFullName() + " - " + job.getTitle();
             String panHeading = switch (change) {
                 case "RESCHEDULED" -> "Cập nhật lịch phỏng vấn ứng viên";

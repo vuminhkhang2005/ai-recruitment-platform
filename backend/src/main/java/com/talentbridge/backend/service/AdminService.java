@@ -54,6 +54,8 @@ public class AdminService {
     private final RecruiterProfileRepository recruiterProfileRepository;
     private final AuditLogRepository auditLogRepository;
     private final EmailLogRepository emailLogRepository;
+    private final UserTokenRepository userTokenRepository;
+    private final CompanyReviewRepository companyReviewRepository;
     private final NotificationService notificationService;
 
     // =========================================================================
@@ -61,7 +63,9 @@ public class AdminService {
     // =========================================================================
     @Transactional(readOnly = true)
     public PlatformOverviewDto getPlatformOverview() {
-        List<User> allUsers = userRepository.findAll();
+        List<User> allUsers = userRepository.findAll().stream()
+                .filter(u -> u.getDeletedAt() == null)
+                .toList();
         long totalUsers = allUsers.size();
         long activeUsers = allUsers.stream().filter(u -> "ACTIVE".equalsIgnoreCase(u.getStatus())).count();
         long suspendedOrBannedUsers = allUsers.stream()
@@ -74,8 +78,13 @@ public class AdminService {
         long totalRecruiters = allUsers.stream()
                 .filter(u -> u.getRoles().stream().anyMatch(r -> "ROLE_RECRUITER".equalsIgnoreCase(r.getName()) || "ROLE_HIRING_MANAGER".equalsIgnoreCase(r.getName())))
                 .count();
+        long totalAdmins = allUsers.stream()
+                .filter(u -> u.getRoles().stream().anyMatch(r -> "ROLE_ADMIN".equalsIgnoreCase(r.getName())))
+                .count();
 
-        List<Company> allCompanies = companyRepository.findAll();
+        List<Company> allCompanies = companyRepository.findAll().stream()
+                .filter(c -> c.getDeletedAt() == null)
+                .toList();
         long totalCompanies = allCompanies.size();
         long verifiedCompanies = allCompanies.stream().filter(c -> "VERIFIED".equalsIgnoreCase(c.getVerificationStatus())).count();
         long pendingCompanies = allCompanies.stream().filter(c -> "PENDING".equalsIgnoreCase(c.getVerificationStatus())).count();
@@ -94,6 +103,11 @@ public class AdminService {
         long totalInterviews = interviewRepository.count();
         List<Skill> allSkills = skillRepository.findAll();
         long totalSkills = allSkills.size();
+        long activeSkills = allSkills.stream().filter(s -> Boolean.TRUE.equals(s.getIsActive())).count();
+
+        List<CompanyReview> allReviews = companyReviewRepository.findAll();
+        long totalReviews = allReviews.size();
+        long hiddenReviews = allReviews.stream().filter(r -> "HIDDEN".equalsIgnoreCase(r.getStatus())).count();
 
         long hiredCount = allApplications.stream()
                 .filter(a -> "HIRED".equalsIgnoreCase(a.getCurrentStage()))
@@ -107,8 +121,8 @@ public class AdminService {
                 .map(a -> a.getMatchScore().doubleValue())
                 .toList();
         double averagePlatformMatchScore = matchScores.isEmpty()
-                ? 76.5
-                : Math.round(matchScores.stream().mapToDouble(Double::doubleValue).average().orElse(76.5) * 10.0) / 10.0;
+                ? 0.0
+                : Math.round(matchScores.stream().mapToDouble(Double::doubleValue).average().orElse(0.0) * 10.0) / 10.0;
 
         // Applications by stage
         Map<String, Long> stageCounts = allApplications.stream()
@@ -129,16 +143,13 @@ public class AdminService {
                 })
                 .toList();
 
-        // Top companies by job & application volume
+        // Top companies by job & real application volume (consistent with totalApplications)
         Map<Long, Long> jobCountByCompany = allJobs.stream()
                 .filter(j -> j.getCompany() != null)
                 .collect(Collectors.groupingBy(j -> j.getCompany().getId(), Collectors.counting()));
-        Map<Long, Long> appCountByCompany = allJobs.stream()
-                .filter(j -> j.getCompany() != null)
-                .collect(Collectors.groupingBy(
-                        j -> j.getCompany().getId(),
-                        Collectors.summingLong(j -> j.getApplicationsCount() != null ? j.getApplicationsCount() : 0L)
-                ));
+        Map<Long, Long> appCountByCompany = allApplications.stream()
+                .filter(a -> a.getJob() != null && a.getJob().getCompany() != null && a.getJob().getDeletedAt() == null)
+                .collect(Collectors.groupingBy(a -> a.getJob().getCompany().getId(), Collectors.counting()));
 
         List<TopCompanyMetricDto> topCompanies = allCompanies.stream()
                 .map(c -> TopCompanyMetricDto.builder()
@@ -197,6 +208,7 @@ public class AdminService {
                 .suspendedOrBannedUsers(suspendedOrBannedUsers)
                 .totalCandidates(totalCandidates)
                 .totalRecruiters(totalRecruiters)
+                .totalAdmins(totalAdmins)
                 .totalCompanies(totalCompanies)
                 .verifiedCompanies(verifiedCompanies)
                 .pendingCompanies(pendingCompanies)
@@ -206,6 +218,9 @@ public class AdminService {
                 .totalApplications(totalApplications)
                 .totalInterviews(totalInterviews)
                 .totalSkills(totalSkills)
+                .activeSkills(activeSkills)
+                .totalReviews(totalReviews)
+                .hiddenReviews(hiddenReviews)
                 .overallHireRate(overallHireRate)
                 .averagePlatformMatchScore(averagePlatformMatchScore)
                 .applicationsByStage(applicationsByStage)
@@ -232,9 +247,16 @@ public class AdminService {
                 .filter(u -> {
                     if (!StringUtils.hasText(keyword)) return true;
                     String kw = keyword.trim().toLowerCase();
+                    RecruiterProfile rp = recruiterByUserId.get(u.getId());
+                    String compName = rp != null ? companyById.get(rp.getCompanyId()) : null;
+                    CandidateProfile cp = candidateByUserId.get(u.getId());
+                    String headline = cp != null ? cp.getHeadline() : null;
                     return (u.getFullName() != null && u.getFullName().toLowerCase().contains(kw))
                             || (u.getEmail() != null && u.getEmail().toLowerCase().contains(kw))
-                            || (u.getPhone() != null && u.getPhone().toLowerCase().contains(kw));
+                            || (u.getPhone() != null && u.getPhone().toLowerCase().contains(kw))
+                            || (compName != null && compName.toLowerCase().contains(kw))
+                            || (headline != null && headline.toLowerCase().contains(kw))
+                            || String.valueOf(u.getId()).equals(kw.replace("#", ""));
                 })
                 .filter(u -> {
                     if (!StringUtils.hasText(roleFilter) || "ALL".equalsIgnoreCase(roleFilter)) return true;
@@ -265,6 +287,9 @@ public class AdminService {
         String oldStatus = user.getStatus();
         user.setStatus(normalizedStatus);
         User saved = userRepository.save(user);
+        if (!"ACTIVE".equals(normalizedStatus)) {
+            userTokenRepository.revokeAllByUserId(targetUserId);
+        }
 
         recordAuditLog(
                 adminUserId,
@@ -418,13 +443,26 @@ public class AdminService {
         company.setVerificationStatus(normalized);
         Company saved = companyRepository.save(company);
 
+        List<Job> companyJobs = jobRepository.findByCompanyIdAndDeletedAtIsNullOrderByCreatedAtDesc(companyId);
+        int autoPausedJobs = 0;
+        if ("REJECTED".equals(normalized)) {
+            for (Job j : companyJobs) {
+                if ("PUBLISHED".equalsIgnoreCase(j.getStatus())) {
+                    j.setStatus("PAUSED");
+                    jobRepository.save(j);
+                    autoPausedJobs++;
+                }
+            }
+        }
+
         recordAuditLog(
                 adminUserId,
                 "COMPANY_VERIFICATION_UPDATED",
                 "companies",
                 String.valueOf(companyId),
                 "{\"verificationStatus\":\"" + oldStatus + "\"}",
-                "{\"verificationStatus\":\"" + normalized + "\",\"note\":\"" + escapeJson(req.getNote()) + "\"}"
+                "{\"verificationStatus\":\"" + normalized + "\",\"note\":\"" + escapeJson(req.getNote()) + "\""
+                        + (autoPausedJobs > 0 ? ",\"autoPausedJobs\":" + autoPausedJobs : "") + "}"
         );
 
         List<RecruiterProfile> recruiters = recruiterProfileRepository.findByCompanyIdOrderByIdAsc(companyId);
@@ -450,7 +488,7 @@ public class AdminService {
             );
         }
 
-        long jobCount = jobRepository.countByCompanyId(companyId);
+        long jobCount = companyJobs.size();
         return AdminCompanyDto.builder()
                 .id(saved.getId())
                 .uuid(saved.getUuid())
@@ -490,7 +528,8 @@ public class AdminService {
                             ? j.getCompany().getName().toLowerCase() : "";
                     return (j.getTitle() != null && j.getTitle().toLowerCase().contains(kw))
                             || compName.contains(kw)
-                            || (j.getLocationCity() != null && j.getLocationCity().toLowerCase().contains(kw));
+                            || (j.getLocationCity() != null && j.getLocationCity().toLowerCase().contains(kw))
+                            || String.valueOf(j.getId()).equals(kw.replace("#", ""));
                 })
                 .sorted(Comparator.comparing(Job::getId).reversed())
                 .map(this::mapToAdminJobDto)
@@ -506,6 +545,18 @@ public class AdminService {
 
         Job job = jobRepository.findByIdWithCompany(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with ID: " + jobId));
+        if (job.getDeletedAt() != null) {
+            throw new ResourceNotFoundException("Job has been deleted: " + jobId);
+        }
+        if ("PUBLISHED".equals(normalized)) {
+            if (job.getCompany() != null && (job.getCompany().getDeletedAt() != null
+                    || "REJECTED".equalsIgnoreCase(job.getCompany().getVerificationStatus()))) {
+                throw new BadRequestException("Không thể đăng tuyển tin của doanh nghiệp đã bị từ chối xác minh hoặc đã ngừng hoạt động.");
+            }
+            if (job.getDeadline() != null && job.getDeadline().isBefore(LocalDateTime.now())) {
+                throw new BadRequestException("Tin tuyển dụng đã quá hạn nộp hồ sơ, không thể duyệt đăng công khai.");
+            }
+        }
 
         String oldStatus = job.getStatus();
         job.setStatus(normalized);
@@ -658,9 +709,18 @@ public class AdminService {
         });
 
         String oldName = skill.getName();
+        String oldCategory = skill.getCategory();
         Boolean oldActive = skill.getIsActive();
 
         skill.setName(name);
+        if (!name.equalsIgnoreCase(oldName)) {
+            String nextSlug = toSlug(name);
+            Optional<Skill> slugOwner = skillRepository.findBySlug(nextSlug);
+            if (slugOwner.isPresent() && !slugOwner.get().getId().equals(skillId)) {
+                nextSlug = nextSlug + "-" + skillId;
+            }
+            skill.setSlug(nextSlug);
+        }
         skill.setCategory(category);
         if (req.getDescription() != null) {
             skill.setDescription(req.getDescription().trim());
@@ -676,16 +736,12 @@ public class AdminService {
                 "SKILL_UPDATED",
                 "skills",
                 String.valueOf(skillId),
-                "{\"name\":\"" + escapeJson(oldName) + "\",\"isActive\":" + oldActive + "}",
+                "{\"name\":\"" + escapeJson(oldName) + "\",\"category\":\"" + escapeJson(oldCategory) + "\",\"isActive\":" + oldActive + "}",
                 "{\"name\":\"" + escapeJson(saved.getName()) + "\",\"category\":\"" + saved.getCategory() + "\",\"isActive\":" + saved.getIsActive() + "}"
         );
 
-        long jobCount = jobSkillRepository.findAll().stream()
-                .filter(js -> js.getSkill() != null && skillId.equals(js.getSkill().getId()))
-                .count();
-        long candidateCount = candidateSkillRepository.findAll().stream()
-                .filter(cs -> cs.getSkill() != null && skillId.equals(cs.getSkill().getId()))
-                .count();
+        long jobCount = jobSkillRepository.countBySkillId(skillId);
+        long candidateCount = candidateSkillRepository.countBySkillId(skillId);
 
         return AdminSkillDto.builder()
                 .id(saved.getId())
@@ -718,12 +774,8 @@ public class AdminService {
                 "{\"isActive\":" + nextState + "}"
         );
 
-        long jobCount = jobSkillRepository.findAll().stream()
-                .filter(js -> js.getSkill() != null && skillId.equals(js.getSkill().getId()))
-                .count();
-        long candidateCount = candidateSkillRepository.findAll().stream()
-                .filter(cs -> cs.getSkill() != null && skillId.equals(cs.getSkill().getId()))
-                .count();
+        long jobCount = jobSkillRepository.countBySkillId(skillId);
+        long candidateCount = candidateSkillRepository.countBySkillId(skillId);
 
         return AdminSkillDto.builder()
                 .id(saved.getId())
@@ -743,11 +795,18 @@ public class AdminService {
     // =========================================================================
     @Transactional(readOnly = true)
     public List<AuditLogDto> getAuditLogs(String actionFilter, String entityFilter, String keyword, int limit) {
-        Map<Long, User> userById = userRepository.findAll().stream()
-                .collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+        int safeLimit = Math.max(10, Math.min(limit, 500));
+        List<AuditLog> recentLogs = auditLogRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 500));
+        Set<Long> actorIds = recentLogs.stream()
+                .map(AuditLog::getUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, User> userById = actorIds.isEmpty()
+                ? Map.of()
+                : userRepository.findAllById(actorIds).stream()
+                        .collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
 
-        int safeLimit = Math.max(10, Math.min(limit, 200));
-        return auditLogRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 200)).stream()
+        return recentLogs.stream()
                 .filter(log -> {
                     if (!StringUtils.hasText(actionFilter) || "ALL".equalsIgnoreCase(actionFilter)) return true;
                     return log.getAction() != null && log.getAction().toLowerCase().contains(actionFilter.trim().toLowerCase());
@@ -765,7 +824,9 @@ public class AdminService {
                     return (log.getAction() != null && log.getAction().toLowerCase().contains(kw))
                             || (log.getEntityName() != null && log.getEntityName().toLowerCase().contains(kw))
                             || (log.getEntityId() != null && String.valueOf(log.getEntityId()).toLowerCase().contains(kw))
+                            || (log.getOldValues() != null && log.getOldValues().toLowerCase().contains(kw))
                             || (log.getNewValues() != null && log.getNewValues().toLowerCase().contains(kw))
+                            || (log.getIpAddress() != null && log.getIpAddress().toLowerCase().contains(kw))
                             || actorName.contains(kw)
                             || actorEmail.contains(kw);
                 })
@@ -791,14 +852,28 @@ public class AdminService {
 
     @Transactional
     public List<EmailLogDto> getEmailLogs(String statusFilter, int limit) {
+        return getEmailLogs(statusFilter, null, limit);
+    }
+
+    @Transactional
+    public List<EmailLogDto> getEmailLogs(String statusFilter, String keyword, int limit) {
         if (emailLogRepository.count() == 0) {
             seedDefaultEmailLogs();
         }
-        int safeLimit = Math.max(10, Math.min(limit, 200));
+        int safeLimit = Math.max(10, Math.min(limit, 500));
         return emailLogRepository.findAll().stream()
                 .filter(e -> {
                     if (!StringUtils.hasText(statusFilter) || "ALL".equalsIgnoreCase(statusFilter)) return true;
                     return statusFilter.trim().equalsIgnoreCase(e.getStatus());
+                })
+                .filter(e -> {
+                    if (!StringUtils.hasText(keyword)) return true;
+                    String kw = keyword.trim().toLowerCase();
+                    return (e.getToEmail() != null && e.getToEmail().toLowerCase().contains(kw))
+                            || (e.getSubject() != null && e.getSubject().toLowerCase().contains(kw))
+                            || (e.getTemplate() != null && e.getTemplate().toLowerCase().contains(kw))
+                            || (e.getErrorMessage() != null && e.getErrorMessage().toLowerCase().contains(kw))
+                            || (e.getReferenceType() != null && e.getReferenceType().toLowerCase().contains(kw));
                 })
                 .sorted(Comparator.comparing(EmailLog::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(safeLimit)
@@ -820,12 +895,16 @@ public class AdminService {
     // PRIVATE HELPERS
     // =========================================================================
     private AdminUserDto mapSingleUser(User u) {
-        Map<Long, String> companyById = companyRepository.findAll().stream()
-                .collect(Collectors.toMap(Company::getId, Company::getName, (a, b) -> a));
-        Map<Long, RecruiterProfile> recruiterByUserId = recruiterProfileRepository.findAll().stream()
-                .collect(Collectors.toMap(RecruiterProfile::getUserId, rp -> rp, (a, b) -> a));
-        Map<Long, CandidateProfile> candidateByUserId = candidateProfileRepository.findAll().stream()
-                .collect(Collectors.toMap(CandidateProfile::getUserId, cp -> cp, (a, b) -> a));
+        Optional<RecruiterProfile> rpOpt = recruiterProfileRepository.findByUserId(u.getId());
+        Map<Long, RecruiterProfile> recruiterByUserId = rpOpt.map(rp -> Map.of(u.getId(), rp)).orElse(Map.of());
+        Map<Long, String> companyById = rpOpt
+                .map(RecruiterProfile::getCompanyId)
+                .flatMap(companyRepository::findById)
+                .map(c -> Map.of(c.getId(), c.getName() != null ? c.getName() : ""))
+                .orElse(Map.of());
+        Map<Long, CandidateProfile> candidateByUserId = candidateProfileRepository.findByUserId(u.getId())
+                .map(cp -> Map.of(u.getId(), cp))
+                .orElse(Map.of());
         return mapToAdminUserDto(u, companyById, recruiterByUserId, candidateByUserId);
     }
 
@@ -876,10 +955,12 @@ public class AdminService {
                 .minSalary(j.getMinSalary())
                 .maxSalary(j.getMaxSalary())
                 .currency(j.getCurrency())
+                .isSalaryNegotiable(j.getIsSalaryNegotiable())
                 .description(j.getDescription())
                 .requirements(j.getRequirements())
                 .benefits(j.getBenefits())
                 .status(j.getStatus())
+                .deadline(j.getDeadline())
                 .viewsCount(j.getViewsCount())
                 .applicationsCount(j.getApplicationsCount())
                 .publishedAt(j.getPublishedAt())
@@ -984,7 +1065,27 @@ public class AdminService {
 
     private String escapeJson(String raw) {
         if (raw == null) return "";
-        return raw.replace("\\", "\\\\").replace("\"", "\\\"");
+        StringBuilder sb = new StringBuilder(raw.length() + 16);
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private String toJsonArray(List<String> items) {

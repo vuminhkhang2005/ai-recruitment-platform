@@ -64,6 +64,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/jobs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/companies/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/skills/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/subscriptions/plans/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/cv-builder/templates/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/cv-builder/preview-pdf").permitAll()
 
                         // 3. Documentation & Swagger UI
                         .requestMatchers(

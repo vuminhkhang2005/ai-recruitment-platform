@@ -67,9 +67,14 @@ public final class CsvBuilder {
         if (value == null || value.isEmpty()) return "";
         String v = value;
         char first = v.charAt(0);
-        if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+        String trimmedLead = v.stripLeading();
+        char leadChar = trimmedLead.isEmpty() ? '\0' : trimmedLead.charAt(0);
+        boolean startsWithTrigger = first == '=' || first == '+' || first == '-' || first == '@'
+                || first == '\t' || first == '\r' || first == '\n';
+        boolean trimmedStartsWithTrigger = leadChar == '=' || leadChar == '+' || leadChar == '-' || leadChar == '@';
+        if (startsWithTrigger || trimmedStartsWithTrigger) {
             // Neutralise spreadsheet formulas (CSV injection) unless it is a plain negative number
-            if (!v.matches("-\\d+(\\.\\d+)?")) {
+            if (!trimmedLead.matches("-\\d+(\\.\\d+)?") || first != '-') {
                 v = "'" + v;
             }
         }

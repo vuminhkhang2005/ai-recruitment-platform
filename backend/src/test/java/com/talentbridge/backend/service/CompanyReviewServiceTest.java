@@ -182,4 +182,18 @@ class CompanyReviewServiceTest {
         assertThat(dto.getAuthorEmail()).isEqualTo("an@gmail.com");
         verify(auditLogRepository).save(argThat(a -> "COMPANY_REVIEW_HIDDEN".equals(a.getAction()) && a.getEntityId() == 1L));
     }
+
+    @Test
+    @DisplayName("Admin moderation list searches by company name and author email as well as review content")
+    void moderationSearchIncludesCompanyAndAuthor() {
+        CompanyReview r = CompanyReview.builder().id(2L).companyId(COMPANY).authorUserId(USER).rating(4)
+                .title("Môi trường tốt").pros("Đồng nghiệp thân thiện").cons("Hơi bận").status("PUBLISHED").build();
+        when(reviewRepository.searchForModeration(null, null)).thenReturn(List.of(r));
+        when(userRepository.findAllById(any())).thenReturn(List.of(author));
+        when(companyRepository.findAllById(any())).thenReturn(List.of(company));
+
+        assertThat(service.listForModeration("ALL", "FPT")).hasSize(1);
+        assertThat(service.listForModeration("ALL", "an@gmail.com")).hasSize(1);
+        assertThat(service.listForModeration("ALL", "nonexistent")).isEmpty();
+    }
 }

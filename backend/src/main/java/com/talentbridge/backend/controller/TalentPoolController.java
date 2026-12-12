@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -23,17 +24,28 @@ public class TalentPoolController {
 
     private final TalentPoolService talentPoolService;
 
+    private static Long requireUserId(UserPrincipal userPrincipal) {
+        if (userPrincipal == null || userPrincipal.getId() == null) {
+            throw new AccessDeniedException("Yêu cầu đăng nhập nhà tuyển dụng");
+        }
+        return userPrincipal.getId();
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('RECRUITER')")
-    @Operation(summary = "Search public talent pool with skill and ATS matching")
+    @Operation(summary = "Search public talent pool with multi-skill (AND/OR) and ATS matching")
     public ResponseEntity<ApiResponse<List<TalentPoolCandidateDto>>> searchTalentPool(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) List<String> skills,
+            @RequestParam(required = false, defaultValue = "ALL") String skillMatchMode,
             @RequestParam(required = false, defaultValue = "All") String city,
             @RequestParam(required = false) Long jobId,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long recruiterUserId = userPrincipal != null ? userPrincipal.getId() : 1L;
-        List<TalentPoolCandidateDto> candidates = talentPoolService.searchTalentPool(recruiterUserId, keyword, city, jobId);
+        Long recruiterUserId = requireUserId(userPrincipal);
+        List<TalentPoolCandidateDto> candidates = (skills == null || skills.isEmpty())
+                ? talentPoolService.searchTalentPool(recruiterUserId, keyword, city, jobId)
+                : talentPoolService.searchTalentPool(recruiterUserId, keyword, skills, skillMatchMode, city, jobId);
         return ResponseEntity.ok(ApiResponse.ok(candidates));
     }
 
@@ -44,7 +56,7 @@ public class TalentPoolController {
             @Valid @RequestBody InviteCandidateRequestDto request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long recruiterUserId = userPrincipal != null ? userPrincipal.getId() : 1L;
+        Long recruiterUserId = requireUserId(userPrincipal);
         InviteCandidateResponseDto response = talentPoolService.inviteCandidate(recruiterUserId, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã gửi lời mời ứng tuyển thành công", response));
     }

@@ -98,8 +98,12 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserProfileResponseDto>> updateUserStatus(
             @PathVariable Long id,
             @Parameter(description = "Account status ('ACTIVE', 'BANNED', 'SUSPENDED')", example = "BANNED")
-            @RequestParam String status
+            @RequestParam String status,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
+        if (userPrincipal != null && userPrincipal.getId().equals(id) && !"ACTIVE".equalsIgnoreCase(status != null ? status.trim() : "")) {
+            throw new com.talentbridge.backend.exception.BadRequestException("Quản trị viên không thể tự khóa tài khoản của chính mình");
+        }
         UserProfileResponseDto updated = userService.updateUserStatus(id, status);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật trạng thái tài khoản thành công", updated));
     }

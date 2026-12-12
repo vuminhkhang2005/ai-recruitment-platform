@@ -38,13 +38,14 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     @Query("SELECT a FROM JobApplication a JOIN FETCH a.job j WHERE j.company.id = :companyId ORDER BY a.appliedAt DESC")
     List<JobApplication> findAllForCompany(@Param("companyId") Long companyId);
 
-    /** Applications where the user sits on at least one interview panel (interviewer view). */
+    /** Applications where the user sits on at least one non-cancelled interview panel (interviewer view). */
     @Query("SELECT DISTINCT a FROM JobApplication a JOIN FETCH a.job j, Interview i "
-            + "WHERE i.applicationId = a.id AND :userId MEMBER OF i.panelistUserIds ORDER BY a.appliedAt DESC")
+            + "WHERE i.applicationId = a.id AND i.status <> 'CANCELLED' AND :userId MEMBER OF i.panelistUserIds ORDER BY a.appliedAt DESC")
     List<JobApplication> findAllForPanelist(@Param("userId") Long userId);
 
-    /** CV visible to an interviewer only through an application they are on the panel for. */
+    /** CV visible to an interviewer only through a non-cancelled interview panel at their current company. */
     @Query("SELECT COUNT(a) > 0 FROM JobApplication a, Interview i "
-            + "WHERE i.applicationId = a.id AND a.cvId = :cvId AND :userId MEMBER OF i.panelistUserIds")
-    boolean existsByCvIdForPanelist(@Param("cvId") Long cvId, @Param("userId") Long userId);
+            + "WHERE i.applicationId = a.id AND a.cvId = :cvId AND a.job.company.id = :companyId "
+            + "AND i.status <> 'CANCELLED' AND :userId MEMBER OF i.panelistUserIds")
+    boolean existsByCvIdForPanelist(@Param("cvId") Long cvId, @Param("userId") Long userId, @Param("companyId") Long companyId);
 }

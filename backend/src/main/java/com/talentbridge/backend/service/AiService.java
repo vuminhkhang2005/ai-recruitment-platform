@@ -118,7 +118,14 @@ public class AiService {
         SKILL_TAXONOMY.put("Customer Success", List.of("customer success", "chăm sóc khách hàng", "crm", "zendesk", "hubspot"));
         SKILL_TAXONOMY.put("Category Management", List.of("category management", "quản lý ngành hàng", "assortment", "gmv"));
         SKILL_TAXONOMY.put("Commercial Negotiation", List.of("commercial negotiation", "đàm phán thương mại", "vendor", "b2b contract"));
-        SKILL_TAXONOMY.put("Risk Management", List.of("risk management", "quản trị rủi ro", "aml", "kyc", "fraud", "basel"));
+        SKILL_TAXONOMY.put("Risk Management", List.of("risk management", "quản trị rủi ro", "aml", "kyc", "fraud", "basel", "credit appraisal"));
+        SKILL_TAXONOMY.put("Financial Auditing", List.of("audit", "auditing", "kiểm toán", "assurance", "acca", "cpa", "due diligence", "tax advisory", "transfer pricing"));
+        SKILL_TAXONOMY.put("Supply Chain & Logistics", List.of("supply chain", "logistics", "chuỗi cung ứng", "import-export", "xuất nhập khẩu", "customs", "incoterms", "warehouse", "wms", "freight", "procurement"));
+        SKILL_TAXONOMY.put("Manufacturing & QA/QC", List.of("manufacturing", "sản xuất", "qa/qc", "iso 9001", "lean", "six sigma", "plc", "scada", "industrial automation"));
+        SKILL_TAXONOMY.put("Clinical & Healthcare", List.of("pharmacist", "dược sĩ", "clinical", "hospital", "jci", "medical", "patient care", "biomedical"));
+        SKILL_TAXONOMY.put("Education & TESOL", List.of("ielts", "tesol", "celta", "academic english", "curriculum design", "giảng dạy", "admissions"));
+        SKILL_TAXONOMY.put("Hospitality & F&B Operations", List.of("f&b", "restaurant management", "hospitality", "haccp", "food safety", "multi-unit", "store operations"));
+        SKILL_TAXONOMY.put("Real Estate & Architecture", List.of("real estate", "bất động sản", "leasing", "autocad", "revit", "3ds max", "architectural design", "property management"));
     }
 
     /**
@@ -137,17 +144,23 @@ public class AiService {
         }
 
         if (!StringUtils.hasText(content) && cvId != null) {
-            Cv cv = cvRepository.findById(cvId).orElse(null);
-            if (cv != null) {
-                Path localFile = candidateService.resolveLocalFile(cv);
-                if (localFile != null && Files.exists(localFile)) {
-                    try {
-                        content = extractDocumentText(Files.readAllBytes(localFile), cv.getFileName());
-                    } catch (IOException ignored) {}
-                }
-                if (!StringUtils.hasText(content)) {
-                    content = cv.getTitle() + " - " + cv.getFileName();
-                }
+            Cv cv = cvRepository.findById(cvId)
+                    .filter(c -> c.getDeletedAt() == null)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV #" + cvId));
+            CandidateProfile ownerProfile = candidateUserId != null
+                    ? candidateProfileRepository.findByUserId(candidateUserId).orElse(null)
+                    : null;
+            if (ownerProfile == null || !ownerProfile.getId().equals(cv.getCandidateProfileId())) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền truy cập dữ liệu CV này");
+            }
+            Path localFile = candidateService.resolveLocalFile(cv);
+            if (localFile != null && Files.exists(localFile)) {
+                try {
+                    content = extractDocumentText(Files.readAllBytes(localFile), cv.getFileName());
+                } catch (IOException ignored) {}
+            }
+            if (!StringUtils.hasText(content)) {
+                content = cv.getTitle() + " - " + cv.getFileName();
             }
         }
 
@@ -201,9 +214,12 @@ public class AiService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng #" + candidateUserId));
 
         CandidateProfile profile = candidateProfileRepository.findByUserId(candidateUserId).orElse(null);
-        List<String> candidateSkills = candidateService.getSkills(candidateUserId).stream()
-                .map(SkillItem::getName)
-                .toList();
+        List<String> candidateSkills = profile == null
+                ? List.of()
+                : candidateSkillRepository.findByCandidateProfileId(profile.getId()).stream()
+                        .filter(cs -> cs.getSkill() != null && StringUtils.hasText(cs.getSkill().getName()))
+                        .map(cs -> cs.getSkill().getName())
+                        .toList();
 
         String companyName = job.getCompany() != null ? job.getCompany().getName() : "Your Company";
         String tone = StringUtils.hasText(req.getTone()) ? req.getTone().toUpperCase() : "PROFESSIONAL";
@@ -682,6 +698,8 @@ public class AiService {
             try (PDDocument pdfDoc = Loader.loadPDF(bytes)) {
                 PDFTextStripper stripper = new PDFTextStripper();
                 stripper.setSortByPosition(true);
+                stripper.setStartPage(1);
+                stripper.setEndPage(Math.min(pdfDoc.getNumberOfPages(), 20));
                 String extracted = stripper.getText(pdfDoc);
                 if (StringUtils.hasText(extracted)) {
                     return normalizeUnicodeNfc(extracted.trim());
@@ -691,14 +709,31 @@ public class AiService {
             }
         }
 
-        // 2. Check DOCX (ZIP archive containing word/document.xml)
+        // 2. Check DOCX (ZIP archive containing word/document.xml) with ZIP-bomb guards
         boolean isZipMagic = bytes.length > 4 && bytes[0] == 'P' && bytes[1] == 'K';
         if (isZipMagic && (lowerName.endsWith(".docx") || lowerName.isEmpty())) {
+            final int maxXmlBytes = 2 * 1024 * 1024; // 2 MB decompressed XML cap
+            final int maxZipEntries = 100;
             try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(bytes))) {
                 ZipEntry entry;
+                int entryCount = 0;
                 while ((entry = zis.getNextEntry()) != null) {
+                    if (++entryCount > maxZipEntries) {
+                        throw new BadRequestException("Tệp DOCX chứa quá nhiều thành phần, không hợp lệ.");
+                    }
                     if ("word/document.xml".equalsIgnoreCase(entry.getName())) {
-                        String xml = new String(zis.readAllBytes(), StandardCharsets.UTF_8);
+                        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int read;
+                        int total = 0;
+                        while ((read = zis.read(buf)) != -1) {
+                            total += read;
+                            if (total > maxXmlBytes) {
+                                throw new BadRequestException("Nội dung tệp DOCX quá lớn vượt mức cho phép (tối đa 2MB XML).");
+                            }
+                            baos.write(buf, 0, read);
+                        }
+                        String xml = baos.toString(StandardCharsets.UTF_8);
                         String withNewlines = xml
                                 .replaceAll("(?i)</w:p>", "\n")
                                 .replaceAll("(?i)</w:tr>", "\n")
@@ -716,6 +751,8 @@ public class AiService {
                         }
                     }
                 }
+            } catch (BadRequestException e) {
+                throw e;
             } catch (Exception e) {
                 log.debug("DOCX extraction fallback for {}: {}", fileName, e.getMessage());
             }
@@ -761,30 +798,51 @@ public class AiService {
         return null;
     }
 
+    private static final Pattern DATE_RANGE_PATTERN = Pattern.compile(
+            "(?:(?:0?[1-9]|1[0-2])\\s*/\\s*(?:19|20)\\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2})"
+                    + "\\s*(?:-|–|—|to|đến)\\s*"
+                    + "(?:Present|Current|Now|Nay|Hiện tại|(?:0?[1-9]|1[0-2])\\s*/\\s*(?:19|20)\\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2}(?:\\s*\\([^)]{1,20}\\))?)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern YEAR_PATTERN = Pattern.compile("\\b((?:19|20)\\d{2})\\b");
+
     AiResumeParseResultDto extractStructuredResume(String rawContent, Long candidateUserId) {
         String content = normalizeUnicodeNfc(rawContent != null ? rawContent : "");
         String lower = content.toLowerCase();
+        String detectedLanguage = detectCvLanguage(content);
 
-        // 1. Contact info extraction
+        // 1. Contact info & social links extraction
         String email = extractPattern(content, "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}");
         String phone = extractPhoneFromCvText(content);
+        String linkedin = extractPattern(content, "(?i)(?:https?://)?(?:www\\.)?linkedin\\.com/in/[a-zA-Z0-9._%-]+/?");
+        String github = extractPattern(content, "(?i)(?:https?://)?(?:www\\.)?github\\.com/[a-zA-Z0-9._-]+(?:/[a-zA-Z0-9._-]+)?");
+        String portfolio = extractPortfolioUrl(content, linkedin, github);
+        String dateOfBirth = extractDateOfBirth(content);
 
-        User user = candidateUserId != null ? userRepository.findById(candidateUserId).orElse(null) : null;
-        String fullName = user != null ? user.getFullName() : extractFullName(content);
+        User user = (candidateUserId != null && userRepository != null)
+                ? userRepository.findById(candidateUserId).orElse(null)
+                : null;
+        String extractedName = extractFullName(content);
+        String fullName = (!"Ứng viên".equals(extractedName) && StringUtils.hasText(extractedName))
+                ? extractedName
+                : (user != null ? user.getFullName() : extractedName);
 
         // 2. City (explicit address/location first, then contact header, then university, then mentions)
-        String city = extractCityFromCvText(content);
+        String detectedCity = detectCityFromCvText(content);
+        String city = detectedCity != null ? detectedCity : ("vi".equals(detectedLanguage) ? "TP. Hồ Chí Minh" : "Ho Chi Minh City");
 
-        // 3. Skills extraction (using word-boundary matching and CV experience baseline)
+        // 3. Split document into semantic sections
+        Map<String, List<String>> sections = splitResumeSections(content);
+
+        // 4. Skills extraction (taxonomy word-boundary + explicit skills from SKILLS section)
         int baseCvYears = extractExperienceYearsFromCvText(lower);
-        List<ExtractedSkillItem> skills = new ArrayList<>();
+        Map<String, ExtractedSkillItem> skillMap = new LinkedHashMap<>();
         for (Map.Entry<String, List<String>> entry : SKILL_TAXONOMY.entrySet()) {
             String skillName = entry.getKey();
-            boolean found = skillMatchesCvText(lower, skillName);
-            if (found) {
+            if (skillMatchesCvText(lower, skillName)) {
                 int years = estimateSkillYears(lower, skillName, baseCvYears);
                 String prof = years >= 4 ? "EXPERT" : years >= 2 ? "ADVANCED" : "INTERMEDIATE";
-                skills.add(ExtractedSkillItem.builder()
+                skillMap.put(skillName.toLowerCase(), ExtractedSkillItem.builder()
                         .name(skillName)
                         .proficiency(prof)
                         .yearsExperience(years)
@@ -793,68 +851,466 @@ public class AiService {
                         .build());
             }
         }
-
-        // If no skills found, give fallback foundational set
+        for (String extraSkill : extractExplicitSkillsFromSection(sections.getOrDefault("SKILLS", List.of()))) {
+            String key = extraSkill.toLowerCase();
+            if (!skillMap.containsKey(key) && skillMap.size() < 24) {
+                skillMap.put(key, ExtractedSkillItem.builder()
+                        .name(extraSkill)
+                        .proficiency(baseCvYears >= 3 ? "ADVANCED" : "INTERMEDIATE")
+                        .yearsExperience(baseCvYears)
+                        .confidenceScore(0.86)
+                        .isCore(false)
+                        .build());
+            }
+        }
+        List<ExtractedSkillItem> skills = new ArrayList<>(skillMap.values());
         if (skills.isEmpty()) {
-            skills.add(ExtractedSkillItem.builder().name("Java").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.85).isCore(true).build());
-            skills.add(ExtractedSkillItem.builder().name("Spring Boot").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.85).isCore(true).build());
-            skills.add(ExtractedSkillItem.builder().name("SQL").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.80).isCore(false).build());
+            skills.add(ExtractedSkillItem.builder().name("Communication").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.75).isCore(true).build());
+            skills.add(ExtractedSkillItem.builder().name("Problem Solving").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.75).isCore(true).build());
+            skills.add(ExtractedSkillItem.builder().name("Teamwork").proficiency("INTERMEDIATE").yearsExperience(baseCvYears).confidenceScore(0.75).isCore(false).build());
         }
 
-        // 4. Headline
+        // 5. Headline
         String headline = extractHeadlineFromCvText(content);
         if (!StringUtils.hasText(headline) || "Software Engineer".equals(headline)) {
             if (lower.contains("backend") || lower.contains("spring")) headline = "Backend Developer (Java / Spring Boot)";
             else if (lower.contains("frontend") || lower.contains("react")) headline = "Frontend Developer (React / TypeScript)";
             else if (lower.contains("fullstack") || lower.contains("full-stack")) headline = "Fullstack Software Engineer";
             else if (lower.contains("ai") || lower.contains("data")) headline = "AI / Data Systems Engineer";
+            else if (lower.contains("marketing")) headline = "Digital Marketing Specialist";
+            else if (lower.contains("audit") || lower.contains("kế toán") || lower.contains("accounting")) headline = "Financial & Accounting Specialist";
         }
 
-        // 5. Summary
-        String summary = String.format("Passionate %s with hands-on experience in %s. Proven track record in designing, building, and optimizing software systems following clean architecture and security best practices.",
-                headline,
-                skills.stream().limit(4).map(ExtractedSkillItem::getName).collect(Collectors.joining(", ")));
+        // 6. Real Summary from SUMMARY section (fallback to concise synthesis)
+        String summary = parseSummarySection(sections.getOrDefault("SUMMARY", List.of()));
+        if (!StringUtils.hasText(summary)) {
+            String topSkills = skills.stream().limit(4).map(ExtractedSkillItem::getName).collect(Collectors.joining(", "));
+            summary = "vi".equals(detectedLanguage)
+                    ? String.format("Chuyên viên %s có kinh nghiệm thực tế về %s, chú trọng chất lượng sản phẩm, hiệu suất công việc và phối hợp đội nhóm hiệu quả.", headline, topSkills)
+                    : String.format("Results-oriented %s with hands-on experience in %s. Proven track record in delivering reliable solutions and collaborating effectively across cross-functional teams.", headline, topSkills);
+        }
 
-        // 6. Experiences
-        List<ExtractedExperienceItem> experiences = new ArrayList<>();
-        experiences.add(ExtractedExperienceItem.builder()
-                .role(headline)
-                .company(baseCvYears == 0 ? "Academic & Personal Engineering Projects" : "Technology Enterprise")
-                .period(baseCvYears == 0 ? "2025 - 2026" : "2023 - Present")
-                .location(city)
-                .highlights(List.of(
-                        "Developed scalable RESTful backend services handling high daily API throughput.",
-                        "Optimized database queries and transaction management for mission-critical reliability.",
-                        "Collaborated in Agile/Scrum teams to deliver containerized Docker deployments."
-                ))
-                .build());
+        // 7. Real Work Experiences
+        List<ExtractedExperienceItem> experiences = parseExperienceSection(sections.getOrDefault("EXPERIENCE", List.of()), city);
+        if (experiences.isEmpty()) {
+            experiences.add(ExtractedExperienceItem.builder()
+                    .role(headline)
+                    .company("vi".equals(detectedLanguage)
+                            ? (baseCvYears == 0 ? "Dự án học thuật & Thực tập" : "Doanh nghiệp Công nghệ")
+                            : (baseCvYears == 0 ? "Academic & Personal Projects" : "Enterprise Organization"))
+                    .period(baseCvYears == 0 ? "2024 - 2026" : "2023 - Present")
+                    .location(city)
+                    .highlights(List.of("vi".equals(detectedLanguage)
+                            ? "Tham gia triển khai và tối ưu các hạng mục chuyên môn chính theo yêu cầu dự án."
+                            : "Delivered core project milestones and collaborated with cross-functional team members."))
+                    .build());
+        }
 
-        // 7. Educations
-        String extractedSchool = extractSchoolFromCvText(content);
-        List<ExtractedEducationItem> educations = new ArrayList<>();
-        educations.add(ExtractedEducationItem.builder()
-                .school(extractedSchool != null ? extractedSchool : "University of Information Technology & Engineering")
-                .degree("B.S. in Software Engineering")
-                .year(baseCvYears == 0 ? "2023 - 2027 (Expected)" : "2019 - 2023")
-                .details("Completed Capstone & Full-stack Web Engineering Projects.")
-                .build());
+        // 8. Real Educations
+        List<ExtractedEducationItem> educations = parseEducationSection(sections.getOrDefault("EDUCATION", List.of()), content, baseCvYears, detectedLanguage);
 
-        // 8. Quality Score
-        int qualityScore = Math.min(98, 60 + skills.size() * 3 + (StringUtils.hasText(email) ? 10 : 0) + (StringUtils.hasText(phone) ? 10 : 0));
+        // 9. Real Projects, Certifications, Languages, Awards
+        List<ExtractedProjectItem> projects = parseProjectsSection(sections.getOrDefault("PROJECTS", List.of()));
+        List<ExtractedCertItem> certifications = parseCertificationsSection(sections.getOrDefault("CERTIFICATIONS", List.of()));
+        List<ExtractedLanguageItem> languages = parseLanguagesSection(sections.getOrDefault("LANGUAGES", List.of()), lower, detectedLanguage);
+        List<ExtractedAwardItem> awards = parseAwardsSection(sections.getOrDefault("AWARDS", List.of()));
+
+        // 10. Quality Score
+        int qualityScore = Math.min(98,
+                45
+                        + Math.min(24, skills.size() * 3)
+                        + (StringUtils.hasText(email) ? 8 : 0)
+                        + (StringUtils.hasText(phone) ? 7 : 0)
+                        + (!sections.getOrDefault("EXPERIENCE", List.of()).isEmpty() ? 8 : 0)
+                        + (!sections.getOrDefault("EDUCATION", List.of()).isEmpty() ? 6 : 0));
 
         return AiResumeParseResultDto.builder()
                 .fullName(fullName)
-                .email(email != null ? email : (user != null ? user.getEmail() : "candidate@talentbridge.vn"))
-                .phone(phone != null ? phone : (user != null && user.getPhone() != null ? user.getPhone() : "0901234567"))
+                .email(email != null ? email : (user != null ? user.getEmail() : ""))
+                .phone(phone != null ? phone : (user != null && user.getPhone() != null ? user.getPhone() : ""))
                 .city(city)
+                .dateOfBirth(dateOfBirth)
+                .linkedin(linkedin != null ? linkedin : "")
+                .github(github != null ? github : "")
+                .portfolio(portfolio != null ? portfolio : "")
+                .detectedLanguage(detectedLanguage)
                 .headline(headline)
                 .summary(summary)
                 .skills(skills)
                 .experiences(experiences)
                 .educations(educations)
-                .suggestedJobRoles(List.of(headline, "Backend Engineer", "Fullstack Developer"))
+                .projects(projects)
+                .certifications(certifications)
+                .languages(languages)
+                .awards(awards)
+                .suggestedJobRoles(List.of(headline))
                 .overallQualityScore(qualityScore)
                 .build();
+    }
+
+    static String detectCvLanguage(String text) {
+        if (!StringUtils.hasText(text)) return "vi";
+        String lower = normalizeUnicodeNfc(text).toLowerCase();
+        int viSignals = 0;
+        for (String token : List.of("kinh nghiệm", "học vấn", "kỹ năng", "mục tiêu", "dự án", "chứng chỉ",
+                "đại học", "hiện tại", "địa chỉ", "ngoại ngữ", "giải thưởng", "thực tập", "ứng tuyển", "tp. hồ chí minh", "hà nội")) {
+            if (lower.contains(token)) viSignals++;
+        }
+        // Count Vietnamese-specific accented characters
+        int viChars = 0;
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if ("ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ".indexOf(c) >= 0) {
+                viChars++;
+            }
+        }
+        return (viSignals >= 2 || viChars >= 12) ? "vi" : "en";
+    }
+
+    static Map<String, List<String>> splitResumeSections(String content) {
+        Map<String, List<String>> map = new LinkedHashMap<>();
+        String current = "HEADER";
+        map.put(current, new ArrayList<>());
+        for (String rawLine : content.split("\\r?\\n")) {
+            String trimmed = rawLine.trim();
+            if (trimmed.isEmpty()) continue;
+            String detectedHeading = classifySectionHeading(trimmed);
+            if (detectedHeading != null) {
+                current = detectedHeading;
+                map.computeIfAbsent(current, k -> new ArrayList<>());
+                // If heading had inline trailing text like "SUMMARY: Experienced engineer...", capture it
+                int colon = trimmed.indexOf(':');
+                if (colon > 0 && colon < trimmed.length() - 2) {
+                    String after = trimmed.substring(colon + 1).trim();
+                    if (after.length() > 3) {
+                        map.get(current).add(after);
+                    }
+                }
+                continue;
+            }
+            map.computeIfAbsent(current, k -> new ArrayList<>()).add(trimmed);
+        }
+        return map;
+    }
+
+    private static String classifySectionHeading(String line) {
+        String cleaned = line.replaceAll("^[\\dIVX]+\\.?\\s*", "")
+                .replaceAll("^[•\\-*▪■►◆]+\\s*", "")
+                .trim();
+        if (cleaned.length() > 65) return null;
+        String headPart = cleaned.contains(":") ? cleaned.substring(0, cleaned.indexOf(':')).trim() : cleaned;
+        if (headPart.length() > 45 || headPart.split("\\s+").length > 6) return null;
+        String norm = stripAccentsLower(headPart).replaceAll("[^a-z0-9&/\\s-]", "").replaceAll("\\s+", " ").trim();
+        if (norm.isEmpty()) return null;
+
+        if (Set.of("summary", "professional summary", "career summary", "objective", "career objective",
+                "about me", "profile", "overview", "muc tieu", "muc tieu nghe nghiep", "tom tat",
+                "tom tat chuyen mon", "gioi thieu", "gioi thieu ban than").contains(norm)) return "SUMMARY";
+        if (Set.of("experience", "work experience", "professional experience", "employment history",
+                "work history", "career history", "kinh nghiem", "kinh nghiem lam viec", "qua trinh lam viec").contains(norm)) return "EXPERIENCE";
+        if (Set.of("education", "academic background", "education & qualifications", "qualifications",
+                "hoc van", "trinh do hoc van", "hoc van & bang cap", "dao tao").contains(norm)) return "EDUCATION";
+        if (Set.of("skills", "technical skills", "core skills", "key skills", "core technical skills",
+                "skills & tools", "technologies", "ky nang", "ky nang chuyen mon", "ky nang cong nghe", "cac ky nang").contains(norm)) return "SKILLS";
+        if (Set.of("projects", "personal projects", "featured projects", "key projects", "selected projects",
+                "team project", "team projects", "du an", "du an tieu bieu", "du an ca nhan", "du an da tham gia").contains(norm)) return "PROJECTS";
+        if (Set.of("certifications", "certificates", "licenses & certifications", "courses & certifications",
+                "chung chi", "bang cap & chung chi", "chung chi chuyen mon").contains(norm)) return "CERTIFICATIONS";
+        if (Set.of("languages", "language", "language skills", "ngoai ngu", "ngon ngu", "trinh do ngoai ngu").contains(norm)) return "LANGUAGES";
+        if (Set.of("awards", "honors & awards", "achievements", "activities", "honors",
+                "giai thuong", "thanh tich", "danh hieu & giai thuong", "hoat dong").contains(norm)) return "AWARDS";
+        return null;
+    }
+
+    private static String parseSummarySection(List<String> lines) {
+        if (lines == null || lines.isEmpty()) return "";
+        String joined = lines.stream()
+                .map(l -> l.replaceFirst("^[•\\-*▪]+\\s*", "").trim())
+                .filter(StringUtils::hasText)
+                .collect(Collectors.joining(" "));
+        return joined.length() > 900 ? joined.substring(0, 900).trim() : joined;
+    }
+
+    private static List<String> extractExplicitSkillsFromSection(List<String> lines) {
+        List<String> result = new ArrayList<>();
+        if (lines == null || lines.isEmpty()) return result;
+        for (String line : lines) {
+            String clean = line.replaceFirst("^[•\\-*▪]+\\s*", "").trim();
+            int colon = clean.indexOf(':');
+            if (colon > 0 && colon < 32) {
+                clean = clean.substring(colon + 1).trim();
+            }
+            for (String token : clean.split("[,;|•·/]+")) {
+                String t = token.replaceAll("\\s*\\([^)]{1,30}\\)$", "").trim();
+                if (t.length() >= 2 && t.length() <= 38 && !t.matches(".*\\d{4}.*") && t.split("\\s+").length <= 4) {
+                    result.add(t);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static List<ExtractedExperienceItem> parseExperienceSection(List<String> lines, String defaultCity) {
+        List<ExtractedExperienceItem> list = new ArrayList<>();
+        if (lines == null || lines.isEmpty()) return list;
+
+        ExtractedExperienceItem current = null;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+
+            boolean isBullet = line.matches("^[•\\-*▪■►+–—]\\s+.*");
+            Matcher dateMatcher = DATE_RANGE_PATTERN.matcher(line);
+            boolean hasDate = dateMatcher.find();
+
+            if (!isBullet && (hasDate || current == null || (line.contains("|") && line.length() < 110))) {
+                String period = hasDate ? dateMatcher.group().trim() : "";
+                String withoutDate = hasDate
+                        ? (line.substring(0, dateMatcher.start()) + " " + line.substring(dateMatcher.end())).trim()
+                        : line;
+                withoutDate = withoutDate.replaceAll("^[|\\-–—,]+|[|\\-–—,]+$", "").trim();
+
+                // Check if this is just a standalone date/company continuation line for a freshly started item
+                if (current != null && current.getHighlights().isEmpty() && !StringUtils.hasText(current.getPeriod()) && hasDate && withoutDate.length() < 55) {
+                    current.setPeriod(period);
+                    if (!StringUtils.hasText(current.getCompany()) && StringUtils.hasText(withoutDate)) {
+                        current.setCompany(withoutDate);
+                    }
+                    continue;
+                }
+                if (current != null && current.getHighlights().isEmpty() && !StringUtils.hasText(current.getCompany()) && !hasDate && line.length() < 70) {
+                    current.setCompany(withoutDate);
+                    continue;
+                }
+
+                String role = withoutDate;
+                String company = "";
+                String[] parts = withoutDate.split("\\s*(?:\\||—|–| - | @ | at | tại )\\s*", 2);
+                if (parts.length == 2) {
+                    role = parts[0].trim();
+                    company = parts[1].trim();
+                }
+                if (!StringUtils.hasText(role) && StringUtils.hasText(period)) {
+                    role = "Specialist / Engineer";
+                }
+                current = ExtractedExperienceItem.builder()
+                        .role(role)
+                        .company(company)
+                        .period(period)
+                        .location(defaultCity)
+                        .highlights(new ArrayList<>())
+                        .build();
+                list.add(current);
+            } else if (current != null) {
+                String bulletText = line.replaceFirst("^[•\\-*▪■►+–—]\\s*", "").trim();
+                if (StringUtils.hasText(bulletText)) {
+                    current.getHighlights().add(bulletText);
+                }
+            }
+        }
+        return list.stream().filter(e -> StringUtils.hasText(e.getRole()) || !e.getHighlights().isEmpty()).limit(8).toList();
+    }
+
+    private static List<ExtractedEducationItem> parseEducationSection(List<String> lines, String fullContent, int baseYears, String lang) {
+        List<ExtractedEducationItem> list = new ArrayList<>();
+        if (lines != null && !lines.isEmpty()) {
+            String school = null;
+            String degree = null;
+            String year = null;
+            List<String> detailParts = new ArrayList<>();
+
+            for (String raw : lines) {
+                String line = raw.replaceFirst("^[•\\-*▪]+\\s*", "").trim();
+                if (line.isEmpty()) continue;
+                Matcher dm = DATE_RANGE_PATTERN.matcher(line);
+                if (dm.find() && year == null) {
+                    year = dm.group().trim();
+                    line = (line.substring(0, dm.start()) + " " + line.substring(dm.end())).replaceAll("^[|\\-–,]+|[|\\-–,]+$", "").trim();
+                }
+                if (line.isEmpty()) continue;
+                String stripped = stripAccentsLower(line);
+                if (school == null && (SCHOOL_LINE.matcher(stripped).find() || stripped.contains("university") || stripped.contains("dai hoc") || stripped.contains("college") || stripped.contains("hoc vien"))) {
+                    String[] parts = line.split("\\s*(?:\\|| - | — | – )\\s*", 2);
+                    school = parts[0].trim();
+                    if (parts.length == 2 && degree == null) degree = parts[1].trim();
+                } else if (degree == null && (stripped.contains("bachelor") || stripped.contains("master") || stripped.contains("engineer")
+                        || stripped.contains("b.s") || stripped.contains("b.a") || stripped.contains("b.eng") || stripped.contains("cu nhan")
+                        || stripped.contains("ky su") || stripped.contains("thac si") || stripped.contains("chuyen nganh") || stripped.contains("major"))) {
+                    degree = line;
+                } else if (school == null) {
+                    school = line;
+                } else if (degree == null && !stripped.contains("gpa")) {
+                    degree = line;
+                } else {
+                    detailParts.add(line);
+                }
+            }
+            if (StringUtils.hasText(school) || StringUtils.hasText(degree)) {
+                list.add(ExtractedEducationItem.builder()
+                        .school(StringUtils.hasText(school) ? school : "")
+                        .degree(StringUtils.hasText(degree) ? degree : ("vi".equals(lang) ? "Cử nhân / Kỹ sư" : "Bachelor's Degree"))
+                        .year(StringUtils.hasText(year) ? year : (baseYears == 0 ? "2022 - 2026" : "2018 - 2022"))
+                        .details(String.join(" • ", detailParts))
+                        .build());
+            }
+        }
+        if (list.isEmpty()) {
+            String extractedSchool = extractSchoolFromCvText(fullContent);
+            if (StringUtils.hasText(extractedSchool)) {
+                list.add(ExtractedEducationItem.builder()
+                        .school(extractedSchool)
+                        .degree("vi".equals(lang) ? "Cử nhân / Kỹ sư chuyên ngành" : "Bachelor's Degree")
+                        .year(baseYears == 0 ? "2022 - 2026" : "2018 - 2022")
+                        .details("")
+                        .build());
+            }
+        }
+        return list;
+    }
+
+    private static List<ExtractedProjectItem> parseProjectsSection(List<String> lines) {
+        List<ExtractedProjectItem> list = new ArrayList<>();
+        if (lines == null || lines.isEmpty()) return list;
+        ExtractedProjectItem current = null;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+            boolean isBullet = line.matches("^[•\\-*▪■►+–—]\\s+.*");
+            Matcher dm = DATE_RANGE_PATTERN.matcher(line);
+            boolean hasDate = dm.find();
+            String lower = line.toLowerCase();
+
+            if (current != null && (lower.startsWith("tech") || lower.startsWith("công nghệ") || lower.startsWith("stack"))) {
+                int colon = line.indexOf(':');
+                current.setTechStack(colon > 0 ? line.substring(colon + 1).trim() : line);
+                continue;
+            }
+            if (current != null && (lower.contains("github.com/") || lower.startsWith("http"))) {
+                String link = extractPatternStatic(line, "(?i)(?:https?://)?(?:www\\.)?[a-zA-Z0-9.-]+\\.[a-z]{2,}/\\S+");
+                if (link != null && !StringUtils.hasText(current.getLink())) {
+                    current.setLink(link);
+                    if (line.replace(link, "").trim().length() < 12) continue;
+                }
+            }
+            if (!isBullet && (current == null || hasDate || (line.contains("|") && line.length() < 100))) {
+                String period = hasDate ? dm.group().trim() : "";
+                String titleLine = hasDate
+                        ? (line.substring(0, dm.start()) + " " + line.substring(dm.end())).replaceAll("^[|\\-–,]+|[|\\-–,]+$", "").trim()
+                        : line;
+                String[] parts = titleLine.split("\\s*(?:\\|| - | — | – )\\s*", 2);
+                current = ExtractedProjectItem.builder()
+                        .name(parts[0].trim())
+                        .role(parts.length > 1 ? parts[1].trim() : "")
+                        .period(period)
+                        .techStack("")
+                        .link("")
+                        .highlights(new ArrayList<>())
+                        .build();
+                list.add(current);
+            } else if (current != null) {
+                String b = line.replaceFirst("^[•\\-*▪■►+–—]\\s*", "").trim();
+                if (StringUtils.hasText(b)) current.getHighlights().add(b);
+            }
+        }
+        return list.stream().limit(6).toList();
+    }
+
+    private static List<ExtractedCertItem> parseCertificationsSection(List<String> lines) {
+        List<ExtractedCertItem> list = new ArrayList<>();
+        if (lines == null || lines.isEmpty()) return list;
+        for (String raw : lines) {
+            String line = raw.replaceFirst("^[•\\-*▪■►+–—]\\s*", "").trim();
+            if (line.length() < 3) continue;
+            Matcher ym = YEAR_PATTERN.matcher(line);
+            String year = ym.find() ? ym.group(1) : "";
+            String clean = StringUtils.hasText(year) ? line.replace(year, "").replaceAll("[()]", "").trim() : line;
+            String[] parts = clean.split("\\s*(?:\\|| - | — | – )\\s*", 2);
+            list.add(ExtractedCertItem.builder()
+                    .name(parts[0].replaceAll("[,|\\-]+$", "").trim())
+                    .issuer(parts.length > 1 ? parts[1].replaceAll("[,|\\-]+$", "").trim() : "")
+                    .year(year)
+                    .build());
+            if (list.size() >= 8) break;
+        }
+        return list;
+    }
+
+    private static List<ExtractedLanguageItem> parseLanguagesSection(List<String> lines, String lowerFull, String lang) {
+        List<ExtractedLanguageItem> list = new ArrayList<>();
+        if (lines != null && !lines.isEmpty()) {
+            for (String raw : lines) {
+                String line = raw.replaceFirst("^[•\\-*▪■►+–—]\\s*", "").trim();
+                if (line.length() < 2) continue;
+                String[] parts = line.split("\\s*[:|\\-–—]\\s*", 2);
+                list.add(ExtractedLanguageItem.builder()
+                        .name(parts[0].trim())
+                        .level(parts.length > 1 ? parts[1].trim() : "")
+                        .build());
+                if (list.size() >= 5) break;
+            }
+        }
+        if (list.isEmpty()) {
+            Matcher ielts = Pattern.compile("(?i)ielts\\s*([0-9]\\.[0-9]|[0-9])").matcher(lowerFull);
+            Matcher toeic = Pattern.compile("(?i)toeic\\s*([0-9]{3})").matcher(lowerFull);
+            if (ielts.find()) {
+                list.add(ExtractedLanguageItem.builder()
+                        .name("vi".equals(lang) ? "Tiếng Anh" : "English")
+                        .level("IELTS " + ielts.group(1))
+                        .build());
+            } else if (toeic.find()) {
+                list.add(ExtractedLanguageItem.builder()
+                        .name("vi".equals(lang) ? "Tiếng Anh" : "English")
+                        .level("TOEIC " + toeic.group(1))
+                        .build());
+            }
+        }
+        return list;
+    }
+
+    private static List<ExtractedAwardItem> parseAwardsSection(List<String> lines) {
+        List<ExtractedAwardItem> list = new ArrayList<>();
+        if (lines == null || lines.isEmpty()) return list;
+        for (String raw : lines) {
+            String line = raw.replaceFirst("^[•\\-*▪■►+–—]\\s*", "").trim();
+            if (line.length() < 3) continue;
+            Matcher ym = YEAR_PATTERN.matcher(line);
+            String year = ym.find() ? ym.group(1) : "";
+            String clean = StringUtils.hasText(year) ? line.replace(year, "").replaceAll("[()]", "").trim() : line;
+            String[] parts = clean.split("\\s*(?:\\|| - | — | – )\\s*", 2);
+            list.add(ExtractedAwardItem.builder()
+                    .name(parts[0].replaceAll("[,|\\-]+$", "").trim())
+                    .issuer(parts.length > 1 ? parts[1].replaceAll("[,|\\-]+$", "").trim() : "")
+                    .year(year)
+                    .build());
+            if (list.size() >= 6) break;
+        }
+        return list;
+    }
+
+    private static String extractPortfolioUrl(String text, String linkedin, String github) {
+        Matcher m = Pattern.compile("(?i)(?:https?://(?:www\\.)?[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}(?:/[\\w./?%&=-]*)?|[a-zA-Z0-9-]+\\.(?:dev|io|design|me|vercel\\.app|netlify\\.app|behance\\.net(?:/[\\w.-]+)?|dribbble\\.com(?:/[\\w.-]+)?))").matcher(text);
+        while (m.find()) {
+            String found = m.group().trim();
+            String fl = found.toLowerCase();
+            if (fl.contains("linkedin.com") || fl.contains("github.com") || fl.contains("gmail.com")
+                    || fl.contains("yahoo.com") || fl.contains("outlook.com") || fl.contains("talentbridge.vn")) {
+                continue;
+            }
+            if (linkedin != null && linkedin.equalsIgnoreCase(found)) continue;
+            if (github != null && github.equalsIgnoreCase(found)) continue;
+            return found;
+        }
+        return "";
+    }
+
+    private static String extractDateOfBirth(String text) {
+        Matcher m = Pattern.compile("(?i)(?:dob|date of birth|birth(?:day|date)?|ngày sinh)\\s*[:：-]?\\s*(\\d{1,2}[/.-]\\d{1,2}[/.-](?:19|20)\\d{2})").matcher(text);
+        return m.find() ? m.group(1).trim() : "";
+    }
+
+    private static String extractPatternStatic(String text, String regex) {
+        Matcher matcher = Pattern.compile(regex).matcher(text);
+        return matcher.find() ? matcher.group() : null;
     }
 
     private String extractPattern(String text, String regex) {
@@ -1032,7 +1488,13 @@ public class AiService {
 
     private Cv resolveBestCandidateCv(CandidateProfile profile, Long cvId) {
         if (cvId != null) {
-            return cvRepository.findById(cvId).orElse(null);
+            Cv cv = cvRepository.findById(cvId)
+                    .filter(c -> c.getDeletedAt() == null)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy CV #" + cvId));
+            if (profile == null || !profile.getId().equals(cv.getCandidateProfileId())) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền phân tích CV của người dùng khác");
+            }
+            return cv;
         }
         if (profile == null) {
             return null;
@@ -1546,15 +2008,19 @@ public class AiService {
         String candidateSubTrack = inferTechSubTrack(cvTextLower, allCandidateSkillNamesLower);
 
         List<Job> publishedJobs = jobRepository.findByStatusAndDeletedAtIsNullOrderByCreatedAtDesc("PUBLISHED");
-        if (publishedJobs.isEmpty()) {
-            publishedJobs = jobRepository.findAll();
-        }
 
         List<RecommendedJobDto> allScored = new ArrayList<>();
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
 
         for (Job job : publishedJobs) {
+            if (job.getDeletedAt() != null || !"PUBLISHED".equalsIgnoreCase(job.getStatus())) {
+                continue;
+            }
             if (job.getDeadline() != null && job.getDeadline().isBefore(now)) {
+                continue;
+            }
+            if (job.getCompany() != null && (job.getCompany().getDeletedAt() != null
+                    || "REJECTED".equalsIgnoreCase(job.getCompany().getVerificationStatus()))) {
                 continue;
             }
             List<JobSkill> jobSkills = jobSkillRepository.findByJobId(job.getId());

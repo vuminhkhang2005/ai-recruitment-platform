@@ -15,4 +15,6 @@ public interface ApplicationNoteRepository extends JpaRepository<ApplicationNote
     @Query("SELECT n FROM ApplicationNote n WHERE n.applicationId = :applicationId "
             + "AND (n.isPrivate = false OR n.authorUserId = :viewerUserId) ORDER BY n.createdAt DESC, n.id DESC")
     List<ApplicationNote> findVisible(@Param("applicationId") Long applicationId, @Param("viewerUserId") Long viewerUserId);
+
+    List<ApplicationNote> findByApplicationId(Long applicationId);
 }

@@ -34,7 +34,7 @@ public class NoteController {
             @PathVariable Long applicationId,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(noteService.list(applicationId, userPrincipal.getId())));
+        return ResponseEntity.ok(ApiResponse.ok(noteService.list(applicationId, userPrincipal.getId(), isAdmin(userPrincipal))));
     }
 
     @PostMapping("/api/v1/applications/{applicationId}/notes")
@@ -45,7 +45,7 @@ public class NoteController {
             @Valid @RequestBody NoteDtos.CreateNoteRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        NoteDtos.NoteDto note = noteService.create(applicationId, userPrincipal.getId(), request);
+        NoteDtos.NoteDto note = noteService.create(applicationId, userPrincipal.getId(), request, isAdmin(userPrincipal));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Đã thêm ghi chú nội bộ", note));
     }
@@ -57,7 +57,11 @@ public class NoteController {
             @PathVariable Long noteId,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        noteService.delete(noteId, userPrincipal.getId());
+        noteService.delete(noteId, userPrincipal.getId(), isAdmin(userPrincipal));
         return ResponseEntity.ok(ApiResponse.ok("Đã xoá ghi chú", null));
+    }
+
+    private static boolean isAdmin(UserPrincipal user) {
+        return user != null && user.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 }

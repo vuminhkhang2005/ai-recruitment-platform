@@ -13,6 +13,10 @@ import java.util.List;
 public interface CandidateSkillRepository extends JpaRepository<CandidateSkill, Long> {
     List<CandidateSkill> findByCandidateProfileId(Long candidateProfileId);
 
+    List<CandidateSkill> findByCandidateProfileIdIn(java.util.Collection<Long> candidateProfileIds);
+
+    long countBySkillId(Long skillId);
+
     @Modifying
     @Query("DELETE FROM CandidateSkill cs WHERE cs.candidateProfileId = :profileId")
     void deleteAllByCandidateProfileId(@Param("profileId") Long profileId);

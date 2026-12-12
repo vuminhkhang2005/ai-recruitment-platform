@@ -36,17 +36,21 @@ public class NoteService {
     private final HiringTeamService hiringTeamService;
 
     @Transactional(readOnly = true)
-    public List<NoteDtos.NoteDto> list(Long applicationId, Long userId) {
+    public List<NoteDtos.NoteDto> list(Long applicationId, Long userId, boolean isAdmin) {
         JobApplication app = findApp(applicationId);
-        hiringTeamService.assertCanViewApplication(userId, app, DENIED);
+        if (!isAdmin) {
+            hiringTeamService.assertCanViewApplication(userId, app, DENIED);
+        }
         List<ApplicationNote> notes = noteRepository.findVisible(applicationId, userId);
         return toDtos(notes, userId);
     }
 
     @Transactional
-    public NoteDtos.NoteDto create(Long applicationId, Long userId, NoteDtos.CreateNoteRequest request) {
+    public NoteDtos.NoteDto create(Long applicationId, Long userId, NoteDtos.CreateNoteRequest request, boolean isAdmin) {
         JobApplication app = findApp(applicationId);
-        hiringTeamService.assertCanViewApplication(userId, app, DENIED);
+        if (!isAdmin) {
+            hiringTeamService.assertCanViewApplication(userId, app, DENIED);
+        }
         String content = request.getContent() == null ? "" : request.getContent().strip();
         if (content.isEmpty()) {
             throw new BadRequestException("Nội dung ghi chú không được để trống");
@@ -62,11 +66,15 @@ public class NoteService {
     }
 
     @Transactional
-    public void delete(Long noteId, Long userId) {
+    public void delete(Long noteId, Long userId, boolean isAdmin) {
         ApplicationNote note = noteRepository.findById(noteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ghi chú #" + noteId));
-        if (!note.getAuthorUserId().equals(userId)) {
-            throw new AccessDeniedException("Chỉ người viết mới xóa được ghi chú này");
+        if (!isAdmin) {
+            JobApplication app = findApp(note.getApplicationId());
+            hiringTeamService.assertCanViewApplication(userId, app, DENIED);
+            if (!note.getAuthorUserId().equals(userId)) {
+                throw new AccessDeniedException("Chỉ người viết mới xóa được ghi chú này");
+            }
         }
         noteRepository.delete(note);
     }
@@ -80,9 +88,13 @@ public class NoteService {
         Set<Long> authorIds = notes.stream().map(ApplicationNote::getAuthorUserId).collect(Collectors.toSet());
         Map<Long, String> names = userRepository.findAllById(authorIds).stream()
                 .collect(Collectors.toMap(User::getId, User::getFullName, (a, b) -> a));
-        Map<Long, String> roles = authorIds.stream()
-                .map(id -> Map.entry(id, recruiterProfileRepository.findByUserId(id).map(RecruiterProfile::getTeamRole).orElse("")))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        Map<Long, String> roles = authorIds.isEmpty()
+                ? Map.of()
+                : recruiterProfileRepository.findByUserIdIn(authorIds).stream()
+                        .collect(Collectors.toMap(
+                                RecruiterProfile::getUserId,
+                                rp -> rp.getTeamRole() != null ? rp.getTeamRole() : "",
+                                (a, b) -> a));
         return notes.stream().map(n -> NoteDtos.NoteDto.builder()
                         .id(n.getId())
                         .applicationId(n.getApplicationId())

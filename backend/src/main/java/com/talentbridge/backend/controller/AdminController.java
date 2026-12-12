@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,13 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+
+    private static Long requireAdminId(UserPrincipal principal) {
+        if (principal == null || principal.getId() == null) {
+            throw new AccessDeniedException("Yêu cầu đăng nhập tài khoản quản trị");
+        }
+        return principal.getId();
+    }
 
     @GetMapping("/overview")
     @Operation(summary = "UC-ADM-01 & UC-ADM-06: Xem thống kê tổng quan toàn sàn & trạng thái AI Engine")
@@ -48,7 +56,7 @@ public class AdminController {
             @Valid @RequestBody UpdateUserStatusRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminUserDto updated = adminService.updateUserStatus(adminId, id, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật trạng thái tài khoản thành công", updated));
     }
@@ -60,7 +68,7 @@ public class AdminController {
             @Valid @RequestBody UpdateUserRolesRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminUserDto updated = adminService.updateUserRoles(adminId, id, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật phân quyền vai trò thành công", updated));
     }
@@ -81,7 +89,7 @@ public class AdminController {
             @Valid @RequestBody VerifyCompanyRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminCompanyDto updated = adminService.verifyCompany(adminId, id, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật trạng thái xác minh doanh nghiệp", updated));
     }
@@ -103,7 +111,7 @@ public class AdminController {
             @Valid @RequestBody ModerateJobRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminJobDto updated = adminService.moderateJob(adminId, id, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật trạng thái kiểm duyệt tin tuyển dụng", updated));
     }
@@ -124,7 +132,7 @@ public class AdminController {
             @Valid @RequestBody SaveSkillRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminSkillDto created = adminService.createSkill(adminId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Đã thêm kỹ năng mới vào từ điển chuẩn", created));
@@ -137,7 +145,7 @@ public class AdminController {
             @Valid @RequestBody SaveSkillRequestDto request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminSkillDto updated = adminService.updateSkill(adminId, id, request);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật kỹ năng thành công", updated));
     }
@@ -148,7 +156,7 @@ public class AdminController {
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        Long adminId = principal != null ? principal.getId() : 1L;
+        Long adminId = requireAdminId(principal);
         AdminSkillDto toggled = adminService.toggleOrDeleteSkill(adminId, id);
         return ResponseEntity.ok(ApiResponse.ok("Đã chuyển đổi trạng thái hiển thị của kỹ năng", toggled));
     }
@@ -168,8 +176,9 @@ public class AdminController {
     @Operation(summary = "FR-38: Truy xuất nhật ký gửi email giao dịch toàn hệ thống")
     public ResponseEntity<ApiResponse<List<EmailLogDto>>> getEmailLogs(
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "100") int limit
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(adminService.getEmailLogs(status, limit)));
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getEmailLogs(status, keyword, limit)));
     }
 }

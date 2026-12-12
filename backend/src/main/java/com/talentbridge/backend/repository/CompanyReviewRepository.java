@@ -26,6 +26,10 @@ public interface CompanyReviewRepository extends JpaRepository<CompanyReview, Lo
     @Query("SELECT r.companyId, AVG(r.rating), COUNT(r) FROM CompanyReview r WHERE r.status = 'PUBLISHED' GROUP BY r.companyId")
     List<Object[]> ratingSummaryByCompany();
 
+    /** Average rating and count of published reviews for a single company: row of [companyId, avg, count]. */
+    @Query("SELECT r.companyId, AVG(r.rating), COUNT(r) FROM CompanyReview r WHERE r.companyId = :companyId AND r.status = 'PUBLISHED' GROUP BY r.companyId")
+    List<Object[]> ratingSummaryForCompany(@Param("companyId") Long companyId);
+
     /** Admin moderation list, newest first; optional status and keyword (title / pros / cons) filters. */
     @Query("SELECT r FROM CompanyReview r WHERE (:status IS NULL OR r.status = :status) "
             + "AND (:keyword IS NULL OR LOWER(r.title) LIKE :keyword OR LOWER(r.pros) LIKE :keyword OR LOWER(r.cons) LIKE :keyword) "

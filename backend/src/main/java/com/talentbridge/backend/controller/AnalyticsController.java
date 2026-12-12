@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,8 +34,11 @@ public class AnalyticsController {
     public ResponseEntity<ApiResponse<RecruitmentAnalyticsResponseDto>> getAnalytics(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Long userId = userPrincipal != null ? userPrincipal.getId() : 1L;
-        boolean isAdmin = userPrincipal != null && userPrincipal.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (userPrincipal == null || userPrincipal.getId() == null) {
+            throw new AccessDeniedException("Yêu cầu đăng nhập để xem thống kê tuyển dụng");
+        }
+        Long userId = userPrincipal.getId();
+        boolean isAdmin = userPrincipal.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         RecruitmentAnalyticsResponseDto response = analyticsService.getCompanyAnalytics(userId, isAdmin);
         return ResponseEntity.ok(ApiResponse.ok(response));
     }

@@ -63,9 +63,12 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final CvRepository cvRepository;
     private final ApplicationStageHistoryRepository stageHistoryRepository;
     private final InterviewRepository interviewRepository;
+    private final InterviewEvaluationRepository interviewEvaluationRepository;
     private final ApplicationMessageRepository messageRepository;
+    private final ApplicationNoteRepository applicationNoteRepository;
     private final CandidateService candidateService;
     private final MatchingService matchingService;
+    private final com.talentbridge.backend.service.AiService aiService;
     private final NotificationService notificationService;
     private final HiringTeamService hiringTeamService;
     private final ApplicationEventPublisher eventPublisher;
@@ -79,8 +82,17 @@ public class ApplicationServiceImpl implements ApplicationService {
         if (!"PUBLISHED".equals(job.getStatus()) || job.getDeletedAt() != null) {
             throw new BadRequestException("Tin tuyển dụng này đã ngừng nhận hồ sơ.");
         }
+        if (job.getCompany() != null && (job.getCompany().getDeletedAt() != null
+                || "REJECTED".equalsIgnoreCase(job.getCompany().getVerificationStatus()))) {
+            throw new BadRequestException("Doanh nghiệp đăng tin hiện không còn hoạt động tuyển dụng.");
+        }
         if (job.getDeadline() != null && job.getDeadline().isBefore(LocalDateTime.now())) {
             throw new BadRequestException("Tin tuyển dụng đã hết hạn nộp hồ sơ.");
+        }
+        Long jobCompanyId = HiringTeamService.companyIdOf(job);
+        if (jobCompanyId != null && recruiterProfileRepository.findByUserId(candidateUserId)
+                .map(rp -> jobCompanyId.equals(rp.getCompanyId())).orElse(false)) {
+            throw new BadRequestException("Thành viên tuyển dụng không thể tự ứng tuyển vào tin của chính công ty mình.");
         }
 
         CandidateProfile candidateProfile = candidateService.requireProfile(candidateUserId);
@@ -91,12 +103,20 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         Cv cv = candidateService.resolveCvForApplication(candidateProfile, request.getCvId());
         BigDecimal finalMatchScore = null;
-        if (request.getAiMatchScore() != null) {
-            finalMatchScore = BigDecimal.valueOf(Math.max(0, Math.min(100, request.getAiMatchScore())));
-        } else if (!Boolean.FALSE.equals(request.getAllowAiMatching())) {
-            MatchScoreDto match = matchingService.computeForJob(candidateProfile.getId(), job.getId());
-            if (match != null && match.getScore() != null) {
-                finalMatchScore = BigDecimal.valueOf(match.getScore());
+        if (!Boolean.FALSE.equals(request.getAllowAiMatching())) {
+            try {
+                var atsAnalysis = aiService.analyzeAtsMatch(candidateUserId, job.getId(), cv.getId(), null);
+                if (atsAnalysis != null && atsAnalysis.getMatchScore() != null) {
+                    finalMatchScore = BigDecimal.valueOf(Math.max(0, Math.min(100, atsAnalysis.getMatchScore())));
+                }
+            } catch (Exception ignored) {
+                // Fallback to skill-profile matching if CV file analysis is unavailable
+            }
+            if (finalMatchScore == null) {
+                MatchScoreDto match = matchingService.computeForJob(candidateProfile.getId(), job.getId());
+                if (match != null && match.getScore() != null) {
+                    finalMatchScore = BigDecimal.valueOf(Math.max(0, Math.min(100, match.getScore())));
+                }
             }
         }
 
@@ -126,15 +146,14 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .note("Ứng viên nộp hồ sơ")
                 .build());
 
-        job.setApplicationsCount(job.getApplicationsCount() + 1);
-        jobRepository.save(job);
+        jobRepository.incrementApplicationsCount(job.getId());
+        job.setApplicationsCount((job.getApplicationsCount() != null ? job.getApplicationsCount() : 0) + 1);
 
         String candidateName = userRepository.findById(candidateUserId).map(User::getFullName).orElse("Ứng viên");
-        recruiterProfileRepository.findById(job.getRecruiterId()).ifPresent(rp ->
-                notificationService.notify(rp.getUserId(), "NEW_APPLICATION",
-                        "Hồ sơ mới cho " + job.getTitle(),
-                        candidateName + " vừa ứng tuyển vị trí " + job.getTitle() + ".",
-                        "APPLICATION", saved.getId()));
+        notifyActiveCompanyManagers(job, "NEW_APPLICATION",
+                "Hồ sơ mới cho " + job.getTitle(),
+                candidateName + " vừa ứng tuyển vị trí " + job.getTitle() + ".",
+                saved.getId());
 
         eventPublisher.publishEvent(new DomainEvents.ApplicationSubmitted(saved.getId()));
         return mapToDto(saved, MessageService.CANDIDATE);
@@ -145,7 +164,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     public List<ApplicationResponseDto> getMyApplications(Long candidateUserId) {
         return candidateProfileRepository.findByUserId(candidateUserId)
                 .map(profile -> jobApplicationRepository.findByCandidateProfileId(profile.getId()).stream()
-                        .sorted((a, b) -> b.getAppliedAt().compareTo(a.getAppliedAt()))
+                        .sorted(Comparator.comparing(JobApplication::getAppliedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                         .map(a -> mapToDto(a, MessageService.CANDIDATE))
                         .toList())
                 .orElse(List.of());
@@ -179,8 +198,10 @@ public class ApplicationServiceImpl implements ApplicationService {
             hiringTeamService.assertCanManageJob(recruiterUserId, job, "Bạn không có quyền xem ứng viên của tin này");
         }
         return jobApplicationRepository.findByJobId(jobId).stream()
-                .sorted((a, b) -> b.getAppliedAt().compareTo(a.getAppliedAt()))
                 .map(a -> mapToDto(a, MessageService.COMPANY))
+                .sorted(Comparator
+                        .comparing((ApplicationResponseDto d) -> d.getCandidatePriorityWeight() != null ? d.getCandidatePriorityWeight() : 0).reversed()
+                        .thenComparing(ApplicationResponseDto::getAppliedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
     }
 
@@ -189,14 +210,19 @@ public class ApplicationServiceImpl implements ApplicationService {
     public List<ApplicationResponseDto> getApplicationsForRecruiter(Long recruiterUserId) {
         RecruiterProfile rp = recruiterProfileRepository.findByUserId(recruiterUserId)
                 .orElseThrow(() -> new AccessDeniedException("Tài khoản chưa có hồ sơ nhà tuyển dụng"));
+        Comparator<ApplicationResponseDto> vipFirst = Comparator
+                .comparing((ApplicationResponseDto d) -> d.getCandidatePriorityWeight() != null ? d.getCandidatePriorityWeight() : 0).reversed()
+                .thenComparing(ApplicationResponseDto::getAppliedAt, Comparator.nullsLast(Comparator.reverseOrder()));
         if (HiringTeamService.isManager(rp)) {
             return jobApplicationRepository.findAllForCompany(rp.getCompanyId()).stream()
                     .map(a -> mapToDto(a, MessageService.COMPANY))
+                    .sorted(vipFirst)
                     .toList();
         }
         return jobApplicationRepository.findAllForPanelist(recruiterUserId).stream()
                 .filter(a -> rp.getCompanyId().equals(HiringTeamService.companyIdOf(a.getJob())))
                 .map(a -> mapToDto(a, null))
+                .sorted(vipFirst)
                 .toList();
     }
 
@@ -218,6 +244,9 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
         if (FINAL_STAGES.contains(application.getCurrentStage())) {
             throw new BadRequestException("Hồ sơ đã kết thúc ở trạng thái \"" + STAGE_LABELS.get(application.getCurrentStage()) + "\", không thể chuyển tiếp.");
+        }
+        if ("APPLIED".equals(stage) && !"APPLIED".equals(application.getCurrentStage())) {
+            throw new BadRequestException("Không thể chuyển lùi hồ sơ về trạng thái ban đầu \"" + STAGE_LABELS.get("APPLIED") + "\".");
         }
 
         String noteOrReason = resolveNoteOrReason(stage, request.getRejectionReason(), request.getNote(), request.getCustomEmailBody());
@@ -259,20 +288,24 @@ public class ApplicationServiceImpl implements ApplicationService {
             if (appId == null) continue;
             JobApplication app = jobApplicationRepository.findById(appId).orElse(null);
             if (app == null) {
-                skippedReasons.add("Hồ sơ #" + appId + " không tồn tại");
+                skippedReasons.add("Hồ sơ #" + appId + " không tồn tại hoặc không thuộc quyền quản lý");
                 continue;
             }
             if (!isAdmin) {
                 try {
                     hiringTeamService.assertCanManageApplication(recruiterUserId, app, "Không có quyền");
                 } catch (Exception ex) {
-                    skippedReasons.add("Hồ sơ #" + appId + ": Không có quyền cập nhật");
+                    skippedReasons.add("Hồ sơ #" + appId + " không tồn tại hoặc không thuộc quyền quản lý");
                     continue;
                 }
             }
             String candidateName = resolveCandidateName(app);
             if (FINAL_STAGES.contains(app.getCurrentStage())) {
                 skippedReasons.add(candidateName + ": Hồ sơ đã kết thúc ở trạng thái " + STAGE_LABELS.getOrDefault(app.getCurrentStage(), app.getCurrentStage()));
+                continue;
+            }
+            if ("APPLIED".equals(stage) && !"APPLIED".equals(app.getCurrentStage())) {
+                skippedReasons.add(candidateName + ": Không thể chuyển lùi về trạng thái Đã nộp hồ sơ");
                 continue;
             }
             if (stage.equals(app.getCurrentStage()) && !hasCustomEmail) {
@@ -392,6 +425,10 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .note(historyNote)
                 .build());
 
+        if ("REJECTED".equals(stage) && stageChanged) {
+            cancelActiveInterviewsForApplication(updated, actorUserId, "hồ sơ ứng viên đã chuyển sang trạng thái Từ chối");
+        }
+
         candidateProfileRepository.findById(updated.getCandidateProfileId()).ifPresent(cp -> {
             Job job = updated.getJob();
             String company = job.getCompany() != null ? job.getCompany().getName() : "Nhà tuyển dụng";
@@ -456,6 +493,10 @@ public class ApplicationServiceImpl implements ApplicationService {
     public void withdrawApplication(Long applicationId, Long candidateUserId, boolean isAdmin) {
         JobApplication application = findApplication(applicationId);
 
+        if ("HIRED".equals(application.getCurrentStage())) {
+            throw new BadRequestException("Không thể rút hoặc xóa hồ sơ đã trúng tuyển chính thức.");
+        }
+
         if (!isAdmin) {
             CandidateProfile profile = candidateProfileRepository.findByUserId(candidateUserId).orElse(null);
             if (profile == null || !profile.getId().equals(application.getCandidateProfileId())) {
@@ -466,12 +507,83 @@ public class ApplicationServiceImpl implements ApplicationService {
             }
         }
 
+        String candidateName = resolveCandidateName(application);
         Job job = application.getJob();
-        if (job != null && job.getApplicationsCount() > 0) {
-            job.setApplicationsCount(job.getApplicationsCount() - 1);
-            jobRepository.save(job);
+
+        // Cancel and clean up any dependent records safely
+        List<Interview> interviews = interviewRepository.findByApplicationIdOrderByRoundNumberAscScheduledStartAsc(application.getId());
+        if (!interviews.isEmpty()) {
+            cancelActiveInterviewsForApplication(application, candidateUserId, "ứng viên đã rút hồ sơ");
+            List<Long> interviewIds = interviews.stream().map(Interview::getId).filter(java.util.Objects::nonNull).toList();
+            if (!interviewIds.isEmpty()) {
+                interviewEvaluationRepository.deleteAll(interviewEvaluationRepository.findByInterviewIdInOrderBySubmittedAtAsc(interviewIds));
+            }
+            interviewRepository.deleteAll(interviews);
+        }
+        messageRepository.deleteAll(messageRepository.findByApplicationIdOrderByCreatedAtAscIdAsc(application.getId()));
+        applicationNoteRepository.deleteAll(applicationNoteRepository.findByApplicationId(application.getId()));
+        stageHistoryRepository.deleteAll(stageHistoryRepository.findByApplicationIdOrderByCreatedAtAscIdAsc(application.getId()));
+
+        if (job != null) {
+            jobRepository.decrementApplicationsCount(job.getId());
+            if (job.getApplicationsCount() != null && job.getApplicationsCount() > 0) {
+                job.setApplicationsCount(job.getApplicationsCount() - 1);
+            }
         }
         jobApplicationRepository.delete(application);
+
+        if (job != null && !isAdmin) {
+            notifyActiveCompanyManagers(job, "APPLICATION_WITHDRAWN",
+                    "Ứng viên rút hồ sơ: " + job.getTitle(),
+                    candidateName + " đã rút hồ sơ ứng tuyển vị trí " + job.getTitle() + ".",
+                    job.getId());
+        }
+    }
+
+    private void notifyActiveCompanyManagers(Job job, String type, String title, String content, Long referenceId) {
+        if (job == null) return;
+        Set<Long> targets = new LinkedHashSet<>();
+        Long companyId = HiringTeamService.companyIdOf(job);
+        if (companyId != null) {
+            List<Long> managerIds = hiringTeamService.managerUserIds(companyId);
+            if (!managerIds.isEmpty()) {
+                userRepository.findAllById(managerIds).stream()
+                        .filter(u -> u.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(u.getStatus()))
+                        .map(User::getId)
+                        .forEach(targets::add);
+            }
+        }
+        if (targets.isEmpty() && job.getRecruiterId() != null) {
+            recruiterProfileRepository.findById(job.getRecruiterId())
+                    .flatMap(rp -> userRepository.findById(rp.getUserId()))
+                    .filter(u -> u.getDeletedAt() == null && "ACTIVE".equalsIgnoreCase(u.getStatus()))
+                    .map(User::getId)
+                    .ifPresent(targets::add);
+        }
+        String refType = "APPLICATION_WITHDRAWN".equals(type) ? "JOB" : "APPLICATION";
+        for (Long targetUid : targets) {
+            notificationService.notify(targetUid, type, title, content, refType, referenceId);
+        }
+    }
+
+    private void cancelActiveInterviewsForApplication(JobApplication app, Long actorUserId, String reasonText) {
+        List<Interview> activeInterviews = interviewRepository.findByApplicationIdOrderByRoundNumberAscScheduledStartAsc(app.getId());
+        String jobTitle = app.getJob() != null ? app.getJob().getTitle() : "";
+        for (Interview iv : activeInterviews) {
+            if (UPCOMING_INTERVIEW.contains(iv.getStatus())) {
+                iv.setStatus("CANCELLED");
+                interviewRepository.save(iv);
+                for (Long panelUid : iv.getPanelistUserIds()) {
+                    if (!panelUid.equals(actorUserId)) {
+                        notificationService.notify(panelUid, "INTERVIEW_PANEL",
+                                "Lịch phỏng vấn vòng " + iv.getRoundNumber() + " đã hủy",
+                                jobTitle + " · buổi phỏng vấn tự động hủy do " + reasonText + ".",
+                                "APPLICATION", app.getId());
+                    }
+                }
+                eventPublisher.publishEvent(new DomainEvents.InterviewChanged(iv.getId(), "CANCELLED"));
+            }
+        }
     }
 
     // ------------------------------------------------------------------ helpers
@@ -509,9 +621,16 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         if (app.getCandidateProfileId() != null) {
             candidateProfileRepository.findById(app.getCandidateProfileId()).ifPresent(cp -> {
+                String candTier = com.talentbridge.backend.service.SubscriptionService.effectiveTier(
+                        cp.getPlanTier(), cp.getFeaturedUntil());
+                int candWeight = com.talentbridge.backend.service.SubscriptionService.effectiveWeight(
+                        cp.getPlanTier(), cp.getFeaturedUntil(), cp.getPriorityWeight());
                 b.candidateUserId(cp.getUserId())
                         .candidateHeadline(cp.getHeadline())
                         .candidateCity(cp.getCity())
+                        .candidatePlanTier(candTier)
+                        .candidateFeatured(!"FREE".equals(candTier))
+                        .candidatePriorityWeight(candWeight)
                         .candidateSkills(candidateSkillRepository.findByCandidateProfileId(cp.getId()).stream()
                                 .map(cs -> cs.getSkill().getName())
                                 .toList());
@@ -547,8 +666,10 @@ public class ApplicationServiceImpl implements ApplicationService {
         b.interviewCount(interviews.size());
         LocalDateTime now = LocalDateTime.now();
         interviews.stream()
-                .filter(i -> UPCOMING_INTERVIEW.contains(i.getStatus()) && !i.getScheduledEnd().isBefore(now))
-                .min(Comparator.comparing(Interview::getScheduledStart))
+                .filter(i -> UPCOMING_INTERVIEW.contains(i.getStatus())
+                        && i.getScheduledEnd() != null
+                        && !i.getScheduledEnd().isBefore(now))
+                .min(Comparator.comparing(Interview::getScheduledStart, Comparator.nullsLast(Comparator.naturalOrder())))
                 .ifPresent(i -> b.nextInterview(InterviewDtos.InterviewDto.builder()
                         .id(i.getId())
                         .uuid(i.getUuid())

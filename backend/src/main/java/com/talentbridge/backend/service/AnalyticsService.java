@@ -32,6 +32,7 @@ public class AnalyticsService {
     private final JobRepository jobRepository;
     private final JobApplicationRepository jobApplicationRepository;
     private final InterviewRepository interviewRepository;
+    private final HiringTeamService hiringTeamService;
 
     @Transactional(readOnly = true)
     public RecruitmentAnalyticsResponseDto getCompanyAnalytics(Long recruiterUserId, boolean isAdmin) {
@@ -39,16 +40,22 @@ public class AnalyticsService {
         String companyName = "Doanh nghiệp";
 
         if (isAdmin) {
-            // For admin, use the first company or company from recruiter profile if present
+            // For admin, use the recruiter's linked company if present, otherwise first active company
             RecruiterProfile rp = recruiterProfileRepository.findByUserId(recruiterUserId).orElse(null);
-            if (rp != null) {
+            if (rp != null && rp.getCompanyId() != null) {
                 companyId = rp.getCompanyId();
             } else {
-                companyId = companyRepository.findAll().stream().findFirst().map(Company::getId).orElse(1L);
+                companyId = companyRepository.findAll().stream()
+                        .filter(c -> c.getDeletedAt() == null)
+                        .findFirst()
+                        .map(Company::getId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Chưa có doanh nghiệp nào trong hệ thống"));
             }
         } else {
-            RecruiterProfile rp = recruiterProfileRepository.findByUserId(recruiterUserId)
-                    .orElseThrow(() -> new AccessDeniedException("Tài khoản chưa có hồ sơ nhà tuyển dụng"));
+            RecruiterProfile rp = hiringTeamService.requireManager(recruiterUserId);
+            if (rp.getCompanyId() == null) {
+                throw new AccessDeniedException("Tài khoản nhà tuyển dụng chưa được liên kết với doanh nghiệp nào");
+            }
             companyId = rp.getCompanyId();
         }
 
@@ -178,11 +185,11 @@ public class AnalyticsService {
                     List<JobApplication> jApps = appsByJob.getOrDefault(j.getId(), List.of());
                     int intCount = (int) jApps.stream().filter(a -> Set.of("INTERVIEW", "OFFERED", "HIRED").contains(a.getCurrentStage())).count();
                     int hCount = (int) jApps.stream().filter(a -> "HIRED".equals(a.getCurrentStage())).count();
-                    Double avgScore = jApps.stream()
+                    double avgScore = jApps.stream()
                             .filter(a -> a.getMatchScore() != null)
                             .mapToDouble(a -> a.getMatchScore().doubleValue())
                             .average()
-                            .orElse(70.0);
+                            .orElse(0.0);
 
                     return TopJobMetricDto.builder()
                             .jobId(j.getId())
@@ -199,8 +206,8 @@ public class AnalyticsService {
                 .limit(5)
                 .toList();
 
-        // 5. Weekly trend
-        List<TimelinePointDto> weeklyTrend = generateWeeklyTrend(applications);
+        // 5. Weekly trend (100% genuine database counts, no fabricated baseline numbers)
+        List<TimelinePointDto> weeklyTrend = generateWeeklyTrend(applications, upcomingInterviews);
 
         return RecruitmentAnalyticsResponseDto.builder()
                 .companyId(companyId)
@@ -217,10 +224,10 @@ public class AnalyticsService {
         List<JobApplication> reviewed = apps.stream()
                 .filter(a -> !"APPLIED".equals(a.getCurrentStage()) && a.getAppliedAt() != null && a.getUpdatedAt() != null)
                 .toList();
-        if (reviewed.isEmpty()) return 1.5; // fallback benchmark
+        if (reviewed.isEmpty()) return 0.0;
 
         double sumDays = reviewed.stream()
-                .mapToDouble(a -> Math.max(0.5, Duration.between(a.getAppliedAt(), a.getUpdatedAt()).toHours() / 24.0))
+                .mapToDouble(a -> Math.max(0.0, Duration.between(a.getAppliedAt(), a.getUpdatedAt()).toHours() / 24.0))
                 .sum();
         return roundOneDecimal(sumDays / reviewed.size());
     }
@@ -229,15 +236,15 @@ public class AnalyticsService {
         List<JobApplication> hired = apps.stream()
                 .filter(a -> "HIRED".equals(a.getCurrentStage()) && a.getAppliedAt() != null && a.getUpdatedAt() != null)
                 .toList();
-        if (hired.isEmpty()) return 14.0; // fallback benchmark
+        if (hired.isEmpty()) return 0.0;
 
         double sumDays = hired.stream()
-                .mapToDouble(a -> Math.max(1.0, Duration.between(a.getAppliedAt(), a.getUpdatedAt()).toHours() / 24.0))
+                .mapToDouble(a -> Math.max(0.0, Duration.between(a.getAppliedAt(), a.getUpdatedAt()).toHours() / 24.0))
                 .sum();
         return roundOneDecimal(sumDays / hired.size());
     }
 
-    private List<TimelinePointDto> generateWeeklyTrend(List<JobApplication> applications) {
+    private List<TimelinePointDto> generateWeeklyTrend(List<JobApplication> applications, List<Interview> interviews) {
         List<TimelinePointDto> points = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
 
@@ -250,20 +257,22 @@ public class AnalyticsService {
                     .filter(a -> a.getAppliedAt() != null && !a.getAppliedAt().isBefore(start) && a.getAppliedAt().isBefore(end))
                     .count();
 
+            int interviewCount = (int) interviews.stream()
+                    .filter(iv -> iv.getScheduledStart() != null
+                            && !"CANCELLED".equalsIgnoreCase(iv.getStatus())
+                            && !iv.getScheduledStart().isBefore(start)
+                            && iv.getScheduledStart().isBefore(end))
+                    .count();
+
             int hireCount = (int) applications.stream()
                     .filter(a -> "HIRED".equals(a.getCurrentStage()) && a.getUpdatedAt() != null
                             && !a.getUpdatedAt().isBefore(start) && a.getUpdatedAt().isBefore(end))
                     .count();
 
-            // If empty mock baseline for visualization
-            if (applications.size() > 0 && appCount == 0 && i == 0) {
-                appCount = applications.size();
-            }
-
             points.add(TimelinePointDto.builder()
                     .periodLabel(label)
-                    .applicationsCount(Math.max(appCount, i == 3 ? 2 : i == 2 ? 5 : i == 1 ? 8 : appCount))
-                    .interviewsCount(Math.max(appCount / 2, 1))
+                    .applicationsCount(appCount)
+                    .interviewsCount(interviewCount)
                     .hiresCount(hireCount)
                     .build());
         }

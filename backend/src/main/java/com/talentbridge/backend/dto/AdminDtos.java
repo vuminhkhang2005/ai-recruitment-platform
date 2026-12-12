@@ -21,6 +21,7 @@ public class AdminDtos {
         private long suspendedOrBannedUsers;
         private long totalCandidates;
         private long totalRecruiters;
+        private long totalAdmins;
         private long totalCompanies;
         private long verifiedCompanies;
         private long pendingCompanies;
@@ -30,6 +31,9 @@ public class AdminDtos {
         private long totalApplications;
         private long totalInterviews;
         private long totalSkills;
+        private long activeSkills;
+        private long totalReviews;
+        private long hiddenReviews;
         private double overallHireRate;
         private double averagePlatformMatchScore;
         private List<StageCountDto> applicationsByStage;
@@ -188,10 +192,12 @@ public class AdminDtos {
         private BigDecimal minSalary;
         private BigDecimal maxSalary;
         private String currency;
+        private Boolean isSalaryNegotiable;
         private String description;
         private String requirements;
         private String benefits;
         private String status;
+        private LocalDateTime deadline;
         private Integer viewsCount;
         private Integer applicationsCount;
         private LocalDateTime publishedAt;

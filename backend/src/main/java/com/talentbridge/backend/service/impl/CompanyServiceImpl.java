@@ -40,14 +40,22 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     @Transactional(readOnly = true)
     public List<CompanyResponseDto> getAllCompanies() {
-        // One aggregate query for all ratings instead of one query per company
+        // One aggregate query for all ratings and one for open job counts (eliminates N+1)
         java.util.Map<Long, Object[]> ratings = new java.util.HashMap<>();
         for (Object[] row : companyReviewRepository.ratingSummaryByCompany()) {
             ratings.put(((Number) row[0]).longValue(), row);
         }
+        java.util.Map<Long, Long> openJobCounts = new java.util.HashMap<>();
+        for (Object[] row : jobRepository.countOpenJobsByCompany()) {
+            openJobCounts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+        }
         return companyRepository.findAll().stream()
-                .filter(c -> c.getDeletedAt() == null)
-                .map(c -> withRating(mapToDtoBase(c), ratings.get(c.getId())))
+                .filter(c -> c.getDeletedAt() == null && !"REJECTED".equalsIgnoreCase(c.getVerificationStatus()))
+                .map(c -> withRating(mapToDtoBase(c, openJobCounts.getOrDefault(c.getId(), 0L)), ratings.get(c.getId())))
+                .sorted(java.util.Comparator
+                        .comparing((CompanyResponseDto c) -> c.getPriorityWeight() != null ? c.getPriorityWeight() : 0).reversed()
+                        .thenComparing(c -> c.getOpenJobsCount() != null ? c.getOpenJobsCount() : 0L, java.util.Comparator.reverseOrder())
+                        .thenComparing(c -> c.getName() != null ? c.getName() : ""))
                 .toList();
     }
 
@@ -55,6 +63,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional(readOnly = true)
     public CompanyResponseDto getCompanyById(Long id) {
         Company company = companyRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null && !"REJECTED".equalsIgnoreCase(c.getVerificationStatus()))
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found with ID: " + id));
         return mapToDto(company);
     }
@@ -63,6 +72,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional(readOnly = true)
     public CompanyResponseDto getCompanyBySlug(String slug) {
         Company company = companyRepository.findBySlug(slug)
+                .filter(c -> c.getDeletedAt() == null && !"REJECTED".equalsIgnoreCase(c.getVerificationStatus()))
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found with slug: " + slug));
         return mapToDto(company);
     }
@@ -70,13 +80,17 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     @Transactional(readOnly = true)
     public List<JobResponseDto> getJobsByCompany(Long companyId) {
-        companyRepository.findById(companyId)
+        Company company = companyRepository.findById(companyId)
+                .filter(c -> c.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found with ID: " + companyId));
+        if ("REJECTED".equalsIgnoreCase(company.getVerificationStatus())) {
+            return List.of();
+        }
 
-        return jobRepository.findByCompanyId(companyId).stream()
+        List<Job> openJobs = jobRepository.findByCompanyId(companyId).stream()
                 .filter(CompanyServiceImpl::isOpen)
-                .map(this::mapJobToDto)
                 .toList();
+        return jobService.toDtos(openJobs);
     }
 
     @Override
@@ -108,6 +122,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     public CompanyResponseDto updateCompany(Long id, CompanyUpdateRequestDto request) {
         Company company = companyRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found with ID: " + id));
 
         if (StringUtils.hasText(request.getName())) {
@@ -152,21 +167,32 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     public void deleteCompany(Long id) {
         Company company = companyRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found with ID: " + id));
 
-        company.setDeletedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        company.setPlanTier("FREE");
+        company.setFeaturedUntil(null);
+        company.setPriorityWeight(0);
+        company.setDeletedAt(now);
         companyRepository.save(company);
+
+        for (Job job : jobRepository.findByCompanyId(id)) {
+            if (job.getDeletedAt() == null) {
+                job.setStatus("CLOSED");
+                job.setIsFeatured(false);
+                job.setFeaturedUntil(null);
+                job.setPriorityWeight(0);
+                jobRepository.save(job);
+            }
+        }
     }
 
     private CompanyResponseDto mapToDto(Company company) {
-        Object[] row = null;
-        for (Object[] r : companyReviewRepository.ratingSummaryByCompany()) {
-            if (((Number) r[0]).longValue() == company.getId()) {
-                row = r;
-                break;
-            }
-        }
-        return withRating(mapToDtoBase(company), row);
+        List<Object[]> summary = companyReviewRepository.ratingSummaryForCompany(company.getId());
+        Object[] row = summary.isEmpty() ? null : summary.get(0);
+        long openJobs = jobRepository.findByCompanyId(company.getId()).stream().filter(CompanyServiceImpl::isOpen).count();
+        return withRating(mapToDtoBase(company, openJobs), row);
     }
 
     /** Applies [companyId, avg, count] of published reviews to the DTO (null row = no reviews yet). */
@@ -181,8 +207,12 @@ public class CompanyServiceImpl implements CompanyService {
         return dto;
     }
 
-    private CompanyResponseDto mapToDtoBase(Company company) {
-        long openJobs = jobRepository.findByCompanyId(company.getId()).stream().filter(CompanyServiceImpl::isOpen).count();
+    private CompanyResponseDto mapToDtoBase(Company company, long openJobs) {
+        String tier = com.talentbridge.backend.service.SubscriptionService.effectiveTier(
+                company.getPlanTier(), company.getFeaturedUntil());
+        int weight = com.talentbridge.backend.service.SubscriptionService.effectiveWeight(
+                company.getPlanTier(), company.getFeaturedUntil(), company.getPriorityWeight());
+        boolean featured = !"FREE".equals(tier);
 
         return CompanyResponseDto.builder()
                 .id(company.getId())
@@ -199,6 +229,10 @@ public class CompanyServiceImpl implements CompanyService {
                 .city(company.getCity())
                 .verificationStatus(company.getVerificationStatus())
                 .openJobsCount(openJobs)
+                .planTier(tier)
+                .featured(featured)
+                .priorityWeight(weight)
+                .featuredUntil(featured ? company.getFeaturedUntil() : null)
                 .build();
     }
 

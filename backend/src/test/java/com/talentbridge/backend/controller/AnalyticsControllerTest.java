@@ -3,6 +3,8 @@ package com.talentbridge.backend.controller;
 import com.talentbridge.backend.dto.AnalyticsDtos.*;
 import com.talentbridge.backend.security.*;
 import com.talentbridge.backend.service.AnalyticsService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -48,6 +51,18 @@ class AnalyticsControllerTest {
 
     @MockBean
     private CustomAccessDeniedHandler customAccessDeniedHandler;
+
+    @BeforeEach
+    void setUpSecurityContext() {
+        UserPrincipal p = recruiterPrincipal();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(p, null, p.getAuthorities()));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     private UserPrincipal recruiterPrincipal() {
         return UserPrincipal.builder()
