@@ -35,6 +35,7 @@ lerna-debug.log*
 .DS_Store
 
 # Temporary scratch & test artifacts
+~$*
 *.pyc
 __pycache__/
 .agents/

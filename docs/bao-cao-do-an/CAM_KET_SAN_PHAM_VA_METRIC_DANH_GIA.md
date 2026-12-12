@@ -1,5 +1,6 @@
 # BẢN CAM KẾT SẢN PHẨM CUỐI CÙNG VÀ BỘ METRIC ĐÁNH GIÁ
 
+**Học phần:** Tiểu luận chuyên ngành Công nghệ phần mềm (TLCN CNPM)  
 **Tên đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)  
 **Sinh viên thực hiện:** Vũ Minh Khang — MSSV: 23110238  
 **Hạng mục đánh giá:** Tính thực tiễn của đề tài và sự hiểu biết về vấn đề nghiên cứu · Mức độ hoàn thiện sản phẩm và khối lượng công việc  
