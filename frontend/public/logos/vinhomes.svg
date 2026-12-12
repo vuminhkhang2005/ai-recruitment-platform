@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#0F2647"/>
+  <path d="M26 36L46 76L60 48L74 76L94 36H81L71 57L60 35L49 57L39 36H26Z" fill="url(#vh_gold)"/>
+  <path d="M44 26L60 16L76 26H68L60 21L52 26H44Z" fill="#FBBF24"/>
+  <text x="60" y="99" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" letter-spacing="1.6" fill="#FDE68A">VINHOMES</text>
+  <defs>
+    <linearGradient id="vh_gold" x1="26" y1="35" x2="94" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDE047"/>
+      <stop offset="0.5" stop-color="#EAB308"/>
+      <stop offset="1" stop-color="#CA8A04"/>
+    </linearGradient>
+  </defs>
+</svg>

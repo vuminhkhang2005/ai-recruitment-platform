@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#1C1917"/>
+  <path d="M30 68C30 51.4315 43.4315 38 60 38C76.5685 38 90 51.4315 90 68H80C80 56.9543 71.0457 48 60 48C48.9543 48 40 56.9543 40 68H30Z" fill="url(#gg_gold)"/>
+  <circle cx="60" cy="30" r="5" fill="#FBBF24"/>
+  <rect x="26" y="70" width="68" height="5" rx="2.5" fill="#F59E0B"/>
+  <text x="60" y="96" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="12" letter-spacing="1.1" fill="#FDE68A">GOLDEN GATE</text>
+  <defs>
+    <linearGradient id="gg_gold" x1="30" y1="38" x2="90" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDE047"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+</svg>

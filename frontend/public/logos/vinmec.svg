@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#ECFEFF"/>
+  <path d="M60 18L90 30V54C90 72 77 84 60 90C43 84 30 72 30 54V30L60 18Z" fill="url(#vm_grad)"/>
+  <rect x="55" y="36" width="10" height="32" rx="3" fill="#FFFFFF"/>
+  <rect x="44" y="47" width="32" height="10" rx="3" fill="#FFFFFF"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="15" letter-spacing="1.5" fill="#0F766E">VINMEC</text>
+  <defs>
+    <linearGradient id="vm_grad" x1="30" y1="18" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#0369A1"/>
+    </linearGradient>
+  </defs>
+</svg>

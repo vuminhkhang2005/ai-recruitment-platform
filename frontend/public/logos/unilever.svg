@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#EEF2FF"/>
+  <path d="M36 24C36 20.6863 38.6863 18 42 18H48C51.3137 18 54 20.6863 54 24V58C54 64.6274 59.3726 70 66 70C72.6274 70 78 64.6274 78 58V24C78 20.6863 80.6863 18 84 18H90C93.3137 18 96 20.6863 96 24V58C96 74.5685 82.5685 88 66 88C49.4315 88 36 74.5685 36 58V24Z" transform="translate(-6, 0)" fill="url(#ul_grad)"/>
+  <circle cx="42" cy="30" r="3" fill="#93C5FD"/>
+  <circle cx="78" cy="30" r="3" fill="#93C5FD"/>
+  <circle cx="42" cy="48" r="2.5" fill="#BFDBFE"/>
+  <circle cx="78" cy="48" r="2.5" fill="#BFDBFE"/>
+  <circle cx="60" cy="79" r="3" fill="#93C5FD"/>
+  <text x="60" y="107" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16" letter-spacing="0.6" fill="#1E3A8A">Unilever</text>
+  <defs>
+    <linearGradient id="ul_grad" x1="36" y1="18" x2="96" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+</svg>

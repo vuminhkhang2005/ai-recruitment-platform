@@ -169,14 +169,26 @@ public class DemoAccountInitializer implements ApplicationRunner {
             List<Job> publishedJobs = jobRepository.findByStatusAndDeletedAtIsNullOrderByCreatedAtDesc("PUBLISHED");
             int updated = 0;
             for (Job j : publishedJobs) {
-                if (j.getDeadline() != null && j.getDeadline().isBefore(now)) {
-                    j.setDeadline(now.plusDays(25));
+                boolean changed = false;
+                int offsetSeed = (int) ((j.getId() != null ? j.getId() : 1L) % 28);
+                if (j.getDeadline() != null && j.getDeadline().isBefore(now.plusDays(3))) {
+                    j.setDeadline(now.plusDays(15 + offsetSeed));
+                    changed = true;
+                }
+                LocalDateTime effectivePost = j.getPublishedAt() != null ? j.getPublishedAt() : j.getCreatedAt();
+                if (effectivePost == null || effectivePost.isBefore(now.minusDays(25))) {
+                    LocalDateTime freshPublished = now.minusDays(offsetSeed % 12).minusHours((offsetSeed * 3L) % 20 + 1);
+                    j.setPublishedAt(freshPublished);
+                    j.setCreatedAt(freshPublished);
+                    changed = true;
+                }
+                if (changed) {
                     updated++;
                 }
             }
             if (updated > 0) {
                 jobRepository.saveAll(publishedJobs);
-                log.info("Demo jobs: extended expired deadlines by 25 days for {} PUBLISHED jobs", updated);
+                log.info("Demo jobs: refreshed stale publishedAt/deadlines for {} PUBLISHED jobs", updated);
             }
         } catch (Exception e) {
             log.warn("Could not refresh seed job deadlines: {}", e.getMessage());
@@ -201,6 +213,18 @@ public class DemoAccountInitializer implements ApplicationRunner {
                     else if (nameLower.contains("viettel")) resolved = "/companies/viettel-hq.jpg";
                     else if (nameLower.contains("onemount") || nameLower.contains("one mount")) resolved = "/companies/onemount-og.webp";
                     else if (nameLower.contains("momo")) resolved = "/companies/momo-hq.jpg";
+                    else if (nameLower.contains("techcombank")) resolved = "/companies/techcombank-hq.jpg";
+                    else if (nameLower.contains("shopee")) resolved = "/companies/shopee-hq.jpg";
+                    else if (nameLower.contains("grab")) resolved = "/companies/grab-hq.jpg";
+                    else if (nameLower.contains("vinfast")) resolved = "/companies/landmark81-vinai.jpg";
+                    else if (nameLower.contains("unilever")) resolved = "/companies/unilever-hq.jpg";
+                    else if (nameLower.contains("pwc")) resolved = "/companies/pwc-hq.jpg";
+                    else if (nameLower.contains("vinhomes")) resolved = "/companies/vinhomes-hq.jpg";
+                    else if (nameLower.contains("gemadept")) resolved = "/companies/gemadept-hq.jpg";
+                    else if (nameLower.contains("vinmec")) resolved = "/companies/vinmec-hq.jpg";
+                    else if (nameLower.contains("vus")) resolved = "/companies/vus-hq.jpg";
+                    else if (nameLower.contains("pnj")) resolved = "/companies/pnj-hq.jpg";
+                    else if (nameLower.contains("golden gate")) resolved = "/companies/goldengate-hq.jpg";
                     if (resolved != null) {
                         c.setBannerUrl(resolved);
                         updated++;

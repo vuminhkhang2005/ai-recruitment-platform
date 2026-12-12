@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#FFFBEB"/>
+  <polygon points="60,18 84,42 60,68 36,42" fill="url(#pnj_gold)"/>
+  <polygon points="60,26 75,42 60,59 45,42" fill="#003468"/>
+  <polygon points="60,33 68,42 60,51 52,42" fill="#FDE68A"/>
+  <text x="60" y="99" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="26" letter-spacing="2.5" fill="#003468">PNJ</text>
+  <defs>
+    <linearGradient id="pnj_gold" x1="36" y1="18" x2="84" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+</svg>
