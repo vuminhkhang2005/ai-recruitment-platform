@@ -16,6 +16,8 @@ public interface JobSkillRepository extends JpaRepository<JobSkill, Long> {
 
     List<JobSkill> findByJobIdIn(java.util.Collection<Long> jobIds);
 
+    long countBySkillId(Long skillId);
+
     /**
      * Bulk delete executed immediately. A derived deleteBy would queue entity removals that Hibernate
      * flushes after the re-inserted rows, violating the (job_id, skill_id) unique key on update.

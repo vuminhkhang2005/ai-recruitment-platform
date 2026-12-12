@@ -90,7 +90,6 @@ class JobServiceTest {
     @DisplayName("Should return job details when valid ID is provided")
     void testGetJobById_Success() {
         when(jobRepository.findByIdWithCompany(1L)).thenReturn(Optional.of(sampleJob));
-        when(jobRepository.save(any(Job.class))).thenReturn(sampleJob);
 
         JobResponseDto result = jobService.getJobById(1L);
 
@@ -102,7 +101,18 @@ class JobServiceTest {
         assertThat(result.getSalaryFormatted()).isEqualTo("35 - 55M VND");
 
         verify(jobRepository, times(1)).findByIdWithCompany(1L);
-        verify(jobRepository, times(1)).save(sampleJob);
+        verify(jobRepository, times(1)).incrementViewsCount(1L);
+    }
+
+    @Test
+    @DisplayName("Should hide DRAFT jobs from public unauthenticated callers")
+    void testGetJobById_HidesDraftJobFromPublic() {
+        Job draftJob = Job.builder().id(88L).title("Secret Draft").status("DRAFT").company(sampleCompany).build();
+        when(jobRepository.findByIdWithCompany(88L)).thenReturn(Optional.of(draftJob));
+
+        assertThatThrownBy(() -> jobService.getJobById(88L))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(jobRepository, never()).incrementViewsCount(88L);
     }
 
     @Test
@@ -149,5 +159,129 @@ class JobServiceTest {
         assertThat(featured).isNotEmpty();
         assertThat(featured).hasSize(1);
         assertThat(featured.get(0).getTitle()).isEqualTo(sampleJob.getTitle());
+    }
+
+    @Test
+    @DisplayName("Should preserve commas in industry & company size multi-tokens while splitting comma-safe fields")
+    void testCollectMultiTokens_PreservesCommasWhenRequested() {
+        List<String> industries = JobServiceImpl.collectMultiTokens(
+                null,
+                List.of("Auditing, Tax & Advisory", "Logistics, Port & Supply Chain|FinTech"),
+                false
+        );
+        assertThat(industries).containsExactly(
+                "Auditing, Tax & Advisory",
+                "Logistics, Port & Supply Chain",
+                "FinTech"
+        );
+
+        List<String> sizes = JobServiceImpl.collectMultiTokens(
+                null,
+                List.of("1,000-5,000|10,000+"),
+                false
+        );
+        assertThat(sizes).containsExactly("1,000-5,000", "10,000+");
+
+        List<String> levels = JobServiceImpl.collectMultiTokens("JUNIOR", List.of("MIDDLE,SENIOR", "junior"), true);
+        assertThat(levels).containsExactly("JUNIOR", "MIDDLE", "SENIOR");
+    }
+
+    @Test
+    @DisplayName("Should aggregate dynamic search filter facets across open jobs")
+    void testGetFilterOptions_AggregatesCounts() {
+        sampleCompany.setIndustry("Internet & Gaming");
+        sampleCompany.setCompanySize("500+");
+        sampleCompany.setVerificationStatus("VERIFIED");
+        sampleCompany.setPlanTier("VIP");
+        sampleCompany.setFeaturedUntil(LocalDateTime.now().plusDays(15));
+        sampleJob.setDeadline(LocalDateTime.now().plusDays(3));
+        sampleJob.setIsFeatured(true);
+
+        Company bank = Company.builder()
+                .id(2L)
+                .name("Techcombank")
+                .industry("Banking & Financial Services")
+                .companySize("10,000+")
+                .verificationStatus("VERIFIED")
+                .planTier("FREE")
+                .build();
+        Job negotiableJob = Job.builder()
+                .id(2L)
+                .company(bank)
+                .title("Credit Analyst")
+                .jobType("FULL_TIME")
+                .expLevel("MIDDLE")
+                .isSalaryNegotiable(true)
+                .locationCity("Ha Noi")
+                .deadline(LocalDateTime.now().plusDays(25))
+                .build();
+
+        when(jobRepository.findAllOpenWithCompany()).thenReturn(List.of(sampleJob, negotiableJob));
+
+        var opts = jobService.getFilterOptions();
+
+        assertThat(opts.getTotalOpenJobs()).isEqualTo(2);
+        assertThat(opts.getUrgentCount()).isEqualTo(1);
+        assertThat(opts.getFeaturedCount()).isEqualTo(1);
+        assertThat(opts.getDisclosedSalaryCount()).isEqualTo(1);
+        assertThat(opts.getVerifiedCompanyCount()).isEqualTo(2);
+        assertThat(opts.getCities()).hasSize(2);
+        assertThat(opts.getIndustries()).extracting("value")
+                .containsExactlyInAnyOrder("Internet & Gaming", "Banking & Financial Services");
+        assertThat(opts.getCompanySizes()).extracting("value")
+                .containsExactly("500+", "10,000+");
+    }
+
+    @Test
+    @DisplayName("Should support extended sort modes (salary_asc, deadline, applicants)")
+    void testSearchJobs_ExtendedSortOptions() {
+        when(jobRepository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(sampleJob)));
+
+        for (String sortKey : List.of("newest", "salary", "salary_asc", "deadline", "views", "applicants")) {
+            PageResponse<JobResponseDto> res = jobService.searchJobs(
+                    JobFilterRequestDto.builder()
+                            .expLevels(List.of("JUNIOR", "SENIOR"))
+                            .jobTypes(List.of("HYBRID", "REMOTE"))
+                            .industries(List.of("Internet & Gaming"))
+                            .companySizes(List.of("500+"))
+                            .disclosedSalaryOnly(true)
+                            .postedWithinDays(7)
+                            .urgentOnly(true)
+                            .featuredOnly(true)
+                            .verifiedCompanyOnly(true)
+                            .sortBy(sortKey)
+                            .build()
+            );
+            assertThat(res.getItems()).hasSize(1);
+        }
+    }
+
+    @Test
+    @DisplayName("Should clear Spotlight flag & weight when pausing job (closes quota bypass) and clamp page size")
+    void testPauseJobClearsSpotlight_AndClampSearchSize() {
+        sampleCompany.setPlanTier("VIP");
+        sampleCompany.setFeaturedUntil(LocalDateTime.now().plusDays(20));
+        sampleJob.setStatus("PUBLISHED");
+        sampleJob.setIsFeatured(true);
+        sampleJob.setFeaturedUntil(LocalDateTime.now().plusDays(20));
+        sampleJob.setPriorityWeight(30);
+
+        when(jobRepository.findByIdWithCompany(1L)).thenReturn(Optional.of(sampleJob));
+        when(jobRepository.save(any(Job.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(jobSkillRepository.findByJobId(1L)).thenReturn(List.of());
+
+        JobResponseDto paused = jobService.updateJobStatus(1L, "PAUSED", 99L, true);
+        assertThat(paused.getStatus()).isEqualTo("PAUSED");
+        assertThat(Boolean.TRUE.equals(sampleJob.getIsFeatured())).isFalse();
+        assertThat(sampleJob.getPriorityWeight()).isEqualTo(0);
+
+        // Verify oversized pagination request is safely clamped to <= 100
+        org.mockito.ArgumentCaptor<Pageable> pageCaptor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+        when(jobRepository.findAll(any(Specification.class), pageCaptor.capture()))
+                .thenReturn(new PageImpl<>(List.of()));
+        jobService.searchJobs(JobFilterRequestDto.builder().page(-5).size(999999).build());
+        assertThat(pageCaptor.getValue().getPageNumber()).isEqualTo(0);
+        assertThat(pageCaptor.getValue().getPageSize()).isEqualTo(100);
     }
 }

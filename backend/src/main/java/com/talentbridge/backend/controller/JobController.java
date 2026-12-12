@@ -4,6 +4,7 @@ import com.talentbridge.backend.common.ApiResponse;
 import com.talentbridge.backend.common.PageResponse;
 import com.talentbridge.backend.config.OpenApiConfig;
 import com.talentbridge.backend.dto.JobCreateRequestDto;
+import com.talentbridge.backend.dto.JobFilterOptionsDto;
 import com.talentbridge.backend.dto.JobFilterRequestDto;
 import com.talentbridge.backend.dto.JobResponseDto;
 import com.talentbridge.backend.dto.JobStatusUpdateRequestDto;
@@ -34,37 +35,76 @@ public class JobController {
     private final JobService jobService;
 
     @GetMapping
-    @Operation(summary = "Search & Filter Jobs", description = "Query job postings with multi-criteria filters including keyword, city, experience level, salary range, and pagination.")
+    @Operation(summary = "Search & Filter Jobs", description = "Query job postings with multi-option filters including keyword, multiple skills (AND/OR), multi-city, multi-level, multi-type, industries, company size, salary range, posted date, urgent/VIP/verified toggles, and sort.")
     public ResponseEntity<ApiResponse<PageResponse<JobResponseDto>>> searchJobs(
-            @Parameter(description = "Keyword searching in job title, company name, or description")
+            @Parameter(description = "Keyword searching in job title, company name, industry, or description")
             @RequestParam(required = false) String keyword,
-            @Parameter(description = "Work location city ('All', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Remote')")
+            @Parameter(description = "Multiple skill names (comma-separated or repeated params), e.g. skills=Java,Docker")
+            @RequestParam(required = false) List<String> skills,
+            @Parameter(description = "Skill match mode: 'ALL' (AND) or 'ANY' (OR)")
+            @RequestParam(required = false, defaultValue = "ALL") String skillMatchMode,
+            @Parameter(description = "Single work location city ('All', 'Ha Noi', 'Ho Chi Minh City', 'Da Nang', ...)")
             @RequestParam(required = false, defaultValue = "All") String city,
-            @Parameter(description = "Experience level ('All', 'FRESHER', 'JUNIOR', 'MIDDLE', 'SENIOR', 'LEAD')")
+            @Parameter(description = "Multiple work location cities (comma or pipe separated)")
+            @RequestParam(required = false) List<String> cities,
+            @Parameter(description = "Single experience level ('All', 'INTERN', 'FRESHER', 'JUNIOR', 'MIDDLE', 'SENIOR', 'LEAD')")
             @RequestParam(required = false, defaultValue = "All") String expLevel,
-            @Parameter(description = "Job type ('All', 'FULL_TIME', 'REMOTE', 'HYBRID')")
+            @Parameter(description = "Multiple experience levels (comma separated), e.g. expLevels=JUNIOR,MIDDLE")
+            @RequestParam(required = false) List<String> expLevels,
+            @Parameter(description = "Single job type ('All', 'FULL_TIME', 'PART_TIME', 'REMOTE', 'HYBRID', 'INTERNSHIP', 'CONTRACT')")
             @RequestParam(required = false, defaultValue = "All") String jobType,
+            @Parameter(description = "Multiple job types (comma separated), e.g. jobTypes=HYBRID,REMOTE")
+            @RequestParam(required = false) List<String> jobTypes,
             @Parameter(description = "Category filter ('All', 'Tech', 'Marketing', 'Finance')")
             @RequestParam(required = false, defaultValue = "All") String category,
+            @Parameter(description = "Multiple company industries (pipe '|' separated to preserve commas in names)")
+            @RequestParam(required = false) String industries,
+            @Parameter(description = "Multiple company sizes (pipe '|' separated to preserve commas like 1,000-5,000)")
+            @RequestParam(required = false) String companySizes,
+            @Parameter(description = "Specific company ID filter")
+            @RequestParam(required = false) Long companyId,
             @Parameter(description = "Minimum salary in VND")
             @RequestParam(required = false) BigDecimal minSalary,
             @Parameter(description = "Maximum salary in VND")
             @RequestParam(required = false) BigDecimal maxSalary,
+            @Parameter(description = "Only show jobs with disclosed salary numbers")
+            @RequestParam(required = false) Boolean disclosedSalaryOnly,
+            @Parameter(description = "Filter jobs published within the last N days (e.g. 1, 3, 7, 14, 30)")
+            @RequestParam(required = false) Integer postedWithinDays,
+            @Parameter(description = "Only show urgent jobs (deadline within 7 days)")
+            @RequestParam(required = false) Boolean urgentOnly,
+            @Parameter(description = "Only show VIP / Spotlight jobs")
+            @RequestParam(required = false) Boolean featuredOnly,
+            @Parameter(description = "Only show jobs from verified companies")
+            @RequestParam(required = false) Boolean verifiedCompanyOnly,
             @Parameter(description = "Zero-indexed page number")
             @RequestParam(required = false, defaultValue = "0") Integer page,
             @Parameter(description = "Number of items per page")
             @RequestParam(required = false, defaultValue = "10") Integer size,
-            @Parameter(description = "Sort order ('newest', 'salary', 'views')")
+            @Parameter(description = "Sort order ('newest', 'salary', 'salary_asc', 'deadline', 'views', 'applicants')")
             @RequestParam(required = false, defaultValue = "newest") String sortBy
     ) {
         JobFilterRequestDto filter = JobFilterRequestDto.builder()
                 .keyword(keyword)
+                .skills(skills)
+                .skillMatchMode(skillMatchMode)
                 .city(city)
+                .cities(cities)
                 .expLevel(expLevel)
+                .expLevels(expLevels)
                 .jobType(jobType)
+                .jobTypes(jobTypes)
                 .category(category)
+                .industries(splitPipeValues(industries))
+                .companySizes(splitPipeValues(companySizes))
+                .companyId(companyId)
                 .minSalary(minSalary)
                 .maxSalary(maxSalary)
+                .disclosedSalaryOnly(disclosedSalaryOnly)
+                .postedWithinDays(postedWithinDays)
+                .urgentOnly(urgentOnly)
+                .featuredOnly(featuredOnly)
+                .verifiedCompanyOnly(verifiedCompanyOnly)
                 .page(page)
                 .size(size)
                 .sortBy(sortBy)
@@ -72,6 +112,23 @@ public class JobController {
 
         PageResponse<JobResponseDto> result = jobService.searchJobs(filter);
         return ResponseEntity.ok(ApiResponse.ok(result));
+    }
+
+    @GetMapping("/filter-options")
+    @Operation(summary = "Get Dynamic Search Filter Facets", description = "Returns live open-job counts per city, industry, experience level, job type, company size, and quick highlights.")
+    public ResponseEntity<ApiResponse<JobFilterOptionsDto>> getFilterOptions() {
+        return ResponseEntity.ok(ApiResponse.ok(jobService.getFilterOptions()));
+    }
+
+    private static List<String> splitPipeValues(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        return java.util.Arrays.stream(raw.split("[|;]+"))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty() && !"All".equalsIgnoreCase(s))
+                .distinct()
+                .toList();
     }
 
     @GetMapping("/{id}")

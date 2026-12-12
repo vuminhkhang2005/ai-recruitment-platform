@@ -2,6 +2,7 @@ package com.talentbridge.backend.service;
 
 import com.talentbridge.backend.common.PageResponse;
 import com.talentbridge.backend.dto.JobCreateRequestDto;
+import com.talentbridge.backend.dto.JobFilterOptionsDto;
 import com.talentbridge.backend.dto.JobFilterRequestDto;
 import com.talentbridge.backend.dto.JobResponseDto;
 import com.talentbridge.backend.dto.JobUpdateRequestDto;
@@ -11,6 +12,8 @@ import java.util.List;
 public interface JobService {
 
     PageResponse<JobResponseDto> searchJobs(JobFilterRequestDto filter);
+
+    JobFilterOptionsDto getFilterOptions();
 
     JobResponseDto getJobById(Long id);
 
@@ -30,4 +33,6 @@ public interface JobService {
     List<JobResponseDto> getMyJobs(Long recruiterUserId);
 
     JobResponseDto toDto(com.talentbridge.backend.entity.Job job);
+
+    List<JobResponseDto> toDtos(List<com.talentbridge.backend.entity.Job> jobs);
 }
