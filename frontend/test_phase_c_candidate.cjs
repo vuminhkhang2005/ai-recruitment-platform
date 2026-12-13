@@ -77,7 +77,7 @@ async function login(page, email) {
   await page.waitForSelector('[data-testid="cv-list"]');
   const cvCountBefore = await page.locator('[data-testid="cv-list"] > li').count();
   check(cvCountBefore >= 1, `CV list shows ${cvCountBefore} CV(s)`);
-  check(await page.isVisible('text=Không có file'), 'seeded CVs without a real file are labelled honestly');
+  check(await page.isVisible('text=Tải file PDF'), 'seeded CVs without a real file are labelled honestly');
 
   // invalid file
   await page.setInputFiles('[data-testid="cv-upload-input"]', txtPath);
@@ -141,6 +141,8 @@ async function login(page, email) {
   await page.screenshot({ path: `${SHOTS}/03_applications.png`, fullPage: true });
   const rowsBefore = await page.locator('[data-testid="application-row"]').count();
   await row.locator('button:has-text("Rút hồ sơ")').click();
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
   await page.waitForSelector('text=Đã rút hồ sơ');
   await page.waitForTimeout(500);
   check((await page.locator('[data-testid="application-row"]').count()) === rowsBefore - 1, 'withdraw removes the application');
@@ -167,6 +169,8 @@ async function login(page, email) {
   await page.goto(BASE + '/profile');
   await page.waitForSelector('[data-testid="cv-list"]');
   await page.click('button[aria-label="Xóa CV CV_Test_PhaseC"]');
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
   await page.waitForSelector('text=Đã xóa CV');
   check((await page.locator('[data-testid="cv-list"] > li', { hasText: 'CV_Test_PhaseC.pdf' }).count()) === 0, 'test CV deleted');
 

@@ -87,7 +87,7 @@ async function readDownload(download) {
     await page.goto(`${BASE}/jobs`, { waitUntil: 'networkidle' });
     const cards = page.locator('[data-testid="job-card"]');
     await cards.nth(1).waitFor({ timeout: 10000 });
-    const secondTitle = (await cards.nth(1).locator('h3').textContent()).trim();
+    const secondTitle = (await cards.nth(1).locator('h2, h3').first().textContent()).trim();
     await cards.nth(1).click();
     await page.waitForTimeout(800);
     const url = new URL(page.url());
@@ -110,8 +110,9 @@ async function readDownload(download) {
     await page.goto(`${BASE}/companies/1#reviews`, { waitUntil: 'networkidle' });
     await page.locator('[data-testid="company-reviews"]').scrollIntoViewIfNeeded();
     if (await page.locator('[data-testid="review-delete"]').count()) {
-      page.once('dialog', (d) => d.accept());
       await page.click('[data-testid="review-delete"]');
+      await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+      await page.click('[data-testid="confirm-dialog-confirm"]');
       await page.waitForTimeout(800);
     }
     await page.waitForSelector('[data-testid="review-form"]', { timeout: 10000 });
@@ -126,8 +127,9 @@ async function readDownload(download) {
     check('Candidate submits a review and sees it (anonymous by default)',
       listText.includes('E2E: clear and friendly interview process') && (listText.includes('ẩn danh') || listText.includes('Anonymous')));
     await shot(page, '05_candidate_review_posted.png');
-    page.once('dialog', (d) => d.accept());
     await page.click('[data-testid="review-delete"]');
+    await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+    await page.click('[data-testid="confirm-dialog-confirm"]');
     await page.waitForSelector('[data-testid="review-form"]', { timeout: 10000 });
     check('Candidate deletes own review (cleanup)', true);
 

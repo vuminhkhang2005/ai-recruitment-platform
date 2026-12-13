@@ -108,7 +108,7 @@ async function runTest() {
     // STEP 6: Filter Talent Pool by Keyword
     // ----------------------------------------------------
     console.log('7️⃣ Filtering candidates by keyword "Java"...');
-    const searchInput = page.locator('input[placeholder*="Tìm tên ứng viên"], input[placeholder*="Search candidate"]').first();
+    const searchInput = page.locator('input[placeholder*="Tên ứng viên"], input[placeholder*="Tìm tên ứng viên"], input[placeholder*="Candidate name"]').first();
     await searchInput.fill('Java');
     await page.locator('button[type="submit"]').click();
     await page.waitForTimeout(1000);
@@ -126,7 +126,7 @@ async function runTest() {
     await page.waitForTimeout(600);
 
     // Verify modal is displayed
-    const modalHeading = page.locator('h3:has-text("Mời ứng viên nộp hồ sơ")');
+    const modalHeading = page.locator('[role="dialog"] :is(h2, h3):has-text("Mời ứng viên nộp hồ sơ")');
     await modalHeading.waitFor({ state: 'visible', timeout: 5000 });
     console.log('   ✓ Invite Candidate modal opened with custom template');
 

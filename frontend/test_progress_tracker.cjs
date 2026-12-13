@@ -27,8 +27,8 @@ const check = (cond, msg) => {
   const titleText = await tracker.locator('p:has-text("Quy trình tuyển dụng")').textContent();
   check(titleText.includes('Quy trình tuyển dụng'), `Header title: "${titleText.trim()}"`);
 
-  const dashboardLabel = await tracker.locator('text=Bảng điều khiển nhà tuyển dụng').textContent();
-  check(dashboardLabel.includes('Bảng điều khiển nhà tuyển dụng'), 'Recruiter dashboard label present');
+  const stageIndicator = await tracker.locator('text=Giai đoạn 2/5').textContent();
+  check(stageIndicator.includes('Giai đoạn 2/5'), 'Stage indicator present (Giai đoạn 2/5)');
 
   // Verify 5 stages exist
   const buttons = tracker.locator('button[aria-label^="Bước"]');
@@ -36,34 +36,34 @@ const check = (cond, msg) => {
   check(count === 5, `Tracker has 5 milestone buttons (found ${count})`);
 
   // Default is Stage 2 (Sàng lọc)
-  let activeDetail = await tracker.locator('h4').textContent();
+  let activeDetail = await tracker.locator('h3').textContent();
   check(activeDetail.includes('Sàng lọc'), `Default active stage is Sàng lọc (found: ${activeDetail.trim()})`);
 
   // Click on Stage 1 (Ứng tuyển)
   await buttons.nth(0).click();
   await page.waitForTimeout(300);
-  activeDetail = await tracker.locator('h4').textContent();
+  activeDetail = await tracker.locator('h3').textContent();
   check(activeDetail.includes('Ứng tuyển'), `Switched to Stage 1: ${activeDetail.trim()}`);
   await tracker.screenshot({ path: path.join(SHOT_DIR, '01_stage_1_applied.png') });
 
   // Click on Stage 3 (Phỏng vấn)
   await buttons.nth(2).click();
   await page.waitForTimeout(300);
-  activeDetail = await tracker.locator('h4').textContent();
+  activeDetail = await tracker.locator('h3').textContent();
   check(activeDetail.includes('Phỏng vấn'), `Switched to Stage 3: ${activeDetail.trim()}`);
   await tracker.screenshot({ path: path.join(SHOT_DIR, '02_stage_3_interview.png') });
 
   // Click on Stage 5 (Đã tuyển)
   await buttons.nth(4).click();
   await page.waitForTimeout(300);
-  activeDetail = await tracker.locator('h4').textContent();
+  activeDetail = await tracker.locator('h3').textContent();
   check(activeDetail.includes('Đã tuyển'), `Switched to Stage 5: ${activeDetail.trim()}`);
   await tracker.screenshot({ path: path.join(SHOT_DIR, '03_stage_5_hired.png') });
 
   // Click "Trước" button
   await tracker.locator('button:has-text("Trước")').click();
   await page.waitForTimeout(300);
-  activeDetail = await tracker.locator('h4').textContent();
+  activeDetail = await tracker.locator('h3').textContent();
   check(activeDetail.includes('Offer'), `Stepper "Trước" navigated to Offer: ${activeDetail.trim()}`);
 
   // Test full section screenshot on desktop

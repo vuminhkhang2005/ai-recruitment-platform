@@ -96,7 +96,7 @@ async function logout(page) {
 
   // 2. Create job with client validation
   const title = `QA Phase D Engineer ${Date.now()}`;
-  await page.click('a:has-text("Đăng tin mới")');
+  await page.click('a[href="/employer/jobs/new"]');
   await page.waitForURL(/\/employer\/jobs\/new$/);
   await page.fill('#title', title);
   await page.fill('#description', 'Phát triển dịch vụ backend\nViết unit test');
@@ -122,9 +122,15 @@ async function logout(page) {
   const job = myJobs.find((j) => j.title === title);
   check(!!job && job.status === 'PUBLISHED' && job.minSalary === 40000000 && job.maxSalary === 60000000, 'job stored as PUBLISHED with salary 40–60 triệu');
 
-  // 3. Edit
+  // 3. Edit (inline on Free plans, inside overflow menu on VIP plans)
   const row = page.locator('[data-testid="my-job-row"]', { hasText: title });
-  await row.locator('a:has-text("Sửa")').click();
+  const inlineEdit = row.locator('a:has-text("Sửa")');
+  if (await inlineEdit.isVisible()) {
+    await inlineEdit.click();
+  } else {
+    await row.locator('[data-testid^="job-row-more-"]').click();
+    await row.locator('a[role="menuitem"]:has-text("Chỉnh sửa tin")').click();
+  }
   await page.waitForURL(new RegExp(`/employer/jobs/${job.id}/edit$`));
   await page.waitForSelector('#title');
   check((await page.inputValue('#minSalary')) === '40', 'edit form pre-filled with existing salary');
@@ -223,27 +229,37 @@ async function logout(page) {
   await page.waitForURL(/\/employers$/);
   check(true, 'candidate visiting /employer is redirected to /employers');
 
-  // 7. Pause / reopen / close / delete
+  // 7. Pause / reopen / close / delete (via accessible overflow menu + ConfirmDialog)
   await logout(page);
   await login(page, RECRUITER);
   await page.goto(BASE + '/employer');
   const jr = () => page.locator('[data-testid="my-job-row"]', { hasText: title });
+  const openRowMenu = async () => {
+    await jr().locator('[data-testid^="job-row-more-"]').click();
+  };
   await jr().waitFor();
-  await jr().locator('button:has-text("Tạm dừng")').click();
+  await openRowMenu();
+  await jr().locator('button[role="menuitem"]:has-text("Tạm dừng")').click();
   await jr().locator('text=Tạm dừng').first().waitFor();
-  await jr().locator('button:has-text("Mở lại")').waitFor();
   const pausedPublic = await api.get(`${API}/jobs?keyword=${encodeURIComponent(title)}`);
   check(!(await pausedPublic.json()).data.items.some((j) => j.id === job.id), 'paused job hidden from public search');
-  await jr().locator('button:has-text("Mở lại")').click();
-  await jr().locator('button:has-text("Đóng tin")').waitFor();
+  await openRowMenu();
+  await jr().locator('button[role="menuitem"]:has-text("Mở lại")').click();
+  await jr().locator('text=Đang tuyển').first().waitFor();
   check(true, 'paused job can be reopened');
-  await jr().locator('button:has-text("Đóng tin")').click();
-  await jr().locator('button:has-text("Mở lại")').waitFor();
+  await openRowMenu();
+  await jr().locator('button[role="menuitem"]:has-text("Đóng tin")').click();
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
+  await jr().locator('text=Đã đóng').first().waitFor();
   check((await jr().textContent()).includes('Đã đóng'), 'job closed');
   const applyClosed = await api.post(`${API}/applications`, { headers: CH, data: { jobId: job.id, cvId: null, coverLetter: '' } });
   check(applyClosed.status() >= 400, `applying to a closed job is refused (${applyClosed.status()})`);
   await page.screenshot({ path: `${SHOTS}/05_closed.png`, fullPage: true });
-  await jr().locator('button:has-text("Xóa")').click();
+  await openRowMenu();
+  await jr().locator('button[role="menuitem"]:has-text("Xóa tin")').click();
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
   await page.waitForSelector('text=Đã xóa tin tuyển dụng');
   await page.waitForTimeout(500);
   check((await jr().count()) === 0, 'deleted job removed from the dashboard');

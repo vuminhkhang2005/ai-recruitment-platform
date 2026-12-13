@@ -100,7 +100,9 @@ async function main() {
     const seededDocsCount = await page.locator('[data-testid^="saved-cv-doc-"]').count();
     check('Demo candidate has >= 2 seeded saved CV documents (VI + EN)', seededDocsCount >= 2, `got ${seededDocsCount}`);
     await page.keyboard.press('Escape').catch(() => {});
-    await page.click('[data-testid="cv-my-documents-modal"] button[aria-label="Close"]');
+    await page.waitForSelector('[data-testid="cv-my-documents-modal"]', { state: 'detached', timeout: 5000 }).catch(async () => {
+      await page.click('[data-testid="cv-my-documents-modal"] button[aria-label="Đóng"], [data-testid="cv-my-documents-modal"] button[aria-label="Close"]');
+    });
 
     console.log('\n=== 3. DIRECT INLINE EDITING ON CV -> REORDER SECTIONS -> STYLE -> SAVE -> RELOAD ===');
     await page.click('[data-testid="studio-tab-quickstart"]');

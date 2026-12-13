@@ -136,11 +136,18 @@ async function logoutUI(page) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(SHOT_DIR, '01b_home_vip_jobs.png') });
 
-  // 3. Pricing Page (Employer & Candidate Tabs + Billing Cycle Toggle)
+  // 3. Pricing Page (Candidate default for guests + Employer tab + Billing Cycle Toggle)
   console.log('\n3) Pricing Page (VIP-only 2-column layout + Billing Cycles)...');
   await page.goto(`${BASE_URL}/pricing`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="pricing-cards-grid"]', { timeout: 10000 });
 
+  const candCardCount = await page.locator('[data-testid^="plan-card-"]').count();
+  assert(candCardCount === 2, `Candidate Pricing tab (default for guests) shows exactly 2 cards Free vs VIP (got ${candCardCount})`);
+  await page.screenshot({ path: path.join(SHOT_DIR, '03_pricing_candidate_vip.png') });
+
+  // Switch to Employer tab
+  await page.click('[data-testid="pricing-tab-recruiter"]');
+  await page.waitForTimeout(250);
   const empCardCount = await page.locator('[data-testid^="plan-card-"]').count();
   assert(empCardCount === 2, `Employer Pricing tab shows exactly 2 cards Free vs VIP (got ${empCardCount})`);
   assert(
@@ -156,13 +163,6 @@ async function logoutUI(page) {
   const vipCardTextYearly = await page.locator('[data-testid="plan-card-EMPLOYER_VIP"]').innerText();
   assert(vipCardTextYearly.includes('12 tháng'), 'Yearly billing cycle displays 12-month discounted summary');
   await page.click('[data-testid="billing-cycle-monthly"]');
-
-  // Switch to Candidate tab
-  await page.click('[data-testid="pricing-tab-candidate"]');
-  await page.waitForTimeout(250);
-  const candCardCount = await page.locator('[data-testid^="plan-card-"]').count();
-  assert(candCardCount === 2, `Candidate Pricing tab shows exactly 2 cards Free vs VIP (got ${candCardCount})`);
-  await page.screenshot({ path: path.join(SHOT_DIR, '03_pricing_candidate_vip.png') });
 
   // 4. Employer Full VIP Lifecycle (FPT Software)
   console.log('\n4) Employer VIP Checkout -> Spotlight Toggle -> Homepage TOP Jump -> Cancel...');
@@ -239,8 +239,9 @@ async function logoutUI(page) {
   await page.waitForSelector('[data-testid="billing-history-row"]', { timeout: 10000 });
   const histRows = await page.locator('[data-testid="billing-history-row"]').count();
   assert(histRows >= 1, `Billing history table shows ${histRows} transaction(s)`);
-  page.once('dialog', (d) => d.accept());
   await page.click('[data-testid="btn-cancel-subscription"]');
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
   await page.waitForTimeout(900);
   const bannerAfterCancel = await page.locator('[data-testid="active-subscription-banner"]').innerText();
   assert(bannerAfterCancel.includes('Doanh nghiệp Cơ bản'), 'Employer VIP cleanly cancelled back to Free');
@@ -299,8 +300,9 @@ async function logoutUI(page) {
   await loginUI(page, 'nguyenvanan.it@gmail.com');
   await page.goto(`${BASE_URL}/pricing`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="btn-cancel-subscription"]', { timeout: 10000 });
-  page.once('dialog', (d) => d.accept());
   await page.click('[data-testid="btn-cancel-subscription"]');
+  await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+  await page.click('[data-testid="confirm-dialog-confirm"]');
   await page.waitForTimeout(900);
   const candBannerAfterCancel = await page.locator('[data-testid="active-subscription-banner"]').innerText();
   assert(candBannerAfterCancel.includes('Ứng viên Cơ bản'), 'Candidate VIP cleanly cancelled back to Free');

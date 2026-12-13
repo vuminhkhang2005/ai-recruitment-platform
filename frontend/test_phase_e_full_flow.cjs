@@ -132,7 +132,7 @@ async function logout(page) {
 
   // Visit other tool tabs
   await page.click('a:has-text("So sánh offer")');
-  await page.waitForSelector('text=So Sánh Offer & Tính Tổng Thu Nhập');
+  await page.waitForSelector('[data-testid="offer-negotiation-studio"]');
   check(true, 'Offer studio renders with clean professional terminology');
 
   await page.click('a:has-text("Tạo CV")');
@@ -280,6 +280,8 @@ async function logout(page) {
   const deleteBtn = page.locator('button[aria-label="Xóa CV CV_PhaseE_An"]');
   if (await deleteBtn.isVisible()) {
     await deleteBtn.click();
+    await page.waitForSelector('[data-testid="confirm-dialog-confirm"]', { timeout: 5000 });
+    await page.click('[data-testid="confirm-dialog-confirm"]');
     await page.waitForSelector('text=Đã xóa CV');
     check(true, 'Test CV cleaned up successfully');
   }

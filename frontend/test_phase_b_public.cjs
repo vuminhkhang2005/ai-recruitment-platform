@@ -59,7 +59,7 @@ const check = (cond, msg) => {
   // 5. Job detail as guest -> apply redirects to login
   await page.goto(BASE + '/jobs');
   await page.waitForSelector('[data-testid="job-card"]');
-  const firstJobHref = await page.locator('[data-testid="job-card"]').first().getAttribute('href');
+  const firstJobHref = await page.locator('[data-testid="job-card"] a').first().getAttribute('href');
   const jobPath = firstJobHref.split('?')[0];
   await page.goto(BASE + jobPath);
   await page.waitForURL(/\/jobs\/\d+$/);
@@ -91,7 +91,7 @@ const check = (cond, msg) => {
   await page.goto(BASE + '/jobs?q=.NET');
   await page.waitForSelector('[data-testid="job-card"]');
   await page.waitForTimeout(800);
-  const matchBadges = await page.locator('[data-testid="job-card"] >> text=/Khớp \\d+% kỹ năng/').count();
+  const matchBadges = await page.locator('[data-testid="job-card"] >> text=/Khớp \\d+%/').count();
   check(matchBadges > 0, `candidate sees ${matchBadges} real match badges on .NET jobs`);
 
   // 9. Save a job (per-user localStorage)
