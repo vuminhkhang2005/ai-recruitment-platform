@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Sparkles, Star } from 'lucide-react';
+import { Crown, Star } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export type TierBadgeKind = 'company' | 'job' | 'candidate';
@@ -13,7 +13,8 @@ interface TierBadgeProps {
 }
 
 /**
- * Sophisticated champagne-gold VIP badge harmonized with TalentBridge's crisp Emerald + Slate system.
+ * Quiet editorial burnished-brass badge for VIP partner / spotlight metadata.
+ * No gradients, no glows, no full-pill inflation.
  */
 export const TierBadge: React.FC<TierBadgeProps> = ({
   tier,
@@ -25,8 +26,8 @@ export const TierBadge: React.FC<TierBadgeProps> = ({
   const { language } = useLanguage();
   const isVi = language === 'vi';
   const normalized = (tier ?? '').toUpperCase();
-  const pad = size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-[10.5px]';
-  const iconCls = size === 'sm' ? 'w-3.5 h-3.5' : 'w-3 h-3';
+  const pad = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]';
+  const iconCls = 'w-3 h-3 stroke-[1.5]';
 
   if (normalized === 'VIP') {
     const label =
@@ -45,9 +46,9 @@ export const TierBadge: React.FC<TierBadgeProps> = ({
     return (
       <span
         data-testid={`tier-badge-${kind}-vip`}
-        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-[0.01em] whitespace-nowrap shrink-0 bg-gradient-to-r from-amber-100 via-amber-50 to-yellow-100 text-amber-900 border border-amber-300/90 dark:from-amber-500/20 dark:via-amber-400/15 dark:to-yellow-500/20 dark:text-amber-200 dark:border-amber-400/45 shadow-soft-xs ${pad} ${className}`}
+        className={`inline-flex items-center gap-1 rounded-md font-medium whitespace-nowrap shrink-0 bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700/50 ${pad} ${className}`}
       >
-        <Crown className={`${iconCls} text-amber-600 dark:text-amber-300 shrink-0`} />
+        <Crown className={`${iconCls} text-amber-600 dark:text-amber-400 shrink-0`} />
         {label}
       </span>
     );
@@ -70,9 +71,8 @@ export const TierBadge: React.FC<TierBadgeProps> = ({
     return (
       <span
         data-testid={`tier-badge-${kind}-pro`}
-        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-[0.01em] whitespace-nowrap shrink-0 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-300/80 dark:border-emerald-500/40 ${pad} ${className}`}
+        className={`inline-flex items-center gap-1 rounded-md font-medium whitespace-nowrap shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/40 ${pad} ${className}`}
       >
-        <Sparkles className={`${iconCls} text-emerald-600 dark:text-emerald-300 shrink-0`} />
         {label}
       </span>
     );
@@ -82,9 +82,9 @@ export const TierBadge: React.FC<TierBadgeProps> = ({
     return (
       <span
         data-testid="tier-badge-job-featured"
-        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-[0.01em] whitespace-nowrap shrink-0 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 ${pad} ${className}`}
+        className={`inline-flex items-center gap-1 rounded-md font-medium whitespace-nowrap shrink-0 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700/50 ${pad} ${className}`}
       >
-        <Star className={`${iconCls} fill-amber-400 text-amber-500 shrink-0`} />
+        <Star className={`${iconCls} text-amber-600 dark:text-amber-400 shrink-0`} />
         {isVi ? 'Tin nổi bật' : 'Spotlight'}
       </span>
     );

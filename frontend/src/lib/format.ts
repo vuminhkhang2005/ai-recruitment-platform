@@ -106,21 +106,21 @@ export const STAGES: Stage[] = ['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED', 
 
 export const STAGE_LABELS_VI: Record<string, string> = {
   APPLIED: 'Đã nộp',
-  SCREENING: 'Đang xem xét',
+  SCREENING: 'Sàng lọc',
   INTERVIEW: 'Phỏng vấn',
-  OFFERED: 'Đã gửi offer',
+  OFFERED: 'Đề nghị (Offer)',
   HIRED: 'Đã tuyển',
   REJECTED: 'Chưa phù hợp',
-  WITHDRAWN: 'Đã rút',
+  WITHDRAWN: 'Đã rút đơn',
 };
 
 export const STAGE_LABELS_EN: Record<string, string> = {
   APPLIED: 'Applied',
   SCREENING: 'Screening',
   INTERVIEW: 'Interview',
-  OFFERED: 'Offer Sent',
+  OFFERED: 'Offered',
   HIRED: 'Hired',
-  REJECTED: 'Not Suitable',
+  REJECTED: 'Not selected',
   WITHDRAWN: 'Withdrawn',
 };
 
@@ -128,9 +128,9 @@ export const STAGE_LABELS = STAGE_LABELS_VI;
 
 export const STAGE_STYLES: Record<string, string> = {
   APPLIED: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  SCREENING: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
-  INTERVIEW: 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300',
-  OFFERED: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
+  SCREENING: 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
+  INTERVIEW: 'bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
+  OFFERED: 'bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300',
   HIRED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
   REJECTED: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
   WITHDRAWN: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',

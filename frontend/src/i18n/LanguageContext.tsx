@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Globe, Loader2 } from 'lucide-react';
 
 export type Language = 'vi' | 'en';
 
@@ -28,12 +28,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const setLanguage = (lang: Language) => {
     if (lang === language) return;
 
-    // 1. Activate loading state & set target
     setIsLanguageLoading(true);
     setTargetLang(lang);
     setLanguageState(lang);
 
-    // 2. Immediately scroll to top of page
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
@@ -41,7 +39,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
 
-    // 3. Save language preference to localStorage and document root
     try {
       localStorage.setItem('app_lang', lang);
     } catch {
@@ -49,10 +46,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     document.documentElement.lang = lang;
 
-    // 4. Brief smooth loading transition before page reload
     setTimeout(() => {
       window.location.reload();
-    }, 450);
+    }, 350);
   };
 
   const toggleLanguage = () => {
@@ -62,8 +58,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = language === 'en'
-      ? 'TalentBridge — AI-Powered Career & Recruitment Platform'
-      : 'AI-TalentBridge — Nền tảng Tuyển dụng & Định hướng Nghề nghiệp AI';
+      ? 'TalentBridge — Career & Recruitment Platform'
+      : 'TalentBridge — Nền tảng Tuyển dụng & Việc làm';
   }, [language]);
 
   const value: LanguageContextType = {
@@ -77,24 +73,23 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <LanguageContext.Provider value={value}>
       {children}
 
-      {/* Elegant Full-screen Language Switcher Loader */}
       {isLanguageLoading && (
-        <div className="fixed inset-0 z-[9999] bg-white/85 dark:bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in select-none">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 rounded-2xl shadow-soft-xl flex flex-col items-center gap-4 text-center max-w-xs mx-4 transform animate-scale-up">
-            <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-soft animate-pulse">
-                <Sparkles className="w-7 h-7" />
-              </div>
-              <div className="absolute -inset-1.5 rounded-3xl border-2 border-emerald-500/40 border-t-emerald-600 animate-spin pointer-events-none" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[9999] bg-[#F6F5F0]/90 dark:bg-[#151513]/90 backdrop-blur-sm flex flex-col items-center justify-center select-none"
+        >
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-soft-lg flex flex-col items-center gap-3 text-center max-w-xs mx-4">
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <Globe className="w-5 h-5 stroke-[1.5]" />
             </div>
-
             <div>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                {targetLang === 'vi' ? 'Đang chuyển sang Tiếng Việt...' : 'Switching to English...'}
+              <h3 className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                {targetLang === 'vi' ? 'Đang chuyển sang Tiếng Việt' : 'Switching to English'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                <span>{targetLang === 'vi' ? 'Đang tải lại trang...' : 'Reloading page...'}</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <span>{targetLang === 'vi' ? 'Đang cập nhật giao diện...' : 'Refreshing interface...'}</span>
               </p>
             </div>
           </div>

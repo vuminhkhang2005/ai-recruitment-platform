@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 /** Official brand marks shipped in /public/logos. They take precedence over the API logo URL. */
@@ -62,24 +62,14 @@ export function resolveCompanyBanner(name: string, bannerUrl?: string | null): s
   return BRAND_BANNERS.find((b) => b.match.some((m) => lower.includes(m)))?.src;
 }
 
-/** Soft tints for companies that have no logo yet (picked deterministically from the name). */
-const INITIAL_TINTS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-  'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60',
-  'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60',
-  'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
-  'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60',
-  'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/60',
-];
-
-/** Company logo in the original TalentBridge style, with a tinted initials tile as fallback. */
+/** Restrained neutral initials tile for companies without a logo file. */
 export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl' }> = ({
   name,
   logoUrl,
   size = 'md',
 }) => {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
-  const box = { sm: 'w-10 h-10 text-xs', md: 'w-14 h-14 text-sm', lg: 'w-20 h-20 text-lg', xl: 'w-28 h-28 text-2xl' }[size];
+  const box = { sm: 'w-10 h-10 text-xs', md: 'w-12 h-12 text-sm', lg: 'w-16 h-16 text-base', xl: 'w-24 h-24 text-xl' }[size];
   const lower = name.toLowerCase();
   const brand = BRAND_LOGOS.find((b) => b.match.some((m) => lower.includes(m)));
   const rawSrc = brand?.src ?? (logoUrl || undefined);
@@ -88,7 +78,7 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
     const pad = brand?.pad ?? 'p-1.5';
     return (
       <div
-        className={`${box} bg-[#fff] ${pad} shrink-0 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-soft-xs flex items-center justify-center overflow-hidden select-none`}
+        className={`${box} bg-[#FFFFFF] ${pad} shrink-0 rounded-xl border border-slate-200 dark:border-slate-700/80 flex items-center justify-center overflow-hidden select-none`}
       >
         <img
           src={rawSrc}
@@ -108,21 +98,22 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
     .join('')
     .slice(0, 2)
     .toUpperCase();
-  const tint = INITIAL_TINTS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % INITIAL_TINTS.length];
   return (
-    <div className={`${box} ${tint} shrink-0 rounded-2xl font-extrabold border shadow-soft-xs flex items-center justify-center select-none`}>
+    <div
+      className={`${box} bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shrink-0 rounded-xl font-medium flex items-center justify-center select-none`}
+    >
       {initials}
     </div>
   );
 };
 
 export const Spinner: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <Loader2 className={`w-5 h-5 animate-spin text-emerald-500 ${className}`} />
+  <Loader2 className={`w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400 stroke-[1.5] ${className}`} />
 );
 
 export const PageLoader: React.FC = () => (
   <div className="py-24 flex justify-center">
-    <Spinner className="w-7 h-7" />
+    <Spinner className="w-6 h-6" />
   </div>
 );
 
@@ -131,10 +122,10 @@ export const EmptyState: React.FC<{ title: string; description?: string; action?
   description,
   action,
 }) => (
-  <div className="text-center py-16 px-6 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900/60 shadow-soft-xs">
-    <p className="font-extrabold text-slate-800 dark:text-slate-100">{title}</p>
-    {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
-    {action && <div className="mt-5">{action}</div>}
+  <div className="text-center py-16 px-6 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
+    <p className="text-base font-medium text-slate-900 dark:text-slate-100">{title}</p>
+    {description && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">{description}</p>}
+    {action && <div className="mt-6">{action}</div>}
   </div>
 );
 
@@ -142,10 +133,10 @@ export const ErrorBox: React.FC<{ message: string; onRetry?: () => void }> = ({ 
   const { language } = useLanguage();
   const isVi = language === 'vi';
   return (
-    <div role="alert" className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-300 flex items-center justify-between gap-4">
+    <div role="alert" className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-4">
       <span>{message}</span>
       {onRetry && (
-        <button onClick={onRetry} className="font-bold underline shrink-0">
+        <button onClick={onRetry} className="font-medium underline shrink-0">
           {isVi ? 'Thử lại' : 'Retry'}
         </button>
       )}
@@ -164,19 +155,23 @@ export const Pagination: React.FC<{ page: number; totalPages: number; onChange: 
   const pages: number[] = [];
   const start = Math.max(0, Math.min(page - 2, totalPages - 5));
   for (let i = start; i < Math.min(totalPages, start + 5); i++) pages.push(i);
-  const btn = 'w-10 h-10 rounded-xl text-sm font-bold flex items-center justify-center border transition-colors';
+  const btn = 'w-9 h-9 rounded-lg text-sm font-medium tabular-nums flex items-center justify-center border transition-colors duration-150';
   const idle =
-    'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600';
+    'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-900 dark:hover:text-white';
   return (
     <nav className="flex items-center justify-center gap-1.5 mt-10" aria-label={isVi ? 'Phân trang' : 'Pagination'}>
       <button className={`${btn} ${idle} disabled:opacity-40`} disabled={page === 0} onClick={() => onChange(page - 1)} aria-label={isVi ? 'Trang trước' : 'Previous page'}>
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
       </button>
       {pages.map((p) => (
         <button
           key={p}
           onClick={() => onChange(p)}
-          className={`${btn} ${p === page ? 'bg-emerald-600 border-emerald-600 text-white shadow-soft-xs' : idle}`}
+          className={`${btn} ${
+            p === page
+              ? 'bg-emerald-600 dark:bg-[#F2EFE9] border-emerald-600 dark:border-[#F2EFE9] text-white dark:text-[#151513]'
+              : idle
+          }`}
           aria-current={p === page ? 'page' : undefined}
         >
           {p + 1}
@@ -188,7 +183,7 @@ export const Pagination: React.FC<{ page: number; totalPages: number; onChange: 
         onClick={() => onChange(page + 1)}
         aria-label={isVi ? 'Trang sau' : 'Next page'}
       >
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight className="w-4 h-4 stroke-[1.5]" />
       </button>
     </nav>
   );
@@ -196,9 +191,9 @@ export const Pagination: React.FC<{ page: number; totalPages: number; onChange: 
 
 export const Tag: React.FC<{ children: React.ReactNode; to?: string }> = ({ children, to }) => {
   const cls =
-    'inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 border border-transparent';
+    'inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-normal text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/70';
   return to ? (
-    <Link to={to} className={`${cls} hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300`}>
+    <Link to={to} className={`${cls} hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-900 dark:hover:text-white transition-colors duration-150`}>
       {children}
     </Link>
   ) : (
@@ -206,47 +201,92 @@ export const Tag: React.FC<{ children: React.ReactNode; to?: string }> = ({ chil
   );
 };
 
-export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({
-  title,
-  onClose,
-  children,
-  wide,
-}) => {
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export const Modal: React.FC<{
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  wide?: boolean;
+  testId?: string;
+}> = ({ title, onClose, children, wide, testId }) => {
   const { language } = useLanguage();
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const prevActive = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const dialogEl = dialogRef.current;
+    if (dialogEl) {
+      const firstFocusable = dialogEl.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstFocusable ?? dialogEl).focus();
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+          (el) => el.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
     document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKey);
+      if (prevActive && typeof prevActive.focus === 'function' && document.contains(prevActive)) {
+        prevActive.focus();
+      }
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#151513]/60 backdrop-blur-[2px] p-4 overflow-y-auto"
       onMouseDown={onClose}
+      data-testid={testId}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
-        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft-xl my-8`}
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft-xl my-8 focus:outline-none`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="font-extrabold text-slate-900 dark:text-white">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 id={titleId} className="text-base font-medium text-slate-900 dark:text-slate-50">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-white text-xl leading-none cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
             aria-label={language === 'en' ? 'Close' : 'Đóng'}
           >
-            ×
+            <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
         <div className="p-6">{children}</div>
@@ -255,11 +295,58 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
   );
 };
 
+export const ConfirmDialog: React.FC<{
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  busy?: boolean;
+  onConfirm: () => void | Promise<void>;
+  onCancel: () => void;
+}> = ({ open, title, message, confirmLabel, cancelLabel, danger = false, busy = false, onConfirm, onCancel }) => {
+  const { language } = useLanguage();
+  const isVi = language === 'vi';
+  if (!open) return null;
+  return (
+    <Modal title={title} onClose={busy ? () => {} : onCancel} testId="confirm-dialog">
+      <div className="space-y-5">
+        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{message}</p>
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            data-testid="confirm-dialog-cancel"
+            disabled={busy}
+            onClick={onCancel}
+            className={btnSecondary}
+          >
+            {cancelLabel ?? (isVi ? 'Hủy' : 'Cancel')}
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-dialog-confirm"
+            disabled={busy}
+            onClick={() => void onConfirm()}
+            className={
+              danger
+                ? 'inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50'
+                : btnPrimary
+            }
+          >
+            {busy ? (isVi ? 'Đang xử lý...' : 'Processing...') : confirmLabel ?? (isVi ? 'Xác nhận' : 'Confirm')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
 export const cardCls =
-  'bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-soft-sm';
+  'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-soft-xs';
 export const inputCls =
-  'w-full rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all';
+  'w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-800/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors duration-150';
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold tracking-tight text-white shadow-soft-sm hover:bg-emerald-700 hover:shadow-soft active:scale-[0.985] transition-all disabled:opacity-60 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] px-4 py-2.5 text-sm font-medium text-white dark:text-[#151513] hover:bg-emerald-700 dark:hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 disabled:cursor-not-allowed';
 export const btnSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold tracking-tight text-slate-700 dark:text-slate-200 shadow-soft-xs hover:border-emerald-400/80 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/40 dark:hover:bg-slate-800 transition-all disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 disabled:opacity-50';

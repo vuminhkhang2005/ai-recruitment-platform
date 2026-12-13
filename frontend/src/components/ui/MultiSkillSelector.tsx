@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Plus, Sparkles, Tag, X } from 'lucide-react';
+import { Check, Plus, Tag, X } from 'lucide-react';
 import { skillApi } from '../../lib/api';
 import type { PublicSkill, SkillMatchMode } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -49,7 +49,6 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
   matchMode,
   onChangeSkills,
   onChangeMatchMode,
-  tone = 'emerald',
   showQuickPicks = false,
   alwaysShowModeToggle = false,
   placeholder,
@@ -151,7 +150,6 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
     } else if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
       if (open && suggestions.length > 0 && query.trim()) {
-        // Prefer exact match if typed, otherwise highlighted suggestion
         const exact = suggestions.find((s) => s.name.toLowerCase() === query.trim().toLowerCase());
         addSkill(exact ? exact.name : suggestions[safeHighlightIdx]?.name ?? query.trim());
       } else if (query.trim()) {
@@ -164,23 +162,13 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
     }
   };
 
-  const isIndigo = tone === 'indigo';
-  const ringCls = isIndigo
-    ? 'focus-within:border-indigo-500 focus-within:ring-indigo-500/20'
-    : 'focus-within:border-emerald-500 focus-within:ring-emerald-500/20';
-  const chipCls = isIndigo
-    ? 'bg-indigo-600 text-white'
-    : 'bg-emerald-600 text-white';
-  const modeActiveCls = isIndigo
-    ? 'bg-indigo-600 text-white shadow-soft-xs'
-    : 'bg-emerald-600 text-white shadow-soft-xs';
-  const accentText = isIndigo
-    ? 'text-indigo-600 dark:text-indigo-400'
-    : 'text-emerald-600 dark:text-emerald-400';
+  const ringCls = 'focus-within:border-emerald-600 focus-within:ring-emerald-600/20';
+  const chipCls = 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]';
+  const modeActiveCls = 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]';
+  const accentText = 'text-emerald-600 dark:text-emerald-400';
 
   const quickPicks = useMemo(() => {
     if (catalog.length > 0) {
-      // Blend top tech + non-IT skills from DB so users see multi-industry coverage
       const preferred = DEFAULT_QUICK_SKILLS.filter((name) =>
         catalog.some((c) => c.name.toLowerCase() === name.toLowerCase())
       );
@@ -202,16 +190,16 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
             setOpen(true);
           }}
           className={`relative flex-1 min-w-0 flex flex-wrap items-center gap-1.5 px-3 ${
-            compact ? 'py-1 min-h-[38px]' : 'py-1.5 min-h-[42px]'
-          } rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus-within:ring-2 transition-all cursor-text ${ringCls}`}
+            compact ? 'py-1 min-h-[36px]' : 'py-1.5 min-h-[40px]'
+          } rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus-within:ring-2 transition-colors duration-150 cursor-text ${ringCls}`}
         >
-          <Tag className={`w-3.5 h-3.5 shrink-0 ${selectedSkills.length > 0 ? accentText : 'text-slate-400'}`} />
+          <Tag className={`w-3.5 h-3.5 shrink-0 stroke-[1.5] ${selectedSkills.length > 0 ? accentText : 'text-slate-400'}`} />
 
           {selectedSkills.map((skill) => (
             <span
               key={skill}
               data-testid={`${testIdPrefix}-chip-${skill.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-              className={`inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-lg text-xs font-semibold ${chipCls}`}
+              className={`inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium ${chipCls}`}
             >
               <span>{skill}</span>
               <button
@@ -221,7 +209,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                   e.stopPropagation();
                   removeSkill(skill);
                 }}
-                className="p-0.5 rounded hover:bg-black/15 transition-colors"
+                className="p-0.5 rounded hover:bg-black/15 transition-colors cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -251,7 +239,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                 : 'Add skill...'
             }
             aria-label={isVi ? 'Lọc theo nhiều kỹ năng' : 'Filter by multiple skills'}
-            className="flex-1 min-w-[130px] bg-transparent text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none py-0.5"
+            className="flex-1 min-w-[130px] bg-transparent text-xs font-normal text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none py-0.5"
           />
 
           {selectedSkills.length > 0 && (
@@ -264,7 +252,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                 setQuery('');
                 setOpen(false);
               }}
-              className="text-[11px] font-semibold text-slate-400 hover:text-rose-500 px-1.5 py-0.5 rounded-md transition-colors shrink-0"
+              className="text-xs font-medium text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition-colors shrink-0 cursor-pointer"
               title={isVi ? 'Xóa tất cả kỹ năng' : 'Clear all skills'}
             >
               {isVi ? 'Xóa' : 'Clear'}
@@ -276,13 +264,13 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
             <div
               role="listbox"
               data-testid={`${testIdPrefix}-dropdown`}
-              className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-soft-xl max-h-72 overflow-y-auto p-2 space-y-2"
+              className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-soft-xl max-h-72 overflow-y-auto p-2 space-y-2"
             >
               {/* Popular multi-industry quick-pick pills shown inside the dropdown when query is empty */}
               {!query.trim() && !showQuickPicks && quickPicks.length > 0 && (
                 <div className="px-1.5 pt-1 pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                    <Sparkles className={`w-3 h-3 ${accentText}`} />
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+                    <Tag className={`w-3 h-3 stroke-[1.5] ${accentText}`} />
                     {isVi ? 'Kỹ năng phổ biến' : 'Popular skills'}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -298,15 +286,13 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                             if (active) removeSkill(name);
                             else addSkill(name, false);
                           }}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 cursor-pointer ${
                             active
-                              ? isIndigo
-                                ? 'bg-indigo-600 text-white border-indigo-600'
-                                : 'bg-emerald-600 text-white border-emerald-600'
-                              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500'
+                              ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
                           }`}
                         >
-                          {active ? <Check className="w-3 h-3" /> : <Plus className="w-2.5 h-2.5 opacity-60" />}
+                          {active ? <Check className="w-3 h-3 stroke-[1.5]" /> : <Plus className="w-2.5 h-2.5 opacity-60" />}
                           <span>{name}</span>
                         </button>
                       );
@@ -328,19 +314,17 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                       addSkill(item.name);
                     }}
                     onMouseEnter={() => setHighlightIdx(idx)}
-                    className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition-colors ${
+                    className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                       idx === highlightIdx
-                        ? isIndigo
-                          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200'
-                          : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                         : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className="font-semibold flex items-center gap-1.5 truncate">
-                      <Plus className={`w-3.5 h-3.5 shrink-0 ${accentText}`} />
+                    <span className="font-medium flex items-center gap-1.5 truncate">
+                      <Plus className={`w-3.5 h-3.5 shrink-0 stroke-[1.5] ${accentText}`} />
                       <span className="truncate">{item.name}</span>
                     </span>
-                    <span className="text-[11px] text-slate-400 shrink-0">
+                    <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
                       {item.openJobsCount} {isVi ? 'việc' : 'jobs'}
                     </span>
                   </button>
@@ -355,9 +339,9 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                         e.preventDefault();
                         addSkill(query.trim());
                       }}
-                      className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1.5"
+                      className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5 stroke-[1.5]" />
                       {isVi ? `Thêm kỹ năng "${query.trim()}"` : `Add skill "${query.trim()}"`}
                     </button>
                   )}
@@ -369,7 +353,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
         {/* Clean Match Mode Toggle — only revealed once user selects skills (or alwaysShowModeToggle) */}
         {showModeToggle && (
           <div
-            className="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:self-center"
+            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:self-center"
             role="group"
             aria-label={isVi ? 'Chế độ khớp nhiều kỹ năng' : 'Multi-skill match mode'}
           >
@@ -377,7 +361,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
               type="button"
               data-testid={`${testIdPrefix}-mode-all`}
               onClick={() => onChangeMatchMode('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 matchMode === 'ALL'
                   ? modeActiveCls
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -394,7 +378,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
               type="button"
               data-testid={`${testIdPrefix}-mode-any`}
               onClick={() => onChangeMatchMode('ANY')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 matchMode === 'ANY'
                   ? modeActiveCls
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -411,10 +395,10 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
         )}
       </div>
 
-      {/* Optional inline quick-picks (used only inside explicitly-expanded panels like HomePage picker) */}
+      {/* Optional inline quick-picks */}
       {showQuickPicks && (
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[11px] font-medium text-slate-400 mr-0.5">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-0.5">
             {isVi ? 'Phổ biến:' : 'Popular:'}
           </span>
           {quickPicks.map((name) => {
@@ -425,15 +409,13 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                 type="button"
                 data-testid={`${testIdPrefix}-quick-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                 onClick={() => toggleSkill(name)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 cursor-pointer ${
                   active
-                    ? isIndigo
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500'
+                    ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
+                    : 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
                 }`}
               >
-                {active ? <Check className="w-3 h-3" /> : <Plus className="w-2.5 h-2.5 opacity-60" />}
+                {active ? <Check className="w-3 h-3 stroke-[1.5]" /> : <Plus className="w-2.5 h-2.5 opacity-60" />}
                 <span>{name}</span>
               </button>
             );

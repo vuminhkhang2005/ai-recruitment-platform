@@ -68,7 +68,7 @@ class RouteErrorBoundary extends Component<
       return (
         <div className="max-w-lg mx-auto px-4 py-20 text-center">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-soft-md space-y-4">
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
               {isEn ? 'Something went wrong' : 'Đã xảy ra sự cố hiển thị'}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -106,11 +106,18 @@ class RouteErrorBoundary extends Component<
 const Layout: React.FC = () => {
   const { pathname } = useLocation();
   const isFullHeightApp = pathname.startsWith('/messages');
+  const isEn = typeof window !== 'undefined' && localStorage.getItem('app_lang') === 'en';
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F8FB] dark:bg-[#090E1A] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-emerald-600 focus:text-white focus:text-sm focus:font-medium focus:shadow-soft-lg"
+      >
+        {isEn ? 'Skip to main content' : 'Chuyển đến nội dung chính'}
+      </a>
       <ScrollToTop />
       <Navbar />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <RouteErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
             <Outlet />

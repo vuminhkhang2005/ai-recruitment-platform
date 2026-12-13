@@ -53,8 +53,15 @@ export const NotificationBell: React.FC = () => {
     const close = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   const toggle = async () => {
@@ -113,7 +120,7 @@ export const NotificationBell: React.FC = () => {
       {open && (
         <div className="absolute right-0 mt-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-soft-xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-black uppercase tracking-wider">{isVi ? 'Thông báo' : 'Notifications'}</span>
+            <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{isVi ? 'Thông báo' : 'Notifications'}</span>
             {count > 0 && (
               <button onClick={markAll} className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                 {isVi ? 'Đánh dấu đã đọc tất cả' : 'Mark all as read'}
