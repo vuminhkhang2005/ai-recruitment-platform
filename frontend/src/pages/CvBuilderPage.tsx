@@ -27,7 +27,6 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
-  Sparkles,
   Star,
   Type,
   Undo2,
@@ -35,6 +34,7 @@ import {
   UserCheck,
   Wand2,
   Wrench,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -57,7 +57,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { usePageTitle } from '../lib/usePageTitle';
-import { ErrorBox, Spinner } from '../components/ui/primitives';
+import { ConfirmDialog, ErrorBox, Spinner } from '../components/ui/primitives';
 import { CvA4Preview } from '../components/cv-builder/CvA4Preview';
 import { CvTemplateGalleryModal } from '../components/cv-builder/CvTemplateGalleryModal';
 import { CvPdfImportModal } from '../components/cv-builder/CvPdfImportModal';
@@ -108,6 +108,54 @@ interface CvStudioSnapshot {
 
 const MAX_UNDO_STEPS = 60;
 const TYPING_COALESCE_MS = 650;
+const GUEST_DRAFT_KEY = 'tb_cv_guest_draft_v1';
+const SHEET_BASE_WIDTH = 794;
+
+interface StoredGuestCvDraft {
+  title: string;
+  templateKey: CvLayoutKey;
+  accentColor: string;
+  fontFamily: CvFontKey;
+  cvLanguage: 'vi' | 'en';
+  sourceType: CvSourceType;
+  content: CvContent;
+  savedAt: number;
+}
+
+function readGuestDraft(): StoredGuestCvDraft | null {
+  try {
+    const raw = localStorage.getItem(GUEST_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredGuestCvDraft;
+    if (!parsed || !parsed.content || typeof parsed.title !== 'string') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeGuestDraft(draft: StoredGuestCvDraft) {
+  try {
+    localStorage.setItem(GUEST_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+function clearGuestDraft() {
+  try {
+    localStorage.removeItem(GUEST_DRAFT_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+function normalizeAccentColor(hex?: string | null): string {
+  if (!hex) return '#15614B';
+  // Upgrade legacy low-contrast #059669 default on unsaved templates to WCAG AA #15614B
+  if (hex.toUpperCase() === '#059669') return '#15614B';
+  return hex;
+}
 
 function isStructuralContentChange(prev: CvContent, next: CvContent): boolean {
   if (prev.experiences.length !== next.experiences.length) return true;
@@ -156,19 +204,27 @@ export const CvBuilderPage: React.FC = () => {
   const [docId, setDocId] = useState<number | null>(null);
   const [title, setTitle] = useState(isVi ? 'CV mới chưa đặt tên' : 'Untitled Resume');
   const [templateKey, setTemplateKey] = useState<CvLayoutKey>('MODERN_SIDEBAR');
-  const [accentColor, setAccentColor] = useState('#059669');
+  const [accentColor, setAccentColor] = useState('#15614B');
   const [fontFamily, setFontFamily] = useState<CvFontKey>('BE_VIETNAM_PRO');
   const [cvLanguage, setCvLanguage] = useState<'vi' | 'en'>(isVi ? 'vi' : 'en');
   const [sourceType, setSourceType] = useState<CvSourceType>('TEMPLATE');
   const [content, setContent] = useState<CvContent>(() => createEmptyCvContent(isVi ? 'vi' : 'en'));
   const [setAsDefault, setSetAsDefault] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [hasGuestDraft, setHasGuestDraft] = useState(false);
+  const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<CvDocumentItem | null>(null);
 
   // UI controls
   const [leftTab, setLeftTab] = useState<'design' | 'sections' | 'quickstart'>('design');
   const [activeSection, setActiveSection] = useState<CvSectionKey>('personal');
   const [mobileView, setMobileView] = useState<'cv' | 'tools'>('cv');
   const [zoom, setZoom] = useState<number>(100);
+  const [autoFitZoom, setAutoFitZoom] = useState<number>(100);
+  const [manualZoomOverride, setManualZoomOverride] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState<number>(1020);
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
+  const sheetMeasureRef = useRef<HTMLDivElement>(null);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showPdfImport, setShowPdfImport] = useState(false);
   const [showMyDocs, setShowMyDocs] = useState(false);
@@ -260,30 +316,96 @@ export const CvBuilderPage: React.FC = () => {
     syncHistoryCounts();
   };
 
-  // Global Keyboard Shortcuts: Ctrl+Z / Cmd+Z (Undo) & Ctrl+Y / Ctrl+Shift+Z / Cmd+Shift+Z (Redo)
-  const undoRedoHandlersRef = useRef({ handleUndo, handleRedo });
+  // Global Keyboard Shortcuts: Ctrl+Z (Undo), Ctrl+Y / Ctrl+Shift+Z (Redo), Ctrl+S (Save)
+  const keyboardHandlersRef = useRef({ handleUndo, handleRedo, handleSave: () => {} });
   useEffect(() => {
-    undoRedoHandlersRef.current = { handleUndo, handleRedo };
+    keyboardHandlersRef.current = { handleUndo, handleRedo, handleSave };
   });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showTemplates || showPdfImport || showMyDocs) return;
+      if (showTemplates || showPdfImport || showMyDocs || pendingDeleteDoc) return;
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key === 'z' && !e.shiftKey) {
         if (pastRef.current.length === 0) return;
         e.preventDefault();
-        undoRedoHandlersRef.current.handleUndo();
+        keyboardHandlersRef.current.handleUndo();
       } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
         if (futureRef.current.length === 0) return;
         e.preventDefault();
-        undoRedoHandlersRef.current.handleRedo();
+        keyboardHandlersRef.current.handleRedo();
+      } else if (key === 's') {
+        e.preventDefault();
+        keyboardHandlersRef.current.handleSave();
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [showTemplates, showPdfImport, showMyDocs]);
+  }, [showTemplates, showPdfImport, showMyDocs, pendingDeleteDoc]);
+
+  // Persist unsaved guest/draft edits in localStorage so signing in or reloading never loses work (F1)
+  useEffect(() => {
+    if (initialLoading || !dirty || docId !== null) return;
+    const timer = window.setTimeout(() => {
+      writeGuestDraft({
+        title,
+        templateKey,
+        accentColor,
+        fontFamily,
+        cvLanguage,
+        sourceType,
+        content,
+        savedAt: Date.now(),
+      });
+      setHasGuestDraft(true);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [initialLoading, dirty, docId, title, templateKey, accentColor, fontFamily, cvLanguage, sourceType, content]);
+
+  // Warn before closing tab if there are unsaved changes after user interaction (F1)
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      const activation = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+      if (activation && !activation.hasBeenActive) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  // Auto-fit A4 paper zoom on mobile / narrow viewports so full 2-column CV never clips horizontally (F2)
+  useEffect(() => {
+    const el = canvasWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateFit = () => {
+      const w = el.clientWidth;
+      if (w <= 0) return;
+      const fitted = w < 820 ? Math.max(40, Math.min(100, Math.floor(((w - 8) / SHEET_BASE_WIDTH) * 100))) : 100;
+      setAutoFitZoom(fitted);
+      if (!manualZoomOverride) {
+        setZoom(fitted);
+      }
+    };
+    updateFit();
+    const ro = new ResizeObserver(updateFit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [initialLoading, mobileView, manualZoomOverride]);
+
+  useEffect(() => {
+    const el = sheetMeasureRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const syncHeight = () => {
+      if (el.offsetHeight >= 200) setSheetHeight(el.offsetHeight);
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [initialLoading, templateKey, content, mobileView, zoom]);
 
   const navigateWithoutReload = (to: string) => {
     skipNextRouteSyncRef.current = true;
@@ -297,7 +419,7 @@ export const CvBuilderPage: React.FC = () => {
     resetHistory({
       title: doc.title,
       templateKey: doc.templateKey || 'MODERN_SIDEBAR',
-      accentColor: doc.accentColor || '#059669',
+      accentColor: normalizeAccentColor(doc.accentColor),
       fontFamily: doc.fontFamily || 'BE_VIETNAM_PRO',
       cvLanguage: doc.cvLanguage === 'en' ? 'en' : 'vi',
       content: normalizeCvContent(doc.content),
@@ -346,6 +468,31 @@ export const CvBuilderPage: React.FC = () => {
           }
         }
 
+        // Restore local draft if user edited as guest (including immediately after signing in!)
+        const savedDraft = !routeDocId ? readGuestDraft() : null;
+        if (savedDraft) {
+          setDocId(null);
+          setSourceType(savedDraft.sourceType || 'SCRATCH');
+          resetHistory({
+            title: savedDraft.title,
+            templateKey: savedDraft.templateKey || 'MODERN_SIDEBAR',
+            accentColor: normalizeAccentColor(savedDraft.accentColor),
+            fontFamily: savedDraft.fontFamily || 'BE_VIETNAM_PRO',
+            cvLanguage: savedDraft.cvLanguage === 'en' ? 'en' : 'vi',
+            content: normalizeCvContent(savedDraft.content),
+          });
+          setDirty(true);
+          setHasGuestDraft(true);
+          if (isAuthenticated && isCandidate) {
+            toast(
+              isVi
+                ? 'Đã khôi phục bản nháp CV của bạn — bấm Lưu CV để lưu vào tài khoản.'
+                : 'Restored your unsaved CV draft — click Save CV to store it to your account.'
+            );
+          }
+          return;
+        }
+
         if (userDocs.length > 0) {
           loadIntoEditor(userDocs[0]);
           return;
@@ -359,7 +506,7 @@ export const CvBuilderPage: React.FC = () => {
           resetHistory({
             title: defaultTpl.name,
             templateKey: defaultTpl.layoutKey,
-            accentColor: defaultTpl.accentColor,
+            accentColor: normalizeAccentColor(defaultTpl.accentColor),
             fontFamily: defaultTpl.fontFamily,
             cvLanguage: defaultTpl.language.toLowerCase() === 'en' ? 'en' : 'vi',
             content: normalizeCvContent(defaultTpl.sampleContent),
@@ -534,10 +681,22 @@ export const CvBuilderPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!isAuthenticated || !isCandidate) {
+      // Save draft synchronously before redirecting to /login so guest edits are never lost (F1)
+      writeGuestDraft({
+        title,
+        templateKey,
+        accentColor,
+        fontFamily,
+        cvLanguage,
+        sourceType,
+        content,
+        savedAt: Date.now(),
+      });
+      setHasGuestDraft(true);
       toast(
         isVi
-          ? 'Vui lòng đăng nhập tài khoản Ứng viên để lưu CV vào hệ thống và ứng tuyển.'
-          : 'Please log in as a Candidate to save CVs to your account.'
+          ? 'Bản nháp CV đã được lưu tạm trên trình duyệt. Đăng nhập để lưu vào tài khoản.'
+          : 'Your CV draft is safely stored in this browser. Sign in to save it to your account.'
       );
       navigate(`/login?next=${encodeURIComponent('/cv-builder')}`);
       return;
@@ -561,6 +720,8 @@ export const CvBuilderPage: React.FC = () => {
         ? await cvBuilderApi.updateDocument(docId, payload)
         : await cvBuilderApi.createDocument(payload);
 
+      clearGuestDraft();
+      setHasGuestDraft(false);
       loadIntoEditor(saved);
       const refreshed = await cvBuilderApi.listDocuments();
       setDocuments(refreshed);
@@ -569,8 +730,8 @@ export const CvBuilderPage: React.FC = () => {
       }
       toast(
         isVi
-          ? 'Đã lưu CV và tự động tạo file PDF trong Hồ sơ (sẵn sàng ứng tuyển)!'
-          : 'CV saved & PDF synced to your Profile (ready to apply)!'
+          ? 'Đã lưu CV và tự động tạo file PDF trong Hồ sơ (sẵn sàng ứng tuyển).'
+          : 'CV saved & PDF synced to your Profile (ready to apply).'
       );
     } catch (err) {
       setError((err as Error).message || (isVi ? 'Không thể lưu CV' : 'Failed to save CV'));
@@ -660,8 +821,9 @@ export const CvBuilderPage: React.FC = () => {
     }
   };
 
-  const handleDeleteDoc = async (doc: CvDocumentItem) => {
-    if (!window.confirm(isVi ? `Xóa CV "${doc.title}"?` : `Delete CV "${doc.title}"?`)) return;
+  const confirmDeleteDoc = async () => {
+    if (!pendingDeleteDoc) return;
+    const doc = pendingDeleteDoc;
     setDocBusy(true);
     try {
       await cvBuilderApi.deleteDocument(doc.id, true);
@@ -689,6 +851,7 @@ export const CvBuilderPage: React.FC = () => {
         }
       }
       toast(isVi ? 'Đã xóa CV' : 'CV deleted');
+      setPendingDeleteDoc(null);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -707,39 +870,65 @@ export const CvBuilderPage: React.FC = () => {
   const activeAccentName =
     ACCENT_COLORS.find((c) => c.hex.toUpperCase() === accentColor.toUpperCase())?.[isVi ? 'nameVi' : 'nameEn'] ??
     accentColor;
+  const activeLayoutMeta = LAYOUT_OPTIONS.find((opt) => opt.key === templateKey) ?? LAYOUT_OPTIONS[0];
+  const isGuestMode = !isAuthenticated || !isCandidate;
+  const isViewingSample = !docId && !dirty && !hasGuestDraft;
+  const scale = zoom / 100;
 
   return (
-    <div className="min-h-screen bg-slate-100/80 dark:bg-slate-950 pb-12 overflow-x-clip" data-testid="cv-builder-studio">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-12 overflow-x-clip" data-testid="cv-builder-studio">
+      <h1 className="sr-only">
+        {isVi ? 'Tạo và chỉnh sửa CV trực tuyến' : 'Online CV Builder'}
+      </h1>
       {/* Single Clean Studio Top Bar */}
-      <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800">
+      <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-auto sm:h-14 py-2 sm:py-0 flex flex-wrap items-center gap-2 sm:gap-3 justify-between">
-          {/* Left: Editable CV Title + Quiet Status */}
+          {/* Left: Editable CV Title + Honest Status */}
           <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-md">
-            <PenLine className="w-4 h-4 text-slate-400 shrink-0" />
+            <PenLine className="w-4 h-4 text-slate-400 shrink-0 stroke-[1.5]" />
             <input
               data-testid="cv-title-input"
               value={title}
               onChange={(e) => commitChange((prev) => ({ ...prev, title: e.target.value }), 'typing:cv-title')}
               aria-label={isVi ? 'Tên CV' : 'CV Title'}
               placeholder={isVi ? 'Đặt tên cho CV của bạn...' : 'Name your resume...'}
-              className="w-full text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-500 focus:outline-none py-0.5 truncate"
+              className="w-full text-base sm:text-[15px] font-semibold text-slate-900 dark:text-slate-50 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-600 focus:outline-none py-0.5 truncate"
             />
             {dirty ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                {isVi ? 'Chưa lưu' : 'Unsaved'}
+              <span
+                data-testid="cv-status-badge"
+                className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                {isGuestMode && hasGuestDraft
+                  ? isVi
+                    ? 'Lưu nháp máy'
+                    : 'Draft saved'
+                  : isVi
+                  ? 'Chưa lưu'
+                  : 'Unsaved'}
               </span>
             ) : docId ? (
-              <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
-                <Check className="w-3 h-3" />
+              <span
+                data-testid="cv-status-badge"
+                className="hidden md:inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 shrink-0"
+              >
+                <Check className="w-3.5 h-3.5" />
                 {isVi ? 'Đã lưu' : 'Saved'}
               </span>
-            ) : null}
+            ) : (
+              <span
+                data-testid="cv-status-badge"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0"
+              >
+                {isVi ? 'Đang xem mẫu' : 'Sample'}
+              </span>
+            )}
           </div>
 
-          {/* Right: Undo/Redo + Quiet Ghost Shortcuts + 1 Primary CTA */}
+          {/* Right: Undo/Redo + Quiet Ghost Shortcuts + Role-Appropriate Primary CTA */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80">
+            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <button
                 type="button"
                 data-testid="btn-cv-undo"
@@ -747,9 +936,9 @@ export const CvBuilderPage: React.FC = () => {
                 onClick={handleUndo}
                 title={isVi ? 'Hoàn tác (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
                 aria-label={isVi ? 'Hoàn tác (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
               >
-                <Undo2 className="w-3.5 h-3.5" />
+                <Undo2 className="w-3.5 h-3.5 stroke-[1.5]" />
               </button>
               <button
                 type="button"
@@ -758,9 +947,9 @@ export const CvBuilderPage: React.FC = () => {
                 onClick={handleRedo}
                 title={isVi ? 'Làm lại (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
                 aria-label={isVi ? 'Làm lại (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
               >
-                <Redo2 className="w-3.5 h-3.5" />
+                <Redo2 className="w-3.5 h-3.5 stroke-[1.5]" />
               </button>
             </div>
 
@@ -770,9 +959,9 @@ export const CvBuilderPage: React.FC = () => {
               type="button"
               data-testid="btn-open-template-gallery"
               onClick={() => setShowTemplates(true)}
-              className="px-2.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[32px] px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <LayoutTemplate className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <LayoutTemplate className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
               <span>{isVi ? 'Kho mẫu' : 'Templates'}</span>
             </button>
 
@@ -781,16 +970,26 @@ export const CvBuilderPage: React.FC = () => {
               data-testid="btn-open-pdf-import"
               onClick={() => {
                 if (!isAuthenticated) {
-                  toast(isVi ? 'Vui lòng đăng nhập để dùng AI bóc tách file PDF.' : 'Please sign in to use AI PDF Import.');
+                  writeGuestDraft({
+                    title,
+                    templateKey,
+                    accentColor,
+                    fontFamily,
+                    cvLanguage,
+                    sourceType,
+                    content,
+                    savedAt: Date.now(),
+                  });
+                  toast(isVi ? 'Bản nháp đã lưu tạm. Đăng nhập để dùng AI bóc tách file PDF.' : 'Draft saved locally. Sign in to use AI PDF Import.');
                   navigate(`/login?next=${encodeURIComponent('/cv-builder')}`);
                   return;
                 }
                 setShowPdfImport(true);
               }}
-              className="px-2.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex min-h-[32px] px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{isVi ? 'Import PDF' : 'Import PDF'}</span>
+              <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+              <span>Import PDF</span>
             </button>
 
             {isAuthenticated && isCandidate && (
@@ -798,24 +997,40 @@ export const CvBuilderPage: React.FC = () => {
                 type="button"
                 data-testid="btn-open-my-cv-docs"
                 onClick={() => setShowMyDocs(true)}
-                className="px-2.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[32px] px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <FolderOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                 <span>{isVi ? `CV của tôi (${documents.length})` : `My CVs (${documents.length})`}</span>
               </button>
             )}
 
-            <span className="hidden sm:block w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1" />
+            <span className="hidden sm:block w-px h-5 bg-slate-200 dark:bg-slate-800 mx-0.5" />
 
             <button
               type="button"
               data-testid="btn-download-cv-pdf"
               disabled={downloadingPdf}
               onClick={() => void handleDownloadPdf()}
-              className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className={
+                isGuestMode
+                  ? 'min-h-[34px] px-3.5 py-1.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer'
+                  : 'min-h-[34px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer'
+              }
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>{downloadingPdf ? (isVi ? 'Đang xuất...' : 'Exporting...') : isVi ? 'Tải PDF' : 'PDF'}</span>
+              <Download className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>
+                {downloadingPdf
+                  ? isVi
+                    ? 'Đang xuất...'
+                    : 'Exporting...'
+                  : isGuestMode
+                  ? isVi
+                    ? 'Tải PDF miễn phí'
+                    : 'Download Free PDF'
+                  : isVi
+                  ? 'Tải PDF'
+                  : 'PDF'}
+              </span>
             </button>
 
             <button
@@ -823,37 +1038,73 @@ export const CvBuilderPage: React.FC = () => {
               data-testid="btn-save-cv-document"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-soft-xs transition-all active:scale-[0.98] cursor-pointer"
+              title={
+                isGuestMode
+                  ? isVi
+                    ? 'Bản nháp được tự lưu tạm trên trình duyệt — đăng nhập để đồng bộ lên tài khoản'
+                    : 'Draft auto-saved locally — sign in to sync to your account'
+                  : isVi
+                  ? 'Lưu CV vào tài khoản (Ctrl+S)'
+                  : 'Save CV to your account (Ctrl+S)'
+              }
+              className={
+                isGuestMode
+                  ? 'min-h-[34px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer'
+                  : 'min-h-[34px] px-4 py-1.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium inline-flex items-center gap-1.5 transition-colors active:scale-[0.98] cursor-pointer'
+              }
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>{saving ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu CV' : 'Save CV'}</span>
+              <Save className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>
+                {saving
+                  ? isVi
+                    ? 'Đang lưu...'
+                    : 'Saving...'
+                  : isGuestMode
+                  ? isVi
+                    ? 'Lưu trực tuyến'
+                    : 'Save online'
+                  : isVi
+                  ? 'Lưu CV'
+                  : 'Save CV'}
+              </span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Studio Workspace */}
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-4 space-y-3.5">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 space-y-3">
         {error && (
           <div className="print:hidden">
             <ErrorBox message={error} />
           </div>
         )}
 
-        {!isAuthenticated && (
-          <div className="print:hidden px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <span>
+        {!isAuthenticated && !guestBannerDismissed && (
+          <div className="print:hidden px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span className="leading-snug">
               {isVi
-                ? 'Nhấp trực tiếp vào từng mục trên CV để sửa nội dung và tải PDF miễn phí. Đăng nhập để lưu trực tuyến & dùng AI Import PDF.'
-                : 'Click directly on any text in the CV to edit and download PDF for free. Sign in to save online & use AI PDF Import.'}
+                ? 'Sửa trực tiếp trên CV và tải PDF miễn phí. Mọi thay đổi được tự lưu tạm trên trình duyệt này.'
+                : 'Edit directly on the sheet and download PDF for free. Your edits auto-save locally in this browser.'}
             </span>
-            <Link
-              to={`/login?next=${encodeURIComponent('/cv-builder')}`}
-              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              {isVi ? 'Đăng nhập' : 'Sign in'}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                {isVi ? 'Đăng nhập để lưu' : 'Sign in to save'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuestBannerDismissed(true)}
+                aria-label={isVi ? 'Ẩn thông báo' : 'Dismiss notice'}
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -907,7 +1158,7 @@ export const CvBuilderPage: React.FC = () => {
                   aria-selected={leftTab === t.key}
                   data-testid={`studio-tab-${t.key}`}
                   onClick={() => setLeftTab(t.key)}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     leftTab === t.key
                       ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -936,7 +1187,7 @@ export const CvBuilderPage: React.FC = () => {
                     aria-label={isVi ? 'Phông chữ' : 'Font Family'}
                     value={fontFamily}
                     onChange={(e) => commitChange((prev) => ({ ...prev, fontFamily: e.target.value as CvFontKey }))}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-base sm:text-xs font-medium text-slate-800 dark:text-slate-100 cursor-pointer"
                   >
                     {FONT_OPTIONS.map((f) => (
                       <option key={f.key} value={f.key}>
@@ -958,7 +1209,7 @@ export const CvBuilderPage: React.FC = () => {
                             type="button"
                             data-testid={`cv-fontsize-${opt.key}`}
                             onClick={() => setFontSize(opt.key)}
-                            className={`py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                               styleCfg.fontSize === opt.key
                                 ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -981,7 +1232,7 @@ export const CvBuilderPage: React.FC = () => {
                             type="button"
                             data-testid={`cv-spacing-${opt.key}`}
                             onClick={() => setLineSpacing(opt.key)}
-                            className={`py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                               styleCfg.lineSpacing === opt.key
                                 ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1011,21 +1262,25 @@ export const CvBuilderPage: React.FC = () => {
                         data-testid={`cv-color-${c.hex.slice(1)}`}
                         onClick={() => commitChange((prev) => ({ ...prev, accentColor: c.hex }))}
                         title={isVi ? c.nameVi : c.nameEn}
-                        className={`w-6 h-6 rounded-full transition-transform cursor-pointer ${
+                        aria-label={isVi ? `Chọn màu ${c.nameVi}` : `Select ${c.nameEn} accent`}
+                        aria-pressed={accentColor.toUpperCase() === c.hex.toUpperCase()}
+                        className={`w-7 h-7 rounded-full transition-transform cursor-pointer ${
                           accentColor.toUpperCase() === c.hex.toUpperCase()
-                            ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white scale-110'
-                            : 'hover:scale-110'
+                            ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white'
+                            : 'hover:opacity-90'
                         }`}
                         style={{ backgroundColor: c.hex }}
                       />
                     ))}
                     <label
                       title={isVi ? 'Chọn màu tùy chỉnh' : 'Custom hex color'}
-                      className="w-6 h-6 rounded-full border border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center cursor-pointer overflow-hidden relative hover:border-emerald-500"
+                      aria-label={isVi ? 'Chọn màu tùy chỉnh' : 'Custom hex color'}
+                      className="w-7 h-7 rounded-full border border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center cursor-pointer overflow-hidden relative hover:border-emerald-600"
                     >
                       <Palette className="w-3.5 h-3.5 text-slate-500" />
                       <input
                         type="color"
+                        aria-label={isVi ? 'Mã màu tùy chỉnh' : 'Custom color hex'}
                         value={accentColor}
                         onChange={(e) => commitChange((prev) => ({ ...prev, accentColor: e.target.value }), 'color-picker')}
                         className="opacity-0 absolute inset-0 cursor-pointer"
@@ -1034,50 +1289,36 @@ export const CvBuilderPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Layout Selection */}
-                <div className="space-y-2.5 pt-3.5 border-t border-slate-100 dark:border-slate-800">
+                {/* Single Canonical Layout Selector (eliminates duplicate cards + dropdown) */}
+                <div className="space-y-2 pt-3.5 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="cv-layout-select" className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {isVi ? 'Bố cục CV' : 'Resume Layout'}
+                    <label htmlFor="cv-layout-select" className="text-xs font-medium text-slate-800 dark:text-slate-100">
+                      {isVi ? 'Bố cục CV' : 'Resume layout'}
                     </label>
-                    <select
-                      id="cv-layout-select"
-                      data-testid="cv-layout-select"
-                      value={templateKey}
-                      onChange={(e) => commitChange((prev) => ({ ...prev, templateKey: e.target.value as CvLayoutKey }))}
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    <button
+                      type="button"
+                      onClick={() => setShowTemplates(true)}
+                      className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                     >
-                      {LAYOUT_OPTIONS.map((opt) => (
-                        <option key={opt.key} value={opt.key}>
-                          {isVi ? opt.labelVi : opt.labelEn}
-                        </option>
-                      ))}
-                    </select>
+                      {isVi ? 'Xem kho mẫu →' : 'Browse templates →'}
+                    </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {LAYOUT_OPTIONS.map((opt) => {
-                      const active = templateKey === opt.key;
-                      return (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          onClick={() => commitChange((prev) => ({ ...prev, templateKey: opt.key }))}
-                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                            active
-                              ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 ring-1 ring-emerald-500/30'
-                              : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                          }`}
-                        >
-                          <p className="text-[11px] font-bold text-slate-900 dark:text-white leading-snug">
-                            {isVi ? opt.labelVi : opt.labelEn}
-                          </p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                            {isVi ? opt.descVi : opt.descEn}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <select
+                    id="cv-layout-select"
+                    data-testid="cv-layout-select"
+                    value={templateKey}
+                    onChange={(e) => commitChange((prev) => ({ ...prev, templateKey: e.target.value as CvLayoutKey }))}
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-base sm:text-xs font-medium text-slate-800 dark:text-slate-100 cursor-pointer"
+                  >
+                    {LAYOUT_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {isVi ? opt.labelVi : opt.labelEn}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                    {isVi ? activeLayoutMeta.descVi : activeLayoutMeta.descEn}
+                  </p>
                 </div>
 
                 {/* CV Language + Avatar toggle */}
@@ -1093,7 +1334,7 @@ export const CvBuilderPage: React.FC = () => {
                           type="button"
                           data-testid={`cv-lang-${l}`}
                           onClick={() => commitChange((prev) => ({ ...prev, cvLanguage: l }))}
-                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                             cvLanguage === l
                               ? 'bg-emerald-600 text-white'
                               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1128,18 +1369,24 @@ export const CvBuilderPage: React.FC = () => {
                     onClick={() => setLeftTab('sections')}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      {isVi ? 'Điểm hoàn thiện ATS' : 'ATS Readiness'}
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 stroke-[1.5]" />
+                      {isViewingSample
+                        ? isVi
+                          ? 'Độ đầy đủ bố cục (mẫu)'
+                          : 'Template structure score'
+                        : isVi
+                        ? 'Điểm hoàn thiện CV (ATS)'
+                        : 'ATS readiness'}
                     </span>
                     <span
                       data-testid="cv-readiness-score"
-                      className={`font-extrabold ${
+                      className={`font-semibold tabular-nums ${
                         readiness.score >= 80
-                          ? 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : readiness.score >= 55
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-rose-600 dark:text-rose-400'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {readiness.score}% →
@@ -1182,7 +1429,7 @@ export const CvBuilderPage: React.FC = () => {
                         <div
                           key={key}
                           data-testid={`sidebar-section-row-${key}`}
-                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition-all ${
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition-colors ${
                             isVis
                               ? 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800'
                               : 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200/50 dark:border-slate-800/60 opacity-60'
@@ -1267,17 +1514,17 @@ export const CvBuilderPage: React.FC = () => {
                 {/* ATS Readiness Breakdown */}
                 <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 space-y-2.5 shadow-soft-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      {isVi ? 'Kiểm tra CV chuẩn ATS' : 'ATS Readiness Audit'}
+                    <span className="text-xs font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 stroke-[1.5]" />
+                      {isVi ? 'Kiểm tra độ đầy đủ CV (chuẩn lọc hồ sơ ATS)' : 'ATS Resume Readiness Checklist'}
                     </span>
-                    <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                       {readiness.score}%
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                      className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
                       style={{ width: `${readiness.score}%` }}
                     />
                   </div>
@@ -1315,7 +1562,7 @@ export const CvBuilderPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowTemplates(true)}
-                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left flex items-start gap-3 transition-all cursor-pointer"
+                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left flex items-start gap-3 transition-colors cursor-pointer"
                 >
                   <span className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <LayoutTemplate className="w-4 h-4" />
@@ -1340,7 +1587,7 @@ export const CvBuilderPage: React.FC = () => {
                     }
                     setShowPdfImport(true);
                   }}
-                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left flex items-start gap-3 transition-all cursor-pointer"
+                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left flex items-start gap-3 transition-colors cursor-pointer"
                 >
                   <span className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Upload className="w-4 h-4" />
@@ -1360,7 +1607,7 @@ export const CvBuilderPage: React.FC = () => {
                     type="button"
                     data-testid="btn-start-blank-cv"
                     onClick={() => void handleStartBlank(false)}
-                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left flex items-center gap-2 transition-all cursor-pointer"
+                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <FilePlus2 className="w-4 h-4 text-slate-500 shrink-0" />
                     <div className="min-w-0">
@@ -1375,7 +1622,7 @@ export const CvBuilderPage: React.FC = () => {
                       type="button"
                       data-testid="btn-prefill-from-profile"
                       onClick={() => void handleStartBlank(true)}
-                      className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left flex items-center gap-2 transition-all cursor-pointer"
+                      className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-400 text-left flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div className="min-w-0">
@@ -1436,58 +1683,115 @@ export const CvBuilderPage: React.FC = () => {
             }`}
           >
             {/* Helpful Canvas Top Bar */}
-            <div className="print:hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs">
-              <span className="font-medium text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
-                <PenLine className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <div className="print:hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+              <span className="font-normal text-slate-600 dark:text-slate-400 inline-flex items-center gap-1.5">
+                <PenLine className="w-3.5 h-3.5 text-emerald-600 shrink-0 stroke-[1.5]" />
                 {isVi
-                  ? 'Nhấp trực tiếp vào chữ trên CV để sửa · Rê chuột vào từng mục để sắp xếp ↑ ↓ hoặc thêm mới'
-                  : 'Click directly on any text to edit · Hover any section to reorder ↑ ↓ or add items'}
+                  ? 'Chạm hoặc nhấp trực tiếp vào chữ trên CV để sửa · Chọn mục để sắp xếp ↑ ↓ hoặc thêm mới'
+                  : 'Tap or click any text on the sheet to edit · Select a section to reorder ↑ ↓ or add items'}
               </span>
               <div className="flex items-center gap-1">
+                {autoFitZoom < 100 && zoom !== autoFitZoom && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setManualZoomOverride(false);
+                      setZoom(autoFitZoom);
+                    }}
+                    className="px-2 min-h-[28px] rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                  >
+                    {isVi ? 'Vừa khung' : 'Fit'}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.max(75, z - 10))}
-                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
-                  aria-label="Zoom out"
+                  onClick={() => {
+                    setManualZoomOverride(true);
+                    setZoom((z) => Math.max(40, z - 10));
+                  }}
+                  className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                  aria-label={isVi ? 'Thu nhỏ trang CV' : 'Zoom out CV'}
                 >
-                  <ZoomOut className="w-3.5 h-3.5" />
+                  <ZoomOut className="w-3.5 h-3.5 stroke-[1.5]" />
                 </button>
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 w-10 text-center">
+                <span
+                  data-testid="cv-zoom-indicator"
+                  className="text-xs font-medium tabular-nums text-slate-700 dark:text-slate-300 w-10 text-center"
+                >
                   {zoom}%
                 </span>
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.min(115, z + 10))}
-                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
-                  aria-label="Zoom in"
+                  onClick={() => {
+                    setManualZoomOverride(true);
+                    setZoom((z) => Math.min(115, z + 10));
+                  }}
+                  className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                  aria-label={isVi ? 'Phóng to trang CV' : 'Zoom in CV'}
                 >
-                  <ZoomIn className="w-3.5 h-3.5" />
+                  <ZoomIn className="w-3.5 h-3.5 stroke-[1.5]" />
                 </button>
               </div>
             </div>
 
-            {/* Interactive WYSIWYG A4 Paper */}
-            <div className="overflow-x-auto pb-6 print:overflow-visible print:p-0">
-              <div
-                className="mx-auto transition-transform origin-top print:!transform-none print:!w-full"
-                style={{
-                  maxWidth: '816px',
-                  transform: zoom === 100 ? undefined : `scale(${zoom / 100})`,
-                }}
-              >
-                <CvA4Preview
-                  id="cv-a4-print-sheet"
-                  content={content}
-                  layout={templateKey}
-                  accentColor={accentColor}
-                  fontFamily={fontFamily}
-                  cvLanguage={cvLanguage}
-                  editable
-                  onChange={updateContent}
-                  activeSection={activeSection}
-                  onSelectSection={setActiveSection}
-                />
-              </div>
+            {/* Interactive WYSIWYG A4 Paper (Auto-fits mobile 390px cleanly without clipping!) */}
+            <div
+              ref={canvasWrapRef}
+              className={`${zoom <= autoFitZoom ? 'overflow-x-clip' : 'overflow-x-auto'} pb-6 print:overflow-visible print:p-0`}
+            >
+              {zoom < 100 ? (
+                <div
+                  className="mx-auto overflow-hidden rounded-xl print:!w-full print:!h-auto print:overflow-visible"
+                  style={{
+                    width: `${Math.round(SHEET_BASE_WIDTH * scale)}px`,
+                    height: `${Math.max(420, Math.round(sheetHeight * scale))}px`,
+                  }}
+                >
+                  <div
+                    ref={sheetMeasureRef}
+                    className="origin-top-left print:!transform-none print:!w-full"
+                    style={{
+                      width: `${SHEET_BASE_WIDTH}px`,
+                      transform: `scale(${scale})`,
+                    }}
+                  >
+                    <CvA4Preview
+                      id="cv-a4-print-sheet"
+                      content={content}
+                      layout={templateKey}
+                      accentColor={accentColor}
+                      fontFamily={fontFamily}
+                      cvLanguage={cvLanguage}
+                      editable
+                      onChange={updateContent}
+                      activeSection={activeSection}
+                      onSelectSection={setActiveSection}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  ref={sheetMeasureRef}
+                  className="mx-auto transition-transform origin-top print:!transform-none print:!w-full"
+                  style={{
+                    maxWidth: '816px',
+                    transform: zoom === 100 ? undefined : `scale(${scale})`,
+                  }}
+                >
+                  <CvA4Preview
+                    id="cv-a4-print-sheet"
+                    content={content}
+                    layout={templateKey}
+                    accentColor={accentColor}
+                    fontFamily={fontFamily}
+                    cvLanguage={cvLanguage}
+                    editable
+                    onChange={updateContent}
+                    activeSection={activeSection}
+                    onSelectSection={setActiveSection}
+                  />
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -1518,12 +1822,16 @@ export const CvBuilderPage: React.FC = () => {
           busy={docBusy}
           onClose={() => setShowMyDocs(false)}
           onSelect={(doc) => {
+            clearGuestDraft();
+            setHasGuestDraft(false);
             loadIntoEditor(doc);
             setShowMyDocs(false);
             navigateWithoutReload(`/cv-builder/${doc.id}`);
           }}
           onCreateNew={() => {
             setShowMyDocs(false);
+            clearGuestDraft();
+            setHasGuestDraft(false);
             void handleStartBlank(false);
           }}
           onDuplicate={(doc) => void handleDuplicateDoc(doc)}
@@ -1537,9 +1845,26 @@ export const CvBuilderPage: React.FC = () => {
               );
             }
           }}
-          onDelete={(doc) => void handleDeleteDoc(doc)}
+          onDelete={(doc) => setPendingDeleteDoc(doc)}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDoc)}
+        title={isVi ? 'Xóa bản CV này?' : 'Delete this CV?'}
+        message={
+          pendingDeleteDoc
+            ? isVi
+              ? `Bạn có chắc chắn muốn xóa vĩnh viễn CV "${pendingDeleteDoc.title}" cùng tệp PDF đi kèm?`
+              : `Are you sure you want to permanently delete "${pendingDeleteDoc.title}" and its synced PDF file?`
+            : ''
+        }
+        confirmLabel={isVi ? 'Xóa CV' : 'Delete CV'}
+        danger
+        busy={docBusy}
+        onConfirm={confirmDeleteDoc}
+        onCancel={() => setPendingDeleteDoc(null)}
+      />
     </div>
   );
 };

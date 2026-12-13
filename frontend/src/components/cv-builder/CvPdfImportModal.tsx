@@ -6,8 +6,9 @@ import {
   FileText,
   GraduationCap,
   Briefcase,
-  Sparkles,
+  Tag,
   Upload,
+  Wand2,
   X,
 } from 'lucide-react';
 import { cvBuilderApi } from '../../lib/api';
@@ -90,19 +91,19 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
     >
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-teal-50/70 to-cyan-50/60 dark:from-emerald-950/50 dark:via-slate-900 dark:to-slate-900">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-soft">
-              <Cpu className="w-5 h-5" />
+            <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Cpu className="w-4 h-4 stroke-[1.5]" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                {isVi ? 'Import CV từ PDF / DOCX bằng AI' : 'AI Import from PDF / DOCX Resume'}
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+                {isVi ? 'Nhập CV từ PDF / DOCX bằng AI' : 'Import from PDF / DOCX Resume'}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300">
                 {isVi
-                  ? 'AI tự động đọc file PDF của bạn, bóc tách từng mục và đổ thẳng vào mẫu CV để bạn chỉnh sửa.'
-                  : 'AI extracts contact info, experience, education, projects & skills straight into the live CV editor.'}
+                  ? 'Hệ thống đọc tệp PDF của bạn, bóc tách từng mục và đổ thẳng vào mẫu CV để chỉnh sửa.'
+                  : 'Extracts contact info, experience, education, projects & skills into the live CV editor.'}
               </p>
             </div>
           </div>
@@ -128,7 +129,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     setMode('upload');
                     setError(null);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
                     mode === 'upload'
                       ? 'bg-emerald-600 text-white shadow-soft-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -144,7 +145,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                       setMode('existing');
                       setError(null);
                     }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
                       mode === 'existing'
                         ? 'bg-emerald-600 text-white shadow-soft-xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -160,13 +161,13 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     setMode('text');
                     setError(null);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
                     mode === 'text'
                       ? 'bg-emerald-600 text-white shadow-soft-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <FileText className="w-3.5 h-3.5" />
                   {isVi ? 'Dán văn bản CV' : 'Paste Resume Text'}
                 </button>
               </div>
@@ -213,7 +214,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       <Upload className="w-7 h-7" />
                     </div>
-                    <p className="text-sm font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
                       {file
                         ? file.name
                         : isVi
@@ -287,7 +288,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                   onClick={handleAnalyze}
                   className={btnPrimary}
                 >
-                  <Sparkles className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                  <Wand2 className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                   {loading
                     ? isVi
                       ? 'AI đang bóc tách nội dung...'
@@ -305,7 +306,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
-                    <p className="text-sm font-black text-emerald-900 dark:text-emerald-200">
+                    <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
                       {isVi ? 'AI bóc tách thành công từ ' : 'Successfully extracted from '}
                       <span className="underline">{parsed.fileName}</span>
                     </p>
@@ -321,7 +322,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
               {/* Extracted summary card */}
               <div className="grid sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1">
-                  <p className="font-black text-slate-900 dark:text-white text-sm">
+                  <p className="font-semibold text-slate-900 dark:text-white text-sm">
                     {parsed.content.personal.fullName || '—'}
                   </p>
                   <p className="font-semibold text-emerald-700 dark:text-emerald-400">
@@ -348,13 +349,13 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
+                    <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <span>
                       <strong>{parsed.content.skills.length}</strong> {isVi ? 'Kỹ năng' : 'Skills'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-indigo-500" />
+                    <FileText className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                     <span>
                       <strong>{parsed.content.projects.length}</strong> {isVi ? 'Dự án' : 'Projects'}
                     </span>
@@ -391,13 +392,13 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                       key={opt.key}
                       type="button"
                       onClick={() => setChosenLayout(opt.key)}
-                      className={`text-left p-3 rounded-xl border transition-all ${
+                      className={`text-left p-3 rounded-xl border transition-colors ${
                         chosenLayout === opt.key
                           ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500'
                           : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'
                       }`}
                     >
-                      <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
                         {isVi ? opt.labelVi : opt.labelEn}
                       </p>
                       <p className="text-[11px] text-slate-500 mt-0.5">{isVi ? opt.descVi : opt.descEn}</p>

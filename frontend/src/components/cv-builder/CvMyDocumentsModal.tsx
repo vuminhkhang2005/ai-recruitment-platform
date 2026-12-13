@@ -72,7 +72,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
               <FolderOpen className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
                 {isVi ? `CV đã tạo trên hệ thống (${documents.length})` : `My Online CVs (${documents.length})`}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -120,7 +120,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                   <div
                     key={doc.id}
                     data-testid={`saved-cv-doc-${doc.id}`}
-                    className={`p-4 rounded-2xl border transition-all flex flex-wrap items-center gap-3 ${
+                    className={`p-4 rounded-2xl border transition-colors flex flex-wrap items-center gap-3 ${
                       isCurrent
                         ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
                         : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'
@@ -135,15 +135,15 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
 
                     <div className="flex-1 min-w-[200px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-sm font-black text-slate-900 dark:text-white">{doc.title}</p>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{doc.title}</p>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                           {(doc.cvLanguage || 'vi').toUpperCase()}
                         </span>
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
                           {srcLabel}
                         </span>
                         {doc.isDefaultCv && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                             <Star className="w-2.5 h-2.5 fill-current" />
                             {isVi ? 'CV mặc định' : 'Default CV'}
                           </span>

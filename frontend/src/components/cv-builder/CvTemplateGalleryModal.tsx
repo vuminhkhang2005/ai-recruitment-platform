@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Globe2, LayoutTemplate, Sparkles, X } from 'lucide-react';
+import { Check, Globe2, LayoutTemplate, Wand2, X } from 'lucide-react';
 import type { CvTemplateItem } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CvA4Preview } from './CvA4Preview';
@@ -68,14 +68,14 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
     >
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/70 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-soft">
-              <LayoutTemplate className="w-5 h-5" />
+            <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <LayoutTemplate className="w-4 h-4 stroke-[1.5]" />
             </span>
             <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                {isVi ? 'Kho Mẫu CV Chuẩn ATS (Tiếng Việt & Tiếng Anh)' : 'Professional ATS CV Templates (VI & EN)'}
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+                {isVi ? 'Kho mẫu CV chuẩn ATS (Tiếng Việt & Tiếng Anh)' : 'ATS CV Templates (VI & EN)'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isVi
@@ -107,7 +107,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                 type="button"
                 data-testid={`tpl-filter-lang-${tab.key}`}
                 onClick={() => setLangFilter(tab.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   langFilter === tab.key
                     ? 'bg-emerald-600 text-white shadow-soft-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
@@ -124,7 +124,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                 key={c.key}
                 type="button"
                 onClick={() => setCatFilter(c.key)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors border ${
                   catFilter === c.key
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                     : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-300'
@@ -155,7 +155,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                   <div
                     key={tpl.slug}
                     data-testid={`cv-template-card-${tpl.slug}`}
-                    className="group bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs hover:shadow-soft-lg hover:border-emerald-400/80 transition-all flex flex-col"
+                    className="group bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs hover:shadow-soft-lg hover:border-emerald-400/80 transition-colors flex flex-col"
                   >
                     {/* Live Miniature A4 Preview */}
                     <div className="relative h-56 bg-slate-100 dark:bg-slate-950 overflow-hidden border-b border-slate-200 dark:border-slate-800 p-3">
@@ -170,7 +170,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                         />
                       </div>
                       <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-slate-900/80 text-white backdrop-blur-sm">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-slate-900/80 text-white backdrop-blur-sm">
                           <Globe2 className="w-3 h-3" />
                           {tplLang.toUpperCase()}
                         </span>
@@ -184,7 +184,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
 
                     {/* Metadata + Actions */}
                     <div className="p-4 flex-1 flex flex-col">
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
                         {tpl.name}
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 flex-1">
@@ -196,7 +196,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                           {tpl.tags.slice(0, 4).map((tag) => (
                             <span
                               key={tag}
-                              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                              className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                             >
                               {tag}
                             </span>
@@ -209,16 +209,16 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                           type="button"
                           data-testid={`btn-use-template-sample-${tpl.slug}`}
                           onClick={() => onApplyWithSample(tpl)}
-                          className="w-full px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-soft-xs transition-all"
+                          className="w-full px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Wand2 className="w-3.5 h-3.5" />
                           <span>{isVi ? 'Dùng mẫu + nội dung gợi ý' : 'Use with Sample Content'}</span>
                         </button>
                         <button
                           type="button"
                           data-testid={`btn-use-template-layout-${tpl.slug}`}
                           onClick={() => onApplyLayoutOnly(tpl)}
-                          className="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                          className="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>{isVi ? 'Chỉ áp dụng bố cục & màu sắc' : 'Apply Layout & Color Only'}</span>

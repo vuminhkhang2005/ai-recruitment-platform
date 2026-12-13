@@ -73,15 +73,15 @@ export function normalizeStyleConfig(raw?: Partial<CvStyleConfig> | null): CvSty
 }
 
 export const ACCENT_COLORS = [
-  { hex: '#059669', nameVi: 'Ngọc lục bảo', nameEn: 'Emerald' },
+  { hex: '#15614B', nameVi: 'Xanh rừng sâu', nameEn: 'Forest Emerald' },
   { hex: '#0F766E', nameVi: 'Xanh mòng két', nameEn: 'Teal' },
-  { hex: '#0284C7', nameVi: 'Xanh dương', nameEn: 'Sky Blue' },
+  { hex: '#0369A1', nameVi: 'Xanh dương đậm', nameEn: 'Ocean Blue' },
   { hex: '#1D4ED8', nameVi: 'Xanh Navy', nameEn: 'Navy' },
   { hex: '#4F46E5', nameVi: 'Chàm Indigo', nameEn: 'Indigo' },
-  { hex: '#7C3AED', nameVi: 'Tím sáng tạo', nameEn: 'Violet' },
-  { hex: '#E11D48', nameVi: 'Đỏ nổi bật', nameEn: 'Rose' },
-  { hex: '#D97706', nameVi: 'Vàng hổ phách', nameEn: 'Amber' },
-  { hex: '#1E293B', nameVi: 'Xám than ATS', nameEn: 'Slate ATS' },
+  { hex: '#6D28D9', nameVi: 'Tím đậm', nameEn: 'Deep Violet' },
+  { hex: '#BE123C', nameVi: 'Đỏ rượu vang', nameEn: 'Crimson' },
+  { hex: '#825914', nameVi: 'Đồng thau', nameEn: 'Burnished Brass' },
+  { hex: '#1C1917', nameVi: 'Than chuẩn ATS', nameEn: 'Charcoal ATS' },
 ] as const;
 
 export const LAYOUT_OPTIONS: {
