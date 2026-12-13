@@ -56,7 +56,7 @@ export const InterviewsAgendaPage: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
           <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <Calendar className="w-5 h-5" />
           </span>
@@ -94,7 +94,7 @@ export const InterviewsAgendaPage: React.FC = () => {
           {interviews.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 shadow-soft-sm border border-slate-200/85 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-emerald-400/70 hover:shadow-card-hover transition-all"
+              className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 shadow-soft-sm border border-slate-200/85 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-emerald-400/70 hover:shadow-card-hover transition-colors"
             >
               <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

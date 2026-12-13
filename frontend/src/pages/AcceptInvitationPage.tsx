@@ -86,25 +86,25 @@ export const AcceptInvitationPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-600" />
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600" />
       </div>
     );
   }
 
   if (error && !preview) {
     return (
-      <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-xl p-8 text-center border border-slate-200/85 dark:border-slate-800">
-          <div className="w-14 h-14 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-7 h-7" />
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/90 dark:border-slate-800 shadow-soft-md">
+          <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-6 h-6 stroke-[1.5]" />
           </div>
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-2">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
             {isVi ? 'Không thể mở lời mời' : 'Unable to open invitation'}
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">{error}</p>
           <Link to="/login" className={btnPrimary}>
-            {isVi ? 'Quay lại Đăng nhập' : 'Back to Login'}
+            {isVi ? 'Quay lại đăng nhập' : 'Back to sign in'}
           </Link>
         </div>
       </div>
@@ -112,16 +112,16 @@ export const AcceptInvitationPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] flex items-center justify-center p-4 py-12">
-      <div className="max-w-lg w-full bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-xl overflow-hidden border border-slate-200/85 dark:border-slate-800">
-        <div className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 p-8 text-white text-center">
-          <div className="w-14 h-14 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3">
-            <Building2 className="w-7 h-7 text-white" />
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 py-12">
+      <div className="max-w-lg w-full bg-white dark:bg-slate-900 rounded-2xl shadow-soft-md overflow-hidden border border-slate-200/90 dark:border-slate-800">
+        <div className="bg-emerald-600 dark:bg-slate-800 p-7 text-white text-center border-b border-emerald-700/30 dark:border-slate-700">
+          <div className="w-12 h-12 bg-white/15 rounded-xl flex items-center justify-center mx-auto mb-3">
+            <Building2 className="w-6 h-6 text-white stroke-[1.5]" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight mb-1">
-            {isVi ? 'Gia nhập Đội ngũ Tuyển dụng' : 'Join the Hiring Team'}
+          <h1 className="font-editorial text-2xl font-medium tracking-tight mb-1">
+            {isVi ? 'Gia nhập đội ngũ tuyển dụng' : 'Join the hiring team'}
           </h1>
-          <p className="text-emerald-100 text-sm">
+          <p className="text-white/80 text-sm">
             {preview?.companyName || 'TalentBridge Enterprise'}
           </p>
         </div>

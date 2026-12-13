@@ -371,7 +371,7 @@ export const AdminReviewsPage: React.FC = () => {
               <article
                 key={r.id}
                 data-testid="admin-review-row"
-                className={`rounded-2xl border p-4 sm:p-5 transition-all shadow-soft-sm ${
+                className={`rounded-2xl border p-4 sm:p-5 transition-colors shadow-soft-sm ${
                   r.status === 'HIDDEN'
                     ? 'bg-rose-50/25 dark:bg-rose-950/15 border-rose-200/90 dark:border-rose-900/60'
                     : 'bg-white dark:bg-slate-900/95 border-slate-200/85 dark:border-slate-800 hover:border-emerald-300/80 dark:hover:border-emerald-800'
@@ -381,10 +381,10 @@ export const AdminReviewsPage: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StarRating value={r.rating} />
-                      <span className="text-xs font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+                      <span className="text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400">
                         {r.rating}.0
                       </span>
-                      <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                      <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">
                         {r.title}
                       </h3>
                       <span

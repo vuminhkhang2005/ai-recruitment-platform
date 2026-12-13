@@ -7,9 +7,8 @@ import {
   Clock,
   ExternalLink,
   Layers,
-  Plus,
   RefreshCw,
-  Sparkles,
+  Target,
   TrendingUp,
   UserCheck,
   Users,
@@ -18,13 +17,18 @@ import { analyticsApi, exportApi } from '../../lib/api';
 import type { RecruitmentAnalytics, TopJobMetric } from '../../lib/types';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary } from '../../components/ui/primitives';
+import { EmptyState, ErrorBox, PageLoader, btnSecondary } from '../../components/ui/primitives';
 import { ExportMenu } from '../../components/ui/ExportMenu';
+
+function pct(part: number, total: number): number {
+  if (!total || total <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((part / total) * 100)));
+}
 
 export const EmployerAnalyticsPage: React.FC = () => {
   const { language } = useLanguage();
   const isEn = language === 'en';
-  usePageTitle(isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu Tuyển dụng');
+  usePageTitle(isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu tuyển dụng');
 
   const [data, setData] = useState<RecruitmentAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,50 +50,115 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
   if (loading && !data) return <PageLoader />;
 
+  const applied = data?.funnel.appliedCount ?? 0;
+  const screening = data?.funnel.screeningCount ?? 0;
+  const interview = data?.funnel.interviewCount ?? 0;
+  const offered = data?.funnel.offeredCount ?? 0;
+  const hired = data?.funnel.hiredCount ?? 0;
+
+  // End-to-end conversion rates against total applicants (honest overall funnel ratios)
+  const overallScreeningPct = pct(screening, applied);
+  const overallInterviewPct = pct(interview, applied);
+  const overallOfferPct = pct(offered, applied);
+  const overallHirePct = pct(hired, applied);
+
+  // Stage-to-stage conversion rates (relative to immediately preceding stage)
+  const stepScreeningPct = pct(screening, applied);
+  const stepInterviewPct = pct(interview, screening);
+  const stepOfferPct = pct(offered, interview);
+  const stepHirePct = pct(hired, offered);
+
+  const funnelStages = [
+    {
+      step: '1',
+      label: isEn ? 'Applied' : 'Đã nộp',
+      count: applied,
+      overallPct: applied > 0 ? 100 : 0,
+      stepPct: null as number | null,
+      sub: isEn ? 'Total applicants received' : 'Tổng hồ sơ đã nộp',
+      emphasis: false,
+    },
+    {
+      step: '2',
+      label: isEn ? 'Screening' : 'Sàng lọc',
+      count: screening,
+      overallPct: overallScreeningPct,
+      stepPct: stepScreeningPct,
+      sub: isEn ? 'Passed initial CV review' : 'Vượt qua vòng sàng lọc',
+      emphasis: false,
+    },
+    {
+      step: '3',
+      label: isEn ? 'Interview' : 'Phỏng vấn',
+      count: interview,
+      overallPct: overallInterviewPct,
+      stepPct: stepInterviewPct,
+      sub: isEn ? 'Invited to interview' : 'Tham gia phỏng vấn',
+      emphasis: false,
+    },
+    {
+      step: '4',
+      label: isEn ? 'Offered' : 'Đề nghị (Offer)',
+      count: offered,
+      overallPct: overallOfferPct,
+      stepPct: stepOfferPct,
+      sub: isEn ? 'Received job offer' : 'Đã gửi thư đề nghị',
+      emphasis: false,
+    },
+    {
+      step: '5',
+      label: isEn ? 'Hired' : 'Đã tuyển',
+      count: hired,
+      overallPct: overallHirePct,
+      stepPct: stepHirePct,
+      sub: isEn ? 'Onboarded successfully' : 'Tiếp nhận thành công',
+      emphasis: true,
+    },
+  ];
+
+  // Monotonic stacked segments along total applicant base (sum <= 100%)
+  const hireSeg = overallHirePct;
+  const offerOnlySeg = Math.max(0, overallOfferPct - overallHirePct);
+  const interviewOnlySeg = Math.max(0, overallInterviewPct - overallOfferPct);
+  const screeningOnlySeg = Math.max(0, overallScreeningPct - overallInterviewPct);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-testid="employer-analytics-page">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-soft">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white">
-                {isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê Tuyển dụng & Phễu Tuyển'}
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                {data ? `${data.companyName} · ` : ''}
-                {isEn
-                  ? 'Real-time performance metrics, applicant funnel, and ATS quality breakdown'
-                  : 'Chỉ số hiệu quả tuyển dụng, phễu ứng tuyển 5 giai đoạn và phân bổ chất lượng ATS'}
-              </p>
-              <p className="print-only text-xs text-slate-500 mt-1">
-                {isEn ? 'Exported on ' : 'Xuất ngày '}
-                {new Date().toLocaleString(isEn ? 'en-GB' : 'vi-VN')} · TalentBridge
-              </p>
-            </div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5 text-sm text-slate-500 dark:text-slate-400">
+            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+            <span>{data?.companyName || (isEn ? 'Employer workspace' : 'Không gian doanh nghiệp')}</span>
           </div>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
+            {isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu tuyển dụng'}
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {isEn
+              ? 'End-to-end hiring conversion across 5 stages and skill match quality distribution.'
+              : 'Hiệu quả chuyển đổi xuyên suốt quy trình 5 vòng và chất lượng độ khớp kỹ năng ứng viên.'}
+          </p>
+          <p className="print-only text-xs text-slate-500 mt-1">
+            {isEn ? 'Exported on ' : 'Xuất ngày '}
+            {new Date().toLocaleString(isEn ? 'en-GB' : 'vi-VN')} · TalentBridge
+          </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
           <ExportMenu testId="export-analytics" disabled={!data} onExportCsv={(l) => exportApi.analytics(l)} />
           <button
             type="button"
             onClick={fetchAnalytics}
             disabled={loading}
-            className={`${btnSecondary} text-xs font-bold whitespace-nowrap shrink-0`}
+            className={`${btnSecondary} text-xs py-2 px-3 whitespace-nowrap shrink-0`}
             title={isEn ? 'Refresh data' : 'Làm mới dữ liệu'}
           >
-            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 stroke-[1.5] shrink-0 ${loading ? 'animate-spin' : ''}`} />
             {isEn ? 'Refresh' : 'Làm mới'}
           </button>
-          <Link to="/employer" className={`${btnSecondary} text-xs font-bold whitespace-nowrap shrink-0`}>
-            {isEn ? 'Manage Jobs' : 'Quản lý tin'}
-          </Link>
-          <Link to="/employer/jobs/new" className={`${btnPrimary} text-xs font-bold whitespace-nowrap shrink-0`}>
-            <Plus className="w-4 h-4 shrink-0" />
-            {isEn ? 'Post Job' : 'Đăng tin mới'}
+          <Link to="/employer" className={`${btnSecondary} text-xs py-2 px-3 whitespace-nowrap shrink-0`}>
+            {isEn ? 'Manage jobs' : 'Quản lý tin'}
           </Link>
         </div>
       </div>
@@ -98,231 +167,260 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
       {data && (
         <>
-          {/* Top 4 KPI Cards */}
+          {/* Top 4 KPI Cards — True end-to-end metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {isEn ? 'Total Applications' : 'Tổng Đơn Ứng Tuyển'}
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+                <span className="text-xs font-medium">
+                  {isEn ? 'Total applications' : 'Tổng hồ sơ ứng tuyển'}
                 </span>
-                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
               </div>
-              <p className="text-3xl font-black text-slate-900 dark:text-white" data-testid="kpi-total-apps">
+              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-total-apps">
                 {data.kpis.totalApplications}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">{data.kpis.activeJobs}</span> {isEn ? 'active job openings' : 'tin đang mở nhận hồ sơ'}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                <span className="font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">{data.kpis.activeJobs}</span>{' '}
+                {isEn ? 'active job openings' : 'tin đang mở nhận hồ sơ'}
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {isEn ? 'Hire Conversion Rate' : 'Tỷ Lệ Tuyển Thành Công'}
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+                <span className="text-xs font-medium">
+                  {isEn ? 'Overall hire rate' : 'Tỷ lệ tuyển thành công'}
                 </span>
-                <TrendingUp className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
               </div>
-              <p className="text-3xl font-black text-slate-900 dark:text-white" data-testid="kpi-hire-rate">
-                {data.funnel.hireRate}%
+              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-hire-rate">
+                {overallHirePct}%
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {data.funnel.hiredCount} {isEn ? 'candidates hired from funnel' : 'ứng viên đã được tiếp nhận'}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+                {isEn
+                  ? `${hired} of ${applied} applicants hired`
+                  : `${hired}/${applied} hồ sơ được tiếp nhận`}
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {isEn ? 'Avg Review Turnaround' : 'Thời Gian Duyệt Hồ Sơ'}
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+                <span className="text-xs font-medium">
+                  {isEn ? 'Interview reach rate' : 'Tỷ lệ vào phỏng vấn'}
                 </span>
-                <Clock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <UserCheck className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
               </div>
-              <p className="text-3xl font-black text-slate-900 dark:text-white">
-                {data.kpis.avgDaysToReview} <span className="text-base font-normal text-slate-500">{isEn ? 'days' : 'ngày'}</span>
+              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-interview-rate">
+                {overallInterviewPct}%
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {isEn ? `Avg time to hire: ${data.kpis.avgDaysToHire} days` : `Thời gian đến khi nhận việc: ${data.kpis.avgDaysToHire} ngày`}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+                {isEn
+                  ? `${interview} of ${applied} reached interview`
+                  : `${interview}/${applied} hồ sơ vào vòng phỏng vấn`}
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  {isEn ? 'Interview Rate' : 'Tỷ Lệ Phỏng Vấn'}
+            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+                <span className="text-xs font-medium">
+                  {isEn ? 'Avg time to hire' : 'Thời gian nhận việc TB'}
                 </span>
-                <UserCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
               </div>
-              <p className="text-3xl font-black text-slate-900 dark:text-white">
-                {data.funnel.interviewRate}%
+              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                {data.kpis.avgDaysToHire}{' '}
+                <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
+                  {isEn ? 'days' : 'ngày'}
+                </span>
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {data.funnel.interviewCount} {isEn ? 'interviews scheduled' : 'lượt ứng viên phỏng vấn'}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                {isEn
+                  ? `All reviewed apps avg: ${data.kpis.avgDaysToReview}d`
+                  : `Trung bình mọi hồ sơ đã duyệt: ${data.kpis.avgDaysToReview} ngày`}
               </p>
             </div>
           </div>
 
-          {/* 5-Stage Hiring Funnel Visual */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-6">
+          {/* 5-Stage Hiring Funnel Visual — Monochrome warm slate + forest emerald emphasis */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                  {isEn ? '5-Stage Hiring Funnel' : 'Phễu Tuyển Dụng 5 Giai Đoạn'}
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                  {isEn ? '5-Stage Hiring Funnel' : 'Phễu tuyển dụng 5 vòng'}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {isEn
-                    ? 'Track progression and stage drop-offs from application to final offer'
-                    : 'Theo dõi tiến trình và tỷ lệ chuyển đổi qua từng vòng từ nộp hồ sơ đến nhận việc'}
+                    ? 'Shows share of total applicants at each stage alongside step-to-step conversion.'
+                    : 'Hiển thị tỷ lệ trên tổng hồ sơ ở mỗi vòng kèm tỷ lệ chuyển tiếp so với vòng liền trước.'}
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500" /> {isEn ? 'Progression' : 'Chuyển tiếp'}
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                {isEn ? `Base: ${applied} applicants` : `Cơ sở tính: ${applied} hồ sơ đã nộp`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" data-testid="funnel-container">
+              {funnelStages.map((s) => (
+                <div
+                  key={s.step}
+                  className={`p-4 rounded-xl border flex flex-col justify-between ${
+                    s.emphasis
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70'
+                      : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                      <span
+                        className={`font-medium ${
+                          s.emphasis
+                            ? 'text-emerald-800 dark:text-emerald-300'
+                            : 'text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {s.step}. {s.label}
+                      </span>
+                      <span
+                        className={`font-mono text-xs tabular-nums ${
+                          s.emphasis
+                            ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                        title={isEn ? 'Share of total applicants' : 'Tỷ lệ trên tổng hồ sơ đã nộp'}
+                      >
+                        {s.overallPct}%
+                      </span>
+                    </div>
+                    <p
+                      className={`text-2xl font-semibold tabular-nums ${
+                        s.emphasis
+                          ? 'text-emerald-900 dark:text-emerald-200'
+                          : 'text-slate-900 dark:text-slate-50'
+                      }`}
+                    >
+                      {s.count}
+                    </p>
+                  </div>
+                  <div className="mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-700/70 space-y-1">
+                    <p
+                      className={`text-xs flex items-center gap-1 ${
+                        s.emphasis
+                          ? 'text-emerald-800 dark:text-emerald-300 font-medium'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {s.emphasis && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />}
+                      <span>{s.sub}</span>
+                    </p>
+                    {s.stepPct !== null && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                        {isEn ? `${s.stepPct}% of prev. stage` : `${s.stepPct}% so với vòng trước`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Monotonic End-to-End Funnel Progress Bar */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <span className="font-medium">
+                  {isEn ? 'End-to-end funnel progression' : 'Tiến trình chuyển đổi trên tổng hồ sơ'}
+                </span>
+                <span className="tabular-nums font-medium text-slate-900 dark:text-slate-100">
+                  {overallHirePct}% {isEn ? 'hired' : 'đã tuyển'} · {overallInterviewPct}% {isEn ? 'interviewed' : 'vào phỏng vấn'}
                 </span>
               </div>
-            </div>
-
-            {/* Visual Funnel Blocks */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3" data-testid="funnel-container">
-              {/* Stage 1: Applied */}
-              <div className="relative p-4 rounded-2xl bg-gradient-to-b from-blue-50/70 to-blue-100/30 dark:from-blue-950/40 dark:to-slate-900 border border-blue-200/80 dark:border-blue-900/60 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-blue-700 dark:text-blue-300 text-xs font-black uppercase mb-1">
-                    <span>1. {isEn ? 'Applied' : 'Ứng tuyển'}</span>
-                    <span>100%</span>
-                  </div>
-                  <p className="text-2xl font-black text-blue-950 dark:text-white">{data.funnel.appliedCount}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-blue-200/60 dark:border-blue-900/40 text-[11px] text-blue-600 dark:text-blue-400">
-                  {isEn ? 'Total applicants' : 'Hồ sơ đã nộp'}
-                </div>
+              <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                {hireSeg > 0 && (
+                  <div
+                    style={{ width: `${hireSeg}%` }}
+                    className="bg-emerald-600 dark:bg-emerald-400 h-full"
+                    title={`${isEn ? 'Hired' : 'Đã tuyển'}: ${overallHirePct}%`}
+                  />
+                )}
+                {offerOnlySeg > 0 && (
+                  <div
+                    style={{ width: `${offerOnlySeg}%` }}
+                    className="bg-emerald-400/80 dark:bg-emerald-600/80 h-full"
+                    title={`${isEn ? 'Offered' : 'Đề nghị'}: ${overallOfferPct}%`}
+                  />
+                )}
+                {interviewOnlySeg > 0 && (
+                  <div
+                    style={{ width: `${interviewOnlySeg}%` }}
+                    className="bg-slate-500/75 dark:bg-slate-500 h-full"
+                    title={`${isEn ? 'Interview' : 'Phỏng vấn'}: ${overallInterviewPct}%`}
+                  />
+                )}
+                {screeningOnlySeg > 0 && (
+                  <div
+                    style={{ width: `${screeningOnlySeg}%` }}
+                    className="bg-slate-300 dark:bg-slate-600 h-full"
+                    title={`${isEn ? 'Screening' : 'Sàng lọc'}: ${overallScreeningPct}%`}
+                  />
+                )}
               </div>
-
-              {/* Stage 2: Screening */}
-              <div className="relative p-4 rounded-2xl bg-gradient-to-b from-sky-50/70 to-sky-100/30 dark:from-sky-950/40 dark:to-slate-900 border border-sky-200/80 dark:border-sky-900/60 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-sky-700 dark:text-sky-300 text-xs font-black uppercase mb-1">
-                    <span>2. {isEn ? 'Screening' : 'Sơ loại'}</span>
-                    <span>{data.funnel.screeningRate}%</span>
-                  </div>
-                  <p className="text-2xl font-black text-sky-950 dark:text-white">{data.funnel.screeningCount}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-sky-200/60 dark:border-sky-900/40 text-[11px] text-sky-600 dark:text-sky-400">
-                  {isEn ? 'Passed initial review' : 'Qua vòng lọc CV'}
-                </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                  {isEn ? 'Hired' : 'Đã tuyển'} ({overallHirePct}%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/75" />
+                  {isEn ? 'Interview' : 'Phỏng vấn'} ({overallInterviewPct}%)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  {isEn ? 'Screening' : 'Sàng lọc'} ({overallScreeningPct}%)
+                </span>
               </div>
-
-              {/* Stage 3: Interview */}
-              <div className="relative p-4 rounded-2xl bg-gradient-to-b from-purple-50/70 to-purple-100/30 dark:from-purple-950/40 dark:to-slate-900 border border-purple-200/80 dark:border-purple-900/60 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-purple-700 dark:text-purple-300 text-xs font-black uppercase mb-1">
-                    <span>3. {isEn ? 'Interview' : 'Phỏng vấn'}</span>
-                    <span>{data.funnel.interviewRate}%</span>
-                  </div>
-                  <p className="text-2xl font-black text-purple-950 dark:text-white">{data.funnel.interviewCount}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-purple-200/60 dark:border-purple-900/40 text-[11px] text-purple-600 dark:text-purple-400">
-                  {isEn ? 'Engaged in interview' : 'Tham gia phỏng vấn'}
-                </div>
-              </div>
-
-              {/* Stage 4: Offered */}
-              <div className="relative p-4 rounded-2xl bg-gradient-to-b from-amber-50/70 to-amber-100/30 dark:from-amber-950/40 dark:to-slate-900 border border-amber-200/80 dark:border-amber-900/60 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-amber-700 dark:text-amber-300 text-xs font-black uppercase mb-1">
-                    <span>4. {isEn ? 'Offered' : 'Đề nghị'}</span>
-                    <span>{data.funnel.offerRate}%</span>
-                  </div>
-                  <p className="text-2xl font-black text-amber-950 dark:text-white">{data.funnel.offeredCount}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-amber-200/60 dark:border-amber-900/40 text-[11px] text-amber-600 dark:text-amber-400">
-                  {isEn ? 'Received job offer' : 'Nhận offer công việc'}
-                </div>
-              </div>
-
-              {/* Stage 5: Hired */}
-              <div className="relative p-4 rounded-2xl bg-gradient-to-b from-emerald-50/80 to-emerald-100/40 dark:from-emerald-950/40 dark:to-slate-900 border border-emerald-300 dark:border-emerald-800/80 flex flex-col justify-between shadow-soft-xs">
-                <div>
-                  <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs font-black uppercase mb-1">
-                    <span>5. {isEn ? 'Hired' : 'Tuyển dụng'}</span>
-                    <span>{data.funnel.hireRate}%</span>
-                  </div>
-                  <p className="text-2xl font-black text-emerald-950 dark:text-white">{data.funnel.hiredCount}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-emerald-200/60 dark:border-emerald-900/40 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  {isEn ? 'Onboarded' : 'Tiếp nhận thành công'}
-                </div>
-              </div>
-            </div>
-
-            {/* Funnel Dropoff Stepper Bar */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>{isEn ? 'Funnel Conversion Progress' : 'Tiến trình chuyển đổi phễu'}</span>
-                <span className="tabular-nums">{data.funnel.hireRate}% {isEn ? 'end-to-end efficiency' : 'hiệu suất trọn gói'}</span>
-              </div>
-              {(() => {
-                const hireW = Math.max(0, Math.min(100, data.funnel.hireRate));
-                const offerW = Math.max(0, Math.min(100 - hireW, data.funnel.offerRate - data.funnel.hireRate));
-                const intW = Math.max(0, Math.min(100 - hireW - offerW, data.funnel.interviewRate - data.funnel.offerRate));
-                const screenW = Math.max(0, Math.min(100 - hireW - offerW - intW, data.funnel.screeningRate - data.funnel.interviewRate));
-                return (
-                  <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                    {hireW > 0 && <div style={{ width: `${hireW}%` }} className="bg-emerald-500 h-full transition-all duration-500" />}
-                    {offerW > 0 && <div style={{ width: `${offerW}%` }} className="bg-amber-400 h-full opacity-85" />}
-                    {intW > 0 && <div style={{ width: `${intW}%` }} className="bg-purple-400 h-full opacity-75" />}
-                    {screenW > 0 && <div style={{ width: `${screenW}%` }} className="bg-sky-400 h-full opacity-65" />}
-                  </div>
-                );
-              })()}
             </div>
           </div>
 
           {/* Quality Distribution & Top Jobs Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* ATS Match Quality Breakdown */}
-            <div className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 border border-slate-200/85 dark:border-slate-800 shadow-soft-sm space-y-5">
+            {/* Skill Match Quality Breakdown */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-5">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  {isEn ? 'Applicant Quality Distribution' : 'Phân Bổ Chất Lượng ATS'}
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                  {isEn ? 'Applicant skill match quality' : 'Phân bổ độ khớp kỹ năng'}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {isEn
-                    ? 'Breakdown of applicants by automated ATS skill match score'
-                    : 'Độ khớp kỹ năng tự động của ứng viên theo hồ sơ CV'}
+                    ? 'Distribution of applicants by CV–JD skill match score.'
+                    : 'Tỷ lệ ứng viên theo mức độ khớp giữa hồ sơ CV và yêu cầu vị trí.'}
                 </p>
               </div>
 
               <div className="space-y-4">
-                {/* High Match */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                      {isEn ? 'High Match (≥ 75%)' : 'Rất phù hợp (≥ 75%)'}
+                    <span className="font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                      {isEn ? 'High match (≥ 75%)' : 'Rất phù hợp (≥ 75%)'}
                     </span>
-                    <span className="font-black text-slate-900 dark:text-white">
+                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
                       {data.quality.highMatchCount} ({data.quality.highMatchPct}%)
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full"
+                      className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full"
                       style={{ width: `${data.quality.highMatchPct}%` }}
                     />
                   </div>
                 </div>
 
-                {/* Medium Match */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                      {isEn ? 'Medium Match (50% - 74%)' : 'Tiềm năng (50% - 74%)'}
+                    <span className="font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-amber-600" />
+                      {isEn ? 'Moderate match (50%–74%)' : 'Phù hợp khá (50%–74%)'}
                     </span>
-                    <span className="font-black text-slate-900 dark:text-white">
+                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
                       {data.quality.mediumMatchCount} ({data.quality.mediumMatchPct}%)
                     </span>
                   </div>
@@ -334,54 +432,51 @@ export const EmployerAnalyticsPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Low Match */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                      {isEn ? 'Skill Gap (< 50%)' : 'Cần bổ sung (< 50%)'}
+                    <span className="font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-slate-400" />
+                      {isEn ? 'Skill gap (< 50%)' : 'Thiếu kỹ năng chính (< 50%)'}
                     </span>
-                    <span className="font-black text-slate-900 dark:text-white">
+                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
                       {data.quality.lowMatchCount} ({data.quality.lowMatchPct}%)
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-rose-500 rounded-full"
+                      className="h-full bg-slate-400 rounded-full"
                       style={{ width: `${data.quality.lowMatchPct}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
-                <p className="font-bold text-slate-900 dark:text-white mb-1">
-                  {isEn ? '💡 AI Recommendation' : '💡 Đề xuất tối ưu từ AI'}
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                <p className="font-medium text-slate-900 dark:text-slate-100 mb-1">
+                  {isEn ? 'Suggested next step' : 'Gợi ý tối ưu tuyển dụng'}
                 </p>
                 <p className="leading-relaxed">
                   {data.quality.highMatchPct >= 40
                     ? isEn
-                      ? 'High-quality applicant pool detected! Prioritize interviews for top candidates with score ≥ 75% to reduce hiring turnaround.'
-                      : 'Nguồn ứng viên chất lượng cao! Hãy ưu tiên đặt lịch phỏng vấn cho ứng viên có điểm số ≥ 75% để rút ngắn thời gian tuyển dụng.'
+                      ? 'Strong applicant match rate. Prioritize scheduling interviews with profiles scoring 75% or above to shorten hiring turnaround.'
+                      : 'Nguồn ứng viên có tỷ lệ phù hợp tốt. Nên ưu tiên đặt lịch phỏng vấn cho các hồ sơ từ 75% trở lên để rút ngắn thời gian chốt nhân sự.'
                     : isEn
-                      ? 'Consider refining skill keywords in your job descriptions to attract more matched talent profiles.'
-                      : 'Nên cập nhật thêm từ khóa kỹ năng cốt lõi trong tin tuyển dụng để thu hút đúng đối tượng ứng viên mục tiêu.'}
+                    ? 'Consider clarifying required skills in your job descriptions to attract better-aligned candidates.'
+                    : 'Nên rà soát và làm rõ danh sách kỹ năng bắt buộc trong tin tuyển dụng để thu hút ứng viên phù hợp hơn.'}
                 </p>
               </div>
             </div>
 
             {/* Top Performing Jobs Table */}
-            <div className="lg:col-span-2 bg-white dark:bg-slate-900/95 rounded-2xl p-6 border border-slate-200/85 dark:border-slate-800 shadow-soft-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    {isEn ? 'Top Job Openings by Volume' : 'Hiệu Quả Theo Từng Tin Tuyển Dụng'}
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {isEn ? 'Applicant flow and hiring rate per position' : 'Lượng hồ sơ và tỷ lệ chuyển đổi cho từng vị trí'}
-                  </p>
-                </div>
+            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                  {isEn ? 'Performance by job opening' : 'Hiệu quả theo từng tin tuyển dụng'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {isEn ? 'Applicant flow and overall hire rate per position.' : 'Số lượng hồ sơ và tỷ lệ tuyển thành công của từng vị trí.'}
+                </p>
               </div>
 
               {data.topJobs.length === 0 ? (
@@ -393,42 +488,39 @@ export const EmployerAnalyticsPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
-                        <th className="pb-3 pr-3 font-semibold whitespace-nowrap">{isEn ? 'Position' : 'Vị trí tuyển dụng'}</th>
-                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Applications' : 'Hồ sơ'}</th>
-                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Interviews' : 'Phỏng vấn'}</th>
-                        <th className="pb-3 px-2 font-semibold text-center whitespace-nowrap">{isEn ? 'Hired' : 'Tiếp nhận'}</th>
-                        <th className="pb-3 pl-2 font-semibold text-right whitespace-nowrap">{isEn ? 'Hire Rate' : 'Tỷ lệ tuyển'}</th>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
+                        <th className="pb-3 pr-3 font-medium whitespace-nowrap">{isEn ? 'Position' : 'Vị trí tuyển dụng'}</th>
+                        <th className="pb-3 px-2 font-medium text-center whitespace-nowrap">{isEn ? 'Applied' : 'Đã nộp'}</th>
+                        <th className="pb-3 px-2 font-medium text-center whitespace-nowrap">{isEn ? 'Interview' : 'Phỏng vấn'}</th>
+                        <th className="pb-3 px-2 font-medium text-center whitespace-nowrap">{isEn ? 'Hired' : 'Đã tuyển'}</th>
+                        <th className="pb-3 pl-2 font-medium text-right whitespace-nowrap">{isEn ? 'Hire rate' : 'Tỷ lệ tuyển'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {data.topJobs.map((tj: TopJobMetric) => {
-                        const hireRate =
-                          tj.applicationsCount > 0
-                            ? Math.round((tj.hiredCount / tj.applicationsCount) * 100)
-                            : 0;
+                        const hireRate = pct(tj.hiredCount, tj.applicationsCount);
                         return (
                           <tr key={tj.jobId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                            <td className="py-3">
+                            <td className="py-3 pr-3">
                               <Link
                                 to={`/jobs/${tj.jobId}`}
-                                className="font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1.5"
+                                className="font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1.5"
                               >
                                 <span>{tj.jobTitle}</span>
-                                <ExternalLink className="w-3 h-3 text-slate-400" />
+                                <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
                               </Link>
                             </td>
-                            <td className="py-3 text-center font-semibold text-slate-700 dark:text-slate-300">
+                            <td className="py-3 px-2 text-center font-medium tabular-nums text-slate-700 dark:text-slate-300">
                               {tj.applicationsCount}
                             </td>
-                            <td className="py-3 text-center font-semibold text-purple-700 dark:text-purple-400">
+                            <td className="py-3 px-2 text-center font-medium tabular-nums text-slate-700 dark:text-slate-300">
                               {tj.interviewCount}
                             </td>
-                            <td className="py-3 text-center font-bold text-emerald-700 dark:text-emerald-400">
+                            <td className="py-3 px-2 text-center font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                               {tj.hiredCount}
                             </td>
-                            <td className="py-3 text-right">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            <td className="py-3 pl-2 text-right">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium tabular-nums bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
                                 {hireRate}%
                               </span>
                             </td>

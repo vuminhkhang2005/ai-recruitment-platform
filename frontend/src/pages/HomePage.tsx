@@ -13,15 +13,15 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  Flame,
   Layout,
   MapPin,
   MousePointerClick,
+  PenTool,
   Search,
   Send,
   Server,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Star,
   TrendingUp,
   UploadCloud,
@@ -30,6 +30,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { aiApi, candidateApi, companyApi, jobApi } from '../lib/api';
+import { getCityLabel } from '../lib/format';
 import type { Company, CvItem, Job, RecommendedJob, SkillMatchMode } from '../lib/types';
 import { SearchBar } from '../components/jobs/SearchBar';
 import { JobCard } from '../components/jobs/JobCard';
@@ -45,85 +46,75 @@ import { useLanguage } from '../i18n/LanguageContext';
 const POPULAR_KEYWORDS_VI = ['Kinh doanh', 'Marketing', 'Tài chính', 'Logistics', 'Java', 'Thiết kế'];
 const POPULAR_KEYWORDS_EN = ['Sales', 'Marketing', 'Finance', 'Logistics', 'Java', 'Design'];
 
-/** Categories shown in the "Top ngành nghề" grid. */
+/** Categories shown in the career fields grid (uniform neutral icon treatment, no rainbow tiles). */
 const getSpecialties = (lang: string) => [
   {
     keyword: 'Developer',
     matchTerms: ['developer', 'software engineer', 'backend', 'frontend', 'fullstack', 'full-stack', 'java', 'react', 'devops', 'flutter', 'kotlin', 'golang', 'cloud architect'],
     label: lang === 'vi' ? 'Công nghệ thông tin' : 'Information Technology',
     icon: Layout,
-    tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
   },
   {
     keyword: 'Kinh doanh',
     matchTerms: ['kinh doanh', 'bán hàng', 'sales', 'b2b', 'account manager', 'account executive', 'business development', 'leasing', 'property consultant', 'showroom', 'partnership'],
     label: lang === 'vi' ? 'Kinh doanh & Bán lẻ' : 'Sales & Retail',
     icon: TrendingUp,
-    tint: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
   },
   {
     keyword: 'Marketing',
     matchTerms: ['marketing', 'seo', 'sem', 'content', 'brand manager', 'livestream', 'trade marketing', 'e-commerce', 'crm', 'truyền thông'],
     label: lang === 'vi' ? 'Marketing & TMĐT' : 'Marketing & E-commerce',
     icon: Send,
-    tint: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
   },
   {
     keyword: 'Tài chính',
     matchTerms: ['tài chính', 'ngân hàng', 'kế toán', 'kiểm toán', 'accounting', 'accountant', 'auditing', 'financial audit', 'assurance', 'corporate tax', 'transfer pricing', 'fp&a', 'wealth management', 'credit appraisal', 'credit risk', 'due diligence', 'relationship manager'],
-    label: lang === 'vi' ? 'Tài chính - Kiểm toán' : 'Finance, Tax & Audit',
+    label: lang === 'vi' ? 'Tài chính – Kiểm toán' : 'Finance, Tax & Audit',
     icon: Building2,
-    tint: 'bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
   },
   {
     keyword: 'Logistics',
     matchTerms: ['logistics', 'supply chain', 'import-export', 'customs', 'warehouse', 'freight', 'fulfillment', 'procurement', 'dispatch', 'chuỗi cung ứng', 'xuất nhập khẩu'],
     label: lang === 'vi' ? 'Logistics & Cung ứng' : 'Supply Chain & Logistics',
     icon: Workflow,
-    tint: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400',
   },
   {
     keyword: 'Sản xuất',
     matchTerms: ['manufacturing', 'industrial', 'automation', 'plc', 'qa/qc', 'biomedical', 'culinary quality', 'sản xuất', 'cơ khí', 'tự động hóa'],
-    label: lang === 'vi' ? 'Sản xuất & Kỹ thuật' : 'Manufacturing & Eng',
+    label: lang === 'vi' ? 'Sản xuất & Kỹ thuật' : 'Manufacturing & Engineering',
     icon: Server,
-    tint: 'bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-400',
   },
   {
     keyword: 'Y tế',
     matchTerms: ['pharmacist', 'hospital', 'medical', 'clinical', 'patient', 'healthcare', 'y tế', 'dược', 'bệnh viện'],
     label: lang === 'vi' ? 'Y tế & Dược phẩm' : 'Healthcare & Pharma',
     icon: ShieldCheck,
-    tint: 'bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400',
   },
   {
     keyword: 'Giáo dục',
     matchTerms: ['ielts', 'instructor', 'academic', 'curriculum', 'admissions', 'education', 'campus', 'giáo dục', 'giảng viên', 'đào tạo'],
     label: lang === 'vi' ? 'Giáo dục & Đào tạo' : 'Education & Training',
     icon: Award,
-    tint: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
   },
   {
     keyword: 'Thiết kế',
     matchTerms: ['thiết kế', 'đồ họa', 'designer', 'architectural', 'jewelry', 'ui/ux', 'figma', '3d product', 'kiến trúc'],
     label: lang === 'vi' ? 'Thiết kế & Kiến trúc' : 'Design & Architecture',
-    icon: Sparkles,
-    tint: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+    icon: PenTool,
   },
   {
     keyword: 'Nhân sự',
     matchTerms: ['nhân sự', 'tuyển dụng', 'hành chính', 'talent acquisition', 'hrbp', 'human resources', 'c&b', 'payroll', 'restaurant', 'hospitality', 'customer experience'],
     label: lang === 'vi' ? 'Nhân sự & Dịch vụ' : 'HR & Hospitality',
     icon: Users,
-    tint: 'bg-pink-50 text-pink-600 dark:bg-pink-950/60 dark:text-pink-400',
   },
 ];
 
 type TabKey = 'all' | 'salary' | 'urgent' | 'remote';
 const getTabs = (lang: string): { key: TabKey; label: string; to: string }[] => [
-  { key: 'all', label: lang === 'vi' ? 'Tất cả việc làm' : 'All Jobs', to: '/jobs' },
-  { key: 'salary', label: lang === 'vi' ? 'Lương cao (≥ 30 triệu)' : 'High Salary (≥ 30M)', to: '/jobs?sort=salary' },
-  { key: 'urgent', label: lang === 'vi' ? 'Tuyển gấp' : 'Urgent Hiring', to: '/jobs' },
+  { key: 'all', label: lang === 'vi' ? 'Tất cả việc làm' : 'All jobs', to: '/jobs' },
+  { key: 'salary', label: lang === 'vi' ? 'Lương từ 30 triệu' : '30M+ salary', to: '/jobs?sort=salary' },
+  { key: 'urgent', label: lang === 'vi' ? 'Tuyển gấp' : 'Urgent', to: '/jobs' },
   { key: 'remote', label: lang === 'vi' ? 'Remote / Hybrid' : 'Remote / Hybrid', to: '/jobs?type=REMOTE' },
 ];
 
@@ -142,35 +133,21 @@ const filterJobs = (jobs: Job[], tab: TabKey) => {
   }
 };
 
-const Eyebrow: React.FC<{ icon: React.ElementType; children: React.ReactNode; tone?: 'emerald' | 'sky' | 'amber' }> = ({
-  icon: Icon,
-  children,
-  tone = 'emerald',
-}) => {
-  const tones = {
-    emerald: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30',
-    sky: 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200/80 dark:border-sky-500/30',
-    amber: 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30',
-  };
-  return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-[0.06em] ${tones[tone]}`}>
-      <Icon className="w-3.5 h-3.5" />
-      {children}
-    </span>
-  );
-};
-
 const SectionHeading: React.FC<{
-  eyebrow: React.ReactNode;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
-}> = ({ eyebrow, title, subtitle, action }) => (
-  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-9">
+}> = ({ title, subtitle, action }) => (
+  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
     <div className="max-w-2xl">
-      {eyebrow}
-      <h2 className="mt-3 text-2xl sm:text-[32px] font-extrabold tracking-[-0.02em] text-slate-900 dark:text-white leading-tight">{title}</h2>
-      {subtitle && <p className="mt-2 text-sm sm:text-[15px] text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
+      <h2 className="font-editorial text-2xl sm:text-[34px] text-slate-900 dark:text-slate-50 leading-[1.15]">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-2 text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          {subtitle}
+        </p>
+      )}
     </div>
     {action}
   </div>
@@ -179,10 +156,10 @@ const SectionHeading: React.FC<{
 const SeeAll: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
   <Link
     to={to}
-    className="shrink-0 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+    className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors duration-150"
   >
     {children}
-    <ArrowRight className="w-4 h-4" />
+    <ArrowRight className="w-4 h-4 stroke-[1.5]" />
   </Link>
 );
 
@@ -192,65 +169,65 @@ const getPipelineStages = (lang: string) => [
     name: lang === 'vi' ? 'Ứng tuyển' : 'Applied',
     short: lang === 'vi' ? 'Ứng tuyển' : 'Applied',
     icon: Send,
-    badge: lang === 'vi' ? 'Tiếp nhận hồ sơ' : 'Profile Intake',
+    badge: lang === 'vi' ? 'Tiếp nhận hồ sơ' : 'Profile intake',
     sla: lang === 'vi' ? '< 15 phút' : '< 15 mins',
-    title: lang === 'vi' ? 'Tiếp nhận hồ sơ & Đồng bộ dữ liệu ứng viên' : 'Candidate Intake & Profile Synchronization',
+    title: lang === 'vi' ? 'Tiếp nhận hồ sơ và đồng bộ dữ liệu ứng viên' : 'Candidate intake and profile synchronization',
     desc: lang === 'vi'
-      ? 'Tự động tiếp nhận CV từ mọi kênh tuyển dụng, trích xuất thông tin liên hệ và gửi email xác nhận tức thì cho ứng viên.'
-      : 'Automatically capture CVs from all recruitment channels, extract contact details, and send instant confirmation emails.',
-    highlight: lang === 'vi' ? 'Tự động gửi email xác nhận ứng tuyển' : 'Instant automated confirmation email',
+      ? 'Tự động tiếp nhận CV từ mọi kênh tuyển dụng, trích xuất thông tin liên hệ và gửi email xác nhận cho ứng viên.'
+      : 'Capture CVs across postings, extract contact details, and send confirmation emails automatically.',
+    highlight: lang === 'vi' ? 'Tự động gửi email xác nhận ứng tuyển' : 'Automated application confirmation email',
   },
   {
     step: 2,
     name: lang === 'vi' ? 'Sàng lọc' : 'Screening',
     short: lang === 'vi' ? 'Sàng lọc' : 'Screening',
     icon: Search,
-    badge: lang === 'vi' ? 'Đánh giá năng lực' : 'Skill Assessment',
+    badge: lang === 'vi' ? 'Đánh giá năng lực' : 'Skill assessment',
     sla: lang === 'vi' ? '< 24 giờ' : '< 24 hours',
-    title: lang === 'vi' ? 'Sàng lọc hồ sơ & So khớp kỹ năng công việc' : 'Resume Screening & Skill Matching',
+    title: lang === 'vi' ? 'Sàng lọc hồ sơ và so khớp kỹ năng công việc' : 'Resume screening and skill matching',
     desc: lang === 'vi'
-      ? 'Hệ thống tự động phân tích độ tương thích giữa kinh nghiệm thực tế, kỹ năng chuyên môn của ứng viên với mô tả công việc (JD).'
-      : 'Intelligent parsing matches candidate experience and technical skills directly against the job requirements.',
-    highlight: lang === 'vi' ? 'Chấm điểm độ khớp kỹ năng chính xác' : 'Accurate skill matching score',
+      ? 'Phân tích độ tương thích giữa kinh nghiệm thực tế và kỹ năng chuyên môn của ứng viên với yêu cầu mô tả công việc.'
+      : 'Compare candidate experience and domain skills directly against job description requirements.',
+    highlight: lang === 'vi' ? 'Chấm điểm độ khớp kỹ năng giải thích rõ ràng' : 'Explainable skill match breakdown',
   },
   {
     step: 3,
     name: lang === 'vi' ? 'Phỏng vấn' : 'Interview',
     short: lang === 'vi' ? 'Phỏng vấn' : 'Interview',
     icon: Calendar,
-    badge: lang === 'vi' ? 'Lên lịch & Đánh giá' : 'Schedule & Evaluate',
-    sla: lang === 'vi' ? '2 - 3 ngày' : '2 - 3 days',
-    title: lang === 'vi' ? 'Xếp lịch phỏng vấn & Đánh giá năng lực chuyên sâu' : 'Interview Scheduling & Deep Evaluation',
+    badge: lang === 'vi' ? 'Lên lịch & Đánh giá' : 'Schedule & evaluate',
+    sla: lang === 'vi' ? '2 – 3 ngày' : '2 – 3 days',
+    title: lang === 'vi' ? 'Xếp lịch phỏng vấn và chấm điểm hội đồng' : 'Interview scheduling and panel evaluation',
     desc: lang === 'vi'
-      ? 'Gửi thư mời phỏng vấn tự động kèm link họp video, đồng bộ lịch Google/Outlook và cung cấp biểu mẫu chấm điểm năng lực tiêu chuẩn.'
-      : 'Send interview invites with video call links, sync Google/Outlook calendars, and utilize standardized scoring scorecards.',
-    highlight: lang === 'vi' ? 'Tự động đồng bộ lịch & gửi thông báo nhắc hẹn' : 'Automated calendar sync & reminders',
+      ? 'Gửi thư mời kèm tệp lịch .ics đồng bộ Google/Outlook và phiếu đánh giá năng lực chuẩn hóa theo 4 tiêu chí.'
+      : 'Send calendar invites with .ics files for Google/Outlook and standardized 4-criteria scorecards.',
+    highlight: lang === 'vi' ? 'Đính kèm lịch .ics và phiếu Scorecard 4 tiêu chí' : 'Calendar .ics invites and 4-criteria scorecards',
   },
   {
     step: 4,
     name: lang === 'vi' ? 'Offer' : 'Offer',
-    short: lang === 'vi' ? 'Gửi Offer' : 'Send Offer',
+    short: lang === 'vi' ? 'Gửi Offer' : 'Send offer',
     icon: Award,
-    badge: lang === 'vi' ? 'Thỏa thuận đãi ngộ' : 'Offer Terms',
-    sla: lang === 'vi' ? '1 - 2 ngày' : '1 - 2 days',
-    title: lang === 'vi' ? 'Đề xuất đãi ngộ & Phát hành thư mời nhận việc' : 'Compensation Proposal & Offer Letter Issuance',
+    badge: lang === 'vi' ? 'Thỏa thuận đãi ngộ' : 'Offer terms',
+    sla: lang === 'vi' ? '1 – 2 ngày' : '1 – 2 days',
+    title: lang === 'vi' ? 'Đề xuất đãi ngộ và phát hành thư mời nhận việc' : 'Compensation proposal and offer issuance',
     desc: lang === 'vi'
-      ? 'Phát hành Offer Letter kỹ thuật số chuyên nghiệp, cấu hình chi tiết mức lương, phụ cấp, phúc lợi và hạn phản hồi trực tuyến.'
-      : 'Issue professional digital offer letters, configure salary, benefits, allowances, and set response deadlines.',
-    highlight: lang === 'vi' ? 'Hỗ trợ ký số & xác nhận nhận việc online' : 'Digital signing & online acceptance',
+      ? 'Cấu hình rõ mức lương, phụ cấp, phúc lợi và theo dõi phản hồi trực tuyến của ứng viên trên cùng một luồng.'
+      : 'Configure base salary, allowances, benefits, and track candidate responses in one place.',
+    highlight: lang === 'vi' ? 'Xác nhận và trao đổi điều khoản trực tuyến' : 'Online offer review and confirmation',
   },
   {
     step: 5,
     name: lang === 'vi' ? 'Đã tuyển' : 'Hired',
     short: lang === 'vi' ? 'Đã tuyển' : 'Hired',
     icon: CheckCircle2,
-    badge: lang === 'vi' ? 'Tuyển thành công' : 'Placement Success',
+    badge: lang === 'vi' ? 'Tuyển thành công' : 'Placement complete',
     sla: lang === 'vi' ? 'Hoàn tất' : 'Completed',
-    title: lang === 'vi' ? 'Tuyển dụng thành công & Kích hoạt Onboarding' : 'Successful Placement & Onboarding Activation',
+    title: lang === 'vi' ? 'Chốt tuyển dụng và lưu lịch sử phễu chuyển đổi' : 'Placement close and funnel analytics sync',
     desc: lang === 'vi'
-      ? 'Chào đón nhân sự mới chính thức gia nhập tổ chức, kích hoạt lộ trình hội nhập tự động và đồng bộ hồ sơ nhân sự nhanh chóng.'
-      : 'Welcome new employees to the organization, trigger automated onboarding workflows, and sync HR profiles.',
-    highlight: lang === 'vi' ? 'Kích hoạt lộ trình Onboarding tự động' : 'Automated onboarding workflow activation',
+      ? 'Cập nhật tỷ lệ chuyển đổi thực tế của từng vòng và lưu toàn bộ nhật ký xử lý hồ sơ phục vụ báo cáo tuyển dụng.'
+      : 'Update real stage conversion metrics and archive the hiring trail for recruitment reporting.',
+    highlight: lang === 'vi' ? 'Cập nhật tự động vào báo cáo phễu tuyển dụng' : 'Synced automatically to hiring funnel reports',
   },
 ];
 
@@ -263,37 +240,27 @@ const RecruitmentProgressTracker: React.FC = () => {
 
   return (
     <div
-      className="relative rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-b from-white via-slate-50/50 to-slate-100/60 dark:from-slate-900/90 dark:via-slate-950/80 dark:to-slate-950 p-5 sm:p-7 shadow-sm"
+      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] p-5 sm:p-6"
       data-testid="recruitment-progress-tracker"
     >
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-2.5 w-2.5 relative shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-          </span>
-          <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">
-            {isVi ? 'Quy trình tuyển dụng' : 'Recruitment Workflow'}
-          </p>
-        </div>
-        <span className="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400">
-          {isVi ? 'Bảng điều khiển nhà tuyển dụng' : 'Employer Recruitment Suite'}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+        <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+          {isVi ? 'Quy trình tuyển dụng 5 vòng' : '5-stage recruitment workflow'}
+        </p>
+        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          {isVi ? `Giai đoạn ${activeStage.step}/5` : `Stage ${activeStage.step}/5`}
         </span>
       </div>
 
-      {/* Progress Stepper Line */}
-      <div className="mt-7">
+      {/* Quiet architectural stepper */}
+      <div className="mt-6">
         <div className="relative">
-          {/* Connecting track base line */}
-          <div className="absolute top-5 left-5 right-5 h-1.5 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 transition-all duration-500 ease-out rounded-full"
-              style={{ width: `${(activeStageIndex / (pipelineStages.length - 1)) * 100}%` }}
-            />
-          </div>
+          <div className="absolute top-4 left-4 right-4 h-px bg-slate-300 dark:bg-slate-700" />
+          <div
+            className="absolute top-4 left-4 h-0.5 bg-emerald-600 dark:bg-emerald-400 transition-[width] duration-300 ease-unslop"
+            style={{ width: `calc((100% - 2rem) * ${activeStageIndex / (pipelineStages.length - 1)})` }}
+          />
 
-          {/* 5 Milestone Buttons */}
           <div className="relative flex justify-between items-start">
             {pipelineStages.map((s, idx) => {
               const isCompleted = idx < activeStageIndex;
@@ -304,38 +271,36 @@ const RecruitmentProgressTracker: React.FC = () => {
                   key={s.step}
                   type="button"
                   onClick={() => setActiveStageIndex(idx)}
-                  className="flex flex-col items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl"
+                  className="flex flex-col items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-lg cursor-pointer"
                   aria-label={isVi ? `Bước ${s.step}: ${s.name}` : `Step ${s.step}: ${s.name}`}
                   aria-current={isCurrent ? 'step' : undefined}
                 >
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 relative z-10 ${
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 relative z-10 border ${
                       isCompleted
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 group-hover:bg-emerald-600'
+                        ? 'bg-emerald-600 dark:bg-emerald-500 border-emerald-600 dark:border-emerald-500 text-white'
                         : isCurrent
-                          ? 'bg-emerald-600 text-white ring-4 ring-emerald-400/40 shadow-lg shadow-emerald-500/30 scale-110'
-                          : 'bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500 group-hover:border-emerald-400 group-hover:text-emerald-500'
+                          ? 'bg-slate-900 dark:bg-[#F2EFE9] border-slate-900 dark:border-[#F2EFE9] text-white dark:text-[#151513]'
+                          : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 group-hover:border-slate-500'
                     }`}
                   >
                     {isCompleted ? (
-                      <Check className="w-5 h-5 stroke-[2.5]" />
+                      <Check className="w-4 h-4 stroke-[2]" />
                     ) : (
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-3.5 h-3.5 stroke-[1.5]" />
                     )}
                   </div>
-                  <div className="mt-2 text-center">
-                    <p
-                      className={`text-[11px] sm:text-xs font-bold transition-colors ${
-                        isCurrent
-                          ? 'text-emerald-600 dark:text-emerald-400 font-black'
-                          : isCompleted
-                            ? 'text-slate-800 dark:text-slate-200'
-                            : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {s.step}. {s.short}
-                    </p>
-                  </div>
+                  <p
+                    className={`mt-2 text-xs transition-colors duration-150 text-center ${
+                      isCurrent
+                        ? 'text-slate-900 dark:text-slate-50 font-medium'
+                        : isCompleted
+                          ? 'text-slate-700 dark:text-slate-300 font-normal'
+                          : 'text-slate-500 dark:text-slate-400 font-normal'
+                    }`}
+                  >
+                    {s.step}. {s.short}
+                  </p>
                 </button>
               );
             })}
@@ -343,44 +308,39 @@ const RecruitmentProgressTracker: React.FC = () => {
         </div>
 
         {/* Stage Detail Card */}
-        <div className="mt-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm transition-all duration-300">
+        <div className="mt-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-xs font-medium px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
                 0{activeStage.step}
               </span>
               <div>
-                <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
-                  {isVi ? `Giai đoạn ${activeStage.step} / 5` : `Stage ${activeStage.step} of 5`}
-                </p>
-                <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-medium text-slate-900 dark:text-slate-50">
                   {activeStage.name}
-                </h4>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {activeStage.badge}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <Clock className="w-3 h-3 text-emerald-500" />
-                SLA: <strong className="text-emerald-600 dark:text-emerald-400">{activeStage.sla}</strong>
-              </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-                {activeStage.badge}
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+              <Clock className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
+              SLA {activeStage.sla}
+            </span>
           </div>
 
           <div className="mt-3">
-            <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
               {activeStage.title}
             </p>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               {activeStage.desc}
             </p>
           </div>
 
-          <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
               {activeStage.highlight}
             </span>
             <div className="flex items-center gap-1.5">
@@ -388,8 +348,8 @@ const RecruitmentProgressTracker: React.FC = () => {
                 type="button"
                 onClick={() => setActiveStageIndex((prev) => Math.max(0, prev - 1))}
                 disabled={activeStageIndex === 0}
-                className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                aria-label={isVi ? "Giai đoạn trước" : "Previous stage"}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+                aria-label={isVi ? 'Giai đoạn trước' : 'Previous stage'}
               >
                 {isVi ? '← Trước' : '← Previous'}
               </button>
@@ -397,8 +357,8 @@ const RecruitmentProgressTracker: React.FC = () => {
                 type="button"
                 onClick={() => setActiveStageIndex((prev) => Math.min(pipelineStages.length - 1, prev + 1))}
                 disabled={activeStageIndex === pipelineStages.length - 1}
-                className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                aria-label={isVi ? "Giai đoạn kế tiếp" : "Next stage"}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+                aria-label={isVi ? 'Giai đoạn kế tiếp' : 'Next stage'}
               >
                 {isVi ? 'Sau →' : 'Next →'}
               </button>
@@ -407,25 +367,20 @@ const RecruitmentProgressTracker: React.FC = () => {
         </div>
       </div>
 
-      {/* Quick Action Tiles */}
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      {/* Quiet link strip (1-col on mobile so labels never crush to 35px) */}
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
         {[
-          { icon: Briefcase, label: isVi ? 'Tin tuyển dụng' : 'Job Openings', sub: isVi ? 'Quản lý tin' : 'Manage postings', to: '/employers' },
-          { icon: Users, label: isVi ? 'Ứng viên' : 'Candidates', sub: isVi ? 'Theo dõi pipeline' : 'Pipeline tracking', to: '/employers' },
-          { icon: BellRing, label: isVi ? 'Thông báo' : 'Notifications', sub: isVi ? 'Nhắc lịch & SLA' : 'Reminders & SLAs', to: '/employers' },
+          { icon: Briefcase, label: isVi ? 'Tin tuyển dụng' : 'Job openings', to: '/employers' },
+          { icon: Users, label: isVi ? 'Quản lý ứng viên' : 'Candidates', to: '/employers' },
+          { icon: BellRing, label: isVi ? 'Lịch phỏng vấn' : 'Interviews', to: '/employers' },
         ].map((t) => (
           <Link
             key={t.label}
             to={t.to}
-            className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center hover:border-emerald-500/60 hover:shadow-sm hover:-translate-y-0.5 transition-all group block"
+            className="px-3 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors duration-150 flex items-center justify-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300"
           >
-            <t.icon className="w-5 h-5 mx-auto text-emerald-500 group-hover:scale-110 transition-transform" />
-            <p className="mt-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-              {t.label}
-            </p>
-            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium block">
-              {t.sub}
-            </span>
+            <t.icon className="w-3.5 h-3.5 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0" />
+            <span className="truncate">{t.label}</span>
           </Link>
         ))}
       </div>
@@ -535,17 +490,12 @@ export const HomePage: React.FC = () => {
   const hiring = ranked?.filter((c) => c.openJobsCount > 0) ?? null;
   const topCompanies = ranked?.slice(0, 6) ?? null;
   const cities = allCompanies ? new Set(allCompanies.map((c) => c.city).filter(Boolean)).size : null;
-  const topSpecialties = Object.entries(specialtyCounts)
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 2)
-    .map(([k]) => k);
 
   const stats = [
-    { icon: Briefcase, value: total, label: isVi ? 'Việc làm đang tuyển' : 'Active Jobs', sub: isVi ? 'Cập nhật theo thời gian thực' : 'Real-time updates' },
-    { icon: Building2, value: hiring?.length ?? null, label: isVi ? 'Công ty đang tuyển' : 'Hiring Companies', sub: isVi ? 'Hồ sơ doanh nghiệp xác thực' : 'Verified enterprise profiles' },
-    { icon: MapPin, value: cities, label: isVi ? 'Thành phố' : 'Cities Covered', sub: isVi ? 'Trên khắp Việt Nam' : 'Across Vietnam' },
-    { icon: ShieldCheck, value: '100%', label: isVi ? 'Miễn phí cho ứng viên' : 'Free for Candidates', sub: isVi ? 'Ứng tuyển không giới hạn' : 'Unlimited applications' },
+    { value: total, label: isVi ? 'Việc đang tuyển' : 'Open jobs' },
+    { value: hiring?.length ?? null, label: isVi ? 'Doanh nghiệp' : 'Employers' },
+    { value: cities, label: isVi ? 'Thành phố' : 'Cities' },
+    { value: '100%', label: isVi ? 'Miễn phí ứng viên' : 'Free for seekers' },
   ];
 
   const activeTab = tabs.find((t) => t.key === tab) || tabs[0];
@@ -553,70 +503,100 @@ export const HomePage: React.FC = () => {
 
   return (
     <>
-      {/* ============ FULL-BLEED ATMOSPHERIC HERO ============ */}
-      <section className="relative bg-hero-atmosphere overflow-hidden transition-colors duration-300">
-        <div className="absolute inset-0 bg-dot-subtle pointer-events-none [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,black_30%,transparent_85%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-14 sm:pb-16">
-          <div className="max-w-4xl mx-auto text-center">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-200/90 dark:border-emerald-500/30 bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm shadow-soft-xs text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span data-testid="home-job-count" className="tabular-nums">
+      {/* ============ EDITORIAL STUDIO SCENE HERO ============ */}
+      <section className="relative bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-200">
+        {/* Bespoke daylight & evening drafting-table scene anchored cleanly on the right */}
+        <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <img
+            src="/images/hero-studio-light.webp"
+            alt=""
+            width={1344}
+            height={756}
+            fetchPriority="high"
+            className="dark:hidden absolute inset-0 w-full h-full object-cover object-right opacity-95"
+          />
+          <img
+            src="/images/hero-studio-dark.webp"
+            alt=""
+            width={1344}
+            height={756}
+            fetchPriority="high"
+            className="hidden dark:block absolute inset-0 w-full h-full object-cover object-right opacity-95"
+          />
+          {/* Soft edge blend so text on the left 60% and bottom edge sits on calm seamless canvas */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F5F0] via-[#F6F5F0]/85 to-transparent dark:from-[#151513] dark:via-[#151513]/85 dark:to-transparent sm:w-[68%]" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F6F5F0] to-transparent dark:from-[#151513] dark:to-transparent" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 sm:pb-16">
+          <div className="max-w-3xl animate-fade-rise">
+            {/* Quiet live inventory meta line (no pill, no ping animation) */}
+            <p className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+              <span data-testid="home-job-count">
                 {total !== null
-                  ? (isVi ? `${total} việc làm đang tuyển` : `${total} open jobs hiring`)
-                  : (isVi ? 'Việc làm đang tuyển' : 'Open jobs hiring')}
+                  ? (isVi ? `${total} việc làm đang tuyển` : `${total} open jobs`)
+                  : (isVi ? 'Việc làm đang tuyển' : 'Open jobs')}
               </span>
               {hiring && hiring.length > 0 && (
-                <span className="text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                <span>
                   · {isVi ? `${hiring.length} doanh nghiệp xác thực` : `${hiring.length} verified employers`}
                 </span>
               )}
-            </span>
-
-            <h1 className="mt-6 text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-[-0.025em] text-slate-900 dark:text-white leading-[1.15]">
-              {isVi ? 'Tìm kiếm ' : 'Find Your '}
-              <span className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 dark:from-emerald-400 dark:via-teal-300 dark:to-emerald-300 bg-clip-text text-transparent">
-                {isVi ? 'công việc phù hợp' : 'Next Career'}
-              </span>
-            </h1>
-            <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              {isVi
-                ? 'Khám phá việc làm đa ngành, tạo CV chuẩn ATS trực tuyến hoặc để AI đối chiếu năng lực với các doanh nghiệp hàng đầu.'
-                : 'Explore cross-industry openings, build an ATS-ready resume online, or match your CV with top verified employers.'}
             </p>
 
-            {/* Elevated Floating Search Console */}
-            <div className="mt-8 max-w-[820px] mx-auto text-left space-y-3">
+            {/* Editorial Newsreader serif headline on calm paper space */}
+            <h1 className="mt-4 font-editorial text-4xl sm:text-5xl lg:text-[62px] text-slate-900 dark:text-[#F2EFE9] leading-[1.06] tracking-[-0.025em]">
+              {isVi ? (
+                <>
+                  Tìm đúng vị trí,
+                  <br />
+                  chuẩn bị đúng hồ sơ
+                </>
+              ) : (
+                <>
+                  Find the right role,
+                  <br />
+                  bring the right CV
+                </>
+              )}
+            </h1>
+
+            <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-[34rem] leading-relaxed font-normal">
+              {isVi
+                ? 'Lọc việc làm đa ngành theo nhiều kỹ năng, soạn CV chuẩn ATS trực tiếp trên trang A4 và đối chiếu độ khớp từng vị trí trước khi nộp'
+                : 'Filter multi-industry openings by exact skills, build ATS resumes directly on A4, and inspect role compatibility before applying'}
+            </p>
+
+            {/* Search Console */}
+            <div className="mt-8 max-w-[740px] space-y-3">
               <SearchBar onSearch={search} />
 
-              {/* Clean Single-Row Trending Keywords + Multi-Skill & Advanced Trigger */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-xs">
-                <span className="text-slate-400 dark:text-slate-500 font-medium mr-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                <span className="text-slate-500 dark:text-slate-400 mr-1">
                   {isVi ? 'Phổ biến:' : 'Popular:'}
                 </span>
                 {popularKeywords.slice(0, 5).map((k) => (
                   <Link
                     key={k}
                     to={`/jobs?q=${encodeURIComponent(k)}`}
-                    className="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-medium hover:border-emerald-300 hover:text-emerald-700 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300 shadow-soft-xs transition-all whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-md bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
                   >
                     {k}
                   </Link>
                 ))}
-                <span className="text-slate-300 dark:text-slate-700 mx-1 hidden sm:inline">|</span>
+                <span className="text-slate-300 dark:text-slate-700 mx-1 hidden sm:inline">·</span>
                 <button
                   type="button"
                   data-testid="home-toggle-multi-skill"
                   onClick={() => setShowHomeSkillPicker((v) => !v)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     showHomeSkillPicker || homeSkills.length > 0
-                      ? 'bg-emerald-600 text-white shadow-soft-xs'
-                      : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
+                      ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                      : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'
                   }`}
                 >
-                  <Sparkles className="w-3 h-3" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>
                     {isVi
                       ? homeSkills.length > 0
@@ -630,14 +610,14 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/jobs?filters=open"
                   data-testid="home-open-advanced-filters"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
                 >
                   {isVi ? 'Bộ lọc nâng cao →' : 'More filters →'}
                 </Link>
               </div>
 
               {showHomeSkillPicker && (
-                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 shadow-soft-lg space-y-3">
+                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft-md space-y-3">
                   <MultiSkillSelector
                     selectedSkills={homeSkills}
                     matchMode={homeSkillMode}
@@ -655,12 +635,12 @@ export const HomePage: React.FC = () => {
                         type="button"
                         data-testid="home-multi-skill-go"
                         onClick={() => search('', '')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-soft-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors duration-150 cursor-pointer"
                       >
                         <span>
                           {isVi ? `Xem việc làm khớp ${homeSkills.length} kỹ năng` : `View jobs matching ${homeSkills.length} skills`}
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
                       </button>
                     </div>
                   )}
@@ -669,120 +649,75 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Beginner-Friendly 3-Path Quick Start Strip */}
-          {!isRecruiter && (
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5" data-testid="home-quick-start">
-              {[
-                {
-                  to: '/jobs',
-                  icon: Search,
-                  step: '01',
-                  title: isVi ? 'Khám phá việc làm đa ngành' : 'Explore Multi-Industry Jobs',
-                  desc: isVi
-                    ? `Lọc nhanh ${total ?? 88}+ tin tuyển dụng theo kỹ năng, mức lương và địa điểm.`
-                    : `Filter ${total ?? 88}+ live openings by multiple skills, salary, and city.`,
-                  cta: isVi ? 'Tìm việc ngay' : 'Browse Jobs',
-                },
-                {
-                  to: '/cv-builder',
-                  icon: FileText,
-                  step: '02',
-                  title: isVi ? 'Tạo CV chuẩn ATS miễn phí' : 'Build an ATS Resume Online',
-                  desc: isVi
-                    ? 'Chọn 8 mẫu Việt & Anh chuyên nghiệp hoặc tải file PDF sẵn có để AI điền giúp.'
-                    : 'Start from 8 VI/EN templates or import an existing PDF with AI extraction.',
-                  cta: isVi ? 'Mở trình tạo CV' : 'Open CV Builder',
-                },
-                {
-                  to: '/companies',
-                  icon: Building2,
-                  step: '03',
-                  title: isVi ? 'Tìm hiểu doanh nghiệp uy tín' : 'Explore Verified Companies',
-                  desc: isVi
-                    ? `Xem đánh giá, môi trường làm việc của ${hiring?.length ?? 22} công ty và công cụ tính lương Net.`
-                    : `Review culture & ratings across ${hiring?.length ?? 22} employers plus Net salary tools.`,
-                  cta: isVi ? 'Xem danh sách công ty' : 'View Companies',
-                },
-              ].map((card) => (
+          {/* Quiet Architectural Footer Strip inside Hero: 3 direct actions + tabular figures */}
+          <div className="mt-12 pt-6 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {!isRecruiter && (
+              <div className="lg:col-span-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm" data-testid="home-quick-start">
                 <Link
-                  key={card.to}
-                  to={card.to}
-                  className="group p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-soft-sm hover:border-emerald-400/80 dark:hover:border-emerald-500/60 hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 flex items-start gap-4"
+                  to="/jobs"
+                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
                 >
-                  <span className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors">
-                    <card.icon className="w-5 h-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[14.5px] font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                        {card.title}
-                      </h3>
-                      <span className="text-[11px] font-bold text-slate-300 dark:text-slate-700 tabular-nums">{card.step}</span>
-                    </div>
-                    <p className="mt-1.5 text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {card.desc}
-                    </p>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      {card.cta}
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
-                  </div>
+                  <Search className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  {isVi ? 'Khám phá việc làm' : 'Browse jobs'}
                 </Link>
-              ))}
-            </div>
-          )}
+                <Link
+                  to="/cv-builder"
+                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
+                >
+                  <FileText className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  {isVi ? 'Tạo CV chuẩn ATS' : 'Build ATS resume'}
+                </Link>
+                <Link
+                  to="/companies"
+                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
+                >
+                  <Building2 className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  {isVi ? 'Danh bạ doanh nghiệp' : 'Company directory'}
+                </Link>
+              </div>
+            )}
 
-          {/* Unified Minimalist KPI Bar */}
-          <div className="mt-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 shadow-soft-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
-            {stats.map((s) => (
-              <div key={s.label} className="px-5 py-4 flex items-center gap-3.5">
-                <span className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <s.icon className="w-4 h-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xl font-extrabold text-slate-900 dark:text-white leading-tight tabular-nums tracking-[-0.02em]">
+            <div className={`${isRecruiter ? 'lg:col-span-12' : 'lg:col-span-5'} grid grid-cols-2 sm:grid-cols-4 gap-4`}>
+              {stats.map((s) => (
+                <div key={s.label}>
+                  <p className="font-mono text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 tabular-nums leading-none">
                     {s.value ?? '—'}
                   </p>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">{s.label}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                    {s.label}
+                  </p>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ============ TOP CATEGORIES ============ */}
-      <section className="bg-white dark:bg-[#0D1322] border-t border-slate-200/70 dark:border-slate-800/70 py-16 sm:py-20 transition-colors duration-300">
+      {/* ============ TOP CATEGORIES (Quiet Uniform Drafting Grid) ============ */}
+      <section className="bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
-            eyebrow={<Eyebrow icon={Flame}>{isVi ? 'Ngành nghề nổi bật' : 'Featured Fields'}</Eyebrow>}
-            title={isVi ? 'Top ngành nghề nổi bật' : 'Top Career Categories'}
-            subtitle={isVi ? 'Khám phá các cơ hội nghề nghiệp đang có nhu cầu tuyển dụng lớn nhất trên TalentBridge.' : 'Explore career opportunities with the highest hiring demand on TalentBridge.'}
+            title={isVi ? 'Ngành nghề đang tuyển' : 'Hiring across disciplines'}
+            subtitle={isVi ? 'Chọn nhóm lĩnh vực để lọc nhanh các vị trí đang mở trên TalentBridge' : 'Select a discipline to browse active openings across TalentBridge'}
             action={<SeeAll to="/jobs">{isVi ? 'Xem tất cả việc làm' : 'View all jobs'}</SeeAll>}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {specialties.map((s) => {
               const count = specialtyCounts[s.keyword];
               return (
                 <Link
                   key={s.keyword}
                   to={`/jobs?q=${encodeURIComponent(s.keyword)}`}
-                  className="group relative p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-[#F7F9FC]/60 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 flex flex-col items-center text-center shadow-soft-xs hover:border-emerald-400/80 hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200"
+                  className="group p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F5F0]/55 dark:bg-[#151513] hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-400 dark:hover:border-slate-600 transition-colors duration-150 flex flex-col justify-between gap-4"
                 >
-                  {topSpecialties.includes(s.keyword) && (
-                    <span className="absolute top-3 right-3 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200/70 dark:border-emerald-500/30">
-                      <Flame className="w-2.5 h-2.5" />
-                      Hot
+                  <div className="flex items-center justify-between gap-2">
+                    <s.icon className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150" />
+                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      {count === undefined ? '—' : count}
                     </span>
-                  )}
-                  <span className={`w-12 h-12 rounded-xl flex items-center justify-center ${s.tint} group-hover:scale-105 transition-transform`}>
-                    <s.icon className="w-5 h-5" />
-                  </span>
-                  <p className="mt-3.5 font-bold text-[13.5px] text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 leading-snug">
+                  </div>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
                     {s.label}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                    {count === undefined ? '…' : count > 0 ? (isVi ? `${count} việc làm` : `${count} jobs`) : (isVi ? 'Xem việc làm' : 'Explore jobs')}
                   </p>
                 </Link>
               );
@@ -794,38 +729,33 @@ export const HomePage: React.FC = () => {
       {/* ============ AI PERSONALIZED RECOMMENDED JOBS (CANDIDATE) ============ */}
       {isAuthenticated && !isRecruiter && (loadingHomeRecs || homeRecs.length > 0) && (
         <section
-          className="bg-gradient-to-b from-emerald-50/50 via-white to-white dark:from-emerald-950/20 dark:via-slate-950 dark:to-slate-950 border-t border-emerald-200/60 dark:border-emerald-900/40 py-14 transition-colors duration-300"
+          className="bg-[#F6F5F0] dark:bg-[#151513] border-t border-slate-200 dark:border-slate-800 py-16 transition-colors duration-200"
           data-testid="home-recommended-jobs"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <SectionHeading
-              eyebrow={
-                <Eyebrow icon={Sparkles}>
-                  {isVi ? 'Gợi ý thông minh theo CV & kỹ năng' : 'AI-Matched For Your Profile & CV'}
-                </Eyebrow>
-              }
-              title={isVi ? 'Việc làm gợi ý riêng cho bạn' : 'Recommended Jobs For You'}
+              title={isVi ? 'Việc làm phù hợp với CV của bạn' : 'Matched to your active CV'}
               subtitle={
                 isVi
-                  ? 'Hệ thống AI tự động phân tích nội dung CV, kỹ năng chuyên môn, cấp bậc và khu vực của bạn để đề xuất những vị trí có độ tương thích cao nhất.'
-                  : 'Our Hybrid AI analyzes your uploaded CV, technical skills, seniority level, and location to surface your best-fit roles.'
+                  ? 'Đối chiếu nội dung CV, kỹ năng chuyên môn, cấp bậc và địa điểm để đề xuất những vị trí sát nhất'
+                  : 'Ranked from your uploaded CV, verified skills, seniority level, and preferred location'
               }
               action={
                 <div className="flex flex-wrap items-center gap-3">
                   {candidateCvs.length > 0 && (
-                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 rounded-xl px-3 py-1.5 shadow-soft-xs">
-                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 h-9">
+                      <FileText className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0" />
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         {isVi ? 'CV đối chiếu:' : 'Active CV:'}
                       </span>
                       <select
                         aria-label={isVi ? 'Chọn CV gợi ý trang chủ' : 'Select CV for home recommendations'}
                         value={selectedHomeCvId ?? ''}
                         onChange={(e) => setSelectedHomeCvId(e.target.value ? Number(e.target.value) : null)}
-                        className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-transparent focus:outline-none cursor-pointer"
+                        className="text-xs font-medium text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer"
                       >
                         {candidateCvs.map((cv) => (
-                          <option key={cv.id} value={cv.id} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                          <option key={cv.id} value={cv.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                             {cv.title || cv.fileName} {cv.isDefault ? (isVi ? '(Mặc định)' : '(Default)') : ''}
                           </option>
                         ))}
@@ -833,7 +763,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   )}
                   <SeeAll to="/jobs?recommended=1">
-                    {isVi ? 'Xem tất cả gợi ý AI' : 'View all AI matches'}
+                    {isVi ? 'Xem tất cả gợi ý' : 'View all matches'}
                   </SeeAll>
                 </div>
               }
@@ -844,11 +774,11 @@ export const HomePage: React.FC = () => {
                 <Spinner />
               </div>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {homeRecs.map((rec) => {
                   const j = rec.job;
                   return (
-                    <div key={j.id} className="flex flex-col space-y-2">
+                    <div key={j.id} className="flex flex-col gap-2">
                       <JobCard
                         job={j}
                         match={{
@@ -859,12 +789,12 @@ export const HomePage: React.FC = () => {
                         }}
                         applied={appliedJobIds.has(j.id) || Boolean(rec.alreadyApplied)}
                       />
-                      <div className="px-3.5 py-2 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/70 dark:border-emerald-900/50 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-emerald-800 dark:text-emerald-300 truncate">
-                          ✨ {rec.recommendationReason}
+                      <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                        <span className="text-slate-600 dark:text-slate-400 truncate">
+                          {rec.recommendationReason}
                         </span>
-                        <span className="shrink-0 font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/80 text-emerald-800 dark:text-emerald-200 text-[10px]">
-                          {rec.matchScore}% Match
+                        <span className="shrink-0 font-mono font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                          {rec.matchScore}%
                         </span>
                       </div>
                     </div>
@@ -877,15 +807,14 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* ============ FEATURED JOBS ============ */}
-      <section className="bg-[#F6F8FB] dark:bg-[#090E1A] border-y border-slate-200/75 dark:border-slate-800/75 py-16 sm:py-20 transition-colors duration-300">
+      <section className="bg-[#F6F5F0] dark:bg-[#151513] border-y border-slate-200 dark:border-slate-800/80 py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
-            eyebrow={<Eyebrow icon={Flame}>{isVi ? 'Cơ hội tuyển dụng hàng đầu' : 'Top Opportunities'}</Eyebrow>}
-            title={isVi ? 'Việc làm nổi bật' : 'Featured Jobs'}
-            subtitle={isVi ? 'Tin tuyển dụng mới nhất từ các doanh nghiệp hàng đầu — lọc nhanh theo mức lương, độ gấp và hình thức làm việc.' : 'Latest job openings from top employers — filter by salary, urgency, and work arrangement.'}
+            title={isVi ? 'Việc làm nổi bật' : 'Featured openings'}
+            subtitle={isVi ? 'Tin tuyển dụng mới nhất từ các doanh nghiệp xác thực, lọc nhanh theo lương, độ gấp và hình thức làm việc' : 'Recent verified openings — switch by salary tier, urgency, or work arrangement'}
             action={
               <div
-                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-2xl bg-slate-200/60 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shrink-0"
+                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-0.5 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0"
                 role="tablist"
                 aria-label={isVi ? 'Lọc việc làm nổi bật' : 'Filter featured jobs'}
               >
@@ -896,10 +825,10 @@ export const HomePage: React.FC = () => {
                     role="tab"
                     aria-selected={tab === t.key}
                     onClick={() => setTab(t.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                       tab === t.key
-                        ? 'bg-white dark:bg-emerald-600 text-slate-900 dark:text-white shadow-soft-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-soft-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {t.label}
@@ -916,11 +845,11 @@ export const HomePage: React.FC = () => {
             </div>
           ) : visibleJobs.length === 0 ? (
             <EmptyState
-              title={isVi ? "Chưa có việc làm phù hợp" : "No matching jobs"}
-              description={isVi ? "Hiện chưa có tin tuyển dụng nào thuộc nhóm này. Hãy thử bộ lọc khác." : "No job openings found in this category. Try another filter."}
+              title={isVi ? 'Chưa có việc làm phù hợp' : 'No matching jobs'}
+              description={isVi ? 'Hiện chưa có tin tuyển dụng nào thuộc nhóm này. Hãy thử bộ lọc khác.' : 'No openings found in this filter. Try another tab.'}
             />
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {visibleJobs.map((j) => (
                 <JobCard key={j.id} job={j} match={scores[j.id]} applied={appliedJobIds.has(j.id)} />
               ))}
@@ -929,113 +858,114 @@ export const HomePage: React.FC = () => {
           <div className="mt-10 flex justify-center">
             <Link
               to={activeTab.to}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-black text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/60 shadow-soft-xs transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-medium text-sm hover:border-slate-500 dark:hover:border-slate-500 transition-colors duration-150"
             >
               {tab === 'all'
                 ? (isVi ? `Xem tất cả ${total ?? ''} việc làm` : `View all ${total ?? ''} jobs`)
                 : (isVi ? 'Xem thêm việc làm' : 'View more jobs')}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 stroke-[1.5]" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ============ TOP COMPANIES ============ */}
+      {/* ============ TOP COMPANIES (Real Office Photography Moment) ============ */}
       {topCompanies && topCompanies.length > 0 && (
-        <section className="bg-white dark:bg-[#0D1322] py-16 sm:py-20 transition-colors duration-300">
+        <section className="bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <SectionHeading
-              eyebrow={<Eyebrow icon={Building2} tone="sky">{isVi ? 'Doanh nghiệp uy tín đa ngành' : 'Featured Employers'}</Eyebrow>}
-              title={isVi ? 'Top công ty đang tuyển' : 'Top Hiring Companies'}
-              subtitle={isVi ? 'Tìm hiểu môi trường làm việc, quy mô và các vị trí đang mở của từng doanh nghiệp.' : 'Discover company work cultures, team sizes, and active job openings.'}
+              title={isVi ? 'Doanh nghiệp đang tuyển' : 'Hiring companies'}
+              subtitle={isVi ? 'Khám phá môi trường làm việc, quy mô đội ngũ và đánh giá thực tế từ ứng viên' : 'Explore company profiles, team sizes, and verified candidate reviews'}
               action={<SeeAll to="/companies">{isVi ? `Xem tất cả ${allCompanies?.length ?? ''} công ty` : `View all ${allCompanies?.length ?? ''} companies`}</SeeAll>}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="home-top-companies">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" data-testid="home-top-companies">
               {topCompanies.map((c) => {
                 const cTier = (c.planTier ?? 'FREE').toUpperCase();
                 const isVipCompany = cTier === 'VIP';
                 const isProCompany = cTier === 'PRO';
                 return (
-                <Link
-                  key={c.id}
-                  to={`/companies/${c.id}`}
-                  data-testid="home-company-card"
-                  data-company-tier={cTier}
-                  className={`group relative bg-white dark:bg-slate-900/95 rounded-2xl overflow-hidden transition-all duration-200 flex flex-col hover:-translate-y-1 ${
-                    isVipCompany
-                      ? 'border border-amber-300/90 dark:border-amber-500/45 shadow-vip-glow hover:border-amber-400'
-                      : isProCompany
-                        ? 'border border-emerald-300/80 dark:border-emerald-600/50 shadow-soft-sm hover:border-emerald-400 hover:shadow-card-hover'
-                        : 'border border-slate-200/85 dark:border-slate-800 shadow-soft-sm hover:border-emerald-400/80 dark:hover:border-emerald-500/60 hover:shadow-card-hover'
-                  }`}
-                >
-                  {isVipCompany && (
-                    <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 z-20" />
-                  )}
-                  <div className="relative">
-                    <div className="h-36 relative overflow-hidden bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700">
-                      {resolveCompanyBanner(c.name, c.bannerUrl) ? (
-                        <img
-                          src={resolveCompanyBanner(c.name, c.bannerUrl)}
-                          alt={`${c.name} banner`}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:14px_14px]" />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent" />
-                      {(isVipCompany || isProCompany) && (
-                        <div className="absolute top-3 left-3">
-                          <TierBadge tier={c.planTier} kind="company" size="sm" />
-                        </div>
-                      )}
-                      {c.industry && (
-                        <span className="absolute top-3 right-3 px-2.5 py-1 bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold rounded-lg border border-white/10">
-                          {c.industry}
-                        </span>
-                      )}
+                  <Link
+                    key={c.id}
+                    to={`/companies/${c.id}`}
+                    data-testid="home-company-card"
+                    data-company-tier={cTier}
+                    className={`group relative bg-white dark:bg-[#151513] rounded-xl overflow-hidden border transition-colors duration-150 flex flex-col ${
+                      isVipCompany
+                        ? 'border-amber-300/80 dark:border-amber-700/60 hover:border-amber-500 dark:hover:border-amber-500/80'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    <div className="relative">
+                      <div className="h-36 relative overflow-hidden bg-slate-800">
+                        {resolveCompanyBanner(c.name, c.bannerUrl) ? (
+                          <img
+                            src={resolveCompanyBanner(c.name, c.bannerUrl)}
+                            alt={`${c.name} office`}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-slate-200 dark:bg-slate-800" />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                        {(isVipCompany || isProCompany) && (
+                          <div className="absolute top-3 left-3">
+                            <TierBadge tier={c.planTier} kind="company" size="sm" />
+                          </div>
+                        )}
+                        {c.industry && (
+                          <span className="absolute top-3 right-3 px-2 py-0.5 bg-[#151513]/75 text-[#F2EFE9] text-[11px] font-normal rounded-md border border-white/10">
+                            {c.industry}
+                          </span>
+                        )}
+                      </div>
+                      <div className="absolute -bottom-6 left-4 rounded-xl ring-4 ring-white dark:ring-[#151513]">
+                        <CompanyAvatar name={c.name} logoUrl={c.logoUrl} size="md" />
+                      </div>
                     </div>
-                    <div className="absolute -bottom-7 left-5 rounded-2xl ring-4 ring-white dark:ring-slate-900 shadow-soft-md">
-                      <CompanyAvatar name={c.name} logoUrl={c.logoUrl} size="md" />
-                    </div>
-                  </div>
 
-                  <div className="px-5 pt-10 pb-5 flex flex-col flex-1">
-                    <p className="flex items-center gap-1.5 font-black text-lg text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      <span className="truncate">{c.name}</span>
-                      {c.verificationStatus === 'VERIFIED' && <BadgeCheck className="w-4 h-4 text-emerald-500 shrink-0" />}
-                    </p>
-                    <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 line-clamp-2 min-h-[2.5rem]">
-                      {c.description || (isVi ? 'Doanh nghiệp đang tuyển dụng trên TalentBridge.' : 'Leading employer hiring on TalentBridge.')}
-                    </p>
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {(c.reviewCount ?? 0) > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 font-bold">
-                          <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                          {(c.ratingAverage ?? 0).toFixed(1)}
-                          <span className="font-semibold text-slate-500 dark:text-slate-400">({c.reviewCount})</span>
+                    <div className="px-4 pt-9 pb-4 flex flex-col flex-1">
+                      <p className="flex items-center gap-1.5 font-medium text-base text-slate-900 dark:text-slate-50 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150">
+                        <span className="truncate">{c.name}</span>
+                        {c.verificationStatus === 'VERIFIED' && (
+                          <BadgeCheck className="w-4 h-4 stroke-[1.5] text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        )}
+                      </p>
+                      <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 line-clamp-2 min-h-[2.5rem]">
+                        {c.description || (isVi ? 'Doanh nghiệp đang tuyển dụng trên TalentBridge.' : 'Verified employer hiring on TalentBridge.')}
+                      </p>
+                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        {(c.reviewCount ?? 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                            <Star className="w-3.5 h-3.5 stroke-[1.5] text-amber-600 dark:text-amber-400 fill-amber-500/80" />
+                            {(c.ratingAverage ?? 0).toFixed(1)}
+                            <span className="text-slate-500 dark:text-slate-400 font-normal">({c.reviewCount})</span>
+                          </span>
+                        )}
+                        {c.city && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 stroke-[1.5]" />
+                            {getCityLabel(c.city, language)}
+                          </span>
+                        )}
+                        {c.companySize && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Users className="w-3.5 h-3.5 stroke-[1.5]" />
+                            {c.companySize}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium">
+                        <span className="text-slate-700 dark:text-slate-300 font-mono tabular-nums">
+                          {c.openJobsCount} {isVi ? 'việc làm đang mở' : 'open positions'}
                         </span>
-                      )}
-                      {c.city && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5" />
-                          {c.city}
+                        <span className="text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                          {isVi ? 'Xem công ty' : 'View profile'}
+                          <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
                         </span>
-                      )}
-                      {c.companySize && (
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5" />
-                          {c.companySize} {isVi ? 'nhân viên' : 'employees'}
-                        </span>
-                      )}
+                      </div>
                     </div>
-                    <span className="mt-4 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:bg-emerald-50 group-hover:border-emerald-300 group-hover:text-emerald-700 dark:group-hover:bg-emerald-950/60 dark:group-hover:text-emerald-300 transition-colors">
-                      <Briefcase className="w-4 h-4" />
-                      {c.openJobsCount} {isVi ? 'việc làm đang mở' : 'open positions'}
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
                 );
               })}
             </div>
@@ -1043,119 +973,162 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* ============ CV BANNER ============ */}
+      {/* ============ CV STUDIO EDITORIAL SHOWCASE (Coded A4 Sheet Moment) ============ */}
       {!isRecruiter && (
-        <section className="bg-white dark:bg-[#0D1322] pb-20 transition-colors duration-300">
+        <section className="bg-white dark:bg-[#1C1B19] pb-16 sm:pb-20 transition-colors duration-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 border border-slate-800/90 shadow-soft-lg px-6 py-10 sm:px-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none" />
-              <div className="relative max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-black uppercase tracking-wide">
-                  <FileText className="w-3.5 h-3.5" />
-                  {isVi ? 'Hồ sơ & CV' : 'Resume & Profile'}
-                </span>
-                <h2 className="mt-4 text-2xl sm:text-3xl font-black text-white leading-tight">
-                  {isVi ? 'Tải CV một lần — ứng tuyển mọi việc làm chỉ với một cú nhấp' : 'Upload CV once — apply to any job with a single click'}
-                </h2>
-                <p className="mt-3 text-slate-300 text-sm sm:text-base">
+            <div className="rounded-2xl bg-[#EFECE5] dark:bg-[#151513] border border-slate-200 dark:border-slate-800 p-6 sm:p-10 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7">
+                <h2 className="font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14]">
                   {isVi
-                    ? 'Lưu nhiều phiên bản CV, chọn CV mặc định và theo dõi trạng thái từng hồ sơ: sàng lọc, phỏng vấn, offer — giống cách các nền tảng tuyển dụng lớn vận hành.'
-                    : 'Manage multiple CV versions, select your default resume, and track application stages: screening, interview, offer in real time.'}
+                    ? 'Soạn CV trực tiếp trên trang A4, xuất PDF chuẩn tiếng Việt'
+                    : 'Author your resume directly on A4, export crisp UTF-8 PDF'}
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+                  {isVi
+                    ? 'Chọn 8 mẫu song ngữ Việt – Anh, kéo thả sắp xếp thứ tự mục, hoàn tác nhanh bằng bàn phím và lưu nhiều phiên bản để ứng tuyển từng vị trí.'
+                    : 'Pick from 8 bilingual templates, reorder sections in place, undo freely with keyboard shortcuts, and keep tailored CV versions ready for each role.'}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-400">
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                    <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
                     {isVi ? 'PDF, DOC, DOCX · tối đa 5MB' : 'PDF, DOC, DOCX · up to 5MB'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    {isVi ? 'CV chỉ được gửi khi bạn ứng tuyển' : 'CV is only shared when you apply'}
+                    <ShieldCheck className="w-3.5 h-3.5 stroke-[1.5]" />
+                    {isVi ? 'Chỉ gửi CV khi bạn xác nhận ứng tuyển' : 'Shared only when you apply'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="keycap">Ctrl</span>
+                    <span>+</span>
+                    <span className="keycap">Z</span>
+                    <span>{isVi ? 'Hoàn tác' : 'Undo'}</span>
                   </span>
                 </div>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/cv-builder"
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm transition-colors duration-150"
+                  >
+                    <FileText className="w-4 h-4 stroke-[1.5]" />
+                    {isVi ? 'Mở trình tạo CV' : 'Open CV builder'}
+                  </Link>
+                  <Link
+                    to={user ? '/profile' : '/register'}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-500 text-slate-800 dark:text-slate-200 font-medium text-sm transition-colors duration-150"
+                  >
+                    <UploadCloud className="w-4 h-4 stroke-[1.5]" />
+                    {user ? (isVi ? 'Quản lý hồ sơ' : 'Manage profile') : (isVi ? 'Tạo hồ sơ miễn phí' : 'Create profile')}
+                  </Link>
+                </div>
               </div>
-              <div className="relative flex flex-wrap gap-3 shrink-0">
-                <Link
-                  to="/cv-builder"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-[0_10px_30px_-10px_rgba(16,185,129,0.7)] transition-colors"
-                >
-                  <FileText className="w-5 h-5" />
-                  {isVi ? 'Tạo CV Online ngay' : 'Build CV Online'}
-                </Link>
-                <Link
-                  to={user ? '/profile' : '/register'}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl border border-slate-600 bg-slate-800/60 hover:bg-slate-800 text-white font-bold text-sm transition-colors"
-                >
-                  <UploadCloud className="w-4 h-4" />
-                  {user ? (isVi ? 'Quản lý Hồ sơ' : 'Manage Profile') : (isVi ? 'Tạo hồ sơ miễn phí' : 'Create Free Profile')}
-                </Link>
+
+              {/* Miniature crisp paper A4 dossier preview (real product artifact, zero stock filler) */}
+              <div className="lg:col-span-5">
+                <div className="bg-[#FFFFFF] text-[#1C1917] rounded-xl border border-slate-300/80 dark:border-slate-700 shadow-soft-md p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                    <div>
+                      <p className="text-sm font-semibold text-[#1C1917]">Nguyễn Minh Quân</p>
+                      <p className="text-xs text-[#15614B] mt-0.5">
+                        {isVi ? 'Kỹ sư Phần mềm Fullstack' : 'Fullstack Software Engineer'}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#EDF6F2] text-[#104C3B] tabular-nums">
+                      ATS 96/100
+                    </span>
+                  </div>
+                  <div className="mt-3 space-y-2.5 text-xs text-[#57534E]">
+                    <div>
+                      <p className="font-medium text-[#1C1917]">{isVi ? 'Kinh nghiệm làm việc' : 'Experience'}</p>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <span>Senior Backend Engineer · VNG</span>
+                        <span className="font-mono text-xs text-[#6E6861] tabular-nums shrink-0">2023 – Nay</span>
+                      </div>
+                      <p className="mt-0.5 text-xs leading-relaxed">
+                        {isVi
+                          ? 'Thiết kế dịch vụ thanh toán Spring Boot, giảm độ trễ P99 từ 420ms xuống 68ms.'
+                          : 'Architected Spring Boot billing services, cutting P99 latency from 420ms to 68ms.'}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                      {['Java', 'Spring Boot', 'React', 'TypeScript', 'MySQL', 'Docker'].map((sk) => (
+                        <span key={sk} className="px-2 py-0.5 rounded bg-[#F6F5F0] text-[#44403C] text-xs">
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* ============ HOW IT WORKS + TOOLS ============ */}
-      <section className="bg-[#F6F8FB] dark:bg-[#090E1A] border-y border-slate-200/75 dark:border-slate-800/75 py-16 sm:py-20 transition-colors duration-300">
+      {/* ============ HOW IT WORKS + CAREER TOOLS ============ */}
+      <section className="bg-[#F6F5F0] dark:bg-[#151513] border-y border-slate-200 dark:border-slate-800/80 py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
-            eyebrow={<Eyebrow icon={Workflow}>{isVi ? 'Dành cho ứng viên' : 'For Candidates'}</Eyebrow>}
-            title={isVi ? 'Tìm việc trên TalentBridge như thế nào?' : 'How job searching works on TalentBridge'}
-            subtitle={isVi ? 'Bốn bước đơn giản từ lúc tạo hồ sơ đến khi nhận offer.' : 'Four simple steps from creating your profile to receiving an offer.'}
+            title={isVi ? 'Quy trình tìm việc trên TalentBridge' : 'How job search works on TalentBridge'}
+            subtitle={isVi ? 'Bốn bước rõ ràng từ lúc chuẩn bị hồ sơ đến khi nhận đề nghị công việc' : 'Four straightforward steps from preparing your resume to accepting an offer'}
           />
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             <div className="lg:col-span-2 grid gap-4 sm:grid-cols-2">
               {[
-                { icon: UserPlus, title: isVi ? 'Tạo hồ sơ & tải CV' : 'Create profile & upload CV', text: isVi ? 'Điền thông tin, kỹ năng và tải lên các phiên bản CV của bạn.' : 'Fill in background, skills, and upload your resume versions.' },
-                { icon: Search, title: isVi ? 'Tìm & lưu việc phù hợp' : 'Find & save matched jobs', text: isVi ? 'Lọc theo kỹ năng, mức lương, cấp bậc, địa điểm; lưu tin để xem sau.' : 'Filter by skills, salary, experience level, location; bookmark for later.' },
-                { icon: MousePointerClick, title: isVi ? 'Ứng tuyển một chạm' : 'One-click application', text: isVi ? 'Chọn CV, thêm thư giới thiệu và gửi hồ sơ trực tiếp tới nhà tuyển dụng.' : 'Pick CV, add a cover letter, and submit directly to employers.' },
-                { icon: BellRing, title: isVi ? 'Theo dõi từng vòng' : 'Track every round', text: isVi ? 'Nhận thông báo khi hồ sơ được chuyển vòng, mời phỏng vấn hoặc có kết quả.' : 'Receive updates when your application moves to screening, interview, or offer.' },
+                { icon: UserPlus, title: isVi ? 'Tạo hồ sơ và tải CV' : 'Create profile and upload CV', text: isVi ? 'Điền kỹ năng chuyên môn, tải lên hoặc soạn trực tiếp các phiên bản CV.' : 'Add your domain skills and upload or author tailored resume versions.' },
+                { icon: Search, title: isVi ? 'Lọc việc theo đúng kỹ năng' : 'Filter by exact skills', text: isVi ? 'Kết hợp nhiều kỹ năng, khoảng lương, cấp bậc, hình thức làm việc và lưu tin quan tâm.' : 'Combine multi-skill filters, salary range, seniority, and save roles to revisit.' },
+                { icon: MousePointerClick, title: isVi ? 'Đối chiếu CV và ứng tuyển' : 'Inspect fit and apply', text: isVi ? 'Xem kỹ năng khớp, kỹ năng thiếu, chọn CV phù hợp và gửi trực tiếp đến nhà tuyển dụng.' : 'Review matched and missing skills, choose your CV, and submit directly.' },
+                { icon: BellRing, title: isVi ? 'Theo dõi tiến trình từng vòng' : 'Track every stage', text: isVi ? 'Nhận lịch phỏng vấn .ics, nhắn tin trực tiếp với HR và cập nhật trạng thái hồ sơ.' : 'Receive .ics interview invites, message recruiters directly, and follow status updates.' },
               ].map((step, i) => (
                 <div
                   key={step.title}
-                  className="relative p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/95 hover:border-emerald-300 transition-colors"
+                  className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-3"
                 >
-                  <span className="absolute top-5 right-6 text-4xl font-black text-slate-100 dark:text-slate-800 select-none">0{i + 1}</span>
-                  <span className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-[0_8px_20px_-8px_rgba(16,185,129,0.6)]">
-                    <step.icon className="w-5 h-5" />
-                  </span>
-                  <p className="relative mt-4 font-black text-slate-900 dark:text-white">{step.title}</p>
-                  <p className="relative mt-1 text-sm text-slate-500 dark:text-slate-400">{step.text}</p>
+                  <div className="flex items-center justify-between">
+                    <step.icon className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400" />
+                    <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">0{i + 1}</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{step.title}</p>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{step.text}</p>
+                  </div>
                 </div>
               ))}
             </div>
 
             <Link
               to="/tools"
-              className="group relative overflow-hidden p-7 rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex flex-col justify-between shadow-[0_15px_45px_-12px_rgba(16,185,129,0.35)]"
+              className="group p-6 rounded-xl bg-emerald-700 dark:bg-slate-900 border border-emerald-800 dark:border-slate-700 text-white flex flex-col justify-between transition-colors duration-150 hover:bg-emerald-800 dark:hover:bg-slate-800"
             >
-              <div className="absolute inset-0 opacity-20 hero-grid-pattern pointer-events-none" />
-              <div className="relative">
-                <span className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
-                  <Calculator className="w-6 h-6" />
-                </span>
-                <p className="mt-5 text-xs font-black uppercase tracking-wider text-emerald-100">{isVi ? 'Công cụ nghề nghiệp' : 'Career Tools'}</p>
-                <h3 className="mt-1 text-2xl font-black leading-tight">{isVi ? 'Tính lương Gross ⇄ Net' : 'Gross ⇄ Net Salary Calculator'}</h3>
-                <p className="mt-2 text-sm text-emerald-50/90">
-                  {isVi
-                    ? 'Quy đổi lương theo quy định BHXH, BHYT, BHTN và thuế TNCN hiện hành — biết chính xác số tiền thực nhận trước khi deal lương.'
-                    : 'Calculate net take-home pay based on current social insurance, health insurance, and personal income tax rules in Vietnam.'}
+              <div>
+                <Calculator className="w-5 h-5 stroke-[1.5] text-emerald-200 dark:text-emerald-400" />
+                <p className="mt-4 text-xs text-emerald-100/80 dark:text-slate-400">
+                  {isVi ? 'Bộ công cụ nghề nghiệp' : 'Career tools'}
                 </p>
-                <ul className="mt-4 space-y-1.5 text-sm text-emerald-50">
+                <h3 className="mt-1 font-editorial text-2xl leading-tight">
+                  {isVi ? 'Tính lương Gross ⇄ Net' : 'Gross ⇄ Net Salary Calculator'}
+                </h3>
+                <p className="mt-2.5 text-sm text-emerald-50/90 dark:text-slate-300 leading-relaxed">
+                  {isVi
+                    ? 'Quy đổi lương theo quy định BHXH, BHYT, BHTN và biểu thuế TNCN hiện hành để biết rõ thu nhập thực nhận trước khi thương lượng.'
+                    : 'Convert Gross to Net pay under current Vietnam social insurance and personal income tax brackets before negotiating.'}
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-emerald-50/90 dark:text-slate-300">
                   {[
-                    isVi ? 'Giảm trừ gia cảnh & người phụ thuộc' : 'Personal & dependent tax relief',
-                    isVi ? 'Mức đóng theo vùng lương tối thiểu' : 'Regional minimum wage compliance',
-                    isVi ? 'Bảng chi tiết từng khoản khấu trừ' : 'Itemized deductions breakdown',
+                    isVi ? 'Giảm trừ gia cảnh và người phụ thuộc' : 'Personal and dependent tax deductions',
+                    isVi ? 'Mức trần đóng bảo hiểm theo từng vùng' : 'Regional minimum wage insurance caps',
+                    isVi ? 'So sánh Offer và lộ trình kỹ năng' : 'Offer comparison and skill roadmap',
                   ].map((t) => (
                     <li key={t} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5] text-emerald-200 dark:text-emerald-400 shrink-0" />
                       {t}
                     </li>
                   ))}
                 </ul>
               </div>
-              <span className="relative mt-6 inline-flex items-center gap-2 self-start px-5 py-2.5 rounded-xl bg-white dark:bg-white text-emerald-700 dark:text-emerald-700 font-black text-sm group-hover:bg-emerald-50 dark:group-hover:bg-emerald-50 transition-colors">
-                {isVi ? 'Dùng thử ngay' : 'Try Calculator'}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white dark:text-emerald-400">
+                {isVi ? 'Mở công cụ tính lương' : 'Open salary calculator'}
+                <ArrowRight className="w-4 h-4 stroke-[1.5]" />
               </span>
             </Link>
           </div>
@@ -1164,54 +1137,52 @@ export const HomePage: React.FC = () => {
 
       {/* ============ EMPLOYER SECTION ============ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900/95 grid lg:grid-cols-2 gap-10 p-6 sm:p-10 lg:p-12 shadow-soft">
-          <div className="absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
-          <div className="relative">
-            <Eyebrow icon={Users}>{isVi ? 'Dành cho nhà tuyển dụng' : 'For Employers'}</Eyebrow>
-            <h2 className="mt-4 text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-              {isVi ? 'Tuyển đúng người, ' : 'Hire the right talent, '}
-              <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent">
-                {isVi ? 'nhanh hơn' : 'faster'}
-              </span>
-            </h2>
-            <p className="mt-3 text-slate-500 dark:text-slate-400">
-              {isVi
-                ? 'Đăng tin miễn phí, nhận hồ sơ trực tiếp và quản lý ứng viên theo từng vòng tuyển dụng ngay trên một bảng điều khiển.'
-                : 'Post jobs for free, receive direct applications, and manage candidates across recruitment stages in one unified dashboard.'}
-            </p>
-            <ul className="mt-6 space-y-3">
-              {[
-                { icon: Send, text: isVi ? 'Đăng, tạm dừng, đóng tin tuyển dụng bất cứ lúc nào' : 'Publish, pause, or close job postings at any time' },
-                { icon: Workflow, text: isVi ? 'Chuyển vòng ứng viên: Sàng lọc → Phỏng vấn → Offer → Tuyển' : 'Progress candidates: Screening → Interview → Offer → Hired' },
-                { icon: FileText, text: isVi ? 'Xem CV, thông tin liên hệ và lịch sử từng hồ sơ' : 'Review CVs, contact details, and applicant histories' },
-                { icon: BellRing, text: isVi ? 'Ứng viên được thông báo tự động khi bạn cập nhật trạng thái' : 'Candidates receive automated notifications when status updates' },
-              ].map((f) => (
-                <li key={f.text} className="flex items-start gap-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <f.icon className="w-4 h-4" />
-                  </span>
-                  <span className="pt-1.5">{f.text}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid lg:grid-cols-2 gap-10 p-6 sm:p-10">
+          <div className="flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                {isVi ? 'Dành cho đội ngũ tuyển dụng' : 'For hiring teams'}
+              </p>
+              <h2 className="mt-2 font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14]">
+                {isVi ? 'Vận hành tuyển dụng gọn gàng trên một bảng điều khiển' : 'Run structured hiring from one quiet desk'}
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                {isVi
+                  ? 'Đăng tin miễn phí, nhận hồ sơ trực tiếp, phân quyền cho hội đồng phỏng vấn và theo dõi toàn bộ phễu ứng viên theo thời gian thực.'
+                  : 'Publish jobs for free, review candidates with your interview panel, and track funnel conversion in real time.'}
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  { icon: Send, text: isVi ? 'Đăng, tạm dừng hoặc đóng tin tuyển dụng bất cứ lúc nào' : 'Publish, pause, or close job postings at any time' },
+                  { icon: Workflow, text: isVi ? 'Chuyển vòng ứng viên: Sàng lọc → Phỏng vấn → Offer → Tuyển' : 'Progress candidates from Screening through Interview, Offer, and Hired' },
+                  { icon: FileText, text: isVi ? 'Xem CV, ghi chú nội bộ và chấm điểm Scorecard hội đồng' : 'Inspect CVs, internal notes, and interview panel scorecards' },
+                  { icon: BellRing, text: isVi ? 'Gửi email mẫu hàng loạt và lịch phỏng vấn .ics tự động' : 'Send batch stage emails and .ics calendar invites automatically' },
+                ].map((f) => (
+                  <li key={f.text} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+                    <f.icon className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
+                    <span>{f.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/employers"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm shadow-[0_10px_30px_-10px_rgba(16,185,129,0.6)] transition-colors"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm transition-colors duration-150"
               >
-                {isVi ? 'Đăng tin tuyển dụng' : 'Post a Job Opening'}
-                <ArrowRight className="w-4 h-4" />
+                {isVi ? 'Đăng tin tuyển dụng' : 'Post a job opening'}
+                <ArrowRight className="w-4 h-4 stroke-[1.5]" />
               </Link>
               <Link
                 to="/pricing"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl border border-amber-300 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 font-bold text-sm hover:bg-amber-100/80 dark:hover:bg-amber-950/50 transition-colors"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium text-sm hover:border-slate-500 transition-colors duration-150"
               >
-                {isVi ? 'Xem gói VIP Trang chủ' : 'Explore VIP Plan'}
+                {isVi ? 'Xem gói VIP Doanh nghiệp' : 'View employer VIP plan'}
               </Link>
             </div>
           </div>
 
-          {/* Interactive Recruitment Progress Tracker */}
           <RecruitmentProgressTracker />
         </div>
       </section>

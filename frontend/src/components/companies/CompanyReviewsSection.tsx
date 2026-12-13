@@ -12,7 +12,7 @@ import type {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { EmptyState, Spinner, btnPrimary, btnSecondary, inputCls } from '../ui/primitives';
+import { ConfirmDialog, EmptyState, Spinner, btnPrimary, btnSecondary, inputCls } from '../ui/primitives';
 
 const PAGE_SIZE = 5;
 
@@ -65,17 +65,17 @@ const StarInput: React.FC<{ value: number; onChange: (v: number) => void; labels
 
 const ExperienceBadge: React.FC<{ level: ReviewExperienceLevel; isVi: boolean }> = ({ level, isVi }) => {
   const map: Record<ReviewExperienceLevel, { vi: string; en: string; cls: string }> = {
-    APPLIED: { vi: 'Đã ứng tuyển', en: 'Applied', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
-    INTERVIEWED: { vi: 'Đã phỏng vấn', en: 'Interviewed', cls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300' },
-    HIRED: { vi: 'Đã trúng tuyển', en: 'Hired', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
+    APPLIED: { vi: 'Đã ứng tuyển', en: 'Applied', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+    INTERVIEWED: { vi: 'Đã phỏng vấn', en: 'Interviewed', cls: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700' },
+    HIRED: { vi: 'Đã trúng tuyển', en: 'Hired', cls: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60' },
   };
   const m = map[level] ?? map.APPLIED;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${m.cls}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-medium ${m.cls}`}
       title={isVi ? 'Đã xác minh qua quy trình tuyển dụng trên TalentBridge' : 'Verified through the TalentBridge hiring pipeline'}
     >
-      <BadgeCheck className="w-3 h-3" />
+      <BadgeCheck className="w-3 h-3 stroke-[1.5]" />
       {isVi ? m.vi : m.en}
     </span>
   );
@@ -298,7 +298,7 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
         toast(isVi ? 'Đã cập nhật đánh giá' : 'Review updated', 'success');
       } else {
         await reviewApi.create(companyId, input);
-        toast(isVi ? 'Cảm ơn bạn đã chia sẻ đánh giá!' : 'Thanks for sharing your review!', 'success');
+        toast(isVi ? 'Cảm ơn bạn đã chia sẻ đánh giá.' : 'Thanks for sharing your review.', 'success');
       }
       setEditing(false);
       await refreshAll();
@@ -309,12 +309,18 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm(isVi ? 'Xoá đánh giá của bạn?' : 'Delete your review?')) return;
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+  const handleDelete = () => {
+    setConfirmDeleteOpen(true);
+  };
+
+  const confirmDelete = async () => {
     try {
       await reviewApi.deleteMine(companyId);
       toast(isVi ? 'Đã xoá đánh giá' : 'Review deleted', 'info');
       setEditing(false);
+      setConfirmDeleteOpen(false);
       await refreshAll();
     } catch (e) {
       toast((e as Error).message, 'error');
@@ -381,26 +387,26 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
   }
 
   return (
-    <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 scroll-mt-24" data-testid="company-reviews">
-      <h2 className="flex items-center gap-2 text-xl font-black text-slate-900 dark:text-white mb-5">
-        <MessageSquareText className="w-5 h-5 text-emerald-600" />
+    <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 scroll-mt-24" data-testid="company-reviews">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-slate-100 mb-5 tabular-nums">
+        <MessageSquareText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
         {isVi ? 'Đánh giá từ ứng viên' : 'Candidate reviews'}
-        {total > 0 && <span className="text-base font-bold text-slate-400">({total})</span>}
+        {total > 0 && <span className="text-base font-mono text-slate-400">({total})</span>}
       </h2>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Summary */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
             {summary && total > 0 ? (
               <>
                 <div className="flex items-end gap-3">
-                  <span className="text-5xl font-black text-slate-900 dark:text-white" data-testid="review-average">
+                  <span className="text-5xl font-mono tabular-nums font-medium text-slate-900 dark:text-slate-50" data-testid="review-average">
                     {summary.average?.toFixed(1)}
                   </span>
                   <div className="pb-1.5">
                     <StarRating value={summary.average ?? 0} size="w-5 h-5" />
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 mt-1 tabular-nums">
                       {total} {isVi ? 'đánh giá' : total === 1 ? 'review' : 'reviews'}
                     </p>
                   </div>
@@ -410,10 +416,10 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
                     const stars = 5 - idx;
                     const pct = total ? Math.round((n / total) * 100) : 0;
                     return (
-                      <div key={stars} className="flex items-center gap-2 text-xs">
-                        <span className="w-7 font-semibold text-slate-600 dark:text-slate-300">{stars}★</span>
+                      <div key={stars} className="flex items-center gap-2 text-xs font-mono tabular-nums">
+                        <span className="w-7 text-slate-600 dark:text-slate-300">{stars}★</span>
                         <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+                          <div className="h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
                         </div>
                         <span className="w-9 text-right text-slate-500">{pct}%</span>
                       </div>
@@ -427,14 +433,14 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
               </div>
             ) : (
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                {isVi ? 'Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ!' : 'No reviews yet. Be the first to share!'}
+                {isVi ? 'Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ.' : 'No reviews yet. Be the first to share.'}
               </p>
             )}
           </div>
 
           {writePanel && (
-            <div className="bg-white dark:bg-slate-900/95 border border-emerald-200/80 dark:border-emerald-900/60 rounded-3xl p-6 shadow-soft-xs">
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white mb-3">
+            <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-6">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
                 {myReview && !editing
                   ? isVi
                     ? 'Đánh giá của bạn'
@@ -449,9 +455,9 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
         </div>
 
         {/* List */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 shadow-soft-xs">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {isVi ? 'Tất cả đánh giá' : 'All reviews'}
             </p>
             <select
@@ -494,6 +500,16 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={isVi ? 'Xóa đánh giá của bạn?' : 'Delete your review?'}
+        message={isVi ? 'Đánh giá này sẽ được gỡ khỏi trang doanh nghiệp.' : 'This review will be permanently removed from the company page.'}
+        confirmLabel={isVi ? 'Xóa đánh giá' : 'Delete review'}
+        danger
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </section>
   );
 };

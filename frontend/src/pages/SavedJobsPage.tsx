@@ -23,7 +23,7 @@ export const SavedJobsPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{vi ? 'Việc đã lưu' : 'Saved jobs'}</h1>
+      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{vi ? 'Việc đã lưu' : 'Saved jobs'}</h1>
       <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 tabular-nums">{saved.length}{vi ? ' việc làm' : saved.length === 1 ? ' job' : ' jobs'}</p>
       <div className="mt-5">
         {saved.length === 0 ? (
@@ -42,10 +42,10 @@ export const SavedJobsPage: React.FC = () => {
               const left = daysLeft(s.deadline);
               const expired = left !== null && left < 0;
               return (
-                <li key={s.id} className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-5 flex gap-4 shadow-soft-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-card-hover transition-all" data-testid="saved-job">
+                <li key={s.id} className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-5 flex gap-4 shadow-soft-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-card-hover transition-colors" data-testid="saved-job">
                   <CompanyAvatar name={s.companyName} logoUrl={s.companyLogo} />
                   <div className="flex-1 min-w-0">
-                    <Link to={`/jobs/${s.id}`} className="font-extrabold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    <Link to={`/jobs/${s.id}`} className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
                       {s.title}
                     </Link>
                     <p className="text-sm text-slate-600 dark:text-slate-400">{s.companyName}</p>

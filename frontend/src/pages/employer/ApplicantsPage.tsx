@@ -20,7 +20,6 @@ import {
   Star,
   CheckCircle2,
   Send,
-  Sparkles,
   Users,
   XCircle,
   Eye,
@@ -32,9 +31,9 @@ import {
 } from 'lucide-react';
 import { applicationApi, jobApi, interviewApi, noteApi, messageApi, teamApi, openCvFile, exportApi } from '../../lib/api';
 import type { Application, Job, Stage, InterviewDto, NoteDto, MessageDto, TeamMember } from '../../lib/types';
-import { STAGES, getStageLabels, formatDate, formatDateTime, timeAgo } from '../../lib/format';
+import { STAGES, getCityLabel, getStageLabels, formatDate, formatDateTime, timeAgo } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
-import { EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
+import { ConfirmDialog, EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
 import { TierBadge } from '../../components/ui/TierBadge';
 import { ExportMenu } from '../../components/ui/ExportMenu';
 import { Avatar } from '../../components/layout/Navbar';
@@ -411,6 +410,15 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
     }
   }, [open, mode, defaultAdvanceStage, isVi]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open || targets.length === 0) return null;
 
   const handleStageSelect = (stage: Stage) => {
@@ -575,7 +583,13 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label={mode === 'REJECT' ? (isVi ? 'Từ chối hồ sơ' : 'Reject application') : isVi ? 'Chuyển vòng ứng viên' : 'Advance candidate'}
       data-testid="stage-email-modal"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-soft-xl overflow-hidden">
         {/* Modal Header */}
@@ -644,7 +658,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                     key={t.id}
                     type="button"
                     onClick={() => setPreviewIndex(idx)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border transition-colors cursor-pointer ${
                       previewIndex === idx
                         ? 'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-semibold'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -673,7 +687,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                       type="button"
                       data-testid={`select-stage-${item.stage}`}
                       onClick={() => handleStageSelect(item.stage)}
-                      className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                      className={`text-left p-3 rounded-2xl border transition-colors cursor-pointer ${
                         active
                           ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500'
                           : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 bg-white dark:bg-slate-800/40'
@@ -741,20 +755,20 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                   type="button"
                   data-testid="mode-system-template"
                   onClick={() => setComposeMode('TEMPLATE')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     composeMode === 'TEMPLATE'
                       ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <FileText className="w-3.5 h-3.5" />
                   {isVi ? 'Văn mẫu hệ thống' : 'System Templates'}
                 </button>
                 <button
                   type="button"
                   data-testid="mode-custom-compose"
                   onClick={() => setComposeMode('CUSTOM')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     composeMode === 'CUSTOM'
                       ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -915,7 +929,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                       </div>
                     </div>
                     <div className="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-soft-xs">
-                      <div className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                      <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         {previewTarget?.companyName || 'TalentBridge'} · {isVi ? 'Bộ phận Tuyển dụng' : 'Recruitment'}
                       </div>
                       <div className="whitespace-pre-wrap text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -1064,6 +1078,19 @@ const CandidatePanel: React.FC<{
   const [quickMsg, setQuickMsg] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
   const [tabLoadError, setTabLoadError] = useState<string | null>(null);
+  const [pendingDeleteNoteId, setPendingDeleteNoteId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!showScheduleModal && !evaluatingInterview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowScheduleModal(false);
+        setEvaluatingInterview(null);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showScheduleModal, evaluatingInterview]);
 
   useEffect(() => {
     setError(null);
@@ -1257,8 +1284,14 @@ const CandidatePanel: React.FC<{
     }
   };
 
-  const handleDeleteNote = async (noteId: number) => {
-    if (!window.confirm(isVi ? 'Bạn chắc chắn muốn xóa ghi chú này?' : 'Are you sure you want to delete this note?')) return;
+  const handleDeleteNote = (noteId: number) => {
+    setPendingDeleteNoteId(noteId);
+  };
+
+  const confirmDeleteNote = async () => {
+    if (pendingDeleteNoteId === null) return;
+    const noteId = pendingDeleteNoteId;
+    setPendingDeleteNoteId(null);
     try {
       await noteApi.delete(noteId);
       setNotes((prev) => prev.filter((n) => n.id !== noteId));
@@ -1336,10 +1369,35 @@ const CandidatePanel: React.FC<{
           )}
           {app.candidateCity && (
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4" /> {app.candidateCity}
+              <MapPin className="w-4 h-4" /> {getCityLabel(app.candidateCity, language)}
             </span>
           )}
         </div>
+        {/* Always-reachable quick decision bar right in candidate header (F22) */}
+        {!finished && (
+          <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+            {next && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onOpenComposer('ADVANCE', next.stage)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors cursor-pointer"
+              >
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+                {next.label}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onOpenComposer('REJECT')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <XCircle className="w-3.5 h-3.5 stroke-[1.5]" />
+              {isVi ? 'Chưa phù hợp' : 'Not selected'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tabs Header */}
@@ -1348,7 +1406,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-profile"
           onClick={() => setActiveTab('profile')}
-          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'profile'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1361,7 +1419,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-interviews"
           onClick={() => setActiveTab('interviews')}
-          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'interviews'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1374,7 +1432,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-notes"
           onClick={() => setActiveTab('notes')}
-          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'notes'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1387,7 +1445,7 @@ const CandidatePanel: React.FC<{
           type="button"
           data-testid="tab-messages"
           onClick={() => setActiveTab('messages')}
-          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'messages'
               ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -1419,7 +1477,7 @@ const CandidatePanel: React.FC<{
                     type="button"
                     disabled={finished || st === 'APPLIED' || isCurrent}
                     onClick={() => onOpenComposer('ADVANCE', st)}
-                    className={`px-2 py-1.5 rounded-xl text-[11px] font-bold text-center border transition-all ${
+                    className={`px-2 py-1.5 rounded-xl text-[11px] font-bold text-center border transition-colors ${
                       isCurrent
                         ? 'border-emerald-500 bg-emerald-600 text-white shadow-soft-xs'
                         : isPassed
@@ -1552,7 +1610,7 @@ const CandidatePanel: React.FC<{
             </h3>
             <button
               onClick={() => setShowScheduleModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all shadow-soft-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-colors shadow-soft-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> {isVi ? 'Lên lịch phỏng vấn' : 'Schedule Interview'}
             </button>
@@ -1585,7 +1643,7 @@ const CandidatePanel: React.FC<{
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                         {isVi ? `Vòng ${item.roundNumber}` : `Round ${item.roundNumber}`}
                       </span>
                       <h4 className="font-bold text-slate-900 dark:text-white text-sm">
@@ -1689,7 +1747,15 @@ const CandidatePanel: React.FC<{
 
           {/* Schedule Form Modal */}
           {showScheduleModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label={isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) setShowScheduleModal(false);
+              }}
+            >
               <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
                   {isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
@@ -1867,7 +1933,15 @@ const CandidatePanel: React.FC<{
 
           {/* Evaluation Form Modal */}
           {evaluatingInterview && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label={isVi ? 'Đánh giá phỏng vấn' : 'Interview Scorecard'}
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) setEvaluatingInterview(null);
+              }}
+            >
               <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
                   {isVi
@@ -1900,9 +1974,9 @@ const CandidatePanel: React.FC<{
                                 [field.key]: score,
                               })
                             }
-                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                               (evaluationData as Record<string, unknown>)[field.key] as number >= score
-                                ? 'bg-amber-500 text-white font-black shadow-soft-xs'
+                                ? 'bg-amber-500 text-white font-semibold shadow-soft-xs'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                             }`}
                           >
@@ -2040,11 +2114,11 @@ const CandidatePanel: React.FC<{
                         <span className="font-bold text-slate-800 dark:text-slate-200">{n.authorName}</span>
                         <span className="text-[10px] text-slate-400">({n.authorRole})</span>
                         {n.isPrivate ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                             <Lock className="w-2.5 h-2.5" /> {isVi ? 'Riêng tư' : 'Private'}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
                             <Globe className="w-2.5 h-2.5" /> {isVi ? 'Toàn đội ngũ' : 'Team'}
                           </span>
                         )}
@@ -2131,13 +2205,23 @@ const CandidatePanel: React.FC<{
             <button
               type="submit"
               disabled={!quickMsg.trim() || sendingMsg}
-              className="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-1 shrink-0 cursor-pointer"
+              className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-medium text-xs hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-1 shrink-0 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" /> {isVi ? 'Gửi' : 'Send'}
             </button>
           </form>
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDeleteNoteId !== null}
+        title={isVi ? 'Xóa ghi chú nội bộ?' : 'Delete internal note?'}
+        message={isVi ? 'Bạn có chắc chắn muốn xóa ghi chú này?' : 'Are you sure you want to delete this internal note?'}
+        confirmLabel={isVi ? 'Xóa ghi chú' : 'Delete note'}
+        danger
+        onConfirm={confirmDeleteNote}
+        onCancel={() => setPendingDeleteNoteId(null)}
+      />
     </div>
   );
 };
@@ -2245,6 +2329,28 @@ export const ApplicantsPage: React.FC = () => {
         (apps ?? []).find((a) => String(a.id) === selectedId)
       : visible[0]) ?? null;
 
+  // J / K keyboard navigation through visible applicants for power recruiters (F22)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (composerState.open || visible.length <= 1) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (document.activeElement?.tagName ?? '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement as HTMLElement)?.isContentEditable) return;
+      if (e.key === 'j' || e.key === 'k') {
+        const idx = selected ? visible.findIndex((a) => a.id === selected.id) : 0;
+        const nextIdx = e.key === 'j' ? Math.min(visible.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (nextIdx !== idx && visible[nextIdx]) {
+          e.preventDefault();
+          const nextParams = new URLSearchParams(params);
+          nextParams.set('id', String(visible[nextIdx].id));
+          setParams(nextParams, { replace: true });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [composerState.open, visible, selected, params, setParams]);
+
   if (error)
     return (
       <div className="max-w-6xl mx-auto px-4 py-10">
@@ -2261,7 +2367,7 @@ export const ApplicantsPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
             {isVi ? 'Quản lý Ứng viên & Gửi phản hồi' : 'Applicants & Candidate Outreach'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -2330,7 +2436,7 @@ export const ApplicantsPage: React.FC = () => {
           className="mt-4 rounded-2xl border border-emerald-500/50 bg-emerald-50/90 dark:bg-emerald-950/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-soft-xs"
         >
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-semibold">
               {selectedAppsForBulk.length}
             </span>
             <div>

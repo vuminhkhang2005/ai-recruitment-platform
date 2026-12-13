@@ -11,7 +11,6 @@ import {
   ExternalLink,
   ChevronLeft,
   Clock,
-  Sparkles,
   Mail,
   Phone,
   MapPin,
@@ -29,7 +28,7 @@ import { usePageTitle } from '../lib/usePageTitle';
 import { useRealtime } from '../realtime/RealtimeContext';
 import { messageApi, applicationApi } from '../lib/api';
 import type { MessageDto, ReadReceiptDto, ThreadSummary } from '../lib/types';
-import { formatDate, formatDateTime, timeAgo } from '../lib/format';
+import { formatDate, formatDateTime, getCityLabel, timeAgo } from '../lib/format';
 import { Avatar } from '../components/layout/Navbar';
 
 type ThreadFilter = 'all' | 'unread' | 'interview';
@@ -45,44 +44,52 @@ const STAGE_META: Record<
     step: 1,
   },
   SCREENING: {
-    vi: 'Sơ loại',
+    vi: 'Sàng lọc',
     en: 'Screening',
-    cls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+    cls: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
     step: 2,
   },
   INTERVIEW: {
     vi: 'Phỏng vấn',
     en: 'Interview',
-    cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    cls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800',
     step: 3,
   },
   OFFERED: {
-    vi: 'Offer',
+    vi: 'Đề nghị (Offer)',
     en: 'Offered',
-    cls: 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+    cls: 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800',
     step: 4,
   },
   HIRED: {
     vi: 'Đã tuyển',
     en: 'Hired',
-    cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    cls: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
     step: 5,
   },
   REJECTED: {
-    vi: 'Từ chối',
-    en: 'Rejected',
-    cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+    vi: 'Chưa phù hợp',
+    en: 'Not selected',
+    cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
     step: 0,
   },
 };
 
 const PIPELINE_STEPS = [
-  { key: 'APPLIED', vi: 'Đã nộp hồ sơ', en: 'Applied' },
-  { key: 'SCREENING', vi: 'Sơ loại CV', en: 'Screening' },
-  { key: 'INTERVIEW', vi: 'Phỏng vấn', en: 'Interview' },
-  { key: 'OFFERED', vi: 'Đề nghị (Offer)', en: 'Offer' },
-  { key: 'HIRED', vi: 'Tuyển dụng', en: 'Hired' },
+  { key: 'APPLIED', vi: '1. Đã nộp', en: '1. Applied' },
+  { key: 'SCREENING', vi: '2. Sàng lọc', en: '2. Screening' },
+  { key: 'INTERVIEW', vi: '3. Phỏng vấn', en: '3. Interview' },
+  { key: 'OFFERED', vi: '4. Đề nghị (Offer)', en: '4. Offered' },
+  { key: 'HIRED', vi: '5. Đã tuyển', en: '5. Hired' },
 ];
+
+function cleanMessageBrackets(raw: string): string {
+  // Collapse raw automated prefixes like "📧 [[VNG Corporation] ...]" -> "[VNG Corporation] ..."
+  return raw
+    .replace(/^\s*📧\s*/u, '')
+    .replace(/\[\[([^\]]+)\]\s*/g, '[$1] ')
+    .replace(/\]\]/g, ']');
+}
 
 const QUICK_EMOJIS = ['👍', '🎉', '😊', '🙏', '🤝', '📅', '✅', '🔥', '💼', '⭐'];
 
@@ -219,75 +226,75 @@ export const MessagesPage: React.FC = () => {
       return isVi
         ? [
             {
-              label: '👋 Xác nhận đã nhận CV',
-              text: 'Chào bạn, bộ phận Tuyển dụng (HR) đã nhận được CV ứng tuyển của bạn và đang tiến hành đánh giá hồ sơ. Chúng tôi sẽ phản hồi kết quả sớm nhất nhé!',
+              label: 'Xác nhận đã nhận CV',
+              text: 'Chào bạn, bộ phận Tuyển dụng đã nhận được CV ứng tuyển của bạn và đang tiến hành đánh giá hồ sơ. Chúng tôi sẽ phản hồi kết quả sớm nhất.',
             },
             {
-              label: '📅 Mời tham gia phỏng vấn',
+              label: 'Mời tham gia phỏng vấn',
               text: 'Chào bạn, hồ sơ của bạn rất phù hợp với vị trí đang tuyển. Bạn có thể sắp xếp tham gia buổi phỏng vấn trực tuyến qua Google Meet trong tuần này không?',
             },
             {
-              label: '📋 Xin thêm Portfolio / GitHub',
-              text: 'Chào bạn, hội đồng chuyên môn muốn xem thêm một số dự án thực tế hoặc link GitHub/Portfolio của bạn. Bạn gửi giúp HR qua khung chat này nhé!',
+              label: 'Xin thêm Portfolio / GitHub',
+              text: 'Chào bạn, hội đồng chuyên môn muốn xem thêm một số dự án thực tế hoặc liên kết GitHub/Portfolio của bạn. Bạn gửi giúp bộ phận tuyển dụng qua khung chat này nhé.',
             },
             {
-              label: '🎉 Thông báo vượt vòng PV',
-              text: 'Chúc mừng bạn đã có buổi phỏng vấn rất ấn tượng! Bộ phận HR đang hoàn thiện thư mời nhận việc (Offer Letter) và sẽ gửi tới bạn trong hôm nay.',
+              label: 'Thông báo vượt vòng phỏng vấn',
+              text: 'Chúc mừng bạn đã có buổi phỏng vấn rất ấn tượng. Bộ phận tuyển dụng đang hoàn thiện thư mời nhận việc (Offer Letter) và sẽ gửi tới bạn trong hôm nay.',
             },
           ]
         : [
             {
-              label: '👋 Acknowledge CV',
-              text: 'Hi there! Our Recruiting team has received your application and is reviewing your profile. We will follow up with next steps shortly!',
+              label: 'Acknowledge CV',
+              text: 'Hi there, our Recruiting team has received your application and is reviewing your profile. We will follow up with next steps shortly.',
             },
             {
-              label: '📅 Invite to Interview',
-              text: 'Hello! Your profile is a strong match for this role. Would you be available for a 45-minute online interview via Google Meet this week?',
+              label: 'Invite to interview',
+              text: 'Hello, your profile is a strong match for this role. Would you be available for a 45-minute online interview via Google Meet this week?',
             },
             {
-              label: '📋 Request Portfolio / GitHub',
+              label: 'Request Portfolio / GitHub',
               text: 'Could you share a link to your latest GitHub repositories or portfolio projects for our technical panel to review?',
             },
             {
-              label: '🎉 Offer Follow-up',
-              text: 'Congratulations on passing the interview round! Our HR team is preparing your formal Offer Letter and will share it shortly.',
+              label: 'Offer follow-up',
+              text: 'Congratulations on passing the interview round. Our HR team is preparing your formal Offer Letter and will share it shortly.',
             },
           ];
     }
     return isVi
       ? [
           {
-            label: '👋 Chào HR & giới thiệu bản thân',
-            text: 'Em chào anh/chị bộ phận Tuyển dụng ạ! Em vừa nộp hồ sơ ứng tuyển vị trí này và rất mong có cơ hội được trao đổi thêm cùng quý công ty ạ.',
+            label: 'Chào nhà tuyển dụng & giới thiệu',
+            text: 'Em chào anh/chị bộ phận Tuyển dụng ạ. Em vừa nộp hồ sơ ứng tuyển vị trí này và rất mong có cơ hội được trao đổi thêm cùng quý công ty.',
           },
           {
-            label: '📅 Xác nhận tham gia phỏng vấn',
-            text: 'Dạ em đã nhận được thư mời phỏng vấn và xin xác nhận sẽ tham gia đúng giờ ạ. Em cảm ơn anh/chị HR!',
+            label: 'Xác nhận tham gia phỏng vấn',
+            text: 'Dạ em đã nhận được thư mời phỏng vấn và xin xác nhận sẽ tham gia đúng giờ ạ. Em cảm ơn anh/chị.',
           },
           {
-            label: '❓ Hỏi về quy trình phỏng vấn',
-            text: 'Anh/chị HR cho em hỏi vị trí này gồm mấy vòng phỏng vấn và nội dung trọng tâm của vòng tiếp theo là gì ạ?',
+            label: 'Hỏi về quy trình phỏng vấn',
+            text: 'Anh/chị cho em hỏi vị trí này gồm mấy vòng phỏng vấn và nội dung trọng tâm của vòng tiếp theo là gì ạ?',
           },
           {
-            label: '📄 Gửi thêm Portfolio / Dự án',
+            label: 'Gửi thêm Portfolio / Dự án',
             text: 'Em xin gửi thêm thông tin các dự án thực tế và mã nguồn GitHub của em để hội đồng tuyển dụng tham khảo thêm ạ.',
           },
         ]
       : [
           {
-            label: '👋 Say Hello to HR',
-            text: 'Hello Hiring Team! I recently applied for this position and would love to discuss how my skills align with your team.',
+            label: 'Introduce myself to hiring team',
+            text: 'Hello Hiring Team, I recently applied for this position and would love to discuss how my skills align with your team.',
           },
           {
-            label: '📅 Confirm Interview',
-            text: 'Thank you for the interview invitation! I confirm my attendance at the scheduled time.',
+            label: 'Confirm interview attendance',
+            text: 'Thank you for the interview invitation. I confirm my attendance at the scheduled time.',
           },
           {
-            label: '❓ Ask About Process',
+            label: 'Ask about interview process',
             text: 'Could you share more details about the interview stages and what to prepare for the upcoming round?',
           },
           {
-            label: '📄 Share Portfolio',
+            label: 'Share portfolio & projects',
             text: 'I would like to share additional links to my recent projects and portfolio for the hiring team to review.',
           },
         ];
@@ -638,6 +645,11 @@ export const MessagesPage: React.FC = () => {
     [threads]
   );
 
+  const totalUnreadMessages = useMemo(
+    () => threads.reduce((sum, t) => sum + (t.unreadCount || 0), 0),
+    [threads]
+  );
+
   const filteredThreads = useMemo(() => {
     return threads.filter((t) => {
       if (activeFilter === 'unread' && t.unreadCount === 0) return false;
@@ -685,49 +697,57 @@ export const MessagesPage: React.FC = () => {
         >
           {/* Sidebar Header + Search + Symmetrical 3-Tab Filter */}
           <div className="p-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-3 shrink-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-soft-xs">
-                  <MessageSquare className="w-4 h-4" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-4 h-4 stroke-[1.5]" />
                 </span>
-                <div>
-                  <h1 className="text-sm font-black text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
-                    {isVi ? 'Tin nhắn Tuyển dụng' : 'Messages'}
-                    {totalUnreadThreads > 0 && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-600 text-white">
-                        {totalUnreadThreads}
+                <div className="min-w-0">
+                  <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight flex items-center gap-1.5">
+                    <span>{isVi ? 'Tin nhắn tuyển dụng' : 'Messages'}</span>
+                    {totalUnreadMessages > 0 && (
+                      <span
+                        title={
+                          isVi
+                            ? `${totalUnreadMessages} tin chưa đọc trong ${totalUnreadThreads} hội thoại`
+                            : `${totalUnreadMessages} unread messages across ${totalUnreadThreads} threads`
+                        }
+                        className="px-1.5 py-0.5 text-xs font-mono font-medium tabular-nums rounded-md bg-emerald-600 text-white"
+                      >
+                        {totalUnreadMessages}
                       </span>
                     )}
                   </h1>
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 text-[11px]">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs shrink-0">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                    connected ? 'bg-emerald-600' : 'bg-amber-500'
                   }`}
                 />
-                <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                  {connected ? 'Live' : '...'}
+                <span className="text-slate-700 dark:text-slate-300 font-medium">
+                  {connected ? (isVi ? 'Trực tuyến' : 'Live') : '...'}
                 </span>
               </div>
             </div>
 
             {/* Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 data-testid="thread-search-input"
+                aria-label={isVi ? 'Tìm cuộc trò chuyện' : 'Search conversations'}
                 placeholder={
                   isVi
                     ? 'Tìm công ty, ứng viên, vị trí...'
                     : 'Search company, candidate, role...'
                 }
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100 placeholder-slate-400"
+                className="w-full pl-9 pr-3 py-1.5 text-base sm:text-xs bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
               />
             </div>
 
@@ -751,7 +771,7 @@ export const MessagesPage: React.FC = () => {
                     type="button"
                     onClick={() => setActiveFilter(tab.id)}
                     data-testid={`thread-filter-${tab.id}`}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-bold text-center transition-all cursor-pointer truncate ${
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-bold text-center transition-colors cursor-pointer truncate ${
                       active
                         ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-soft-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -801,11 +821,11 @@ export const MessagesPage: React.FC = () => {
                     type="button"
                     data-testid={`thread-item-${thread.applicationId}`}
                     onClick={() => handleSelectThread(thread.applicationId)}
-                    className={`w-full text-left p-3 flex items-start gap-3 transition-all cursor-pointer relative ${
+                    className={`w-full text-left p-3 flex items-start gap-3 transition-colors cursor-pointer relative ${
                       isSelected
-                        ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-l-4 border-emerald-600 dark:border-emerald-500'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/40'
                         : hasUnread
-                        ? 'bg-emerald-50/25 dark:bg-emerald-950/15 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                        ? 'bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                     }`}
                   >
@@ -814,9 +834,8 @@ export const MessagesPage: React.FC = () => {
                         name={counterpartName}
                         url={counterpartAvatar}
                         isCompany={!isRecruiter}
-                        size="w-11 h-11"
+                        size="w-10 h-10"
                       />
-                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -824,17 +843,17 @@ export const MessagesPage: React.FC = () => {
                         <p
                           className={`text-xs truncate ${
                             hasUnread
-                              ? 'font-black text-slate-950 dark:text-white'
-                              : 'font-bold text-slate-800 dark:text-slate-100'
+                              ? 'font-semibold text-slate-950 dark:text-white'
+                              : 'font-medium text-slate-800 dark:text-slate-100'
                           }`}
                         >
                           {counterpartName}
                         </p>
                         <span
-                          className={`text-[10px] whitespace-nowrap shrink-0 ${
+                          className={`text-xs whitespace-nowrap shrink-0 tabular-nums ${
                             hasUnread
-                              ? 'font-bold text-emerald-600 dark:text-emerald-400'
-                              : 'text-slate-400'
+                              ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                              : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {thread.lastMessageAt
@@ -846,11 +865,11 @@ export const MessagesPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between gap-1.5 mt-0.5">
-                        <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+                        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 truncate">
                           {thread.jobTitle}
                         </p>
                         <span
-                          className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded border font-bold uppercase ${stageInfo.cls}`}
+                          className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded border font-medium ${stageInfo.cls}`}
                         >
                           {isVi ? stageInfo.vi : stageInfo.en}
                         </span>
@@ -861,7 +880,7 @@ export const MessagesPage: React.FC = () => {
                           <p
                             className={`text-xs truncate flex items-center gap-1 ${
                               hasUnread
-                                ? 'font-bold text-slate-900 dark:text-white'
+                                ? 'font-medium text-slate-900 dark:text-white'
                                 : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
@@ -876,18 +895,17 @@ export const MessagesPage: React.FC = () => {
                             )}
                             <span className="truncate">
                               {isLastFromMe ? (isVi ? 'Bạn: ' : 'You: ') : ''}
-                              {thread.lastMessage}
+                              {cleanMessageBrackets(thread.lastMessage)}
                             </span>
                           </p>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
-                            <Sparkles className="w-3 h-3 text-emerald-500 shrink-0" />
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 truncate">
                             {isVi ? 'Bắt đầu cuộc trò chuyện' : 'Start conversation'}
                           </span>
                         )}
 
                         {hasUnread && (
-                          <span className="shrink-0 min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white flex items-center justify-center shadow-soft-xs">
+                          <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-xs font-mono font-medium tabular-nums bg-emerald-600 text-white flex items-center justify-center">
                             {thread.unreadCount}
                           </span>
                         )}
@@ -914,7 +932,8 @@ export const MessagesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedAppId(null)}
-                    className="md:hidden p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    aria-label={isVi ? 'Quay lại danh sách hội thoại' : 'Back to conversations'}
+                    className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -934,24 +953,23 @@ export const MessagesPage: React.FC = () => {
                       isCompany={!isRecruiter}
                       size="w-10 h-10"
                     />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-black text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
                         {isRecruiter
                           ? activeThread.candidateName || (isVi ? 'Ứng viên' : 'Candidate')
                           : activeThread.companyName || (isVi ? 'Nhà tuyển dụng' : 'Employer')}
                       </p>
                       <span
-                        className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase ${activeStageMeta.cls}`}
+                        className={`shrink-0 text-xs px-2 py-0.5 rounded-md border font-medium ${activeStageMeta.cls}`}
                       >
                         {isVi ? activeStageMeta.vi : activeStageMeta.en}
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 truncate mt-0.5">
+                    <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 truncate mt-0.5">
                       {activeThread.jobTitle}
                     </p>
                   </div>
@@ -961,17 +979,17 @@ export const MessagesPage: React.FC = () => {
                 <div className="flex items-center gap-2 shrink-0">
                   <Link
                     to={isRecruiter ? `/employer/applicants` : `/jobs/${activeThread.jobId}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap"
+                    className={`${showContextDrawer ? 'lg:hidden' : ''} inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors whitespace-nowrap`}
                   >
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />
                     <span className="hidden sm:inline">
                       {isRecruiter
                         ? isVi
-                          ? 'Hồ sơ ATS'
-                          : 'ATS View'
+                          ? 'Hồ sơ ứng viên'
+                          : 'Applicant view'
                         : isVi
                         ? 'Xem việc làm'
-                        : 'View Job'}
+                        : 'View job'}
                     </span>
                   </Link>
 
@@ -979,16 +997,17 @@ export const MessagesPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowContextDrawer((v) => !v)}
                     title={isVi ? 'Đóng/mở thông tin hồ sơ' : 'Toggle application dossier'}
-                    className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                    aria-label={isVi ? 'Đóng/mở bảng thông tin' : 'Toggle details panel'}
+                    className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                       showContextDrawer
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     {showContextDrawer ? (
-                      <PanelRightClose className="w-4 h-4" />
+                      <PanelRightClose className="w-4 h-4 stroke-[1.5]" />
                     ) : (
-                      <PanelRightOpen className="w-4 h-4" />
+                      <PanelRightOpen className="w-4 h-4 stroke-[1.5]" />
                     )}
                     <span>{isVi ? 'Thông tin' : 'Info'}</span>
                   </button>
@@ -1001,15 +1020,15 @@ export const MessagesPage: React.FC = () => {
                 className="flex-1 overflow-y-auto px-5 py-4 bg-slate-50/50 dark:bg-slate-950/30"
               >
                 {loadingMessages ? (
-                  <div className="flex items-center justify-center h-full text-xs text-slate-400">
+                  <div className="flex items-center justify-center h-full text-xs text-slate-500">
                     {isVi ? 'Đang tải lịch sử trò chuyện...' : 'Loading conversation history...'}
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center p-4 max-w-lg mx-auto">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 shadow-soft-xs">
-                      <Sparkles className="w-6 h-6" />
+                    <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mb-3">
+                      <MessageSquare className="w-5 h-5 stroke-[1.5]" />
                     </div>
-                    <p className="text-sm font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                       {isVi
                         ? `Bắt đầu cuộc trò chuyện với ${
                             isRecruiter ? activeThread.candidateName : activeThread.companyName
@@ -1024,7 +1043,6 @@ export const MessagesPage: React.FC = () => {
                         : 'Choose a quick conversation starter below or type your message:'}
                     </p>
 
-                    {/* Clean 2x2 Grid of Quick Starters (Zero Horizontal Scrollbar!) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
                       {quickTemplates.map((tpl, i) => (
                         <button
@@ -1037,7 +1055,7 @@ export const MessagesPage: React.FC = () => {
                               textareaRef.current?.focus();
                             }, 10);
                           }}
-                          className="p-2.5 rounded-xl text-left text-xs font-bold bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/90 dark:border-slate-700 hover:border-emerald-300 transition cursor-pointer shadow-soft-xs flex items-center gap-2"
+                          className="p-2.5 rounded-xl text-left text-xs font-medium bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition-colors cursor-pointer flex items-center gap-2"
                         >
                           <span className="truncate">{tpl.label}</span>
                         </button>
@@ -1054,12 +1072,13 @@ export const MessagesPage: React.FC = () => {
                       const groupedWithNext = next ? isGroupedWithPrev(msg, next) : false;
                       const isMe = msg.senderUserId === user?.id;
                       const isLastMyMessage = isMe && msg.id === lastMyMessageId;
+                      const isCompanyBubble = msg.senderSide === 'COMPANY';
 
                       return (
                         <React.Fragment key={msg.id}>
                           {showDateDivider && (
                             <div className="flex items-center justify-center my-4">
-                              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                              <span className="px-3 py-1 rounded-md text-xs font-medium bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                 {formatDayLabel(msg.createdAt, language)}
                               </span>
                             </div>
@@ -1073,11 +1092,20 @@ export const MessagesPage: React.FC = () => {
                             {!isMe && (
                               <div className="w-7 shrink-0">
                                 {!groupedWithNext ? (
-                                  <Avatar
-                                    name={msg.senderName || 'U'}
-                                    url={msg.senderAvatar ?? null}
-                                    size="w-7 h-7 text-[10px]"
-                                  />
+                                  isCompanyBubble ? (
+                                    <CounterpartAvatar
+                                      name={activeThread.companyName || msg.senderName || 'Employer'}
+                                      url={activeThread.companyLogo ?? null}
+                                      isCompany
+                                      size="w-7 h-7"
+                                    />
+                                  ) : (
+                                    <Avatar
+                                      name={msg.senderName || 'U'}
+                                      url={msg.senderAvatar ?? null}
+                                      size="w-7 h-7 text-[10px]"
+                                    />
+                                  )
                                 ) : null}
                               </div>
                             )}
@@ -1093,20 +1121,20 @@ export const MessagesPage: React.FC = () => {
                                     isMe ? 'flex-row-reverse' : 'flex-row'
                                   }`}
                                 >
-                                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                                     {isMe ? (isVi ? 'Bạn' : 'You') : msg.senderName}
                                   </span>
                                   <span
-                                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                                      msg.senderSide === 'COMPANY'
-                                        ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
-                                        : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                    className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${
+                                      isCompanyBubble
+                                        ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                     }`}
                                   >
-                                    {msg.senderSide === 'COMPANY'
+                                    {isCompanyBubble
                                       ? isVi
                                         ? 'Nhà tuyển dụng'
-                                        : 'Hiring Team'
+                                        : 'Hiring team'
                                       : isVi
                                       ? 'Ứng viên'
                                       : 'Candidate'}
@@ -1116,22 +1144,22 @@ export const MessagesPage: React.FC = () => {
 
                               <div
                                 title={formatDateTime(msg.createdAt, language)}
-                                className={`px-3.5 py-2.5 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed shadow-soft-xs transition-opacity ${
+                                className={`px-3.5 py-2.5 text-sm whitespace-pre-wrap leading-relaxed shadow-soft-xs transition-opacity ${
                                   msg.optimistic ? 'opacity-75' : 'opacity-100'
                                 } ${
                                   isMe
-                                    ? `bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl ${
+                                    ? `bg-emerald-600 text-white rounded-2xl ${
                                         groupedWithPrev ? 'rounded-tr-md' : 'rounded-tr-sm'
                                       } ${groupedWithNext ? 'rounded-br-md' : ''}`
-                                    : `bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-700/80 rounded-2xl ${
+                                    : `bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/80 rounded-2xl ${
                                         groupedWithPrev ? 'rounded-tl-md' : 'rounded-tl-sm'
                                       } ${groupedWithNext ? 'rounded-bl-md' : ''}`
                                 }`}
                               >
-                                <div>{renderMessageContentWithLinks(msg.content, isMe)}</div>
+                                <div>{renderMessageContentWithLinks(cleanMessageBrackets(msg.content), isMe)}</div>
                                 <div
-                                  className={`text-[10px] mt-1 flex items-center justify-end gap-1 ${
-                                    isMe ? 'text-emerald-100/90' : 'text-slate-400'
+                                  className={`text-[11px] mt-1 flex items-center justify-end gap-1 tabular-nums ${
+                                    isMe ? 'text-emerald-100/95' : 'text-slate-500 dark:text-slate-400'
                                   }`}
                                 >
                                   <span>{formatClockTime(msg.createdAt)}</span>
@@ -1203,7 +1231,7 @@ export const MessagesPage: React.FC = () => {
                 {/* Quick Reply Templates Popover (Clean Floating Menu — Zero Horizontal Scrollbar!) */}
                 {showTemplatePopover && (
                   <div className="absolute bottom-16 left-12 z-20 w-80 p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl space-y-1">
-                    <div className="px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5" />
                       {isVi ? 'Mẫu câu trả lời nhanh' : 'Quick Reply Templates'}
                     </div>
@@ -1234,9 +1262,10 @@ export const MessagesPage: React.FC = () => {
                     setShowTemplatePopover(false);
                   }}
                   title={isVi ? 'Biểu tượng cảm xúc' : 'Insert emoji'}
-                  className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
+                  aria-label={isVi ? 'Chèn biểu tượng cảm xúc' : 'Insert emoji'}
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                 >
-                  <Smile className="w-5 h-5" />
+                  <Smile className="w-5 h-5 stroke-[1.5]" />
                 </button>
 
                 <button
@@ -1246,19 +1275,21 @@ export const MessagesPage: React.FC = () => {
                     setShowEmojiPicker(false);
                   }}
                   title={isVi ? 'Mẫu câu trả lời nhanh' : 'Quick reply templates'}
-                  className={`p-2 rounded-xl transition cursor-pointer shrink-0 ${
+                  aria-label={isVi ? 'Mở mẫu câu trả lời nhanh' : 'Open quick reply templates'}
+                  className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
                     showTemplatePopover
-                      ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50'
-                      : 'text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50'
+                      : 'text-slate-500 hover:text-emerald-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <Zap className="w-5 h-5" />
+                  <Zap className="w-5 h-5 stroke-[1.5]" />
                 </button>
 
                 <div className="flex-1 min-w-0">
                   <textarea
                     ref={textareaRef}
                     data-testid="message-input"
+                    aria-label={isVi ? 'Nội dung tin nhắn' : 'Message text'}
                     rows={1}
                     value={content}
                     onChange={(e) => {
@@ -1271,7 +1302,7 @@ export const MessagesPage: React.FC = () => {
                         ? 'Nhập tin nhắn... (Nhấn Enter để gửi)'
                         : 'Write a message... (Press Enter to send)'
                     }
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100 placeholder-slate-400 resize-none overflow-hidden max-h-28 leading-normal"
+                    className="w-full px-3.5 py-2 text-base sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 resize-none overflow-hidden max-h-28 leading-normal"
                   />
                 </div>
 
@@ -1279,9 +1310,9 @@ export const MessagesPage: React.FC = () => {
                   type="submit"
                   data-testid="send-message-btn"
                   disabled={!content.trim() || sending}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-soft disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs sm:text-sm font-medium flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4 stroke-[1.5]" />
                   <span className="hidden sm:inline">{isVi ? 'Gửi' : 'Send'}</span>
                 </button>
               </form>
@@ -1307,7 +1338,7 @@ export const MessagesPage: React.FC = () => {
         {activeThread && showContextDrawer && (
           <aside className="hidden lg:flex w-[280px] xl:w-[300px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/50 flex-col h-full overflow-y-auto p-3.5 space-y-2.5">
             {/* Counterpart Summary Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 text-center shadow-soft-xs">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-center shadow-soft-xs">
               <div className="inline-flex relative">
                 <CounterpartAvatar
                   name={
@@ -1323,10 +1354,9 @@ export const MessagesPage: React.FC = () => {
                   isCompany={!isRecruiter}
                   size="w-12 h-12 text-sm"
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
               </div>
 
-              <h3 className="mt-2 text-sm font-black text-slate-900 dark:text-white leading-tight">
+              <h3 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
                 {isRecruiter ? activeThread.candidateName : activeThread.companyName}
               </h3>
 
@@ -1360,7 +1390,7 @@ export const MessagesPage: React.FC = () => {
                     {activeThread.candidateCity && (
                       <div className="flex items-center gap-1 shrink-0 text-slate-500">
                         <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{activeThread.candidateCity}</span>
+                        <span>{getCityLabel(activeThread.candidateCity, language)}</span>
                       </div>
                     )}
                   </div>
@@ -1369,13 +1399,13 @@ export const MessagesPage: React.FC = () => {
             </div>
 
             {/* Recruitment Pipeline Progress */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-soft-xs space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isVi ? 'Tiến độ Tuyển dụng' : 'Pipeline Stage'}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-soft-xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  {isVi ? 'Tiến độ tuyển dụng' : 'Pipeline stage'}
                 </span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase ${activeStageMeta.cls}`}
+                  className={`text-xs px-2 py-0.5 rounded-md border font-medium ${activeStageMeta.cls}`}
                 >
                   {isVi ? activeStageMeta.vi : activeStageMeta.en}
                 </span>
@@ -1408,7 +1438,7 @@ export const MessagesPage: React.FC = () => {
                         <span
                           className={
                             isCurrent
-                              ? 'font-black text-emerald-700 dark:text-emerald-400'
+                              ? 'font-semibold text-emerald-700 dark:text-emerald-400'
                               : done
                               ? 'font-semibold text-slate-700 dark:text-slate-200'
                               : 'text-slate-400'
@@ -1425,7 +1455,7 @@ export const MessagesPage: React.FC = () => {
 
             {/* Job Context Card */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-soft-xs space-y-2.5">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
                 {isVi ? 'Vị trí Ứng tuyển' : 'Target Position'}
               </div>
@@ -1433,7 +1463,7 @@ export const MessagesPage: React.FC = () => {
               <div>
                 <Link
                   to={`/jobs/${activeThread.jobId}`}
-                  className="text-xs font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 leading-snug block truncate"
+                  className="text-xs font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 leading-snug block truncate"
                 >
                   {activeThread.jobTitle}
                 </Link>
@@ -1447,7 +1477,7 @@ export const MessagesPage: React.FC = () => {
                 {activeThread.jobLocation && (
                   <div className="flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate">{activeThread.jobLocation}</span>
+                    <span className="truncate">{getCityLabel(activeThread.jobLocation, language)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">

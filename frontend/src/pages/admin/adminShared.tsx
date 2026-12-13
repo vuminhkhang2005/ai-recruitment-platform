@@ -4,7 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 
 /** Unified select input styling with reliable light/dark contrast. */
 export const adminSelectCls =
-  'w-full rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all cursor-pointer';
+  'w-full rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-800 dark:text-slate-100 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-colors cursor-pointer';
 
 /** Shared elevated surface card for Admin sections, tables, and filter toolbars. */
 export const adminSurfaceCls =
@@ -12,7 +12,7 @@ export const adminSurfaceCls =
 
 /** Table header row styling consistent with TalentBridge dashboards. */
 export const adminTableHeadCls =
-  'border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400';
+  'border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50 text-xs font-medium text-slate-500 dark:text-slate-400';
 
 /** Inline dismissible success banner (preserves page-specific data-testid hooks). */
 export const AdminToastBanner: React.FC<{
@@ -97,25 +97,25 @@ export const AdminKpiCard: React.FC<AdminKpiCardProps> = ({
   onClick,
   valueTestId,
 }) => {
-  const base = `w-full text-left rounded-2xl border p-4 sm:p-5 transition-all ${
+  const base = `w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors ${
     active
       ? `${KPI_ACTIVE_TONE[tone]} shadow-soft-sm`
       : `bg-white dark:bg-slate-900/95 border-slate-200/85 dark:border-slate-800 shadow-soft-sm ${
-          onClick ? 'hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-card-hover' : ''
+          onClick ? 'hover:border-emerald-400 dark:hover:border-emerald-700' : ''
         }`
   }`;
 
   const content = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400 leading-snug">
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
           {label}
         </span>
         <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${KPI_ICON_TONE[tone]}`}>
           <Icon className="w-4 h-4" />
         </span>
       </div>
-      <div className={`mt-2 text-2xl font-extrabold tabular-nums ${KPI_VALUE_TONE[tone]}`} data-testid={valueTestId}>
+      <div className={`mt-2 text-2xl font-semibold tabular-nums ${KPI_VALUE_TONE[tone]}`} data-testid={valueTestId}>
         {value}
       </div>
       {caption && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">{caption}</p>}
@@ -181,7 +181,7 @@ export const AdminModal: React.FC<{
           <div className="flex items-center gap-3 min-w-0">
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
-              <h3 id={titleId} className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">
+              <h3 id={titleId} className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
                 {title}
               </h3>
               {subtitle && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{subtitle}</div>}

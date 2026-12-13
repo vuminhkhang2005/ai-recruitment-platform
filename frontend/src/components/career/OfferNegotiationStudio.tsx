@@ -6,6 +6,9 @@ import {
   Download,
   FileText,
   CheckCircle2,
+  TrendingUp,
+  Briefcase,
+  HeartHandshake,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -179,87 +182,84 @@ ${senderName}`;
   };
 
   return (
-    <div className="space-y-8" data-testid="offer-negotiation-studio">
-      
+    <div className="space-y-6" data-testid="offer-negotiation-studio">
       {/* 1. Header Banner */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 border border-emerald-800/60 text-white shadow-soft-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-7 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black uppercase tracking-wider">
-              <Scale className="w-3.5 h-3.5" />
-              <span>{isVi ? 'So Sánh Offer & Tính Tổng Thu Nhập (Total Compensation)' : 'Offer Comparison & Total Compensation Calculator'}</span>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <Scale className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>{isVi ? 'So sánh offer & tổng thu nhập (Total Compensation)' : 'Offer comparison & total compensation'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black">
-              {isVi ? 'Đánh Giá Gói Đãi Ngộ Toàn Diện & Kịch Bản Đàm Phán' : 'Comprehensive Total Compensation & Smart Counter-Offers'}
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+              {isVi ? 'Đánh giá gói đãi ngộ toàn diện & kịch bản trao đổi' : 'Comprehensive total compensation & counter-offer scripts'}
             </h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {isVi 
-                ? 'Tính toán chính xác Tổng thu nhập năm (TC = Lương cứng + Thưởng KPI + Cổ phần RSU + Quyền lợi), so sánh mức tăng trưởng thu nhập thực tế và gợi ý kịch bản trao đổi chuyên nghiệp.' 
-                : 'Calculate your true Total Compensation (TC = Base + Bonus + Equity + Perks), evaluate income growth, and generate tailored counter-offer negotiation scripts.'}
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {isVi
+                ? 'Tính tổng thu nhập năm (Lương cứng + Thưởng KPI + Cổ phần RSU + Phúc lợi), so sánh mức tăng trưởng thực tế và tạo mẫu email phản hồi.'
+                : 'Calculate annual Total Compensation (Base + Bonus + Equity + Benefits), evaluate income uplift, and prepare clear negotiation drafts.'}
             </p>
           </div>
 
           {/* Quick TC Delta Card */}
-          <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-right shrink-0 min-w-[220px]">
-            <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block">
-              {isVi ? 'Tăng trưởng đãi ngộ' : 'Income Uplift'}
+          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 text-right shrink-0 min-w-[220px]">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              {isVi ? 'Chênh lệch đãi ngộ năm' : 'Annual income uplift'}
             </span>
-            <div className="flex items-baseline justify-end gap-1.5 mt-1">
-              <span className={`text-3xl font-black ${tcPercentIncrease >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <div className="flex items-baseline justify-end gap-1.5 mt-1 font-mono tabular-nums">
+              <span className={`text-3xl font-semibold ${tcPercentIncrease >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {tcPercentIncrease >= 0 ? `+${tcPercentIncrease}` : tcPercentIncrease}%
               </span>
-              <span className="text-xs font-bold text-slate-200">
+              <span className="text-xs text-slate-600 dark:text-slate-300">
                 ({formatVnd(tcDiff)}/{isVi ? 'năm' : 'yr'})
               </span>
             </div>
-            <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-black">
-              {isVi ? '🔥 Top 12% Thị trường Tech' : '🔥 Top 12% in Market'}
+            <span className="inline-block mt-2 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
+              {isVi ? 'Tham chiếu thị trường Việt Nam' : 'Vietnam market benchmark'}
             </span>
           </div>
         </div>
       </div>
 
       {/* 2. Side-by-Side Offer Package Inputs */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Column A: Current Package */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200/90 dark:border-slate-800 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-xs">
+              <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 font-mono text-xs font-medium">
                 A
               </span>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {isVi ? 'Thu Nhập Hiện Tại' : 'Current Compensation'}
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {isVi ? 'Thu nhập hiện tại' : 'Current compensation'}
                 </h3>
-                <p className="text-[11px] text-slate-400">{currentOffer.company}</p>
+                <p className="text-xs text-slate-500">{currentOffer.company}</p>
               </div>
             </div>
-            <span className="text-xs font-black text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
               {formatVnd(currentTC)}/{isVi ? 'năm' : 'yr'}
             </span>
           </div>
 
           <div className="space-y-3 text-xs">
             <div>
-              <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                {isVi ? 'Tên công ty / Vị trí hiện tại' : 'Company / Current Role'}
+              <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                {isVi ? 'Tên công ty / Vị trí hiện tại' : 'Company / current role'}
               </label>
               <input
                 type="text"
                 data-testid="input-current-company"
                 value={currentOffer.company}
                 onChange={(e) => setCurrentOffer({ ...currentOffer, company: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-medium focus:outline-none focus:border-emerald-600"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VND)'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base monthly (VND)'}
                 </label>
                 <input
                   type="number"
@@ -267,20 +267,20 @@ ${senderName}`;
                   step="1000000"
                   value={currentOffer.monthlyBase}
                   onChange={(e) => setCurrentOffer({ ...currentOffer, monthlyBase: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Số tháng lương/năm' : 'Months / Year'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Số tháng lương/năm' : 'Months / year'}
                 </label>
                 <select
                   value={currentOffer.monthsPerYear}
                   onChange={(e) => setCurrentOffer({ ...currentOffer, monthsPerYear: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-600"
                 >
                   <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
-                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th Bonus)'}</option>
+                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
                   <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
                   <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
@@ -289,27 +289,27 @@ ${senderName}`;
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Thưởng KPI/năm (VNĐ)' : 'Annual Bonus (VND)'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Thưởng KPI/năm (VNĐ)' : 'Annual bonus (VND)'}
                 </label>
                 <input
                   type="number"
                   step="5000000"
                   value={currentOffer.annualBonus}
                   onChange={(e) => setCurrentOffer({ ...currentOffer, annualBonus: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Phúc lợi/năm (Bảo hiểm, phụ cấp)' : 'Annual Perks & Benefits'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Phúc lợi/năm (Bảo hiểm, phụ cấp)' : 'Annual perks & benefits'}
                 </label>
                 <input
                   type="number"
                   step="5000000"
                   value={currentOffer.annualBenefits}
                   onChange={(e) => setCurrentOffer({ ...currentOffer, annualBenefits: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
                 />
               </div>
             </div>
@@ -317,46 +317,42 @@ ${senderName}`;
         </div>
 
         {/* Column B: New Job Offer */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 border-emerald-500/50 shadow-soft-sm space-y-4 relative">
-          <div className="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-            {isVi ? 'Offer Mới Đang Cân Nhắc' : 'Target Offer'}
-          </div>
-
+        <div className="bg-white dark:bg-slate-900 rounded-xl p-6 border border-emerald-200 dark:border-emerald-800/70 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">
+              <span className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-mono text-xs font-medium">
                 B
               </span>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {newOffer.company}
                 </h3>
-                <p className="text-[11px] text-emerald-600 font-semibold">{isVi ? 'Gói đãi ngộ đầy đủ' : 'Full Package'}</p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-400">{isVi ? 'Offer đang cân nhắc' : 'Target offer'}</p>
               </div>
             </div>
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-sm font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
               {formatVnd(newTC)}/{isVi ? 'năm' : 'yr'}
             </span>
           </div>
 
           <div className="space-y-3 text-xs">
             <div>
-              <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                {isVi ? 'Tên công ty tuyển dụng' : 'Hiring Company'}
+              <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                {isVi ? 'Tên công ty tuyển dụng' : 'Hiring company'}
               </label>
               <input
                 type="text"
                 data-testid="input-new-company"
                 value={newOffer.company}
                 onChange={(e) => setNewOffer({ ...newOffer, company: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-medium focus:outline-none focus:border-emerald-600"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base Monthly (VND)'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Lương cứng/tháng (VNĐ)' : 'Base monthly (VND)'}
                 </label>
                 <input
                   type="number"
@@ -364,20 +360,20 @@ ${senderName}`;
                   step="1000000"
                   value={newOffer.monthlyBase}
                   onChange={(e) => setNewOffer({ ...newOffer, monthlyBase: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/30 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-200 font-black focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-emerald-600/40 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200 font-mono tabular-nums font-medium focus:outline-none focus:border-emerald-600"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Số tháng lương/năm' : 'Months / Year'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Số tháng lương/năm' : 'Months / year'}
                 </label>
                 <select
                   value={newOffer.monthsPerYear}
                   onChange={(e) => setNewOffer({ ...newOffer, monthsPerYear: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-600"
                 >
                   <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
-                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th Bonus)'}</option>
+                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
                   <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
                   <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
@@ -386,7 +382,7 @@ ${senderName}`;
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
                   {isVi ? 'Thưởng KPI' : 'Bonus'}
                 </label>
                 <input
@@ -394,11 +390,11 @@ ${senderName}`;
                   step="5000000"
                   value={newOffer.annualBonus}
                   onChange={(e) => setNewOffer({ ...newOffer, annualBonus: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs"
+                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
                   {isVi ? 'RSU / Cổ phần' : 'RSU / Stock'}
                 </label>
                 <input
@@ -406,41 +402,39 @@ ${senderName}`;
                   step="10000000"
                   value={newOffer.annualRsu}
                   onChange={(e) => setNewOffer({ ...newOffer, annualRsu: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs"
+                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 dark:text-slate-400 block mb-1">
-                  {isVi ? 'Phúc lợi & Bảo hiểm' : 'Perks & Health'}
+                <label className="font-medium text-slate-600 dark:text-slate-400 block mb-1">
+                  {isVi ? 'Phúc lợi & bảo hiểm' : 'Perks & health'}
                 </label>
                 <input
                   type="number"
                   step="5000000"
                   value={newOffer.annualBenefits}
                   onChange={(e) => setNewOffer({ ...newOffer, annualBenefits: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs"
+                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
                 />
               </div>
             </div>
           </div>
         </div>
-
       </div>
 
       {/* 3. Counter-Offer Negotiation Script */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm space-y-6">
-        
+      <div className="bg-white dark:bg-slate-900 rounded-xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-              <FileText className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <FileText className="w-4 h-4 stroke-[1.5]" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {isVi ? 'Kịch Bản Đàm Phán Lương (Mẫu gợi ý)' : 'Strategic Counter-Offer Script'}
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                {isVi ? 'Kịch bản đàm phán lương (Mẫu gợi ý)' : 'Counter-offer script'}
               </h3>
               <p className="text-xs text-slate-500">
-                {isVi ? 'Lập luận thuyết phục dựa trên đóng góp chuyên môn và định vị thị trường' : 'Persuasive reasoning anchored on business value and compensation benchmarks'}
+                {isVi ? 'Lập luận dựa trên đóng góp chuyên môn và định vị thị trường' : 'Clear reasoning anchored on business value and market benchmarks'}
               </p>
             </div>
           </div>
@@ -450,79 +444,81 @@ ${senderName}`;
               type="button"
               data-testid="btn-copy-counter-script"
               onClick={handleCopyScript}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? (isVi ? 'Đã sao chép!' : 'Copied!') : (isVi ? 'Sao chép thư' : 'Copy Script')}</span>
+              {copied ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" /> : <Copy className="w-4 h-4 stroke-[1.5]" />}
+              <span>{copied ? (isVi ? 'Đã sao chép' : 'Copied') : (isVi ? 'Sao chép thư' : 'Copy script')}</span>
             </button>
 
             <button
               type="button"
               data-testid="btn-download-counter-script"
               onClick={handleDownloadTxt}
-              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-soft transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 stroke-[1.5]" />
               <span>{isVi ? 'Tải file TXT' : 'Download TXT'}</span>
             </button>
           </div>
         </div>
 
         {/* Tone and Target Sliders */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
-          
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
           {/* Tone Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-              {isVi ? 'Chiến lược đàm phán chính:' : 'Negotiation Strategy / Tone:'}
+            <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
+              {isVi ? 'Chiến lược đàm phán chính:' : 'Negotiation approach:'}
             </label>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <button
                 type="button"
                 data-testid="tone-btn-value"
                 onClick={() => setNegotiationTone('value')}
-                className={`p-2.5 rounded-xl border text-center font-bold transition-all cursor-pointer ${
+                className={`p-2.5 rounded-lg border text-center font-medium transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   negotiationTone === 'value'
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 shadow-soft-2xs'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'
+                    ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-400'
                 }`}
               >
-                {isVi ? '💡 Giá trị cao' : '💡 Value-driven'}
+                <TrendingUp className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
+                <span>{isVi ? 'Giá trị cao' : 'Value'}</span>
               </button>
 
               <button
                 type="button"
                 data-testid="tone-btn-competitive"
                 onClick={() => setNegotiationTone('competitive')}
-                className={`p-2.5 rounded-xl border text-center font-bold transition-all cursor-pointer ${
+                className={`p-2.5 rounded-lg border text-center font-medium transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   negotiationTone === 'competitive'
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 shadow-soft-2xs'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'
+                    ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-400'
                 }`}
               >
-                {isVi ? '⚔️ Cạnh tranh' : '⚔️ Competing'}
+                <Briefcase className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
+                <span>{isVi ? 'Cạnh tranh' : 'Competing'}</span>
               </button>
 
               <button
                 type="button"
                 data-testid="tone-btn-benefits"
                 onClick={() => setNegotiationTone('benefits')}
-                className={`p-2.5 rounded-xl border text-center font-bold transition-all cursor-pointer ${
+                className={`p-2.5 rounded-lg border text-center font-medium transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   negotiationTone === 'benefits'
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 shadow-soft-2xs'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800'
+                    ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-400'
                 }`}
               >
-                {isVi ? '🏖️ Phúc lợi/WFH' : '🏖️ WFH & Perks'}
+                <HeartHandshake className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
+                <span>{isVi ? 'Phúc lợi' : 'Perks'}</span>
               </button>
             </div>
           </div>
 
           {/* Counter Target % */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-              <span>{isVi ? 'Mức đề xuất tăng thêm (Counter Target):' : 'Counter Target Uplift:'}</span>
-              <span className="text-emerald-600 dark:text-emerald-400 text-sm font-black">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span>{isVi ? 'Mức đề xuất tăng thêm:' : 'Counter target uplift:'}</span>
+              <span className="text-emerald-700 dark:text-emerald-400 text-sm font-mono tabular-nums font-semibold">
                 +{counterTargetPercent}% ({formatVnd(proposedBase)}/{isVi ? 'tháng' : 'mo'})
               </span>
             </div>
@@ -535,81 +531,65 @@ ${senderName}`;
               onChange={(e) => setCounterTargetPercent(Number(e.target.value))}
               className="w-full accent-emerald-600 cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
+            <div className="flex justify-between text-[11px] font-mono tabular-nums text-slate-500">
               <span>{isVi ? '+5% (An toàn)' : '+5% (Conservative)'}</span>
-              <span>{isVi ? '+12% (Khuyến nghị chuẩn)' : '+12% (Recommended)'}</span>
-              <span>{isVi ? '+25% (Đột phá)' : '+25% (Ambitious)'}</span>
+              <span>{isVi ? '+12% (Khuyến nghị)' : '+12% (Recommended)'}</span>
+              <span>{isVi ? '+25% (Cao)' : '+25% (Ambitious)'}</span>
             </div>
           </div>
-
         </div>
 
         {/* Live Script Preview Area */}
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-            {isVi ? 'Nội dung thư điện tử phản hồi sẵn sàng gửi:' : 'Ready-to-Send Email Script:'}
+          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+            {isVi ? 'Nội dung thư phản hồi sẵn sàng gửi:' : 'Ready-to-send email draft:'}
           </label>
-          <div 
+          <div
             data-testid="counter-script-preview"
-            className="p-5 rounded-2xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed border border-slate-800 whitespace-pre-wrap selection:bg-emerald-500 selection:text-white"
+            className="p-5 rounded-xl bg-[#1C1B19] text-[#F2EFE9] font-mono text-xs leading-relaxed border border-slate-800 whitespace-pre-wrap"
           >
             {counterScript}
           </div>
         </div>
 
         {/* 4 Golden Rules Card */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
-          <div className="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 space-y-1">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>{isVi ? 'Chờ văn bản chính thức' : 'Wait for Written Offer'}</span>
-            </span>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              {isVi
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-1 text-xs">
+          {[
+            {
+              title: isVi ? 'Chờ văn bản chính thức' : 'Wait for written offer',
+              desc: isVi
                 ? 'Chỉ bắt đầu đàm phán khi đã có Written Offer chính thức từ HR.'
-                : 'Start negotiating only after receiving the formal written offer from HR.'}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 space-y-1">
-            <span className="font-bold text-teal-800 dark:text-teal-300 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-              <span>{isVi ? 'Nhìn vào Total Comp (TC)' : 'Focus on Total Comp'}</span>
-            </span>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              {isVi
+                : 'Start negotiating only after receiving the formal written offer from HR.',
+            },
+            {
+              title: isVi ? 'Tính trên tổng đãi ngộ' : 'Focus on total comp',
+              desc: isVi
                 ? 'Đừng chỉ nhìn lương cơ bản, tính cả thưởng, RSU và chính sách bảo hiểm.'
-                : 'Look beyond base salary—factor in bonuses, equity/RSUs, and benefits.'}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 space-y-1">
-            <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-              <span>{isVi ? 'Gắn với Giá trị tạo ra' : 'Anchor on Impact'}</span>
-            </span>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              {isVi
-                ? 'Chứng minh mức lương đề xuất sẽ mang lại ROI vượt trội cho công ty.'
-                : 'Tie your counter-offer to measurable impact and ROI you will deliver.'}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-1">
-            <span className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>{isVi ? 'Thái độ xây dựng' : 'Stay Collaborative'}</span>
-            </span>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-              {isVi
-                ? 'Thể hiện sự hào hứng muốn gia nhập và tinh thần hợp tác tích cực.'
-                : 'Express genuine enthusiasm to join while negotiating constructively.'}
-            </p>
-          </div>
+                : 'Look beyond base salary — factor in bonuses, equity/RSUs, and benefits.',
+            },
+            {
+              title: isVi ? 'Gắn với giá trị tạo ra' : 'Anchor on impact',
+              desc: isVi
+                ? 'Chứng minh mức đề xuất tương xứng với kết quả bạn mang lại cho đội ngũ.'
+                : 'Tie your counter-offer to measurable impact and outcomes you will deliver.',
+            },
+            {
+              title: isVi ? 'Thái độ xây dựng' : 'Stay collaborative',
+              desc: isVi
+                ? 'Thể hiện sự thiện chí muốn đồng hành và tinh thần trao đổi cởi mở.'
+                : 'Express genuine interest in joining while negotiating constructively.',
+            },
+          ].map((rule) => (
+            <div key={rule.title} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-1">
+              <span className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
+                <span>{rule.title}</span>
+              </span>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">{rule.desc}</p>
+            </div>
+          ))}
         </div>
-
       </div>
-
     </div>
   );
 };

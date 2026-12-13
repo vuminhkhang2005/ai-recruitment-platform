@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Briefcase, ChevronDown, Lock, UserPlus, X } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Lock, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authApi, companyApi, type OAuth2LoginPayload } from '../lib/api';
 import type { Company, UserSummary } from '../lib/types';
-import { ErrorBox, btnPrimary, inputCls } from '../components/ui/primitives';
+import { ErrorBox, Modal, btnPrimary, btnSecondary, inputCls } from '../components/ui/primitives';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -148,7 +148,12 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
     setCustomEmail('');
     setCustomPassword('');
     setModalError(null);
-  }, [provider]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [provider, onClose]);
 
   if (!provider) return null;
 
@@ -227,6 +232,9 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isGoogle ? 'Google OAuth Sign-In' : 'LinkedIn OAuth Sign-In'}
       data-testid="oauth2-modal"
       onClick={onClose}
     >
@@ -524,7 +532,7 @@ const SocialOAuth2Buttons: React.FC<{
         disabled={loading}
         onClick={() => onSelectProvider('google')}
         data-testid="oauth2-google-btn"
-        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-all shadow-soft-xs cursor-pointer active:scale-95 disabled:opacity-60"
+        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer disabled:opacity-60"
       >
         <GoogleIcon />
         <span>Google (Gmail)</span>
@@ -534,7 +542,7 @@ const SocialOAuth2Buttons: React.FC<{
         disabled={loading}
         onClick={() => onSelectProvider('linkedin')}
         data-testid="oauth2-linkedin-btn"
-        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-all shadow-soft-xs cursor-pointer active:scale-95 disabled:opacity-60"
+        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer disabled:opacity-60"
       >
         <LinkedInIcon />
         <span>LinkedIn</span>
@@ -543,8 +551,8 @@ const SocialOAuth2Buttons: React.FC<{
 
     <div className="relative flex py-1 items-center">
       <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-      <span className="flex-shrink mx-3 text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
-        {isVi ? 'Hoặc tiếp tục với Email' : 'Or continue with Email'}
+      <span className="flex-shrink mx-3 text-xs text-slate-400">
+        {isVi ? 'Hoặc tiếp tục với email' : 'Or continue with email'}
       </span>
       <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
     </div>
@@ -552,13 +560,19 @@ const SocialOAuth2Buttons: React.FC<{
 );
 
 const AuthShell: React.FC<{ title: string; subtitle?: React.ReactNode; children: React.ReactNode }> = ({ title, subtitle, children }) => (
-  <div className="relative bg-hero-atmosphere min-h-[calc(100vh-4.25rem)] py-12 px-4 overflow-hidden">
-    <div className="absolute inset-0 bg-dot-subtle opacity-60 pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_72%)]" />
-    <div className="relative max-w-md mx-auto bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-7 sm:p-8 shadow-soft-xl">
-      <span className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-500 flex items-center justify-center text-white shadow-soft">
-        <Briefcase className="w-5 h-5" />
-      </span>
-      <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{title}</h1>
+  <div className="min-h-[calc(100vh-4rem)] py-12 px-4 flex items-start sm:items-center justify-center">
+    <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-7 sm:p-8 shadow-soft-md">
+      <div className="inline-flex items-center gap-2">
+        <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] flex items-center justify-center">
+          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+            <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
+            <path d="M2 18h20" />
+          </svg>
+        </span>
+        <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">TalentBridge</span>
+      </div>
+      <h1 className="mt-5 font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
       {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
       <div className="mt-6">{children}</div>
     </div>
@@ -575,6 +589,10 @@ export const LoginPage: React.FC = () => {
   const next = safeNext(params.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [oauthModalProvider, setOauthModalProvider] = useState<'google' | 'linkedin' | null>(null);
@@ -720,31 +738,63 @@ export const LoginPage: React.FC = () => {
           <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputCls} mt-1`} />
         </div>
         <div>
-          <label htmlFor="password" className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            {isVi ? 'Mật khẩu' : 'Password'}
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={`${inputCls} mt-1`}
-          />
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              {isVi ? 'Mật khẩu' : 'Password'}
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setForgotEmail(email);
+                setForgotSent(false);
+                setForgotOpen(true);
+              }}
+              data-testid="forgot-password-trigger"
+              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+            >
+              {isVi ? 'Quên mật khẩu?' : 'Forgot password?'}
+            </button>
+          </div>
+          <div className="relative mt-1">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${inputCls} pr-10`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={
+                showPassword
+                  ? isVi
+                    ? 'Ẩn mật khẩu'
+                    : 'Hide password'
+                  : isVi
+                  ? 'Hiện mật khẩu'
+                  : 'Show password'
+              }
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4 stroke-[1.5]" /> : <Eye className="w-4 h-4 stroke-[1.5]" />}
+            </button>
+          </div>
         </div>
         {error && <ErrorBox message={error} />}
         <button type="submit" disabled={loading} className={`${btnPrimary} w-full py-2.5`}>
           {loading ? (isVi ? 'Đang đăng nhập…' : 'Signing In...') : (isVi ? 'Đăng nhập' : 'Sign In')}
         </button>
 
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {isVi ? '⚡ Đăng nhập nhanh Demo (MySQL):' : '⚡ Quick Demo Login (MySQL):'}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between mb-2.5">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              {isVi ? 'Chế độ dùng thử nhanh:' : 'Quick demo access:'}
             </p>
-            <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
-              Pass: Password@123
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              Password@123
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -752,38 +802,97 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('nguyenvanan.it@gmail.com')}
-              className="px-2.5 py-2 rounded-xl text-left border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-candidate"
               title="nguyenvanan.it@gmail.com / Password@123"
             >
-              <div className="text-xs font-bold">{isVi ? 'Ứng viên' : 'Candidate'}</div>
-              <div className="text-[10px] opacity-75 truncate">nguyenvanan.it@gmail.com</div>
+              <div className="text-xs font-medium">{isVi ? 'Ứng viên' : 'Candidate'}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">nguyenvanan.it</div>
             </button>
             <button
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('recruiter.fpt@fpt.com')}
-              className="px-2.5 py-2 rounded-xl text-left border border-teal-200 dark:border-teal-800/70 bg-teal-50/70 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-recruiter"
               title="recruiter.fpt@fpt.com / Password@123"
             >
-              <div className="text-xs font-bold">{isVi ? 'Nhà tuyển dụng' : 'Recruiter'}</div>
-              <div className="text-[10px] opacity-75 truncate">recruiter.fpt@fpt.com</div>
+              <div className="text-xs font-medium">{isVi ? 'Nhà tuyển dụng' : 'Recruiter'}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">recruiter.fpt</div>
             </button>
             <button
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('admin@talentbridge.vn')}
-              className="px-2.5 py-2 rounded-xl text-left border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-admin"
               title="admin@talentbridge.vn / Password@123"
             >
-              <div className="text-xs font-bold">{isVi ? 'Quản trị Admin' : 'Admin'}</div>
-              <div className="text-[10px] opacity-75 truncate">admin@talentbridge.vn</div>
+              <div className="text-xs font-medium">{isVi ? 'Quản trị' : 'Admin'}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">admin</div>
             </button>
           </div>
         </div>
       </form>
+
+      {forgotOpen && (
+        <Modal
+          title={isVi ? 'Khôi phục mật khẩu' : 'Reset password'}
+          onClose={() => setForgotOpen(false)}
+          testId="forgot-password-modal"
+        >
+          {forgotSent ? (
+            <div className="space-y-4">
+              <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                {isVi
+                  ? `Nếu địa chỉ ${forgotEmail} tồn tại trên hệ thống, hướng dẫn đặt lại mật khẩu đã được ghi nhận. Trong môi trường dùng thử, bạn có thể đăng nhập bằng mật khẩu mẫu Password@123 hoặc liên hệ bộ phận hỗ trợ.`
+                  : `If ${forgotEmail} matches an account, password recovery instructions have been queued. In the demo environment, you can sign in with Password@123 or contact support.`}
+              </p>
+              <div className="flex justify-end">
+                <button type="button" onClick={() => setForgotOpen(false)} className={btnPrimary}>
+                  {isVi ? 'Đã hiểu' : 'Done'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setForgotSent(true);
+              }}
+              className="space-y-4"
+            >
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {isVi
+                  ? 'Nhập email tài khoản TalentBridge của bạn để nhận hướng dẫn đặt lại mật khẩu.'
+                  : 'Enter your TalentBridge account email to receive password reset instructions.'}
+              </p>
+              <div>
+                <label htmlFor="forgot-email" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Email
+                </label>
+                <input
+                  id="forgot-email"
+                  type="email"
+                  required
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  className={`${inputCls} mt-1`}
+                  placeholder="name@example.com"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setForgotOpen(false)} className={btnSecondary}>
+                  {isVi ? 'Hủy' : 'Cancel'}
+                </button>
+                <button type="submit" className={btnPrimary}>
+                  {isVi ? 'Gửi yêu cầu' : 'Send instructions'}
+                </button>
+              </div>
+            </form>
+          )}
+        </Modal>
+      )}
     </AuthShell>
   );
 };
@@ -857,8 +966,10 @@ export const RegisterPage: React.FC = () => {
       type="button"
       onClick={() => setRole(r)}
       aria-pressed={role === r}
-      className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${
-        role === r ? 'bg-emerald-600 text-white shadow-soft-xs' : 'text-slate-500 dark:text-slate-400 hover:text-emerald-600'
+      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors duration-150 cursor-pointer ${
+        role === r
+          ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
       }`}
     >
       {text}
@@ -913,7 +1024,7 @@ export const RegisterPage: React.FC = () => {
         </>
       }
     >
-      <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 mb-5">
+      <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700 mb-5">
         {tab('ROLE_CANDIDATE', isVi ? 'Tôi tìm việc' : 'Job Seeker')}
         {tab('ROLE_RECRUITER', isVi ? 'Tôi tuyển dụng' : 'Employer')}
       </div>

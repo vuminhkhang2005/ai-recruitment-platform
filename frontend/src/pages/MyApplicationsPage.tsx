@@ -6,17 +6,18 @@ import type { Application, InterviewDto } from '../lib/types';
 import { getStageLabels, STAGE_STYLES, WITHDRAWABLE_STAGES, formatDate, formatDateTime, formatSalary } from '../lib/format';
 import { useMyApplications } from '../context/MyApplicationsContext';
 import { useToast } from '../context/ToastContext';
-import { CompanyAvatar, EmptyState, ErrorBox, PageLoader } from '../components/ui/primitives';
+import { CompanyAvatar, ConfirmDialog, EmptyState, ErrorBox, PageLoader } from '../components/ui/primitives';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const ACTIVE = ['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED'];
+const PENDING_STAGES = ['APPLIED', 'SCREENING'];
+const CLOSED_STAGES = ['HIRED', 'REJECTED', 'WITHDRAWN'];
 
 export const StageBadge: React.FC<{ stage: string }> = ({ stage }) => {
   const { language } = useLanguage();
   const stageLabels = getStageLabels(language === 'en' ? 'en' : 'vi');
   return (
-    <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${STAGE_STYLES[stage] ?? 'bg-slate-100 text-slate-700'}`}>
+    <span className={`text-xs font-medium px-2.5 py-1 rounded-md ${STAGE_STYLES[stage] ?? 'bg-slate-100 text-slate-700'}`}>
       {stageLabels[stage] ?? stage}
     </span>
   );
@@ -27,17 +28,17 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
   const isVi = language === 'vi';
   const candidateStages = isVi
     ? [
-        { key: 'APPLIED', label: '1. Nộp hồ sơ' },
+        { key: 'APPLIED', label: '1. Đã nộp' },
         { key: 'SCREENING', label: '2. Sàng lọc' },
         { key: 'INTERVIEW', label: '3. Phỏng vấn' },
-        { key: 'OFFERED', label: '4. Offer' },
+        { key: 'OFFERED', label: '4. Đề nghị' },
         { key: 'HIRED', label: '5. Đã tuyển' },
       ]
     : [
         { key: 'APPLIED', label: '1. Applied' },
         { key: 'SCREENING', label: '2. Screening' },
         { key: 'INTERVIEW', label: '3. Interview' },
-        { key: 'OFFERED', label: '4. Offer' },
+        { key: 'OFFERED', label: '4. Offered' },
         { key: 'HIRED', label: '5. Hired' },
       ];
   const isRejected = stage === 'REJECTED';
@@ -51,8 +52,8 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
         {/* Track Line */}
         <div className="absolute top-3 left-3 right-3 h-1 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all duration-500 rounded-full ${
-              isRejected ? 'bg-rose-500' : 'bg-gradient-to-r from-emerald-500 to-teal-500'
+            className={`h-full transition-[width] duration-300 rounded-full ${
+              isRejected ? 'bg-rose-600' : 'bg-emerald-600'
             }`}
             style={{
               width: isWithdrawn
@@ -72,27 +73,27 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
             return (
               <div key={s.key} className="flex flex-col items-center">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold z-10 transition-all ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium z-10 ${
                     isCompleted
-                      ? 'bg-emerald-500 text-white shadow-soft-xs'
+                      ? 'bg-emerald-600 text-white'
                       : isCurrent
-                        ? 'bg-emerald-600 text-white ring-4 ring-emerald-400/30'
+                        ? 'bg-emerald-600 text-white ring-4 ring-emerald-600/20'
                         : isRejected && idx === activeIndex
-                          ? 'bg-rose-500 text-white ring-4 ring-rose-400/30'
-                          : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-400'
+                          ? 'bg-rose-600 text-white ring-4 ring-rose-600/20'
+                          : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-500'
                   }`}
                 >
                   {isCompleted ? '✓' : isRejected && idx === activeIndex ? '✕' : idx + 1}
                 </div>
                 <span
-                  className={`mt-1.5 text-[10px] font-bold whitespace-nowrap ${
+                  className={`mt-1.5 text-xs whitespace-nowrap ${
                     isCurrent
-                      ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
+                      ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
                       : isCompleted
-                        ? 'text-slate-700 dark:text-slate-300'
+                        ? 'text-slate-700 dark:text-slate-300 font-medium'
                         : isRejected && idx === activeIndex
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-slate-400 dark:text-slate-500'
+                          ? 'text-rose-700 dark:text-rose-400 font-medium'
+                          : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {s.label}
@@ -114,6 +115,7 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
   const stageLabels = getStageLabels(lang);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmWithdrawOpen, setConfirmWithdrawOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [interviews, setInterviews] = useState<InterviewDto[]>([]);
   const canWithdraw = WITHDRAWABLE_STAGES.includes(app.currentStage);
@@ -128,19 +130,12 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
     }
   }, [app.id, app.currentStage]);
 
-  const withdraw = async () => {
-    if (
-      !window.confirm(
-        isVi
-          ? `Rút hồ sơ ứng tuyển vị trí "${app.jobTitle}"? Bạn có thể ứng tuyển lại sau nếu tin còn mở.`
-          : `Withdraw your application for "${app.jobTitle}"? You can re-apply later if the position remains open.`
-      )
-    )
-      return;
+  const confirmWithdraw = async () => {
     setBusy(true);
     setError(null);
     try {
       await applicationApi.withdraw(app.id);
+      setConfirmWithdrawOpen(false);
       toast(isVi ? 'Đã rút hồ sơ' : 'Application withdrawn');
       onWithdrawn();
     } catch (err) {
@@ -170,7 +165,7 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <Link to={`/jobs/${app.jobId}`} className="font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
+              <Link to={`/jobs/${app.jobId}`} className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
                 {app.jobTitle}
               </Link>
               <p className="text-sm text-slate-600 dark:text-slate-400">{app.companyName}</p>
@@ -187,7 +182,7 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
           {interviews.length > 0 && (
             <div className="mt-3 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-xs space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
                   <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
                   {isVi
                     ? `Lịch phỏng vấn: Vòng ${interviews[0].roundNumber} (${interviews[0].title || 'Phỏng vấn'})`
@@ -249,15 +244,15 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
           <div className="mt-3 flex items-center gap-4 flex-wrap">
             <Link
               to={`/messages?applicationId=${app.id}`}
-              className="text-sm font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 hover:text-emerald-800"
+              className="text-sm font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5 hover:underline"
             >
-              <MessageSquare className="w-4 h-4" /> {isVi ? 'Nhắn tin với NTD' : 'Message Employer'}
+              <MessageSquare className="w-4 h-4 stroke-[1.5]" /> {isVi ? 'Nhắn tin nhà tuyển dụng' : 'Message employer'}
             </Link>
-            <button onClick={() => setOpen((o) => !o)} className="text-sm font-bold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 hover:text-emerald-700" aria-expanded={open}>
-              {isVi ? 'Lịch sử hồ sơ' : 'Application History'} {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            <button onClick={() => setOpen((o) => !o)} className="text-sm font-medium text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 hover:text-emerald-700 cursor-pointer" aria-expanded={open}>
+              {isVi ? 'Lịch sử hồ sơ' : 'Application history'} {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
             {canWithdraw && (
-              <button onClick={withdraw} disabled={busy} className="text-sm font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50">
+              <button onClick={() => setConfirmWithdrawOpen(true)} disabled={busy} className="text-sm font-medium text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50 cursor-pointer">
                 {busy ? (isVi ? 'Đang rút…' : 'Withdrawing…') : isVi ? 'Rút hồ sơ' : 'Withdraw'}
               </button>
             )}
@@ -293,6 +288,20 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmWithdrawOpen}
+        title={isVi ? 'Rút hồ sơ ứng tuyển?' : 'Withdraw application?'}
+        message={
+          isVi
+            ? `Bạn có muốn rút hồ sơ khỏi vị trí "${app.jobTitle}"? Bạn vẫn có thể nộp lại sau nếu tin tuyển dụng còn mở.`
+            : `Withdraw your application for "${app.jobTitle}"? You can still re-apply later if the role remains open.`
+        }
+        confirmLabel={isVi ? 'Rút hồ sơ' : 'Withdraw'}
+        danger
+        busy={busy}
+        onConfirm={confirmWithdraw}
+        onCancel={() => setConfirmWithdrawOpen(false)}
+      />
     </li>
   );
 };
@@ -305,19 +314,20 @@ export const MyApplicationsPage: React.FC = () => {
   const [filter, setFilter] = useState('all');
   const [loadedOnce, setLoadedOnce] = useState(false);
 
+  // Mutually exclusive stage tabs so individual counts always sum cleanly to Total (F20)
   const filters = isVi
     ? [
         { key: 'all', label: 'Tất cả' },
-        { key: 'active', label: 'Đang xử lý' },
+        { key: 'pending', label: 'Chờ duyệt' },
         { key: 'INTERVIEW', label: 'Phỏng vấn' },
-        { key: 'OFFERED', label: 'Offer' },
+        { key: 'OFFERED', label: 'Đề nghị' },
         { key: 'closed', label: 'Đã kết thúc' },
       ]
     : [
         { key: 'all', label: 'All' },
-        { key: 'active', label: 'In Progress' },
+        { key: 'pending', label: 'Under review' },
         { key: 'INTERVIEW', label: 'Interview' },
-        { key: 'OFFERED', label: 'Offer' },
+        { key: 'OFFERED', label: 'Offered' },
         { key: 'closed', label: 'Closed' },
       ];
 
@@ -328,8 +338,8 @@ export const MyApplicationsPage: React.FC = () => {
   const list = useMemo(() => {
     const sorted = [...applications].sort((a, b) => new Date(b.appliedAt).getTime() - new Date(a.appliedAt).getTime());
     if (filter === 'all') return sorted;
-    if (filter === 'active') return sorted.filter((a) => ACTIVE.includes(a.currentStage));
-    if (filter === 'closed') return sorted.filter((a) => !ACTIVE.includes(a.currentStage));
+    if (filter === 'pending') return sorted.filter((a) => PENDING_STAGES.includes(a.currentStage));
+    if (filter === 'closed') return sorted.filter((a) => CLOSED_STAGES.includes(a.currentStage));
     return sorted.filter((a) => a.currentStage === filter);
   }, [applications, filter]);
 
@@ -337,7 +347,7 @@ export const MyApplicationsPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+      <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
         {isVi ? 'Việc đã ứng tuyển' : 'My Applications'}
       </h1>
       <div className="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800">
@@ -345,16 +355,20 @@ export const MyApplicationsPage: React.FC = () => {
           const count =
             f.key === 'all'
               ? applications.length
-              : f.key === 'active'
-                ? applications.filter((a) => ACTIVE.includes(a.currentStage)).length
+              : f.key === 'pending'
+                ? applications.filter((a) => PENDING_STAGES.includes(a.currentStage)).length
                 : f.key === 'closed'
-                  ? applications.filter((a) => !ACTIVE.includes(a.currentStage)).length
+                  ? applications.filter((a) => CLOSED_STAGES.includes(a.currentStage)).length
                   : applications.filter((a) => a.currentStage === f.key).length;
           return (
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px ${filter === f.key ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400' : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-emerald-600'}`}
+              className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px tabular-nums cursor-pointer ${
+                filter === f.key
+                  ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 dark:border-emerald-400'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-emerald-700'
+              }`}
             >
               {f.label} ({count})
             </button>

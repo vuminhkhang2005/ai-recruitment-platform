@@ -16,7 +16,7 @@ import { teamApi } from '../../lib/api';
 import type { TeamOverview, TeamMember, TeamInvitation } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { usePageTitle } from '../../lib/usePageTitle';
-import { Modal, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
+import { ConfirmDialog, Modal, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
 
 export const TeamPage: React.FC = () => {
   const { language } = useLanguage();
@@ -41,6 +41,13 @@ export const TeamPage: React.FC = () => {
   const [editRole, setEditRole] = useState<string>('RECRUITER');
   const [editTitle, setEditTitle] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    danger: boolean;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   const fetchOverview = async () => {
     try {
@@ -95,16 +102,23 @@ export const TeamPage: React.FC = () => {
     }
   };
 
-  const handleRevoke = async (inv: TeamInvitation) => {
-    if (!window.confirm(isVi ? `Thu hồi lời mời của ${inv.email}?` : `Revoke invitation for ${inv.email}?`)) return;
-    try {
-      setError(null);
-      await teamApi.revokeInvitation(inv.id);
-      setSuccess(isVi ? 'Đã thu hồi lời mời' : 'Invitation revoked');
-      fetchOverview();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : isVi ? 'Thu hồi lời mời thất bại' : 'Revoke failed');
-    }
+  const handleRevoke = (inv: TeamInvitation) => {
+    setConfirmState({
+      title: isVi ? 'Thu hồi lời mời?' : 'Revoke invitation?',
+      message: isVi ? `Bạn có chắc muốn thu hồi lời mời đã gửi đến ${inv.email}?` : `Revoke the pending invitation sent to ${inv.email}?`,
+      confirmLabel: isVi ? 'Thu hồi' : 'Revoke',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          setError(null);
+          await teamApi.revokeInvitation(inv.id);
+          setSuccess(isVi ? 'Đã thu hồi lời mời' : 'Invitation revoked');
+          fetchOverview();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : isVi ? 'Thu hồi lời mời thất bại' : 'Revoke failed');
+        }
+      },
+    });
   };
 
   const handleSaveMember = async (e: React.FormEvent) => {
@@ -127,33 +141,44 @@ export const TeamPage: React.FC = () => {
     }
   };
 
-  const handleToggleDeactivate = async (member: TeamMember) => {
+  const handleToggleDeactivate = (member: TeamMember) => {
     const isSuspended = member.status === 'SUSPENDED';
-    const actionText = isSuspended
-      ? isVi ? 'Kích hoạt lại tài khoản này?' : 'Reactivate this account?'
-      : isVi ? 'Vô hiệu hoá tài khoản thành viên này?' : 'Deactivate this member account?';
-    if (!window.confirm(actionText)) return;
-
-    try {
-      setError(null);
-      if (isSuspended) {
-        await teamApi.reactivateMember(member.recruiterProfileId);
-        setSuccess(isVi ? 'Đã kích hoạt lại tài khoản' : 'Account reactivated');
-      } else {
-        await teamApi.deactivateMember(member.recruiterProfileId);
-        setSuccess(isVi ? 'Đã vô hiệu hoá tài khoản' : 'Account deactivated');
-      }
-      fetchOverview();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : isVi ? 'Thao tác thất bại' : 'Action failed');
-    }
+    setConfirmState({
+      title: isSuspended
+        ? isVi ? 'Kích hoạt lại thành viên?' : 'Reactivate member?'
+        : isVi ? 'Vô hiệu hóa tài khoản thành viên?' : 'Deactivate member account?',
+      message: isSuspended
+        ? isVi
+          ? `Cho phép ${member.fullName || member.email} đăng nhập lại vào không gian tuyển dụng?`
+          : `Allow ${member.fullName || member.email} to access the employer workspace again?`
+        : isVi
+          ? `Tạm ngưng quyền truy cập của ${member.fullName || member.email} vào không gian tuyển dụng?`
+          : `Suspend workspace access for ${member.fullName || member.email}?`,
+      confirmLabel: isSuspended ? (isVi ? 'Kích hoạt lại' : 'Reactivate') : isVi ? 'Vô hiệu hóa' : 'Deactivate',
+      danger: !isSuspended,
+      onConfirm: async () => {
+        try {
+          setError(null);
+          if (isSuspended) {
+            await teamApi.reactivateMember(member.recruiterProfileId);
+            setSuccess(isVi ? 'Đã kích hoạt lại tài khoản' : 'Account reactivated');
+          } else {
+            await teamApi.deactivateMember(member.recruiterProfileId);
+            setSuccess(isVi ? 'Đã vô hiệu hoá tài khoản' : 'Account deactivated');
+          }
+          fetchOverview();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : isVi ? 'Thao tác thất bại' : 'Action failed');
+        }
+      },
+    });
   };
 
   const roleBadge = (role: string) => {
     if (role === 'ADMIN') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200/80 dark:border-violet-800/70">
-          <ShieldAlert className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
+          <ShieldAlert className="w-3 h-3 stroke-[1.5]" />
           {isVi ? 'Quản trị viên' : 'Admin'}
         </span>
       );
@@ -192,7 +217,7 @@ export const TeamPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" />
             </span>
@@ -231,7 +256,7 @@ export const TeamPage: React.FC = () => {
       {/* Members list */}
       <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden mb-8">
         <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex justify-between items-center">
-          <h2 className="font-extrabold text-slate-900 dark:text-white">
+          <h2 className="font-semibold text-slate-900 dark:text-white">
             {isVi ? 'Thành viên hiện tại' : 'Active Members'} ({overview?.members.length || 0})
           </h2>
         </div>
@@ -246,7 +271,7 @@ export const TeamPage: React.FC = () => {
               }`}
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-extrabold flex items-center justify-center text-base shrink-0">
+                <div className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center text-base shrink-0">
                   {m.fullName ? m.fullName.charAt(0).toUpperCase() : m.email?.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -308,7 +333,7 @@ export const TeamPage: React.FC = () => {
       {isAdmin && overview?.pendingInvitations && overview.pendingInvitations.length > 0 && (
         <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800">
-            <h2 className="font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-500" />
               <span>{isVi ? 'Lời mời đang chờ kích hoạt' : 'Pending Invitations'} ({overview.pendingInvitations.length})</span>
             </h2>
@@ -506,6 +531,21 @@ export const TeamPage: React.FC = () => {
           </form>
         </Modal>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        message={confirmState?.message ?? ''}
+        confirmLabel={confirmState?.confirmLabel}
+        danger={confirmState?.danger}
+        onConfirm={async () => {
+          if (!confirmState) return;
+          const fn = confirmState.onConfirm;
+          setConfirmState(null);
+          await fn();
+        }}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   );
 };

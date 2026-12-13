@@ -11,7 +11,6 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -331,7 +330,7 @@ export const AdminSkillsPage: React.FC = () => {
               ? '100% sẵn sàng cho CV & ATS'
               : '100% active for CV & ATS'
           }
-          icon={Sparkles}
+          icon={CheckCircle2}
           tone="emerald"
           active={activeStatusFilter === 'ACTIVE'}
           onClick={() => {
@@ -525,7 +524,7 @@ export const AdminSkillsPage: React.FC = () => {
                 <div
                   key={sk.id}
                   data-testid={`admin-skill-card-${sk.id}`}
-                  className={`rounded-2xl border p-5 transition-all flex flex-col justify-between gap-4 ${
+                  className={`rounded-2xl border p-5 transition-colors flex flex-col justify-between gap-4 ${
                     sk.isActive
                       ? 'bg-white dark:bg-slate-900/95 border-slate-200/85 dark:border-slate-800 hover:border-emerald-400/70 shadow-soft-sm hover:shadow-card-hover'
                       : 'bg-slate-50/75 dark:bg-slate-900/45 border-slate-200/60 dark:border-slate-800/60 opacity-80'
@@ -534,7 +533,7 @@ export const AdminSkillsPage: React.FC = () => {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug break-words">
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug break-words">
                           {sk.name}
                         </h3>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -581,7 +580,7 @@ export const AdminSkillsPage: React.FC = () => {
                           : 'No job or candidate links yet'
                       }
                     >
-                      {rawVol > 0 && <div className="h-full bg-emerald-500 transition-all" style={{ width: `${demandPct}%` }} />}
+                      {rawVol > 0 && <div className="h-full bg-emerald-500 transition-[width]" style={{ width: `${demandPct}%` }} />}
                     </div>
 
                     <div className="flex items-center justify-between gap-2">

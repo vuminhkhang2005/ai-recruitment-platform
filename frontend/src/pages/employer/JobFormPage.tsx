@@ -298,11 +298,11 @@ export const JobFormPage: React.FC = () => {
       <Link to="/employer" className="text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
         {t.back}
       </Link>
-      <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{editing ? t.editTitle : t.createTitle}</h1>
+      <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{editing ? t.editTitle : t.createTitle}</h1>
 
       <form onSubmit={submit} className="mt-6 space-y-6">
         <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
-          <h2 className="font-extrabold text-slate-900 dark:text-white">{t.general}</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-white">{t.general}</h2>
           <div>
             <Label htmlFor="title" required>
               {t.jobTitle}
@@ -418,7 +418,7 @@ export const JobFormPage: React.FC = () => {
         </section>
 
         <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
-          <h2 className="font-extrabold text-slate-900 dark:text-white">{t.content}</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-white">{t.content}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{t.contentHint}</p>
           <div>
             <Label htmlFor="description" required>

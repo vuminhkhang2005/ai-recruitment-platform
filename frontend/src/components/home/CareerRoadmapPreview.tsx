@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  TrendingUp, 
-  Sparkles, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight, 
+import {
+  TrendingUp,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
   Layers,
   GraduationCap,
   Target,
@@ -12,42 +11,47 @@ import {
   X,
   Award,
   Loader2,
+  Compass,
+  Code2,
+  Cpu,
+  Users,
+  Cloud,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CAREER_ROADMAPS } from '../../data/careerRoadmaps';
 
 const ROADMAP_TEXT = {
   vi: {
-    badge: 'ĐỊNH HƯỚNG NGHỀ NGHIỆP TƯƠNG LAI',
-    headline: 'Vạch rõ Lộ trình Nâng cấp Năng lực (Skill Gap Roadmap)',
-    subtitle: 'Không còn bối rối trước hàng trăm yêu cầu tuyển dụng. AI đối soát hồ sơ của bạn với thị trường việc làm, chỉ ra chính xác các mắt xích kỹ năng còn thiếu và vạch lộ trình chinh phục chi tiết.',
+    badge: 'Định hướng nghề nghiệp',
+    headline: 'Lộ trình nâng cấp kỹ năng theo mục tiêu',
+    subtitle: 'Đối chiếu kỹ năng hiện tại với yêu cầu tuyển dụng thực tế để xác định các cột mốc cần hoàn thiện cho vị trí mục tiêu.',
     track1Title: 'Junior Frontend → Senior Fullstack',
-    track1Duration: '6 Tháng',
+    track1Duration: '6 tháng',
     track2Title: 'Backend Dev → AI/ML Engineer',
-    track2Duration: '9 Tháng',
+    track2Duration: '9 tháng',
     track3Title: 'Software Engineer → Solutions Architect',
-    track3Duration: '12 Tháng',
+    track3Duration: '12 tháng',
     targetTitle: 'Mục tiêu chuyển đổi nghề nghiệp',
     readinessLabel: 'Độ sẵn sàng hiện tại',
-    skillsGoalLabel: 'KỸ NĂNG MỤC TIÊU',
-    disclaimer: 'Lộ trình được cập nhật định kỳ theo biến động thị trường tuyển dụng Việt Nam và Đông Nam Á.',
-    btnCreateRoadmap: 'Thiết lập Lộ trình Riêng cho Bạn',
+    skillsGoalLabel: 'Kỹ năng mục tiêu',
+    disclaimer: 'Lộ trình được cập nhật định kỳ theo dữ liệu tuyển dụng tại Việt Nam và Đông Nam Á.',
+    btnCreateRoadmap: 'Thiết lập lộ trình riêng',
   },
   en: {
-    badge: 'CAREER NAVIGATION',
-    headline: 'Skill Gap Blueprint & Personalized Roadmap',
-    subtitle: 'Never feel overwhelmed by hundreds of conflicting job requirements again. Let AI audit your profile and map out the exact milestones needed to reach your target role.',
+    badge: 'Career navigation',
+    headline: 'Skill gap blueprint & roadmap',
+    subtitle: 'Compare your current profile against live hiring requirements and map the exact milestones to reach your target role.',
     track1Title: 'Junior Frontend → Senior Fullstack',
-    track1Duration: '6 Months',
+    track1Duration: '6 months',
     track2Title: 'Backend Dev → AI/ML Engineer',
-    track2Duration: '9 Months',
+    track2Duration: '9 months',
     track3Title: 'Software Engineer → Solutions Architect',
-    track3Duration: '12 Months',
-    targetTitle: 'Career Transition Goal',
-    readinessLabel: 'Current Readiness',
-    skillsGoalLabel: 'TARGET SKILLS',
-    disclaimer: 'Curriculum periodically refreshed based on live market demand across Vietnam and Southeast Asia.',
-    btnCreateRoadmap: 'Generate My Custom Roadmap',
+    track3Duration: '12 months',
+    targetTitle: 'Career transition goal',
+    readinessLabel: 'Current readiness',
+    skillsGoalLabel: 'Target skills',
+    disclaimer: 'Curriculum refreshed periodically based on market demand across Vietnam and Southeast Asia.',
+    btnCreateRoadmap: 'Build custom roadmap',
   },
 };
 
@@ -190,7 +194,7 @@ export const CareerRoadmapPreview: React.FC = () => {
       };
 
       setGeneratedCustomPlan(plans[targetCareerLevel]);
-      showToast(isVi ? '🎉 Đã xây dựng thành công lộ trình thăng tiến cá nhân hóa từ AI!' : '🎉 AI personalized career roadmap synthesized successfully!');
+      showToast(isVi ? 'Đã tạo lộ trình thăng tiến cá nhân hóa.' : 'Personalized career roadmap generated.');
     }, 600);
   };
 
@@ -201,44 +205,43 @@ export const CareerRoadmapPreview: React.FC = () => {
   ];
 
   return (
-    <section id="roadmap" className="scroll-mt-24 py-8 sm:py-10 bg-white dark:bg-slate-950 rounded-3xl border border-slate-200/80 dark:border-slate-800 relative overflow-hidden transition-colors duration-300">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
-        
+    <section id="roadmap" className="scroll-mt-24 py-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-xs font-bold tracking-wide shadow-soft-xs">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+        <div className="text-center max-w-3xl mx-auto space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <TrendingUp className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>{t.roadmap.badge}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-slate-900 dark:text-slate-50 tracking-tight">
             {t.roadmap.headline}
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
             {t.roadmap.subtitle}
           </p>
         </div>
 
-        {/* Interactive Track Selector (Clean 1-row layout) */}
-        <div className="flex flex-wrap lg:flex-nowrap justify-center items-center gap-2.5 sm:gap-3 max-w-5xl mx-auto">
+        {/* Interactive Track Selector */}
+        <div className="flex flex-wrap lg:flex-nowrap justify-center items-center gap-2 max-w-5xl mx-auto">
           {tracks.map((track, i) => (
             <button
               key={track.title}
               type="button"
               onClick={() => setSelectedRoadmapIdx(i)}
-              className={`px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs font-bold border transition-all duration-200 cursor-pointer flex items-center gap-2 active:scale-95 whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 selectedRoadmapIdx === i
-                  ? 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-900 dark:border-emerald-500 shadow-soft-md scale-[1.02]'
-                  : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
+                  : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
               }`}
             >
               <span>{track.title}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                selectedRoadmapIdx === i ? 'bg-emerald-400 text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-              }`}>
+              <span
+                className={`px-2 py-0.5 rounded text-[11px] font-mono tabular-nums ${
+                  selectedRoadmapIdx === i
+                    ? 'bg-white/20 dark:bg-black/15 text-white dark:text-[#151513]'
+                    : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                }`}
+              >
                 {track.duration}
               </span>
             </button>
@@ -246,109 +249,108 @@ export const CareerRoadmapPreview: React.FC = () => {
         </div>
 
         {/* Roadmap Display Card */}
-        <div className="bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl p-6 sm:p-10 border border-slate-200/90 dark:border-slate-800 shadow-soft-xl dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)] max-w-5xl mx-auto">
-          
+        <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 max-w-5xl mx-auto">
           {/* Header Info with Salary Trajectory */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-8 border-b border-slate-200/90 dark:border-slate-800 gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-6 border-b border-slate-200/90 dark:border-slate-800 gap-5">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.roadmap.targetTitle.replace(/:+$/, '')}:</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-black">
-                  {isEn ? '+65% Income Growth' : '+65% Thu nhập'}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.roadmap.targetTitle.replace(/:+$/, '')}:</span>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono tabular-nums">
+                  {isEn ? '+65% income growth' : '+65% thu nhập'}
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50">
                 {isEn && (currentRoadmap as any).targetRoleEn ? (currentRoadmap as any).targetRoleEn : currentRoadmap.targetRole}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isEn ? 'Expected compensation: $2,800 - $3,800/mo • Market demand: Very High 🔥' : 'Mức lương dự kiến: 65 - 90 Triệu/tháng ($2,800 - $3,800) • Nhu cầu tuyển dụng: Rất cao 🔥'}
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {isEn
+                  ? 'Expected range: $2,800 – $3,800/mo · Market demand: High'
+                  : 'Mức lương dự kiến: 65 – 90 triệu/tháng ($2,800 – $3,800) · Nhu cầu: Rất cao'}
               </p>
             </div>
-            
-            <div className="flex items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-soft-xs">
+
+            <div className="flex items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/90 dark:border-slate-700">
               <div className="text-right">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t.roadmap.readinessLabel.replace(/:+$/, '')}:</div>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">{currentRoadmap.matchCurrent}% → {currentRoadmap.matchTarget}%</div>
-                <div className="w-28 bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-1.5 ml-auto">
-                  <div className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style={{ width: `${currentRoadmap.matchTarget}%` }} />
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t.roadmap.readinessLabel.replace(/:+$/, '')}</div>
+                <div className="text-lg font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                  {currentRoadmap.matchCurrent}% → {currentRoadmap.matchTarget}%
+                </div>
+                <div className="w-28 bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1.5 ml-auto">
+                  <div className="bg-emerald-600 dark:bg-emerald-400 h-full rounded-full" style={{ width: `${currentRoadmap.matchTarget}%` }} />
                 </div>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-soft-xs shrink-0">
-                <GraduationCap className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                <GraduationCap className="w-5 h-5 stroke-[1.5]" />
               </div>
             </div>
           </div>
 
-          {/* Stepper Timeline with Glowing Connecting Line */}
-          <div className="py-8 space-y-6">
+          {/* Stepper Timeline */}
+          <div className="py-6 space-y-5">
             {currentRoadmap.milestones.map((m, idx) => (
-              <div key={m.step} className="flex items-start gap-4 sm:gap-6 group">
-                
-                {/* Step Indicator Column with gradient track */}
+              <div key={m.step} className="flex items-start gap-4 sm:gap-5">
+                {/* Step Indicator Column */}
                 <div className="flex flex-col items-center shrink-0">
-                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xs font-black shadow-soft-sm transition-all duration-300 group-hover:scale-110 ${
-                    m.status === 'completed'
-                      ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.35)]'
-                      : m.status === 'in-progress'
-                      ? 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white ring-4 ring-emerald-100 dark:ring-emerald-950/80 shadow-[0_0_15px_rgba(6,182,212,0.35)] animate-pulse-subtle'
-                      : 'bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
-                  }`}>
-                    {m.status === 'completed' ? <CheckCircle2 className="w-5 h-5 text-white" /> : `0${m.step}`}
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center font-mono tabular-nums text-xs font-medium ${
+                      m.status === 'completed'
+                        ? 'bg-emerald-600 text-white'
+                        : m.status === 'in-progress'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {m.status === 'completed' ? <CheckCircle2 className="w-4 h-4 text-white stroke-[1.5]" /> : `0${m.step}`}
                   </div>
                   {idx < currentRoadmap.milestones.length - 1 && (
-                    <div className="w-0.5 h-16 bg-gradient-to-b from-emerald-500 via-teal-400 to-slate-200 dark:to-slate-800 my-1 group-hover:scale-y-105 transition-transform" />
+                    <div className="w-px h-14 bg-slate-200 dark:bg-slate-700 my-1.5" />
                   )}
                 </div>
 
                 {/* Milestone Details */}
-                <div className="flex-1 bg-white dark:bg-slate-800/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-soft-sm space-y-3.5 hover:border-emerald-400 dark:hover:border-emerald-500/60 hover:shadow-soft-md transition-all duration-200">
+                <div className="flex-1 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
                         {isEn && (m as any).titleEn ? (m as any).titleEn : m.title}
                       </h4>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        m.status === 'completed'
-                          ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                          : m.status === 'in-progress'
-                          ? 'bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300'
-                          : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
-                      }`}>
-                        {m.status === 'completed' ? (isEn ? 'Completed' : 'Đã hoàn thành') : m.status === 'in-progress' ? (isEn ? 'In Progress' : 'Đang thực hiện') : (isEn ? 'Next Up' : 'Mục tiêu tới')}
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                          m.status === 'completed'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
+                            : m.status === 'in-progress'
+                            ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        }`}
+                      >
+                        {m.status === 'completed' ? (isEn ? 'Completed' : 'Đã hoàn thành') : m.status === 'in-progress' ? (isEn ? 'In progress' : 'Đang thực hiện') : (isEn ? 'Next up' : 'Mục tiêu tới')}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="text-xs font-mono tabular-nums text-slate-500 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
                       {isEn ? ((m as any).estimatedHoursEn || m.estimatedHours.replace(/Giờ/gi, 'Hours')) : m.estimatedHours}
                     </span>
                   </div>
 
                   {/* Skills tags in this step */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t.roadmap.skillsGoalLabel.replace(/:+$/, '')}:</span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="text-xs text-slate-500 mr-0.5">{t.roadmap.skillsGoalLabel.replace(/:+$/, '')}:</span>
                     {m.skills.map((skill) => (
                       <span
                         key={skill}
-                        className={`px-3 py-1 rounded-xl text-xs font-bold border transition-colors ${
-                          m.status === 'completed'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
-                            : m.status === 'in-progress'
-                            ? 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60'
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                        }`}
+                        className="px-2.5 py-0.5 rounded-md text-xs font-medium border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                       >
                         {skill}
                       </span>
                     ))}
                   </div>
                 </div>
-
               </div>
             ))}
           </div>
 
           {/* Roadmap Bottom Action */}
-          <div className="pt-6 border-t border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-5 border-t border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
               {t.roadmap.disclaimer}
             </p>
@@ -361,51 +363,44 @@ export const CareerRoadmapPreview: React.FC = () => {
                   handleGenerateCustomPlan();
                 }
               }}
-              className="ai-gradient-btn px-6 py-3 rounded-xl text-xs font-bold shadow-soft flex items-center gap-2 cursor-pointer shrink-0 overflow-hidden relative active:scale-95 group"
+              className="px-5 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center gap-2 cursor-pointer shrink-0 transition-colors duration-150"
             >
-              <div className="shimmer-sweep" />
-              <Sparkles className="w-4 h-4 text-emerald-200 group-hover:scale-125 transition-transform" />
+              <Compass className="w-4 h-4 stroke-[1.5]" />
               <span>{t.roadmap.btnCreateRoadmap}</span>
             </button>
           </div>
-
         </div>
-
       </div>
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white text-xs font-bold shadow-soft-xl border border-slate-700/80 backdrop-blur-md animate-fade-in flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1C1B19] text-[#F2EFE9] text-xs font-medium shadow-soft-xl border border-slate-700 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 stroke-[1.5]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Custom AI Career Roadmap & Skill Gap Planner Modal */}
+      {/* Custom Career Roadmap & Skill Gap Planner Modal */}
       {isGeneratorModalOpen && (
-        <div 
+        <div
           data-testid="roadmap-generator-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#151513]/60 backdrop-blur-[2px]"
         >
           <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft-xl overflow-hidden flex flex-col max-h-[92vh]">
-            
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70">
+            <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-soft-xs">
-                  <Target className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                  <Target className="w-4 h-4 stroke-[1.5]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span>{language === 'vi' ? 'Thiết Kế Lộ Trình Thăng Tiến AI (Gemini 2.0)' : 'AI Personalized Career Roadmap Planner'}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                      Personalized
-                    </span>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <span>{language === 'vi' ? 'Thiết kế lộ trình thăng tiến cá nhân hóa' : 'Personalized career roadmap planner'}</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    {language === 'vi' 
-                      ? 'Lập kế hoạch từng giai đoạn học tập, bù đắp lỗ hổng kỹ năng và lộ trình nhảy vọt thu nhập.' 
-                      : 'Stage-by-stage learning trajectory to bridge competency gaps and maximize market compensation.'}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {language === 'vi'
+                      ? 'Lập kế hoạch từng giai đoạn học tập, bù đắp lỗ hổng kỹ năng và mục tiêu thu nhập.'
+                      : 'Stage-by-stage learning plan to close skill gaps and progress toward your target role.'}
                   </p>
                 </div>
               </div>
@@ -414,51 +409,52 @@ export const CareerRoadmapPreview: React.FC = () => {
                 type="button"
                 data-testid="close-roadmap-modal-btn"
                 onClick={() => setIsGeneratorModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                 title={language === 'vi' ? 'Đóng' : 'Close'}
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 stroke-[1.5]" />
               </button>
             </div>
 
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              
               {/* Parameters Selector Bar */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-2">
-                    {language === 'vi' ? '1. Chọn Mục tiêu Thăng tiến & Vai trò Hướng tới:' : '1. Select Target Career Horizon & Destination Role:'}
+                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-2">
+                    {language === 'vi' ? '1. Chọn mục tiêu thăng tiến & vai trò hướng tới:' : '1. Select target destination role:'}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { id: 'senior_fullstack', labelVi: '💻 Senior Fullstack', labelEn: '💻 Senior Fullstack' },
-                      { id: 'ai_engineer', labelVi: '🤖 Generative AI Eng', labelEn: '🤖 Generative AI Eng' },
-                      { id: 'tech_lead', labelVi: '👑 Technical Lead', labelEn: '👑 Technical Lead' },
-                      { id: 'devops_cloud', labelVi: '☁️ Cloud Platform Lead', labelEn: '☁️ Cloud Platform Lead' }
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setTargetCareerLevel(opt.id as any);
-                        }}
-                        className={`p-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
-                          targetCareerLevel === opt.id
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-soft-xs'
-                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-300'
-                        }`}
-                      >
-                        {language === 'vi' ? opt.labelVi : opt.labelEn}
-                      </button>
-                    ))}
+                      { id: 'senior_fullstack', icon: Code2, label: 'Senior Fullstack' },
+                      { id: 'ai_engineer', icon: Cpu, label: 'Generative AI Eng' },
+                      { id: 'tech_lead', icon: Users, label: 'Technical Lead' },
+                      { id: 'devops_cloud', icon: Cloud, label: 'Cloud Platform Lead' },
+                    ].map((opt) => {
+                      const OptIcon = opt.icon;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setTargetCareerLevel(opt.id as any)}
+                          className={`p-2.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                            targetCareerLevel === opt.id
+                              ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                          }`}
+                        >
+                          <OptIcon className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                      {language === 'vi' ? '2. Thời gian đầu tư mỗi tuần:' : '2. Weekly Dedicated Time:'}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                      {language === 'vi' ? '2. Thời gian học mỗi tuần:' : '2. Weekly dedicated time:'}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {[6, 8, 12, 16].map((hrs) => (
@@ -466,10 +462,10 @@ export const CareerRoadmapPreview: React.FC = () => {
                           key={hrs}
                           type="button"
                           onClick={() => setWeeklyHours(hrs)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-xs font-mono tabular-nums font-medium transition-colors duration-150 cursor-pointer ${
                             weeklyHours === hrs
-                              ? 'bg-slate-900 dark:bg-emerald-600 text-white'
-                              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                              ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                           }`}
                         >
                           {hrs}h/{language === 'vi' ? 'tuần' : 'wk'}
@@ -483,7 +479,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                     data-testid="generate-roadmap-btn"
                     disabled={isSynthesizingPlan}
                     onClick={handleGenerateCustomPlan}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-soft flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60"
+                    className="px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors duration-150 disabled:opacity-60"
                   >
                     {isSynthesizingPlan ? (
                       <>
@@ -492,8 +488,8 @@ export const CareerRoadmapPreview: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>{language === 'vi' ? 'Tái tạo lộ trình AI' : 'Generate AI Plan'}</span>
+                        <Compass className="w-3.5 h-3.5 stroke-[1.5]" />
+                        <span>{language === 'vi' ? 'Tạo lộ trình' : 'Generate plan'}</span>
                       </>
                     )}
                   </button>
@@ -502,69 +498,68 @@ export const CareerRoadmapPreview: React.FC = () => {
 
               {/* Generated Plan Content */}
               {generatedCustomPlan && (
-                <div data-testid="generated-roadmap-plan" className="space-y-5 animate-fade-in">
-                  
+                <div data-testid="generated-roadmap-plan" className="space-y-5">
                   {/* Trajectory Header Card */}
-                  <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="p-5 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white">
-                          Target Destination
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300">
+                          {language === 'vi' ? 'Vai trò mục tiêu' : 'Target role'}
                         </span>
-                        <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                          {generatedCustomPlan.growthPercent} {language === 'vi' ? 'Tăng trưởng thu nhập' : 'Income Upside'}
+                        <span className="text-xs font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400">
+                          {generatedCustomPlan.growthPercent} {language === 'vi' ? 'tăng trưởng thu nhập' : 'income upside'}
                         </span>
                       </div>
-                      <h4 className="text-lg font-black text-slate-900 dark:text-white">
+                      <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                         {generatedCustomPlan.roleTitle}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {language === 'vi' 
-                          ? `Thời gian hoàn thành ước tính: ${generatedCustomPlan.timelineWeeks} tuần (${weeklyHours}h/tuần).` 
+                      <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                        {language === 'vi'
+                          ? `Thời gian hoàn thành ước tính: ${generatedCustomPlan.timelineWeeks} tuần (${weeklyHours}h/tuần).`
                           : `Estimated completion timeline: ${generatedCustomPlan.timelineWeeks} weeks (${weeklyHours}h/wk).`}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4 bg-white/90 dark:bg-slate-800/90 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-soft-xs shrink-0">
+                    <div className="flex items-center gap-4 bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 shrink-0">
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 block">{language === 'vi' ? 'Hiện tại' : 'Current'}</span>
-                        <strong className="text-xs text-slate-600 dark:text-slate-300 font-bold">{generatedCustomPlan.currentIncome}</strong>
+                        <span className="text-[11px] text-slate-500 block">{language === 'vi' ? 'Hiện tại' : 'Current'}</span>
+                        <strong className="text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300 font-medium">{generatedCustomPlan.currentIncome}</strong>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-emerald-500" />
+                      <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                       <div>
-                        <span className="text-[10px] font-bold text-emerald-600 block">{language === 'vi' ? 'Mục tiêu sau khóa' : 'Projected'}</span>
-                        <strong className="text-xs text-emerald-600 dark:text-emerald-400 font-black">{generatedCustomPlan.projectedIncome}</strong>
+                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">{language === 'vi' ? 'Mục tiêu' : 'Projected'}</span>
+                        <strong className="text-xs font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{generatedCustomPlan.projectedIncome}</strong>
                       </div>
                     </div>
                   </div>
 
                   {/* 3 Step Trajectory Cards */}
                   <div className="space-y-3">
-                    <h5 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>{language === 'vi' ? '3 Giai đoạn Bứt phá Năng lực & Dự án Thực chiến' : '3 Execution Phases & Milestone Projects'}</span>
+                    <h5 className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                      <span>{language === 'vi' ? '3 giai đoạn hoàn thiện năng lực & dự án thực hành' : '3 execution phases & milestone projects'}</span>
                     </h5>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {generatedCustomPlan.phases.map((ph: any, i: number) => (
-                        <div 
-                          key={i} 
-                          className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-2.5 flex flex-col justify-between"
+                        <div
+                          key={i}
+                          className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 space-y-2.5 flex flex-col justify-between"
                         >
                           <div className="space-y-1.5">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block">
                               {language === 'vi' ? ph.phase : ph.phaseEn}
                             </span>
-                            <h6 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                            <h6 className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                               {ph.focus}
                             </h6>
                           </div>
 
-                          <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-                            {ph.topics.map((t: string, j: number) => (
-                              <div key={j} className="flex items-start gap-1">
-                                <span className="text-emerald-500 font-bold">•</span>
-                                <span>{t}</span>
+                          <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                            {ph.topics.map((topic: string, j: number) => (
+                              <div key={j} className="flex items-start gap-1.5">
+                                <span className="text-emerald-600 dark:text-emerald-400">·</span>
+                                <span>{topic}</span>
                               </div>
                             ))}
                           </div>
@@ -572,32 +567,30 @@ export const CareerRoadmapPreview: React.FC = () => {
                       ))}
                     </div>
                   </div>
-
                 </div>
               )}
-
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
+            <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   data-testid="save-custom-roadmap-btn"
-                  onClick={() => showToast(language === 'vi' ? '💾 Đã lưu lộ trình thăng tiến vào mục Hồ sơ cá nhân!' : '💾 Saved career roadmap to your profile!')}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-soft cursor-pointer transition-all flex items-center gap-1.5"
+                  onClick={() => showToast(language === 'vi' ? 'Đã lưu lộ trình vào hồ sơ cá nhân.' : 'Saved career roadmap to your profile.')}
+                  className="px-4 py-2 bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs rounded-lg cursor-pointer transition-colors duration-150 flex items-center gap-1.5"
                 >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>{language === 'vi' ? 'Lưu vào Hồ sơ' : 'Save to Profile'}</span>
+                  <Award className="w-3.5 h-3.5 stroke-[1.5]" />
+                  <span>{language === 'vi' ? 'Lưu vào hồ sơ' : 'Save to profile'}</span>
                 </button>
 
                 <button
                   type="button"
                   data-testid="export-roadmap-pdf-btn"
-                  onClick={() => showToast(language === 'vi' ? '📄 Đã tải xuống file kế hoạch lộ trình (PDF)!' : '📄 Downloaded career roadmap plan (PDF)!')}
-                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                  onClick={() => showToast(language === 'vi' ? 'Đã tải xuống kế hoạch lộ trình (PDF).' : 'Downloaded career roadmap plan (PDF).')}
+                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>{language === 'vi' ? 'Xuất PDF' : 'Export PDF'}</span>
                 </button>
               </div>
@@ -605,16 +598,14 @@ export const CareerRoadmapPreview: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsGeneratorModalOpen(false)}
-                className="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer"
+                className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 {language === 'vi' ? 'Đóng' : 'Close'}
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </section>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Sparkles,
   Upload,
   FileText,
   Check,
@@ -157,21 +156,21 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
 
   return (
     <Modal
-      title={isVi ? '✨ Bóc Tách CV Bằng AI (AI Resume Parser)' : '✨ AI Resume Parser & Skill Extractor'}
+      title={isVi ? 'Bóc tách CV bằng AI (AI Resume Parser)' : 'AI Resume Parser & Skill Extractor'}
       onClose={onClose}
       wide
     >
       <div className="space-y-6" data-testid="ai-resume-parser-modal">
         {/* Intro Banner */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-soft-xs">
-            <Cpu className="w-5 h-5 animate-pulse" />
+        <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/60 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <Cpu className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-black text-slate-900 dark:text-white">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
               {isVi
-                ? 'Trí tuệ nhân tạo tự động đọc và chuẩn hóa hồ sơ ứng viên'
-                : 'Intelligent Resume Parsing & Profile Auto-Sync'}
+                ? 'Tự động đọc và chuẩn hóa hồ sơ ứng viên'
+                : 'Automated Resume Parsing & Profile Sync'}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
               {isVi
@@ -188,7 +187,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
               <button
                 type="button"
                 onClick={() => setInputMode('upload')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   inputMode === 'upload'
                     ? 'bg-emerald-600 text-white shadow-soft-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -202,7 +201,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setInputMode('existing')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     inputMode === 'existing'
                       ? 'bg-emerald-600 text-white shadow-soft-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
@@ -216,13 +215,13 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
               <button
                 type="button"
                 onClick={() => setInputMode('text')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   inputMode === 'text'
                     ? 'bg-emerald-600 text-white shadow-soft-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 inline mr-1.5" />
+                <FileText className="w-3.5 h-3.5 inline mr-1.5" />
                 {isVi ? 'Dán văn bản CV' : 'Paste CV Text'}
               </button>
             </div>
@@ -342,7 +341,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                 onClick={handleStartParsing}
                 className={btnPrimary}
               >
-                <Sparkles className="w-4 h-4" />
+                <Cpu className="w-4 h-4" />
                 <span>{isVi ? 'Bắt đầu bóc tách bằng AI' : 'Start AI Extraction'}</span>
               </button>
             </div>
@@ -356,10 +355,10 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
               <RefreshCw className="w-7 h-7 animate-spin" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-black text-slate-900 dark:text-white">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 {isVi ? 'AI đang phân tích hồ sơ...' : 'AI is parsing your resume...'}
               </p>
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 animate-pulse">
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 {parseStep}
               </p>
             </div>
@@ -373,8 +372,8 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">{result.fullName}</h3>
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-extrabold">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">{result.fullName}</h3>
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-semibold">
                     {result.headline}
                   </span>
                 </div>
@@ -399,11 +398,11 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">
                     {isVi ? 'Độ chuẩn hóa CV' : 'Resume Score'}
                   </span>
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">
                     {result.overallQualityScore}/100
                   </span>
                 </div>
-                <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 border-2 border-emerald-500 flex items-center justify-center font-black text-xs text-emerald-600 dark:text-emerald-400">
+                <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 border-2 border-emerald-500 flex items-center justify-center font-semibold text-xs text-emerald-600 dark:text-emerald-400">
                   {result.overallQualityScore}%
                 </div>
               </div>
@@ -412,7 +411,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
             {/* Extracted Skills Section */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Cpu className="w-4 h-4 text-emerald-500" />
                   <span>
                     {isVi
@@ -447,7 +446,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                       key={s.name}
                       type="button"
                       onClick={() => toggleSkill(s.name)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                         selected
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-soft-xs'
                           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
@@ -456,7 +455,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                       {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-slate-400" />}
                       <span>{s.name}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold ${
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
                           selected
                             ? 'bg-emerald-700 text-emerald-100'
                             : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
@@ -478,17 +477,17 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
 
             {/* Extracted Experiences Preview */}
             {result.experiences.length > 0 && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 space-y-2">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Briefcase className="w-4 h-4 text-emerald-500" />
-                  <span>{isVi ? 'Kinh nghiệm phát hiện:' : 'Detected Experience:'}</span>
+              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                  <Briefcase className="w-4 h-4 text-emerald-600 stroke-[1.5]" />
+                  <span>{isVi ? 'Kinh nghiệm phát hiện' : 'Detected experience'}</span>
                 </h4>
                 {result.experiences.map((exp, idx) => (
-                  <div key={idx} className="text-xs text-slate-700 dark:text-slate-300 pl-3 border-l-2 border-emerald-500 py-1">
-                    <p className="font-bold text-slate-900 dark:text-white">
+                  <div key={idx} className="text-xs text-slate-700 dark:text-slate-300 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+                    <p className="font-medium text-slate-900 dark:text-white">
                       {exp.role} @ {exp.company} ({exp.period})
                     </p>
-                    <ul className="list-disc pl-4 mt-1 space-y-0.5 text-slate-500">
+                    <ul className="list-disc pl-4 mt-1 space-y-0.5 text-slate-600 dark:text-slate-400">
                       {exp.highlights.map((h, hIdx) => (
                         <li key={hIdx}>{h}</li>
                       ))}

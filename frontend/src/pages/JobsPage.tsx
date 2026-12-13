@@ -4,12 +4,12 @@ import {
   ArrowLeft,
   BadgeCheck,
   CheckCircle2,
+  Compass,
   Crown,
   FileText,
   Flame,
   Lightbulb,
   SlidersHorizontal,
-  Sparkles,
   Target,
   X,
 } from 'lucide-react';
@@ -68,7 +68,7 @@ const splitPipe = (raw: string | null) =>
     .filter(Boolean);
 
 const selectCls =
-  'h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer';
+  'h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 cursor-pointer transition-colors duration-150';
 
 export const JobsPage: React.FC = () => {
   const { id: routeJobId } = useParams<{ id?: string }>();
@@ -593,10 +593,10 @@ export const JobsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#090E1A]">
-      {/* 1. Upgraded Multi-Option Search & Filter Console */}
-      <div className="bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 shadow-soft-xs">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+      {/* 1. Multi-Option Search & Filter Console */}
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-2.5">
           {/* Row 1: Upgraded SearchBar with Suggestions + All Live Cities */}
           <SearchBar
             compact
@@ -608,8 +608,8 @@ export const JobsPage: React.FC = () => {
 
           {/* Row 2: Multi-Skill Input + Compact Quick Selects + Advanced Filter Trigger */}
           <div className="flex flex-col xl:flex-row xl:items-center gap-2">
-            {/* Compact Multi-Skill Filter */}
-            <div className="flex-1 min-w-0">
+            {/* Compact Multi-Skill Filter (collapsed on <lg unless skills active so mobile cards stay above the fold) */}
+            <div className={`${selectedSkills.length > 0 ? 'block' : 'hidden lg:block'} flex-1 min-w-0`}>
               <MultiSkillSelector
                 selectedSkills={selectedSkills}
                 matchMode={skillMode}
@@ -630,13 +630,13 @@ export const JobsPage: React.FC = () => {
               />
             </div>
 
-            {/* Quick Selects + Quick Toggles + Advanced Filter Button */}
+            {/* Quick Selects (desktop >= lg) + Always-visible Sort & Advanced Filter Trigger */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 text-xs">
               <select
                 aria-label={isVi ? 'Cấp bậc' : 'Level'}
                 value={selectedLevels.length === 1 ? selectedLevels[0] : ''}
                 onChange={(e) => update({ level: e.target.value, levels: '' })}
-                className={selectCls}
+                className={`hidden lg:block ${selectCls}`}
               >
                 <option value="">
                   {selectedLevels.length > 1
@@ -658,7 +658,7 @@ export const JobsPage: React.FC = () => {
                 aria-label={isVi ? 'Hình thức' : 'Work Type'}
                 value={selectedTypes.length === 1 ? selectedTypes[0] : ''}
                 onChange={(e) => update({ type: e.target.value, types: '' })}
-                className={selectCls}
+                className={`hidden lg:block ${selectCls}`}
               >
                 <option value="">
                   {selectedTypes.length > 1
@@ -680,7 +680,7 @@ export const JobsPage: React.FC = () => {
                 aria-label={isVi ? 'Mức lương' : 'Salary'}
                 value={salaryOptions.some((o) => o.value === salary) && !maxSalary ? salary : ''}
                 onChange={(e) => update({ salary: e.target.value, maxSalary: '' })}
-                className={selectCls}
+                className={`hidden lg:block ${selectCls}`}
               >
                 {salaryOptions.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -714,18 +714,18 @@ export const JobsPage: React.FC = () => {
                     update({ filters: '' });
                   }
                 }}
-                className={`h-9 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                   advancedOpen || activeAdvancedCount > 0
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-soft-xs'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'
+                    ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                <span>{isVi ? 'Bộ lọc nâng cao' : 'More Filters'}</span>
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />
+                <span>{isVi ? 'Bộ lọc nâng cao' : 'More filters'}</span>
                 {activeAdvancedCount > 0 && (
                   <span
                     data-testid="advanced-filter-count-badge"
-                    className="min-w-[18px] h-[18px] px-1 rounded-full bg-white dark:bg-white text-emerald-700 dark:text-emerald-700 text-[10px] font-black inline-flex items-center justify-center"
+                    className="min-w-4 h-4 px-1 rounded-md bg-white/95 dark:bg-[#151513] text-emerald-700 dark:text-[#F2EFE9] font-mono tabular-nums text-[11px] font-semibold inline-flex items-center justify-center"
                   >
                     {activeAdvancedCount}
                   </span>
@@ -737,7 +737,7 @@ export const JobsPage: React.FC = () => {
                   type="button"
                   data-testid="btn-reset-all-filters"
                   onClick={resetAllFilters}
-                  className="h-9 px-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="h-9 px-2.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                 >
                   {isVi ? 'Đặt lại' : 'Reset'}
                 </button>
@@ -783,30 +783,30 @@ export const JobsPage: React.FC = () => {
               data-testid="active-filter-chips"
               className="flex flex-wrap items-center gap-1.5 pt-1 text-xs"
             >
-              <span className="text-[11px] font-bold text-slate-400 mr-0.5">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-0.5">
                 {isVi ? 'Đang lọc:' : 'Active:'}
               </span>
               {activeChips.map((chip) => (
                 <span
                   key={chip.key}
                   data-testid={`active-chip-${chip.key}`}
-                  className={`inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                  className={`inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-md text-xs font-medium border ${
                     chip.tone === 'rose'
                       ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                       : chip.tone === 'amber'
-                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                        : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300/80 dark:border-amber-700/60'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  {chip.tone === 'rose' && <Flame className="w-3 h-3 shrink-0" />}
-                  {chip.tone === 'amber' && <Crown className="w-3 h-3 shrink-0" />}
-                  {chip.key === 'verified' && <BadgeCheck className="w-3 h-3 shrink-0" />}
+                  {chip.tone === 'rose' && <Flame className="w-3 h-3 shrink-0 stroke-[1.5]" />}
+                  {chip.tone === 'amber' && <Crown className="w-3 h-3 shrink-0 stroke-[1.5]" />}
+                  {chip.key === 'verified' && <BadgeCheck className="w-3 h-3 shrink-0 stroke-[1.5]" />}
                   <span>{chip.label}</span>
                   <button
                     type="button"
                     aria-label={isVi ? `Xóa bộ lọc ${chip.label}` : `Remove ${chip.label}`}
                     onClick={chip.onRemove}
-                    className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                    className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -816,7 +816,7 @@ export const JobsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline ml-1 cursor-pointer"
+                  className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline ml-1 cursor-pointer"
                 >
                   {isVi ? 'Xóa tất cả' : 'Clear all'}
                 </button>
@@ -827,7 +827,7 @@ export const JobsPage: React.FC = () => {
       </div>
 
       {/* 2. Master-Detail Area */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 mb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 mb-12">
 
         {/* Master-Detail Content Grid */}
         <div className="mt-2">
@@ -839,8 +839,8 @@ export const JobsPage: React.FC = () => {
             </div>
           ) : result && result.items.length === 0 ? (
             <EmptyState
-              title={isVi ? "Không tìm thấy việc làm phù hợp" : "No matching jobs found"}
-              description={isVi ? "Thử bỏ bớt bộ lọc hoặc dùng từ khóa khác để khám phá cơ hội mới." : "Try adjusting your filters or search keywords to discover new opportunities."}
+              title={isVi ? 'Không tìm thấy việc làm phù hợp' : 'No matching jobs found'}
+              description={isVi ? 'Thử bỏ bớt bộ lọc hoặc dùng từ khóa khác để khám phá cơ hội mới.' : 'Try adjusting your filters or search keywords to discover new opportunities.'}
               action={
                 <button
                   type="button"
@@ -848,7 +848,7 @@ export const JobsPage: React.FC = () => {
                     if (routeJobId) navigate('/jobs');
                     else setParams(new URLSearchParams());
                   }}
-                  className="text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   {isVi ? 'Xem tất cả việc làm' : 'View all jobs'}
                 </button>
@@ -859,9 +859,9 @@ export const JobsPage: React.FC = () => {
               {/* LEFT COLUMN: Master Job List (5 cols ~42%) */}
               <div className={`lg:col-span-5 space-y-3 ${routeJobId ? 'hidden lg:block' : 'block'}`}>
                 {/* Result count & active query */}
-                <div className="flex items-center justify-between px-1">
-                  <h1 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2" data-testid="result-count">
-                    <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-white">
+                <div className="flex items-center justify-between px-0.5">
+                  <h1 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-100 flex items-center gap-2 tabular-nums" data-testid="result-count">
+                    <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
                       {result
                         ? (isVi
                             ? `${result.totalElements} việc làm${q ? ` cho "${q}"` : ''}${selectedCities.length > 0 ? ` tại ${selectedCities.join(', ')}` : ''}`
@@ -869,33 +869,33 @@ export const JobsPage: React.FC = () => {
                         : (isVi ? 'Đang tìm việc làm…' : 'Searching for jobs...')}
                     </span>
                   </h1>
-                  <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {isVi ? `Trang ${page + 1}/${result?.totalPages || 1}` : `Page ${page + 1} / ${result?.totalPages || 1}`}
                   </span>
                 </div>
 
                 {/* AI Recommendation Console for Candidate */}
                 {isAuthenticated && !isRecruiter && (
-                  <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/60 to-sky-50/60 dark:from-emerald-950/40 dark:via-slate-900 dark:to-sky-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-3.5 space-y-2.5 shadow-soft-xs">
+                  <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                          <Sparkles className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                          <Compass className="w-4 h-4 stroke-[1.5]" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
-                              {isVi ? 'Gợi ý công việc phù hợp (AI)' : 'AI Job Recommendations'}
-                            </h4>
-                            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300">
+                            <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                              {isVi ? 'Gợi ý phù hợp với CV' : 'Matched to your CV'}
+                            </h2>
+                            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                               Hybrid AI
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate tabular-nums">
                             {loadingAiRecs
                               ? isVi
-                                ? 'Đang phân tích CV & hồ sơ của bạn...'
-                                : 'Analyzing your CV & profile...'
+                                ? 'Đang phân tích CV và hồ sơ của bạn...'
+                                : 'Analyzing your CV and profile...'
                               : isVi
                                 ? `${topRecommendedJobs.length} công việc khớp với CV & kỹ năng${recCandidateCity ? ` · ${recCandidateCity}` : ''}`
                                 : `${topRecommendedJobs.length} jobs matched with your CV & skills${recCandidateCity ? ` · ${recCandidateCity}` : ''}`}
@@ -914,38 +914,37 @@ export const JobsPage: React.FC = () => {
                             setSelectedJob(firstRec.job);
                           }
                         }}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer ${
+                        className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors duration-150 flex items-center gap-1.5 shrink-0 cursor-pointer tabular-nums ${
                           showAiRecommendations
-                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                            : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'
+                            ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] hover:bg-emerald-700 dark:hover:bg-white'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                         }`}
                         data-testid="toggle-ai-recommendations"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
                         {showAiRecommendations
                           ? isVi
                             ? 'Xem tất cả việc'
-                            : 'Show All Jobs'
+                            : 'Show all jobs'
                           : isVi
                             ? `Xem gợi ý (${topRecommendedJobs.length})`
-                            : `AI Matches (${topRecommendedJobs.length})`}
+                            : `Matches (${topRecommendedJobs.length})`}
                       </button>
                     </div>
 
                     {/* CV Selector & Sub-filter Pills when AI Recommendations are active */}
                     {showAiRecommendations && (
-                      <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/50 space-y-2">
+                      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
                         {candidateCvs.length > 0 && (
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="inline-flex items-center gap-1 font-bold text-slate-600 dark:text-slate-300 shrink-0">
-                              <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 shrink-0">
+                              <FileText className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
                               {isVi ? 'Đối chiếu theo CV:' : 'Match by CV:'}
                             </span>
                             <select
                               aria-label={isVi ? 'Chọn CV gợi ý' : 'Select CV for recommendations'}
                               value={selectedRecCvId ?? ''}
                               onChange={(e) => setSelectedRecCvId(e.target.value ? Number(e.target.value) : null)}
-                              className="flex-1 min-w-0 h-7 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 px-2 text-[11px] font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                              className="flex-1 min-w-0 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-600 cursor-pointer"
                             >
                               {candidateCvs.map((cv) => (
                                 <option key={cv.id} value={cv.id}>
@@ -972,21 +971,21 @@ export const JobsPage: React.FC = () => {
                               key: 'level' as const,
                               label: isVi
                                 ? `Đúng cấp bậc (${topRecommendedJobs.filter((r) => r.levelMatched).length})`
-                                : `Right Level (${topRecommendedJobs.filter((r) => r.levelMatched).length})`,
+                                : `Right level (${topRecommendedJobs.filter((r) => r.levelMatched).length})`,
                             },
                             {
                               key: 'unapplied' as const,
-                              label: isVi ? 'Chưa ứng tuyển' : 'Not Applied',
+                              label: isVi ? 'Chưa ứng tuyển' : 'Not applied',
                             },
                           ].map((pill) => (
                             <button
                               key={pill.key}
                               type="button"
                               onClick={() => setRecFilter(pill.key)}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-md text-xs font-medium tabular-nums transition-colors duration-150 cursor-pointer ${
                                 recFilter === pill.key
-                                  ? 'bg-emerald-600 text-white shadow-soft-xs'
-                                  : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-400'
+                                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                                  : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
                               }`}
                             >
                               {pill.label}
@@ -1002,11 +1001,11 @@ export const JobsPage: React.FC = () => {
                 <div className="lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto pr-1.5 space-y-3 custom-scrollbar">
                   {showAiRecommendations ? (
                     loadingAiRecs ? (
-                      <div className="p-10 flex justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+                      <div className="p-10 flex justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
                         <Spinner />
                       </div>
                     ) : filteredRecommendedJobs.length === 0 ? (
-                      <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
+                      <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2">
                         <p>
                           {isVi
                             ? 'Không có việc làm nào khớp với bộ lọc gợi ý này.'
@@ -1016,7 +1015,7 @@ export const JobsPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setRecFilter('all')}
-                            className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                           >
                             {isVi ? 'Xem tất cả gợi ý phù hợp' : 'Show all recommended jobs'}
                           </button>
@@ -1029,15 +1028,15 @@ export const JobsPage: React.FC = () => {
                         const ratingVi =
                           rec.matchScore >= 82
                             ? isVi
-                              ? 'RẤT PHÙ HỢP'
-                              : 'STRONG MATCH'
+                              ? 'Rất phù hợp'
+                              : 'Strong match'
                             : rec.matchScore >= 65
                               ? isVi
-                                ? 'PHÙ HỢP TỐT'
-                                : 'GOOD MATCH'
+                                ? 'Phù hợp tốt'
+                                : 'Good match'
                               : isVi
-                                ? 'TIỀM NĂNG'
-                                : 'POTENTIAL FIT';
+                                ? 'Tiềm năng'
+                                : 'Potential fit';
                         return (
                           <div key={j.id} className="space-y-1.5">
                             <JobCard
@@ -1055,53 +1054,53 @@ export const JobsPage: React.FC = () => {
                               onClick={() => handleSelectJob(j)}
                             />
                             {/* Explainable AI Breakdown Card Footer */}
-                            <div className="mx-1 px-3 py-2 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 rounded-xl text-[11px] space-y-1.5">
+                            <div className="mx-1 px-3 py-2 bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg text-xs space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 truncate">
-                                  <Target className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <span className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5 truncate">
+                                  <Target className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                                   <span className="truncate">{rec.recommendationReason}</span>
                                 </span>
                                 <span
-                                  className={`shrink-0 font-black px-2 py-0.5 rounded-full text-[10px] ${
+                                  className={`shrink-0 font-mono tabular-nums font-medium px-2 py-0.5 rounded-md text-[11px] ${
                                     rec.matchScore >= 82
-                                      ? 'bg-emerald-100 dark:bg-emerald-900/80 text-emerald-800 dark:text-emerald-200'
+                                      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
                                       : rec.matchScore >= 65
-                                        ? 'bg-sky-100 dark:bg-sky-900/80 text-sky-800 dark:text-sky-200'
-                                        : 'bg-amber-100 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200'
+                                        ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                                        : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
                                   }`}
                                 >
-                                  {rec.matchScore}% • {ratingVi}
+                                  {rec.matchScore}% · {ratingVi}
                                 </span>
                               </div>
 
-                              {/* Matched Skills & Pill Tags */}
+                              {/* Matched Skills & Tags */}
                               <div className="flex flex-wrap items-center gap-1">
                                 {rec.matchedSkills.slice(0, 4).map((sk) => (
                                   <span
                                     key={sk}
-                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
                                   >
-                                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" />
+                                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
                                     {sk}
                                   </span>
                                 ))}
                                 {rec.levelMatched && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-teal-100/80 dark:bg-teal-900/50 text-[10px] font-semibold text-teal-800 dark:text-teal-300">
+                                  <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
                                     {isVi
                                       ? `Đúng cấp bậc ${j.expLevel ? (expLevels[j.expLevel] ?? j.expLevel) : ''}`
                                       : `Fits ${j.expLevel ? (expLevels[j.expLevel] ?? j.expLevel) : ''}`}
                                   </span>
                                 )}
                                 {(rec.locationStatus === 'SAME_CITY' || rec.locationStatus === 'REMOTE') && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-900/50 text-[10px] font-semibold text-sky-800 dark:text-sky-300">
+                                  <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
                                     {rec.locationStatus === 'REMOTE' ? 'Remote' : isVi ? `Gần bạn · ${j.locationCity}` : `Near you · ${j.locationCity}`}
                                   </span>
                                 )}
                               </div>
 
                               {rec.improvementTip && rec.missingSkills.length > 0 && (
-                                <p className="text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-1 truncate">
-                                  <Lightbulb className="w-3 h-3 text-amber-500 shrink-0" />
+                                <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1 truncate">
+                                  <Lightbulb className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
                                   <span className="truncate">{rec.improvementTip}</span>
                                 </p>
                               )}
@@ -1153,9 +1152,9 @@ export const JobsPage: React.FC = () => {
                   <div className="lg:hidden mb-4">
                     <Link
                       to={`/jobs${location.search}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft-xs"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
                     >
-                      <ArrowLeft className="w-4 h-4" />
+                      <ArrowLeft className="w-4 h-4 stroke-[1.5]" />
                       {isVi ? 'Quay lại danh sách việc làm' : 'Back to job list'}
                     </Link>
                   </div>
@@ -1173,11 +1172,11 @@ export const JobsPage: React.FC = () => {
                     onApplied={() => setReload((r) => r + 1)}
                   />
                 ) : loadingDetail ? (
-                  <div className="p-20 flex justify-center items-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 min-h-[400px]">
+                  <div className="p-20 flex justify-center items-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 min-h-[400px]">
                     <Spinner />
                   </div>
                 ) : (
-                  <div className="p-16 text-center text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800">
+                  <div className="p-16 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
                     {isVi ? 'Chọn một việc làm bên danh sách để xem chi tiết' : 'Select a job from the list to view details'}
                   </div>
                 )}

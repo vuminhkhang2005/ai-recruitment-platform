@@ -349,30 +349,34 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
   return (
     <div className="space-y-6">
       {/* Mode switcher */}
-      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <div className="flex items-center gap-2">
-            <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Calculator className="w-5 h-5" />
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Calculator className="w-4 h-4 stroke-[1.5]" />
             </span>
-            <h2 className="font-black text-slate-900 dark:text-white text-lg">{t.heading}</h2>
+            <h2 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">{t.heading}</h2>
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setMode('gross-to-net')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-colors ${
-                mode === 'gross-to-net' ? 'bg-emerald-600 text-white shadow-soft-xs' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600'
+              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                mode === 'gross-to-net'
+                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              GROSS → NET
+              Gross → Net
             </button>
             <button
               onClick={() => setMode('net-to-gross')}
-              className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-colors ${
-                mode === 'net-to-gross' ? 'bg-emerald-600 text-white shadow-soft-xs' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600'
+              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                mode === 'net-to-gross'
+                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              NET → GROSS
+              Net → Gross
             </button>
           </div>
         </div>
@@ -380,21 +384,25 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         {/* Inputs */}
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+            <label htmlFor="salary-input-amount" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {mode === 'gross-to-net' ? t.grossInput : t.netInput}
             </label>
             <input
+              id="salary-input-amount"
               type="text"
+              inputMode="numeric"
               value={Number(salaryInput).toLocaleString(numLocale)}
               onChange={(e) => setSalaryInput(e.target.value.replace(/\D/g, ''))}
-              placeholder="30,000,000"
-              className={inputCls}
+              placeholder={isEn ? '30,000,000' : '30.000.000'}
+              className={`${inputCls} font-mono tabular-nums`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">{t.region}</label>
-            <select value={regionId} onChange={(e) => setRegionId(Number(e.target.value))} className={inputCls}>
+            <label htmlFor="salary-input-region" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.region}
+            </label>
+            <select id="salary-input-region" value={regionId} onChange={(e) => setRegionId(Number(e.target.value))} className={inputCls}>
               {VUNG_CONFIG.map((v) => (
                 <option key={v.id} value={v.id}>
                   {isEn ? VUNG_NAME_EN[v.id] ?? v.name : v.name}
@@ -404,20 +412,26 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
           </div>
 
           <div>
-            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">{t.dependents}</label>
+            <label htmlFor="salary-input-dependents" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.dependents}
+            </label>
             <input
+              id="salary-input-dependents"
               type="number"
               min={0}
               max={20}
               value={dependents}
               onChange={(e) => setDependents(Math.max(0, Number(e.target.value)))}
-              className={inputCls}
+              className={`${inputCls} font-mono tabular-nums`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">{t.insuranceBasis}</label>
+            <label htmlFor="salary-input-insurance-basis" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {t.insuranceBasis}
+            </label>
             <select
+              id="salary-input-insurance-basis"
               value={insuranceType}
               onChange={(e) => setInsuranceType(e.target.value as 'official' | 'custom')}
               className={inputCls}
@@ -429,15 +443,17 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         </div>
 
         {insuranceType === 'custom' && (
-          <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 max-w-sm">
-            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+          <div className="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 max-w-sm">
+            <label htmlFor="salary-input-custom-insurance" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.customInsuranceLabel}
             </label>
             <input
+              id="salary-input-custom-insurance"
               type="text"
+              inputMode="numeric"
               value={Number(customInsurance).toLocaleString(numLocale)}
               onChange={(e) => setCustomInsurance(e.target.value.replace(/\D/g, ''))}
-              className={inputCls}
+              className={`${inputCls} font-mono tabular-nums`}
             />
           </div>
         )}
@@ -449,33 +465,33 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
 
       {/* Main KPI cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm" data-testid="gross-card">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t.grossCardLabel}</span>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums" data-testid="gross-amount">{fmt(result.gross)}</span>
-            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{t.currency}</span>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6" data-testid="gross-card">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.grossCardLabel}</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-3xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums" data-testid="gross-amount">{fmt(result.gross)}</span>
+            <span className="text-sm text-slate-500 dark:text-slate-400">{t.currency}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t.grossCardDesc}
           </p>
         </div>
 
-        <div className="rounded-2xl p-6 border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 shadow-[0_12px_35px_-12px_rgba(16,185,129,0.28)]" data-testid="net-card">
-          <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">{t.netCardLabel}</span>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-black bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent tabular-nums" data-testid="net-amount">{fmt(result.net)}</span>
-            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{t.currency}</span>
+        <div className="rounded-xl p-6 bg-emerald-50/45 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/70" data-testid="net-card">
+          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{t.netCardLabel}</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-3xl font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums" data-testid="net-amount">{fmt(result.net)}</span>
+            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.currency}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {t.netCardDesc}
           </p>
         </div>
       </div>
 
       {/* Detailed breakdown table */}
-      <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-sm">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center justify-between">
-          <h3 className="font-black text-slate-900 dark:text-white text-sm">{t.breakdownTitle}</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{t.breakdownTitle}</h3>
           <span className="text-xs text-slate-500 dark:text-slate-400">{t.unit}</span>
         </div>
 
@@ -483,39 +499,39 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         <table className="w-full text-sm min-w-[320px]">
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             <tr className="bg-slate-50/60 dark:bg-slate-800/40 font-medium">
-              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowGross}</td>
-              <td className="px-6 py-3 text-right font-bold text-slate-900 dark:text-white tabular-nums">{fmt(result.gross)}</td>
+              <td className="px-6 py-3 text-slate-900 dark:text-slate-100">{t.rowGross}</td>
+              <td className="px-6 py-3 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">{fmt(result.gross)}</td>
             </tr>
 
             <tr>
               <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
                 {t.rowBhxh}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped468}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhxh)}</td>
+              <td className="px-6 py-3 text-right font-mono text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhxh)}</td>
             </tr>
 
             <tr>
               <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
                 {t.rowBhyt}{result.gross > TRAN_BHXH_BHYT && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped468}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhyt)}</td>
+              <td className="px-6 py-3 text-right font-mono text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhyt)}</td>
             </tr>
 
             <tr>
               <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">
                 {t.rowBhtn}{result.gross > tranBhtn && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">{t.capped}</span>}
               </td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhtn)}</td>
+              <td className="px-6 py-3 text-right font-mono text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.bhtn)}</td>
             </tr>
 
             <tr className="font-medium bg-slate-50/40 dark:bg-slate-800/30">
-              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowIncomeBeforeTax}</td>
-              <td className="px-6 py-3 text-right font-semibold text-slate-900 dark:text-white tabular-nums">{fmt(result.incomeBeforeTax)}</td>
+              <td className="px-6 py-3 text-slate-900 dark:text-slate-100">{t.rowIncomeBeforeTax}</td>
+              <td className="px-6 py-3 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">{fmt(result.incomeBeforeTax)}</td>
             </tr>
 
             <tr>
               <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">{t.rowPersonalDeduction}</td>
-              <td className="px-6 py-3 text-right text-slate-600 dark:text-slate-300 tabular-nums">-{fmt(GIAM_TRU_BAN_THAN)}</td>
+              <td className="px-6 py-3 text-right font-mono text-slate-600 dark:text-slate-300 tabular-nums">-{fmt(GIAM_TRU_BAN_THAN)}</td>
             </tr>
 
             {dependents > 0 && (
@@ -527,25 +543,25 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
                     <>- Giảm trừ người phụ thuộc ({dependents} người x 4.400.000)</>
                   )}
                 </td>
-                <td className="px-6 py-3 text-right text-slate-600 dark:text-slate-300 tabular-nums">
+                <td className="px-6 py-3 text-right font-mono text-slate-600 dark:text-slate-300 tabular-nums">
                   -{fmt(dependents * GIAM_TRU_PHU_THUOC)}
                 </td>
               </tr>
             )}
 
             <tr className="font-medium bg-slate-50/40 dark:bg-slate-800/30">
-              <td className="px-6 py-3 text-slate-900 dark:text-white">{t.rowTaxable}</td>
-              <td className="px-6 py-3 text-right font-semibold text-slate-900 dark:text-white tabular-nums">{fmt(result.taxableIncome)}</td>
+              <td className="px-6 py-3 text-slate-900 dark:text-slate-100">{t.rowTaxable}</td>
+              <td className="px-6 py-3 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">{fmt(result.taxableIncome)}</td>
             </tr>
 
             <tr>
               <td className="px-6 py-3 text-slate-700 dark:text-slate-300 pl-10">{t.rowPit}</td>
-              <td className="px-6 py-3 text-right text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.totalTax)}</td>
+              <td className="px-6 py-3 text-right font-mono text-rose-600 dark:text-rose-400 tabular-nums">-{fmt(result.totalTax)}</td>
             </tr>
 
-            <tr className="bg-emerald-50/70 dark:bg-emerald-950/35 font-black text-base">
-              <td className="px-6 py-4 text-slate-900 dark:text-white">{t.rowNet}</td>
-              <td className="px-6 py-4 text-right text-emerald-700 dark:text-emerald-400 tabular-nums">{fmt(result.net)} {t.currency}</td>
+            <tr className="bg-emerald-50/60 dark:bg-emerald-950/30 font-semibold text-base">
+              <td className="px-6 py-4 text-slate-900 dark:text-slate-100">{t.rowNet}</td>
+              <td className="px-6 py-4 text-right font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">{fmt(result.net)} {t.currency}</td>
             </tr>
           </tbody>
         </table>
@@ -554,13 +570,13 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
 
       {/* Tax Brackets Breakdown */}
       {result.taxableIncome > 0 && (
-        <div className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-sm">
-          <h4 className="font-black text-slate-900 dark:text-white text-sm mb-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
+          <h4 className="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-3">
             {t.bracketsTitle}
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-semibold">
+              <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-medium">
                 <tr>
                   <th className="px-4 py-2.5 whitespace-nowrap">{t.thBracket}</th>
                   <th className="px-4 py-2.5 whitespace-nowrap">{t.thRange}</th>
@@ -571,12 +587,12 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {result.brackets.map((b) => (
-                  <tr key={b.bracket} className={b.taxableAmount > 0 ? 'bg-amber-50/50 dark:bg-amber-950/20 font-semibold text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}>
+                  <tr key={b.bracket} className={b.taxableAmount > 0 ? 'bg-slate-50/80 dark:bg-slate-800/40 font-medium text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'}>
                     <td className="px-4 py-2 whitespace-nowrap">{t.bracket} {b.bracket}</td>
                     <td className="px-4 py-2 whitespace-nowrap">{isEn ? BRACKET_RANGE_EN[b.bracket] ?? b.range : b.range}</td>
-                    <td className="px-4 py-2 tabular-nums">{b.rate}%</td>
-                    <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">{fmt(b.taxableAmount)} {t.dong}</td>
-                    <td className="px-4 py-2 text-right font-semibold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">{fmt(b.taxAmount)} {t.dong}</td>
+                    <td className="px-4 py-2 font-mono tabular-nums">{b.rate}%</td>
+                    <td className="px-4 py-2 text-right font-mono tabular-nums whitespace-nowrap">{fmt(b.taxableAmount)} {t.dong}</td>
+                    <td className="px-4 py-2 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">{fmt(b.taxAmount)} {t.dong}</td>
                   </tr>
                 ))}
               </tbody>
@@ -586,10 +602,10 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
       )}
 
       {/* Employer Cost Info Box */}
-      <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft-sm">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-            <Building2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+            <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
             <span>{t.employerTitle}</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -597,15 +613,15 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t.employerTotal}</p>
-          <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{fmt(result.employerTotalCost)} {t.currency}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t.employerTotal}</p>
+          <p className="text-xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">{fmt(result.employerTotalCost)} {t.currency}</p>
         </div>
       </div>
 
       {onFindMatchingJobs && (
         <div className="text-center pt-2">
           <button onClick={onFindMatchingJobs} className={btnPrimary}>
-            {t.findJobs} <ArrowRight className="w-4 h-4" />
+            {t.findJobs} <ArrowRight className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
       )}

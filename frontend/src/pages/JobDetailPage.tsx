@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Briefcase, CalendarClock, CheckCircle2, Clock, ExternalLink, MapPin, Send, Sparkles, Users } from 'lucide-react';
+import { Briefcase, CalendarClock, CheckCircle2, Clock, ExternalLink, FileCheck2, MapPin, Send, Users } from 'lucide-react';
 import { ApiError, companyApi, jobApi } from '../lib/api';
 import type { Company, Job } from '../lib/types';
 import { daysLeft, formatDate, formatSalary, getExpLevels, getJobTypes, label, timeAgo, toLines, toSafeExternalUrl } from '../lib/format';
@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useMyApplications } from '../context/MyApplicationsContext';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useLanguage } from '../i18n/LanguageContext';
-import { CompanyAvatar, ErrorBox, PageLoader, Tag, cardCls } from '../components/ui/primitives';
+import { CompanyAvatar, ErrorBox, PageLoader, Tag, btnPrimary, cardCls } from '../components/ui/primitives';
 import { JobCard, SaveJobButton } from '../components/jobs/JobCard';
 import { ApplyModal } from '../components/jobs/ApplyModal';
 import { NotFoundPage } from './NotFoundPage';
@@ -18,8 +18,8 @@ const Section: React.FC<{ title: string; text: string | null }> = ({ title, text
   if (!lines.length) return null;
   return (
     <section className="mt-8 first:mt-0">
-      <h2 className="flex items-center gap-2.5 text-lg font-black text-slate-900 dark:text-white mb-3">
-        <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-emerald-500 to-teal-500" />
+      <h2 className="flex items-center gap-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 mb-3">
+        <span className="w-0.5 h-4 rounded-full bg-emerald-600 dark:bg-emerald-400" />
         {title}
       </h2>
       {lines.length === 1 ? (
@@ -28,7 +28,7 @@ const Section: React.FC<{ title: string; text: string | null }> = ({ title, text
         <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 selectable-text">
           {lines.map((l, i) => (
             <li key={i} className="flex gap-2.5">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
               <span>{l}</span>
             </li>
           ))}
@@ -38,7 +38,7 @@ const Section: React.FC<{ title: string; text: string | null }> = ({ title, text
   );
 };
 
-const ctaBase = 'inline-flex items-center justify-center gap-2 rounded-xl px-8 py-3 text-sm font-bold w-full sm:w-auto transition-all cursor-pointer';
+const ctaBase = 'inline-flex items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-medium w-full sm:w-auto transition-colors duration-150 cursor-pointer';
 
 export const JobDetailPage: React.FC = () => {
   const { id } = useParams();
@@ -117,58 +117,57 @@ export const JobDetailPage: React.FC = () => {
     if (!isOpen) {
       applyButton = (
         <button disabled className={`${ctaBase} bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed`}>
-          {language === 'vi' ? 'Đã ngừng nhận hồ sơ' : 'Applications Closed'}
+          {language === 'vi' ? 'Đã ngừng nhận hồ sơ' : 'Applications closed'}
         </button>
       );
     } else if (applied) {
       applyButton = (
         <Link
           to="/applications"
-          className={`${ctaBase} bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400`}
+          className={`${ctaBase} bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-400`}
         >
-          <CheckCircle2 className="w-4 h-4" />
-          {language === 'vi' ? 'Đã ứng tuyển · Xem trạng thái' : 'Applied · View Status'}
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+          {language === 'vi' ? 'Đã ứng tuyển · Xem trạng thái' : 'Applied · View status'}
         </Link>
       );
     } else {
       applyButton = (
         <button
           onClick={() => onApplyClick(false)}
-          className={`${ctaBase} bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-soft active:scale-[0.98]`}
+          className={`${btnPrimary} w-full sm:w-auto px-6 py-2.5 cursor-pointer`}
           data-testid="apply-button"
         >
-          <Send className="w-4 h-4" />
-          {language === 'vi' ? 'Ứng tuyển' : 'Apply Now'}
+          <Send className="w-4 h-4 stroke-[1.5]" />
+          {language === 'vi' ? 'Ứng tuyển' : 'Apply now'}
         </button>
       );
     }
   }
 
   const metaItem = 'flex items-start gap-2.5';
-  const metaIcon = 'w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0';
+  const metaIcon = 'w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="min-w-0">
-        <div className={`${cardCls} relative overflow-hidden p-6 sm:p-8`}>
-          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+        <div className={`${cardCls} p-6 sm:p-8`}>
           <div className="flex items-start gap-4">
             <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="lg" />
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">{job.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-tight">{job.title}</h1>
               <Link
                 to={`/companies/${job.companyId}`}
-                className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
               >
                 {job.companyName}
-                <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
               </Link>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-lg bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-black text-sm border border-emerald-200/90 dark:border-emerald-800/60">
+                <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono tabular-nums font-medium text-sm border border-emerald-200/80 dark:border-emerald-800/60">
                   {formatSalary(job.salaryFormatted, language)}
                 </span>
                 {job.urgent && (
-                  <span className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 text-xs font-extrabold">
+                  <span className="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 text-xs font-medium">
                     {language === 'vi' ? 'Tuyển gấp' : 'Urgent'}
                   </span>
                 )}
@@ -182,12 +181,12 @@ export const JobDetailPage: React.FC = () => {
               <SaveJobButton
                 job={job}
                 withLabel
-                className="px-5 py-3 border border-slate-200 dark:border-slate-700 rounded-xl justify-center hover:border-emerald-400"
+                className="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg justify-center hover:border-slate-400"
               />
             ) : null}
           </div>
           {applied && myApp && (
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {language === 'vi' ? `Bạn đã nộp hồ sơ ngày ${formatDate(myApp.appliedAt, 'vi')}.` : `You applied on ${formatDate(myApp.appliedAt, 'en')}.`}
             </p>
           )}
@@ -195,7 +194,7 @@ export const JobDetailPage: React.FC = () => {
           <dl className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid gap-4 sm:grid-cols-2 text-sm text-slate-700 dark:text-slate-300">
             <div className={metaItem}>
               <span className={metaIcon}>
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-4 h-4 stroke-[1.5]" />
               </span>
               <span className="pt-1.5">
                 {job.locationAddress &&
@@ -207,7 +206,7 @@ export const JobDetailPage: React.FC = () => {
             </div>
             <div className={metaItem}>
               <span className={metaIcon}>
-                <Briefcase className="w-4 h-4" />
+                <Briefcase className="w-4 h-4 stroke-[1.5]" />
               </span>
               <span className="pt-1.5">
                 {label(getExpLevels(language), job.expLevel)} · {label(getJobTypes(language), job.jobType)}
@@ -215,7 +214,7 @@ export const JobDetailPage: React.FC = () => {
             </div>
             <div className={metaItem}>
               <span className={metaIcon}>
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 stroke-[1.5]" />
               </span>
               <span className="pt-1.5">
                 {language === 'vi'
@@ -226,9 +225,9 @@ export const JobDetailPage: React.FC = () => {
             {job.deadline && (
               <div className={metaItem}>
                 <span className={metaIcon}>
-                  <CalendarClock className="w-4 h-4" />
+                  <CalendarClock className="w-4 h-4 stroke-[1.5]" />
                 </span>
-                <span className={`pt-1.5 ${isOpen && left !== null && left <= 7 ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}`}>
+                <span className={`pt-1.5 tabular-nums ${isOpen && left !== null && left <= 7 ? 'text-amber-700 dark:text-amber-400 font-medium' : ''}`}>
                   {language === 'vi'
                     ? `Hạn nộp ${formatDate(job.deadline, 'vi')}${isOpen && left !== null ? ` (còn ${left} ngày)` : ''}`
                     : `Deadline ${formatDate(job.deadline, 'en')}${isOpen && left !== null ? ` (${left}d left)` : ''}`}
@@ -237,16 +236,16 @@ export const JobDetailPage: React.FC = () => {
             )}
             <div className={metaItem}>
               <span className={metaIcon}>
-                <Users className="w-4 h-4" />
+                <Users className="w-4 h-4 stroke-[1.5]" />
               </span>
-              <span className="pt-1.5">{language === 'vi' ? `${job.applicationsCount} người đã ứng tuyển` : `${job.applicationsCount} applicants`}</span>
+              <span className="pt-1.5 tabular-nums">{language === 'vi' ? `${job.applicationsCount} người đã ứng tuyển` : `${job.applicationsCount} applicants`}</span>
             </div>
           </dl>
 
           {job.skills.length > 0 && (
             <div className="mt-6">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-                {language === 'vi' ? 'Kỹ năng' : 'Required Skills'}
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2.5">
+                {language === 'vi' ? 'Kỹ năng yêu cầu' : 'Required skills'}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {job.skills.map((s) => (
@@ -261,37 +260,37 @@ export const JobDetailPage: React.FC = () => {
 
         {!isRecruiter && isOpen && !applied && (
           <div
-            className="mt-5 rounded-2xl p-5 sm:p-6 border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 shadow-soft-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="mt-5 rounded-xl p-5 sm:p-6 border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             data-testid="opt-in-ai-cv-jd-banner"
           >
             <div>
-              <p className="flex items-center gap-2 font-extrabold text-slate-900 dark:text-white">
-                <Sparkles className="w-5 h-5 text-emerald-500 shrink-0" />
+              <p className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                <FileCheck2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
                 {language === 'vi'
-                  ? 'Phân tích độ phù hợp giữa CV và JD bằng AI'
-                  : 'AI CV vs JD Compatibility Analysis'}
+                  ? 'Đối chiếu mức độ phù hợp giữa CV và JD'
+                  : 'CV vs JD compatibility analysis'}
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                 {language === 'vi'
-                  ? 'Chọn CV ứng tuyển và cho phép AI lấy nội dung CV so sánh trực tiếp với bản Mô tả công việc (JD) để nhận báo cáo chi tiết.'
-                  : 'Select your CV and allow AI to compare it directly against this Job Description (JD).'}
+                  ? 'Chọn CV ứng tuyển để hệ thống đối chiếu trực tiếp với mô tả công việc (JD) và trả về báo cáo chi tiết.'
+                  : 'Select your CV to compare it directly against this Job Description (JD) and view a structured fit breakdown.'}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onApplyClick(true)}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-soft shrink-0 cursor-pointer inline-flex items-center gap-2"
+              className="px-4 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs sm:text-sm shrink-0 cursor-pointer inline-flex items-center gap-2 transition-colors duration-150"
             >
-              <Sparkles className="w-4 h-4" />
-              {language === 'vi' ? 'Chọn CV & Phân tích bằng AI' : 'Select CV & Analyze with AI'}
+              <FileCheck2 className="w-4 h-4 stroke-[1.5]" />
+              {language === 'vi' ? 'Chọn CV & Phân tích' : 'Select CV & analyze'}
             </button>
           </div>
         )}
 
         <div className={`${cardCls} mt-5 p-6 sm:p-8 job-description-content`}>
-          <Section title={language === 'vi' ? 'Mô tả công việc' : 'Job Description'} text={job.description} />
+          <Section title={language === 'vi' ? 'Mô tả công việc' : 'Job description'} text={job.description} />
           <Section title={language === 'vi' ? 'Yêu cầu' : 'Requirements'} text={job.requirements} />
-          <Section title={language === 'vi' ? 'Quyền lợi' : 'Benefits & Perks'} text={job.benefits} />
+          <Section title={language === 'vi' ? 'Quyền lợi' : 'Benefits and perks'} text={job.benefits} />
         </div>
       </div>
 
@@ -302,11 +301,11 @@ export const JobDetailPage: React.FC = () => {
             <div className="min-w-0">
               <Link
                 to={`/companies/${job.companyId}`}
-                className="font-black text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400"
+                className="font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
               >
                 {job.companyName}
               </Link>
-              {company?.industry && <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">{company.industry}</p>}
+              {company?.industry && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{company.industry}</p>}
             </div>
           </div>
           {company && (
@@ -314,7 +313,7 @@ export const JobDetailPage: React.FC = () => {
               {company.companySize && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500 dark:text-slate-400">{language === 'vi' ? 'Quy mô' : 'Size'}</dt>
-                  <dd className="font-semibold text-slate-800 dark:text-slate-200 text-right">
+                  <dd className="font-medium text-slate-800 dark:text-slate-200 text-right tabular-nums">
                     {company.companySize} {language === 'vi' ? 'nhân viên' : 'employees'}
                   </dd>
                 </div>
@@ -322,7 +321,7 @@ export const JobDetailPage: React.FC = () => {
               {company.city && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500 dark:text-slate-400">{language === 'vi' ? 'Địa điểm' : 'Location'}</dt>
-                  <dd className="font-semibold text-slate-800 dark:text-slate-200 text-right">{company.city}</dd>
+                  <dd className="font-medium text-slate-800 dark:text-slate-200 text-right">{company.city}</dd>
                 </div>
               )}
               {company.website && toSafeExternalUrl(company.website) && (
@@ -333,7 +332,7 @@ export const JobDetailPage: React.FC = () => {
                       href={toSafeExternalUrl(company.website)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 break-all"
+                      className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 break-all"
                     >
                       {company.website.replace(/^https?:\/\//, '')} <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
@@ -344,18 +343,18 @@ export const JobDetailPage: React.FC = () => {
           )}
           <Link
             to={`/companies/${job.companyId}`}
-            className="mt-5 block text-center text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 rounded-xl py-2.5 hover:border-emerald-400 transition-colors"
+            className="mt-5 block text-center text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
           >
-            {language === 'vi' ? 'Xem công ty' : 'View Company'}
+            {language === 'vi' ? 'Xem công ty' : 'View company'}
           </Link>
         </div>
 
         {related.length > 0 && (
           <div>
-            <p className="font-black text-slate-900 dark:text-white mb-3">
+            <p className="font-semibold text-slate-900 dark:text-slate-100 mb-3">
               {language === 'vi' ? `Việc làm khác tại ${job.companyName}` : `Other jobs at ${job.companyName}`}
             </p>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {related.map((j) => (
                 <JobCard key={j.id} job={j} applied={appliedJobIds.has(j.id)} />
               ))}
