@@ -17,6 +17,7 @@ const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ defau
 const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage').then((m) => ({ default: m.AcceptInvitationPage })));
 const AdminAuditLogsPage = lazy(() => import('./pages/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage })));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 const AdminModerationPage = lazy(() => import('./pages/admin/AdminModerationPage').then((m) => ({ default: m.AdminModerationPage })));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage').then((m) => ({ default: m.AdminReviewsPage })));
 const AdminSkillsPage = lazy(() => import('./pages/admin/AdminSkillsPage').then((m) => ({ default: m.AdminSkillsPage })));
@@ -251,55 +252,26 @@ export function App() {
             </RequireRole>
           }
         />
-        <Route
-          path="admin"
-          element={
-            <RequireRole role="admin">
-              <AdminDashboardPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin/users"
-          element={
-            <RequireRole role="admin">
-              <AdminUsersPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin/moderation"
-          element={
-            <RequireRole role="admin">
-              <AdminModerationPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin/skills"
-          element={
-            <RequireRole role="admin">
-              <AdminSkillsPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin/audit-logs"
-          element={
-            <RequireRole role="admin">
-              <AdminAuditLogsPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin/reviews"
-          element={
-            <RequireRole role="admin">
-              <AdminReviewsPage />
-            </RequireRole>
-          }
-        />
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* Dedicated Enterprise Admin Console Shell (sidebar + slim utility bar, no consumer footer) */}
+      <Route
+        path="admin"
+        element={
+          <RequireRole role="admin">
+            <Suspense fallback={<PageLoader />}>
+              <AdminLayout />
+            </Suspense>
+          </RequireRole>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="moderation" element={<AdminModerationPage />} />
+        <Route path="skills" element={<AdminSkillsPage />} />
+        <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+        <Route path="reviews" element={<AdminReviewsPage />} />
       </Route>
     </Routes>
   );

@@ -1,39 +1,36 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   ArrowRight,
-  Award,
-  BookOpen,
-  Briefcase,
-  Building2,
   CheckCircle2,
   Clock,
-  Cpu,
-  FileCheck2,
   FileSearch,
   RefreshCw,
   ShieldAlert,
-  Target,
-  TrendingUp,
-  Users,
 } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { getStageLabels } from '../../lib/format';
 import type { PlatformOverview } from '../../lib/types';
-import { CompanyAvatar, EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary } from '../../components/ui/primitives';
+import { CompanyAvatar, EmptyState, ErrorBox, PageLoader } from '../../components/ui/primitives';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { AdminHeader } from './AdminHeader';
-import { adminSurfaceCls } from './adminShared';
+import {
+  AdminMetricStrip,
+  adminBtnPrimary,
+  adminBtnSecondary,
+  adminPageCls,
+  adminSurfaceCls,
+  adminTableHeadCls,
+} from './adminShared';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 const STAGE_BAR_COLOR: Record<string, string> = {
-  APPLIED: 'bg-slate-600 dark:bg-slate-400',
-  SCREENING: 'bg-emerald-500',
-  INTERVIEW: 'bg-teal-500',
-  OFFERED: 'bg-emerald-600',
-  HIRED: 'bg-emerald-700',
-  REJECTED: 'bg-rose-400',
+  APPLIED: 'bg-slate-400 dark:bg-slate-500',
+  SCREENING: 'bg-emerald-400 dark:bg-emerald-500',
+  INTERVIEW: 'bg-emerald-500 dark:bg-emerald-400',
+  OFFERED: 'bg-emerald-600 dark:bg-emerald-500',
+  HIRED: 'bg-emerald-700 dark:bg-emerald-300',
+  REJECTED: 'bg-rose-400 dark:bg-rose-500',
 };
 
 const CATEGORY_LABEL_VI: Record<string, string> = {
@@ -55,13 +52,13 @@ const CATEGORY_LABEL_EN: Record<string, string> = {
   TESTING: 'Testing',
   METHODOLOGY: 'Methodology',
   SOFT_SKILL: 'Soft Skill',
-  OTHER: 'Other Domain',
+  OTHER: 'Other',
 };
 
 export const AdminDashboardPage: React.FC = () => {
   const { language } = useLanguage();
   const isVi = language === 'vi';
-  usePageTitle(isVi ? 'Quản trị Hệ thống & AI Telemetry' : 'System Administration & AI Telemetry');
+  usePageTitle(isVi ? 'Tổng quan Quản trị & AI Telemetry' : 'Platform Operations & AI Telemetry');
   const [data, setData] = useState<PlatformOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,25 +82,20 @@ export const AdminDashboardPage: React.FC = () => {
 
   const header = (
     <AdminHeader
-      title={isVi ? 'Bảng điều khiển Quản trị & AI Engine' : 'System Governance & AI Engine Dashboard'}
+      title={isVi ? 'Tổng quan vận hành' : 'Platform Operations'}
       subtitle={
         isVi
-          ? 'Giám sát chỉ số vận hành toàn sàn (Người dùng, Doanh nghiệp, Tin tuyển dụng, Hồ sơ, Đánh giá) và hiệu năng AI Matching theo thời gian thực.'
-          : 'Real-time operational telemetry across Users, Enterprises, Jobs, Applications, Reviews, Skills, and the AI Matching Engine.'
+          ? 'Giám sát tài khoản, xác minh doanh nghiệp, phễu chuyển đổi tuyển dụng và hiệu năng hệ thống AI Matching.'
+          : 'Monitor accounts, enterprise verification, hiring funnel conversion, and real-time AI Matching telemetry.'
       }
       rightSlot={
         <>
-          <Link to="/admin/audit-logs" className={`${btnSecondary} !py-2 !px-3.5 text-xs font-bold`}>
-            <FileSearch className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <Link to="/admin/audit-logs" className={adminBtnSecondary}>
+            <FileSearch className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>{isVi ? 'Nhật ký Audit' : 'Audit Trail'}</span>
           </Link>
-          <button
-            type="button"
-            onClick={loadOverview}
-            disabled={loading}
-            className={`${btnPrimary} !py-2 !px-4 text-xs sm:text-sm font-bold`}
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <button type="button" onClick={loadOverview} disabled={loading} className={adminBtnPrimary}>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{isVi ? 'Làm mới' : 'Refresh'}</span>
           </button>
         </>
@@ -113,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (loading && !data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8" data-testid="admin-dashboard-page">
+      <div className={adminPageCls} data-testid="admin-dashboard-page">
         {header}
         <PageLoader />
       </div>
@@ -122,7 +114,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (error && !data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8" data-testid="admin-dashboard-page">
+      <div className={adminPageCls} data-testid="admin-dashboard-page">
         {header}
         <ErrorBox
           message={error || (isVi ? 'Không thể tải dữ liệu tổng quan hệ thống' : 'Failed to load platform overview')}
@@ -140,372 +132,114 @@ export const AdminDashboardPage: React.FC = () => {
   const hiddenReviews = data.hiddenReviews ?? 0;
 
   const activeUserPct = data.totalUsers > 0 ? Math.round((data.activeUsers / data.totalUsers) * 100) : 100;
-  const verifiedCompPct = data.totalCompanies > 0 ? Math.round((data.verifiedCompanies / data.totalCompanies) * 100) : 100;
-  const publishedJobPct = data.totalJobs > 0 ? Math.round((data.publishedJobs / data.totalJobs) * 100) : 100;
-  const activeSkillPct = data.totalSkills > 0 ? Math.round((activeSkills / data.totalSkills) * 100) : 100;
+  const maxStageCount = Math.max(1, ...data.applicationsByStage.map((s) => s.count));
+  const pendingTotal = (data.pendingCompanies || 0) + (data.pendingOrDraftJobs || 0) + (data.suspendedOrBannedUsers || 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6" data-testid="admin-dashboard-page">
+    <div className={adminPageCls} data-testid="admin-dashboard-page">
       {header}
 
       {error && <ErrorBox message={error} onRetry={loadOverview} />}
 
-      {/* 1. Six Actionable Executive KPI Cards (Balanced 3x2 Grid, no redundant shortcut strip) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Users KPI */}
-        <Link
-          to={data.suspendedOrBannedUsers > 0 ? '/admin/users?status=RESTRICTED' : '/admin/users'}
-          className={`group ${adminSurfaceCls} hover:border-emerald-400 dark:hover:border-emerald-600 p-5 transition-colors`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Tài khoản người dùng' : 'Total platform users'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" data-testid="kpi-total-users">
-              {data.totalUsers}
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 tabular-nums">
-              {activeUserPct}% {isVi ? 'hoạt động' : 'active'}
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${activeUserPct}%` }} />
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.totalCandidates}</strong> {isVi ? 'Ứng viên' : 'Candidates'}
-            </span>
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.totalRecruiters}</strong> {isVi ? 'NTD' : 'Recruiters'}
-            </span>
-            <span>
-              {data.suspendedOrBannedUsers > 0 ? (
-                <span className="font-medium text-rose-600 dark:text-rose-400">
-                  {data.suspendedOrBannedUsers} {isVi ? 'hạn chế' : 'restricted'}
-                </span>
-              ) : (
-                <>
-                  <strong className="font-semibold text-slate-800 dark:text-slate-200">{totalAdmins}</strong> {isVi ? 'Admin' : 'Admins'}
-                </>
-              )}
-            </span>
-          </div>
-        </Link>
+      {/* 1. Unified Executive Ledger Strip — 4 core platform signals, zero nested progress bars */}
+      <AdminMetricStrip
+        items={[
+          {
+            key: 'users',
+            label: isVi ? 'Tài khoản người dùng' : 'Platform users',
+            value: data.totalUsers,
+            valueTestId: 'kpi-total-users',
+            tone: data.suspendedOrBannedUsers > 0 ? 'amber' : 'neutral',
+            to: data.suspendedOrBannedUsers > 0 ? '/admin/users?status=RESTRICTED' : '/admin/users',
+            meta:
+              data.suspendedOrBannedUsers > 0
+                ? isVi
+                  ? `${activeUserPct}% hoạt động · ${data.suspendedOrBannedUsers} hạn chế`
+                  : `${activeUserPct}% active · ${data.suspendedOrBannedUsers} restricted`
+                : isVi
+                ? `${data.totalCandidates} ứng viên · ${data.totalRecruiters} NTD · ${totalAdmins} Admin`
+                : `${data.totalCandidates} candidates · ${data.totalRecruiters} recruiters · ${totalAdmins} admin`,
+          },
+          {
+            key: 'companies',
+            label: isVi ? 'Doanh nghiệp đối tác' : 'Partner enterprises',
+            value: data.totalCompanies,
+            valueTestId: 'kpi-total-companies',
+            tone: data.pendingCompanies > 0 ? 'amber' : 'neutral',
+            to: data.pendingCompanies > 0 ? '/admin/moderation?tab=companies&status=PENDING' : '/admin/moderation?tab=companies',
+            meta: isVi
+              ? `${data.verifiedCompanies}/${data.totalCompanies} xác minh · ${data.pendingCompanies} chờ duyệt`
+              : `${data.verifiedCompanies}/${data.totalCompanies} verified · ${data.pendingCompanies} pending`,
+          },
+          {
+            key: 'jobs',
+            label: isVi ? 'Tin tuyển dụng' : 'Job postings',
+            value: data.totalJobs,
+            valueTestId: 'kpi-total-jobs',
+            tone: data.pendingOrDraftJobs > 0 ? 'amber' : 'neutral',
+            to: data.pendingOrDraftJobs > 0 ? '/admin/moderation?tab=jobs&status=PENDING_APPROVAL' : '/admin/moderation?tab=jobs',
+            meta: isVi
+              ? `${data.publishedJobs} đang mở · ${data.pendingOrDraftJobs} chờ duyệt / nháp`
+              : `${data.publishedJobs} live · ${data.pendingOrDraftJobs} pending / draft`,
+          },
+          {
+            key: 'applications',
+            label: isVi ? 'Hồ sơ & Đánh giá' : 'Applications & reviews',
+            value: data.totalApplications,
+            valueTestId: 'kpi-total-applications',
+            tone: 'neutral',
+            to: '/admin/reviews',
+            meta: isVi
+              ? `Tỷ lệ tuyển ${data.overallHireRate}% · ${data.totalInterviews} PV · ${totalReviews} đánh giá`
+              : `${data.overallHireRate}% hire rate · ${data.totalInterviews} interviews · ${totalReviews} reviews`,
+          },
+        ]}
+      />
 
-        {/* Companies KPI */}
-        <Link
-          to={data.pendingCompanies > 0 ? '/admin/moderation?tab=companies&status=PENDING' : '/admin/moderation?tab=companies'}
-          className={`group ${adminSurfaceCls} hover:border-emerald-400 dark:hover:border-emerald-600 p-5 transition-colors`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Doanh nghiệp đối tác' : 'Partner enterprises'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-              <Building2 className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" data-testid="kpi-total-companies">
-              {data.totalCompanies}
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 tabular-nums">
-              {data.verifiedCompanies} {isVi ? 'đã xác minh' : 'verified'}
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div className="h-full bg-teal-600 rounded-full" style={{ width: `${verifiedCompPct}%` }} />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-              {verifiedCompPct}% {isVi ? 'đạt chuẩn pháp lý' : 'verified rate'}
-            </span>
-            <span className={data.pendingCompanies > 0 ? 'text-amber-700 dark:text-amber-400 font-semibold' : ''}>
-              {data.pendingCompanies} {isVi ? 'chờ thẩm định' : 'pending'}
-            </span>
-          </div>
-        </Link>
-
-        {/* Jobs KPI */}
-        <Link
-          to={data.pendingOrDraftJobs > 0 ? '/admin/moderation?tab=jobs&status=PENDING_APPROVAL' : '/admin/moderation?tab=jobs'}
-          className={`group ${adminSurfaceCls} hover:border-emerald-400 dark:hover:border-emerald-600 p-5 transition-colors`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Tin tuyển dụng' : 'Job postings'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
-              <Briefcase className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" data-testid="kpi-total-jobs">
-              {data.totalJobs}
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 tabular-nums">
-              {data.publishedJobs} {isVi ? 'đang mở' : 'live'}
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${publishedJobPct}%` }} />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.publishedJobs}</strong> {isVi ? 'đang hiển thị' : 'published'}
-            </span>
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.pendingOrDraftJobs}</strong> {isVi ? 'chờ duyệt / nháp' : 'pending / draft'}
-            </span>
-          </div>
-        </Link>
-
-        {/* Applications & Company Reviews KPI */}
-        <Link
-          to="/admin/reviews"
-          className={`group ${adminSurfaceCls} hover:border-emerald-400 dark:hover:border-emerald-600 p-5 transition-colors`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Hồ sơ ứng tuyển & Đánh giá' : 'Applications & reviews'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
-              <FileCheck2 className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" data-testid="kpi-total-applications">
-              {data.totalApplications}
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
-              {isVi ? 'Tỷ lệ tuyển:' : 'Hire rate:'} {data.overallHireRate}%
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-slate-600 dark:bg-slate-400 rounded-full"
-              style={{ width: `${Math.min(100, Math.max(data.overallHireRate > 0 ? 8 : 0, data.overallHireRate))}%` }}
-            />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.totalInterviews}</strong> {isVi ? 'lịch phỏng vấn' : 'interviews'}
-            </span>
-            <span className="font-medium text-emerald-700 dark:text-emerald-400 group-hover:underline">
-              {totalReviews} {isVi ? 'đánh giá' : 'reviews'}
-              {hiddenReviews > 0 ? ` (${hiddenReviews} ${isVi ? 'ẩn' : 'hidden'})` : ''} →
-            </span>
-          </div>
-        </Link>
-
-        {/* Skills KPI */}
-        <Link
-          to="/admin/skills"
-          className={`group ${adminSurfaceCls} hover:border-emerald-400 dark:hover:border-emerald-600 p-5 transition-colors`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Từ điển kỹ năng chuẩn' : 'Master skill taxonomy'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center">
-              <BookOpen className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" data-testid="kpi-total-skills">
-              {data.totalSkills}
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 tabular-nums">
-              {activeSkills}/{data.totalSkills} {isVi ? 'kích hoạt' : 'active'}
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div className="h-full bg-amber-600 rounded-full" style={{ width: `${activeSkillPct}%` }} />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>{isVi ? '8 nhóm công nghệ chuẩn' : '8 canonical tech domains'}</span>
-            <span className="font-medium text-emerald-700 dark:text-emerald-400 group-hover:underline">
-              {isVi ? 'Quản lý →' : 'Manage →'}
-            </span>
-          </div>
-        </Link>
-
-        {/* Avg AI Match Score KPI */}
-        <div className={`${adminSurfaceCls} p-5`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Điểm khớp AI trung bình' : 'Avg platform AI match'}
-            </span>
-            <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Target className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2.5">
-            <span className="text-3xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400" data-testid="kpi-avg-match-score">
-              {data.averagePlatformMatchScore}%
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 tabular-nums">
-              {data.aiMetrics.highMatchCount} {isVi ? 'hồ sơ ≥75%' : 'profiles ≥75%'}
-            </span>
-          </div>
-          <div className="mt-3 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-emerald-600 rounded-full"
-              style={{ width: `${Math.min(100, data.averagePlatformMatchScore)}%` }}
-            />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">{data.aiMetrics.totalScoredApplications}</strong>{' '}
-              {isVi ? 'lượt chấm ATS' : 'ATS evaluations'}
-            </span>
-            <span>
-              {data.aiMetrics.averageLatencyMs} ms {isVi ? 'phản hồi' : 'latency'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. AI Engine Health & Telemetry Panel (UC-ADM-06) */}
-      <div
-        className={`${adminSurfaceCls} p-5 sm:p-6`}
-        data-testid="ai-telemetry-panel"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
-              <Cpu className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-                  {isVi ? 'Giám sát AI Matching & Hệ thống chấm điểm ATS' : 'AI Matching Engine & ATS Telemetry'}
-                </h2>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 tabular-nums">
-                  <Activity className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  {isVi ? `Hoạt động ổn định (${data.aiMetrics.uptimePercentage}%)` : `Operational (${data.aiMetrics.uptimePercentage}%)`}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                {isVi ? 'Mô hình đang chạy: ' : 'Active model: '}
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{data.aiMetrics.activeModelName}</span>
-                {' · '}
-                <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                  Cross-Attention Transformer + Skill Ontology
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <Link
-            to="/admin/skills"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 transition-colors shrink-0 self-start lg:self-auto"
-          >
-            <span>{isVi ? 'Cấu hình từ điển kỹ năng AI' : 'Configure AI skill taxonomy'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-5">
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 p-4">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Độ trễ suy luận trung bình' : 'Avg inference latency'}
-            </span>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-              {data.aiMetrics.averageLatencyMs} ms
-            </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {isVi ? 'Chấm điểm CV–JD thời gian thực' : 'Real-time CV-to-JD scoring'}
-            </span>
-          </div>
-
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 p-4">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Tổng lượt chấm điểm ATS' : 'Total ATS evaluations'}
-            </span>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
-              {data.aiMetrics.totalScoredApplications}
-            </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {isVi ? 'Đơn ứng tuyển đã phân tích' : 'Scored candidate applications'}
-            </span>
-          </div>
-
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 p-4">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Ứng viên độ khớp cao (≥75%)' : 'High-match candidates (≥75%)'}
-            </span>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums text-teal-700 dark:text-teal-400">
-              {data.aiMetrics.highMatchCount}
-            </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {isVi ? 'Khớp kỹ năng cốt lõi & thâm niên' : 'Strong core skill & seniority fit'}
-            </span>
-          </div>
-
-          <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 p-4">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isVi ? 'Kho ứng viên mở' : 'Open talent pool'}
-            </span>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-              {data.aiMetrics.openToWorkCandidates}
-            </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {isVi ? 'Sẵn sàng nhận lời mời từ NTD' : 'Ready for direct recruiter invites'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Platform Recruitment Funnel & Top Partner Companies */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Funnel */}
-        <div className={`lg:col-span-6 ${adminSurfaceCls} p-5 sm:p-6 flex flex-col justify-between`}>
+      {/* 2. Primary Analytical Row: Recruitment Funnel (7 cols) + AI Engine Operations (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Recruitment Funnel */}
+        <section className={`lg:col-span-7 ${adminSurfaceCls} overflow-hidden flex flex-col justify-between`}>
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{isVi ? 'Phễu chuyển đổi ứng tuyển toàn sàn' : 'Platform recruitment funnel'}</span>
-                </h3>
+                <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9]">
+                  {isVi ? 'Phễu chuyển đổi ứng tuyển toàn sàn' : 'Platform recruitment funnel'}
+                </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                   {isVi
-                    ? `Phân bổ ${data.totalApplications} hồ sơ qua quy trình tuyển dụng 5 vòng và trạng thái kết thúc`
-                    : `Distribution of ${data.totalApplications} applications across the 5-stage hiring funnel & outcomes`}
+                    ? `Phân bổ ${data.totalApplications} hồ sơ qua quy trình 5 vòng và trạng thái kết thúc`
+                    : `Distribution of ${data.totalApplications} applications across hiring stages`}
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 tabular-nums shrink-0">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
                 {isVi ? 'Tỷ lệ tuyển:' : 'Hire rate:'} {data.overallHireRate}%
               </span>
             </div>
 
-            <div className="space-y-4">
+            <div className="px-5 py-4 space-y-3">
               {data.applicationsByStage.map((st) => {
                 const barColor = STAGE_BAR_COLOR[st.stage] ?? 'bg-emerald-600';
                 const stageLabels = getStageLabels(language);
                 const stageDisplay = (stageLabels as Record<string, string>)[st.stage] ?? st.label;
+                const relativeWidth = st.count > 0 ? Math.max(4, Math.round((st.count / maxStageCount) * 100)) : 0;
                 return (
-                  <div key={st.stage} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                      <span className="font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${barColor} shrink-0`} />
-                        <span>{stageDisplay}</span>
-                      </span>
-                      <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
-                        {st.count} {isVi ? 'hồ sơ' : 'apps'}{' '}
-                        <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({st.percentage}%)</span>
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div key={st.stage} className="grid grid-cols-[118px_1fr_92px] items-center gap-3">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 truncate">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${barColor}`} />
+                      <span className="truncate">{stageDisplay}</span>
+                    </span>
+
+                    <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${barColor} transition-[width] duration-500`}
-                        style={{ width: `${st.count > 0 ? Math.max(st.percentage, 4) : 0}%` }}
+                        style={{ width: `${relativeWidth}%` }}
                       />
+                    </div>
+
+                    <div className="text-right text-xs tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-slate-900 dark:text-[#F2EFE9]">{st.count}</span>
+                      <span className="text-slate-500 dark:text-slate-400 ml-1">({st.percentage}%)</span>
                     </div>
                   </div>
                 );
@@ -513,36 +247,145 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#171614] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>
-              {isVi ? 'Tổng lịch phỏng vấn đã tạo:' : 'Total interviews scheduled:'}{' '}
-              <strong className="font-semibold text-slate-900 dark:text-white">{data.totalInterviews}</strong>
+              {isVi ? 'Lịch phỏng vấn đã tạo:' : 'Scheduled interviews:'}{' '}
+              <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">{data.totalInterviews}</strong>
             </span>
             <span>
-              {isVi ? 'Điểm khớp ATS trung bình:' : 'Average ATS match:'}{' '}
-              <strong className="font-semibold text-emerald-700 dark:text-emerald-400">{data.averagePlatformMatchScore}%</strong>
+              {isVi ? 'Đánh giá doanh nghiệp:' : 'Company reviews:'}{' '}
+              <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">{totalReviews}</strong>
+              {hiddenReviews > 0 && (
+                <span className="text-slate-500 dark:text-slate-400">
+                  {' '}
+                  ({hiddenReviews} {isVi ? 'ẩn' : 'hidden'})
+                </span>
+              )}
             </span>
           </div>
-        </div>
+        </section>
 
-        {/* Top Companies Leaderboard */}
-        <div className={`lg:col-span-6 ${adminSurfaceCls} p-5 sm:p-6 flex flex-col justify-between`}>
+        {/* AI Engine & Governance Health Panel (Hairline-divided 2x2 grid, ZERO nested cards) */}
+        <section
+          className={`lg:col-span-5 ${adminSurfaceCls} overflow-hidden flex flex-col justify-between`}
+          data-testid="ai-telemetry-panel"
+        >
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9]">
+                  {isVi ? 'AI Matching & Hệ thống ATS' : 'AI Matching & ATS Engine'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate" title={data.aiMetrics.activeModelName}>
+                  {data.aiMetrics.activeModelName}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-emerald-700 dark:text-emerald-400 shrink-0 tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                {data.aiMetrics.uptimePercentage}%
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 divide-x divide-y divide-slate-200/80 dark:divide-slate-800">
+              <div className="px-4 py-3.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                  {isVi ? 'Điểm khớp AI trung bình' : 'Avg AI match score'}
+                </span>
+                <div
+                  className="mt-1 text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400"
+                  data-testid="kpi-avg-match-score"
+                >
+                  {data.averagePlatformMatchScore}%
+                </div>
+                <span className="text-[11.5px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  {data.aiMetrics.highMatchCount} {isVi ? 'hồ sơ ≥75%' : 'profiles ≥75%'}
+                </span>
+              </div>
+
+              <div className="px-4 py-3.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                  {isVi ? 'Độ trễ suy luận TB' : 'Avg inference latency'}
+                </span>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-[#F2EFE9]">
+                  {data.aiMetrics.averageLatencyMs} <span className="text-xs font-normal text-slate-500">ms</span>
+                </div>
+                <span className="text-[11.5px] text-slate-500 dark:text-slate-400">
+                  {isVi ? 'Chấm điểm CV–JD trực tiếp' : 'Real-time CV–JD scoring'}
+                </span>
+              </div>
+
+              <div className="px-4 py-3.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                  {isVi ? 'Lượt chấm điểm ATS' : 'ATS evaluations'}
+                </span>
+                <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-[#F2EFE9]">
+                  {data.aiMetrics.totalScoredApplications}
+                </div>
+                <span className="text-[11.5px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  {data.aiMetrics.openToWorkCandidates} {isVi ? 'ứng viên mở' : 'open talent pool'}
+                </span>
+              </div>
+
+              <div className="px-4 py-3.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                  {isVi ? 'Từ điển kỹ năng AI' : 'Master skill taxonomy'}
+                </span>
+                <div
+                  className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-[#F2EFE9]"
+                  data-testid="kpi-total-skills"
+                >
+                  {data.totalSkills}
+                </div>
+                <span className="text-[11.5px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  {activeSkills}/{data.totalSkills} {isVi ? 'đang kích hoạt' : 'active'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#171614] flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  pendingTotal > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-400'
+                }`}
+              />
+              {pendingTotal > 0
+                ? isVi
+                  ? `${pendingTotal} mục cần xử lý kiểm duyệt`
+                  : `${pendingTotal} items awaiting action`
+                : isVi
+                ? 'Hàng đợi kiểm duyệt đã xử lý hết'
+                : 'Moderation queue clear'}
+            </span>
+            <Link
+              to="/admin/skills"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <span>{isVi ? 'Cấu hình kỹ năng' : 'Manage taxonomy'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      {/* 3. Comparative Enterprise Tables: Top Hiring Partners (6 cols) + Skill Supply/Demand Ledger (6 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Top Hiring Enterprises Table */}
+        <section className={`lg:col-span-6 ${adminSurfaceCls} overflow-hidden flex flex-col justify-between`}>
+          <div>
+            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{isVi ? 'Doanh nghiệp tuyển dụng sôi động' : 'Top hiring partner enterprises'}</span>
-                </h3>
+                <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9]">
+                  {isVi ? 'Doanh nghiệp tuyển dụng nổi bật' : 'Top hiring partner enterprises'}
+                </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {isVi
-                    ? 'Xếp hạng theo số tin tuyển dụng và hồ sơ thực tế đã nhận'
-                    : 'Ranked by active job postings and verified applications received'}
+                  {isVi ? 'Xếp hạng theo số tin mở và hồ sơ đã nhận' : 'Ranked by open postings and applications'}
                 </p>
               </div>
               <Link
                 to="/admin/moderation?tab=companies"
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+                className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
               >
                 <span>{isVi ? 'Kiểm duyệt' : 'Moderate'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -550,173 +393,174 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {data.topCompanies.length === 0 ? (
-              <EmptyState title={isVi ? 'Chưa có dữ liệu doanh nghiệp' : 'No company data yet'} />
+              <div className="p-4">
+                <EmptyState title={isVi ? 'Chưa có dữ liệu doanh nghiệp' : 'No company data yet'} />
+              </div>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {data.topCompanies.map((comp, idx) => (
-                  <div key={comp.companyId} className="py-3 flex items-center justify-between gap-3 group">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums ${
-                          idx < 3
-                            ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        #{idx + 1}
-                      </span>
-                      <CompanyAvatar name={comp.companyName} logoUrl={comp.logoUrl} size="sm" />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <Link
-                            to={`/companies/${comp.companyId}`}
-                            className="text-sm font-semibold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 truncate transition-colors"
-                          >
-                            {comp.companyName}
-                          </Link>
-                          {comp.verificationStatus === 'VERIFIED' ? (
-                            <span title={isVi ? 'Đã xác minh' : 'Verified'}>
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            </span>
-                          ) : comp.verificationStatus === 'PENDING' ? (
-                            <span title={isVi ? 'Chờ duyệt' : 'Pending'}>
-                              <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                            </span>
-                          ) : (
-                            <span title={isVi ? 'Từ chối' : 'Rejected'}>
-                              <ShieldAlert className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                          {comp.industry || (isVi ? 'Chưa cập nhật lĩnh vực' : 'Industry not specified')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
-                      <div className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700">
-                        <span className="text-xs font-semibold text-slate-900 dark:text-white">{comp.jobCount}</span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 ml-1">{isVi ? 'Tin' : 'Jobs'}</span>
-                      </div>
-                      <div className="px-2.5 py-1 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/60">
-                        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className={adminTableHeadCls}>
+                      <th className="py-2.5 pl-5 pr-2 w-9 font-medium">#</th>
+                      <th className="py-2.5 px-2 font-medium">{isVi ? 'Doanh nghiệp' : 'Enterprise'}</th>
+                      <th className="py-2.5 px-3 text-right font-medium whitespace-nowrap">{isVi ? 'Tin' : 'Jobs'}</th>
+                      <th className="py-2.5 pl-3 pr-5 text-right font-medium whitespace-nowrap">{isVi ? 'Đơn' : 'Apps'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+                    {data.topCompanies.map((comp, idx) => (
+                      <tr key={comp.companyId} className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors">
+                        <td className="py-2.5 pl-5 pr-2 text-xs font-mono text-slate-400 tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="py-2.5 px-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <CompanyAvatar name={comp.companyName} logoUrl={comp.logoUrl} size="sm" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <Link
+                                  to={`/companies/${comp.companyId}`}
+                                  className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate transition-colors"
+                                >
+                                  {comp.companyName}
+                                </Link>
+                                {comp.verificationStatus === 'VERIFIED' ? (
+                                  <span title={isVi ? 'Đã xác minh' : 'Verified'}>
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                  </span>
+                                ) : comp.verificationStatus === 'PENDING' ? (
+                                  <span title={isVi ? 'Chờ duyệt' : 'Pending'}>
+                                    <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                  </span>
+                                ) : (
+                                  <span title={isVi ? 'Từ chối' : 'Rejected'}>
+                                    <ShieldAlert className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                {comp.industry || (isVi ? 'Chưa cập nhật lĩnh vực' : 'Not specified')}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-medium text-slate-700 dark:text-slate-200 tabular-nums">
+                          {comp.jobCount}
+                        </td>
+                        <td className="py-2.5 pl-3 pr-5 text-right font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {comp.applicationCount}
-                        </span>
-                        <span className="text-xs text-emerald-700/90 dark:text-emerald-400/90 ml-1">
-                          {isVi ? 'Đơn' : 'Apps'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#171614] flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>
-              {isVi ? 'Đã xác minh pháp lý:' : 'Verified partner enterprises:'}{' '}
-              <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+              {isVi ? 'Đã xác minh pháp lý:' : 'Verified enterprises:'}{' '}
+              <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">
                 {data.verifiedCompanies}/{data.totalCompanies}
               </strong>
             </span>
-            <Link to="/companies" className="font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400">
-              {isVi ? 'Xem danh bạ công ty →' : 'View public directory →'}
+            <Link to="/companies" className="font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400">
+              {isVi ? 'Danh bạ công khai →' : 'Public directory →'}
             </Link>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* 4. Top In-Demand Skills Supply vs Demand Matrix */}
-      <div className={`${adminSurfaceCls} p-5 sm:p-6`}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        {/* Skill Supply vs. Demand Comparative Table (replaces 8 nested mini-cards) */}
+        <section className={`lg:col-span-6 ${adminSurfaceCls} overflow-hidden flex flex-col justify-between`}>
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>{isVi ? 'Ma trận cung – cầu kỹ năng toàn sàn' : 'Platform skill supply vs. demand matrix'}</span>
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isVi
-                ? 'So sánh nhu cầu tuyển dụng từ JD với nguồn cung hồ sơ ứng viên'
-                : 'Comparing employer job demand against candidate talent supply'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                {isVi ? 'Cầu (Tin tuyển)' : 'Demand (Jobs)'}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
-                {isVi ? 'Cung (Ứng viên)' : 'Supply (Candidates)'}
-              </span>
+            <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9]">
+                  {isVi ? 'Cung – cầu kỹ năng trọng tâm' : 'Top skill supply vs. demand'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {isVi ? 'Đối chiếu nhu cầu JD và nguồn cung hồ sơ ứng viên' : 'Employer JD demand vs. candidate profiles'}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[11.5px] text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                  {isVi ? 'Cầu' : 'Demand'}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  {isVi ? 'Cung' : 'Supply'}
+                </span>
+              </div>
             </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={adminTableHeadCls}>
+                    <th className="py-2.5 pl-5 pr-3 font-medium">{isVi ? 'Kỹ năng' : 'Skill'}</th>
+                    <th className="py-2.5 px-3 font-medium w-32">{isVi ? 'Tỷ trọng' : 'Ratio'}</th>
+                    <th className="py-2.5 px-3 text-right font-medium whitespace-nowrap">{isVi ? 'Cầu' : 'Jobs'}</th>
+                    <th className="py-2.5 pl-3 pr-5 text-right font-medium whitespace-nowrap">{isVi ? 'Cung' : 'Cand.'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+                  {data.topSkills.map((sk) => {
+                    const totalVolume = sk.jobCount + sk.candidateCount;
+                    const demandPct = totalVolume > 0 ? Math.round((sk.jobCount / totalVolume) * 100) : 0;
+                    const categoryText = isVi
+                      ? CATEGORY_LABEL_VI[sk.category] ?? sk.category
+                      : CATEGORY_LABEL_EN[sk.category] ?? sk.category;
+                    return (
+                      <tr key={sk.skillId} className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors">
+                        <td className="py-2.5 pl-5 pr-3">
+                          <div className="font-medium text-slate-900 dark:text-[#F2EFE9] truncate max-w-[190px]">
+                            {sk.skillName}
+                          </div>
+                          <div className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
+                            {categoryText}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div
+                            className={`w-full h-1.5 rounded-full overflow-hidden flex ${
+                              totalVolume > 0 ? 'bg-slate-200 dark:bg-slate-700' : 'bg-slate-100 dark:bg-slate-800'
+                            }`}
+                            title={`${isVi ? 'Cầu' : 'Demand'} ${demandPct}% · ${isVi ? 'Cung' : 'Supply'} ${100 - demandPct}%`}
+                          >
+                            {totalVolume > 0 && (
+                              <div className="h-full bg-emerald-600 dark:bg-emerald-400" style={{ width: `${demandPct}%` }} />
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                          {sk.jobCount}
+                        </td>
+                        <td className="py-2.5 pl-3 pr-5 text-right font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+                          {sk.candidateCount}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#171614] flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>
+              {isVi ? 'Tổng danh mục chuẩn hóa:' : 'Canonical taxonomy:'}{' '}
+              <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">{data.totalSkills}</strong>
+            </span>
             <Link
               to="/admin/skills"
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
             >
-              <span>{isVi ? `Quản lý ${data.totalSkills} kỹ năng` : `Manage all ${data.totalSkills} skills`}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>{isVi ? 'Quản lý từ điển →' : 'Manage skills →'}</span>
             </Link>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {data.topSkills.map((sk) => {
-            const totalVolume = sk.jobCount + sk.candidateCount;
-            const demandPct = totalVolume > 0 ? Math.round((sk.jobCount / totalVolume) * 100) : 0;
-            const categoryText = isVi
-              ? CATEGORY_LABEL_VI[sk.category] ?? sk.category
-              : CATEGORY_LABEL_EN[sk.category] ?? sk.category;
-            return (
-              <div
-                key={sk.skillId}
-                className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 bg-slate-50/70 dark:bg-slate-800/40 hover:border-emerald-400/60 transition-colors"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                    {sk.skillName}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800 shrink-0">
-                    {categoryText}
-                  </span>
-                </div>
-
-                {/* Supply vs Demand visual ratio bar */}
-                <div
-                  className={`mt-3 w-full h-1.5 rounded-full overflow-hidden flex ${
-                    totalVolume > 0 ? 'bg-slate-300/80 dark:bg-slate-600/60' : 'bg-slate-200 dark:bg-slate-700'
-                  }`}
-                >
-                  {totalVolume > 0 && (
-                    <div
-                      className="h-full bg-emerald-600"
-                      style={{ width: `${demandPct}%` }}
-                      title={`${isVi ? 'Cầu' : 'Demand'}: ${sk.jobCount}`}
-                    />
-                  )}
-                </div>
-
-                <div className="mt-2.5 flex items-center justify-between text-xs tabular-nums">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {isVi ? 'Cầu:' : 'Demand:'}{' '}
-                    <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
-                      {sk.jobCount} {isVi ? 'Tin' : 'Jobs'}
-                    </strong>
-                  </span>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {isVi ? 'Cung:' : 'Supply:'}{' '}
-                    <strong className="font-semibold text-slate-800 dark:text-slate-200">
-                      {sk.candidateCount} {isVi ? 'Hồ sơ' : 'Profiles'}
-                    </strong>
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        </section>
       </div>
     </div>
   );

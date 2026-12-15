@@ -91,7 +91,7 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
       : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-800/60'
   }`;
 
-const ThemeSwitch: React.FC = () => {
+export const ThemeSwitch: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const { language } = useLanguage();
   const lightLabel = language === 'vi' ? 'Giao diện sáng' : 'Light mode';

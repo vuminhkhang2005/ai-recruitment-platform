@@ -1,20 +1,217 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 
-/** Unified select input styling with reliable light/dark contrast. */
-export const adminSelectCls =
-  'w-full rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-800 dark:text-slate-100 shadow-soft-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-colors cursor-pointer';
+/* ============================================================================
+ * Unified Enterprise Admin Design Tokens (Operate Mode)
+ * Reuses TalentBridge palette (#F6F5F0 / #151513 / #FFFFFF / #1C1B19 / #15614B)
+ * ========================================================================== */
 
-/** Shared elevated surface card for Admin sections, tables, and filter toolbars. */
+/** Primary workspace content wrapper inside AdminLayout. */
+export const adminPageCls = 'max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5';
+
+/** Flat, hairline-bordered enterprise surface container (tables, panels, strips). */
 export const adminSurfaceCls =
-  'bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]';
+  'bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl';
 
-/** Table header row styling consistent with TalentBridge dashboards. */
+/** Standardized 36px search/text input for Admin toolbars & forms. */
+export const adminInputCls =
+  'w-full h-9 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#151513] px-3 text-[13px] text-slate-900 dark:text-[#F2EFE9] placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors';
+
+/** Standardized 36px select input for Admin toolbars & forms. */
+export const adminSelectCls =
+  'w-full h-9 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#151513] px-3 text-[13px] font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors cursor-pointer';
+
+/** Standardized 36px textarea for Admin modals. */
+export const adminTextareaCls =
+  'w-full rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#151513] px-3 py-2 text-[13px] text-slate-900 dark:text-[#F2EFE9] placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors';
+
+/** Primary CTA button (36px, restrained medium weight). */
+export const adminBtnPrimary =
+  'inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-[13px] font-medium text-white dark:text-[#151513] hover:bg-emerald-700 dark:hover:bg-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
+
+/** Secondary neutral button (36px). */
+export const adminBtnSecondary =
+  'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#1C1B19] text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap';
+
+/** Low-chrome inline table row actions (28px height). */
+export const adminRowBtn =
+  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+
+export const adminRowBtnAccent =
+  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+
+export const adminRowBtnWarn =
+  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+
+export const adminRowBtnDanger =
+  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+
+export const adminRowBtnSolid =
+  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#151513] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+
+/** Table header row styling consistent across all enterprise tables. */
 export const adminTableHeadCls =
-  'border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-slate-800/50 text-xs font-medium text-slate-500 dark:text-slate-400';
+  'border-b border-slate-200/85 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614] text-[11.5px] font-medium text-slate-500 dark:text-slate-400';
 
-/** Inline dismissible success banner (preserves page-specific data-testid hooks). */
+/* ============================================================================
+ * Clean Date/Time Formatter (fixes vi-VN concatenated timestamp bug)
+ * ========================================================================== */
+export function formatAdminDateTime(iso?: string | null, isVi = true): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return isVi ? `${dd}/${mm}/${yyyy} · ${hh}:${min}` : `${yyyy}-${mm}-${dd} · ${hh}:${min}`;
+}
+
+/* ============================================================================
+ * Restrained Enterprise Status Badge (strictly 4 semantic tones, dot-led)
+ * ========================================================================== */
+export type AdminStatusTone = 'emerald' | 'amber' | 'rose' | 'slate';
+
+const STATUS_BADGE_TONE: Record<AdminStatusTone, { wrap: string; dot: string }> = {
+  emerald: {
+    wrap: 'bg-emerald-50/85 dark:bg-emerald-950/55 text-emerald-800 dark:text-emerald-300 border-emerald-200/75 dark:border-emerald-800/70',
+    dot: 'bg-emerald-600 dark:bg-emerald-400',
+  },
+  amber: {
+    wrap: 'bg-amber-50/90 dark:bg-amber-950/55 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70',
+    dot: 'bg-amber-500 dark:bg-amber-400',
+  },
+  rose: {
+    wrap: 'bg-rose-50/90 dark:bg-rose-950/55 text-rose-800 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
+    dot: 'bg-rose-500 dark:bg-rose-400',
+  },
+  slate: {
+    wrap: 'bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200/85 dark:border-slate-700',
+    dot: 'bg-slate-400 dark:bg-slate-500',
+  },
+};
+
+export const AdminStatusBadge: React.FC<{
+  tone: AdminStatusTone;
+  children: React.ReactNode;
+}> = ({ tone, children }) => {
+  const s = STATUS_BADGE_TONE[tone];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap ${s.wrap}`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} aria-hidden="true" />
+      <span>{children}</span>
+    </span>
+  );
+};
+
+/* ============================================================================
+ * Unified Hairline-Divided Metric Strip (replaces bloated multi-card KPI rows)
+ * ========================================================================== */
+export interface AdminMetricItem {
+  key?: string;
+  label: string;
+  value: React.ReactNode;
+  meta?: React.ReactNode;
+  tone?: 'neutral' | 'emerald' | 'amber' | 'rose';
+  active?: boolean;
+  onClick?: () => void;
+  to?: string;
+  valueTestId?: string;
+}
+
+const METRIC_VALUE_TONE: Record<NonNullable<AdminMetricItem['tone']>, string> = {
+  neutral: 'text-slate-900 dark:text-[#F2EFE9]',
+  emerald: 'text-emerald-700 dark:text-emerald-400',
+  amber: 'text-amber-700 dark:text-amber-400',
+  rose: 'text-rose-700 dark:text-rose-400',
+};
+
+export const AdminMetricStrip: React.FC<{
+  items: AdminMetricItem[];
+}> = ({ items }) => {
+  const colsCls =
+    items.length === 3
+      ? 'grid-cols-1 sm:grid-cols-3'
+      : items.length === 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : 'grid-cols-2 lg:grid-cols-4';
+
+  return (
+    <div
+      className={`border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden grid ${colsCls} gap-px bg-slate-200/85 dark:bg-slate-800`}
+    >
+      {items.map((item, idx) => {
+        const tone = item.tone ?? 'neutral';
+        const interactive = Boolean(item.onClick || item.to);
+        const cellCls = `w-full text-left px-4 py-3.5 transition-colors relative flex flex-col justify-between min-w-0 ${
+          item.active
+            ? 'bg-emerald-50/75 dark:bg-[#19231F]'
+            : `bg-white dark:bg-[#1C1B19] ${interactive ? 'hover:bg-[#FAF9F5] dark:hover:bg-[#23221F]' : ''}`
+        }`;
+
+        const inner = (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                {item.label}
+              </span>
+              {item.active && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+              )}
+            </div>
+            <div
+              className={`mt-1.5 text-[22px] font-semibold tracking-[-0.02em] tabular-nums leading-tight ${METRIC_VALUE_TONE[tone]}`}
+              data-testid={item.valueTestId}
+            >
+              {item.value}
+            </div>
+            {item.meta && (
+              <div className="mt-1 text-[11.5px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                {item.meta}
+              </div>
+            )}
+          </>
+        );
+
+        const k = item.key ?? `${item.label}-${idx}`;
+        if (item.to) {
+          return (
+            <Link key={k} to={item.to} className={`${cellCls} group`}>
+              {inner}
+            </Link>
+          );
+        }
+        if (item.onClick) {
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={item.onClick}
+              aria-pressed={item.active}
+              className={`${cellCls} cursor-pointer`}
+            >
+              {inner}
+            </button>
+          );
+        }
+        return (
+          <div key={k} className={cellCls}>
+            {inner}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ============================================================================
+ * Inline Dismissible Status Banner (preserves page-specific data-testid hooks)
+ * ========================================================================== */
 export const AdminToastBanner: React.FC<{
   message: string | null;
   onDismiss: () => void;
@@ -27,9 +224,9 @@ export const AdminToastBanner: React.FC<{
       role="status"
       aria-live="polite"
       data-testid={testId}
-      className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300/80 dark:border-emerald-800 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 shadow-soft-xs"
+      className="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200/90 dark:border-emerald-800/80 px-3.5 py-2.5 text-[13px] font-medium text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3"
     >
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
         <span className="truncate sm:whitespace-normal">{message}</span>
       </div>
@@ -37,14 +234,17 @@ export const AdminToastBanner: React.FC<{
         type="button"
         onClick={onDismiss}
         aria-label={language === 'vi' ? 'Đóng thông báo' : 'Dismiss notification'}
-        className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors shrink-0"
+        className="p-1 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors shrink-0 cursor-pointer"
       >
-        <X className="w-4 h-4" />
+        <X className="w-3.5 h-3.5" />
       </button>
     </div>
   );
 };
 
+/* ============================================================================
+ * Compatibility Export: AdminKpiCard (retained cleanly for any external caller)
+ * ========================================================================== */
 export interface AdminKpiCardProps {
   label: string;
   value: React.ReactNode;
@@ -56,83 +256,27 @@ export interface AdminKpiCardProps {
   valueTestId?: string;
 }
 
-const KPI_ICON_TONE: Record<NonNullable<AdminKpiCardProps['tone']>, string> = {
-  emerald: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400',
-  teal: 'bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400',
-  cyan: 'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400',
-  sky: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400',
-  amber: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
-  rose: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400',
-  slate: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
-};
-
-const KPI_VALUE_TONE: Record<NonNullable<AdminKpiCardProps['tone']>, string> = {
-  emerald: 'text-emerald-600 dark:text-emerald-400',
-  teal: 'text-teal-600 dark:text-teal-400',
-  cyan: 'text-cyan-600 dark:text-cyan-400',
-  sky: 'text-sky-600 dark:text-sky-400',
-  amber: 'text-amber-600 dark:text-amber-400',
-  rose: 'text-rose-600 dark:text-rose-400',
-  slate: 'text-slate-900 dark:text-white',
-};
-
-const KPI_ACTIVE_TONE: Record<NonNullable<AdminKpiCardProps['tone']>, string> = {
-  emerald: 'bg-emerald-50/65 dark:bg-emerald-950/35 border-emerald-400 dark:border-emerald-600 ring-1 ring-emerald-500/20',
-  teal: 'bg-teal-50/65 dark:bg-teal-950/35 border-teal-400 dark:border-teal-600 ring-1 ring-teal-500/20',
-  cyan: 'bg-cyan-50/65 dark:bg-cyan-950/35 border-cyan-400 dark:border-cyan-600 ring-1 ring-cyan-500/20',
-  sky: 'bg-sky-50/65 dark:bg-sky-950/35 border-sky-400 dark:border-sky-600 ring-1 ring-sky-500/20',
-  amber: 'bg-amber-50/65 dark:bg-amber-950/35 border-amber-400 dark:border-amber-600 ring-1 ring-amber-500/20',
-  rose: 'bg-rose-50/65 dark:bg-rose-950/35 border-rose-400 dark:border-rose-600 ring-1 ring-rose-500/20',
-  slate: 'bg-emerald-50/65 dark:bg-emerald-950/35 border-emerald-400 dark:border-emerald-600 ring-1 ring-emerald-500/20',
-};
-
-/** Harmonious KPI summary card shared across all Admin pages. */
 export const AdminKpiCard: React.FC<AdminKpiCardProps> = ({
   label,
   value,
   caption,
-  icon: Icon,
   tone = 'slate',
   active = false,
   onClick,
   valueTestId,
 }) => {
-  const base = `w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors ${
-    active
-      ? `${KPI_ACTIVE_TONE[tone]} shadow-soft-sm`
-      : `bg-white dark:bg-slate-900/95 border-slate-200/85 dark:border-slate-800 shadow-soft-sm ${
-          onClick ? 'hover:border-emerald-400 dark:hover:border-emerald-700' : ''
-        }`
-  }`;
-
-  const content = (
-    <>
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
-          {label}
-        </span>
-        <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${KPI_ICON_TONE[tone]}`}>
-          <Icon className="w-4 h-4" />
-        </span>
-      </div>
-      <div className={`mt-2 text-2xl font-semibold tabular-nums ${KPI_VALUE_TONE[tone]}`} data-testid={valueTestId}>
-        {value}
-      </div>
-      {caption && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">{caption}</p>}
-    </>
+  const mapped: AdminMetricItem['tone'] =
+    tone === 'amber' ? 'amber' : tone === 'rose' ? 'rose' : tone === 'emerald' ? 'emerald' : 'neutral';
+  return (
+    <AdminMetricStrip
+      items={[{ label, value, meta: caption, tone: mapped, active, onClick, valueTestId }]}
+    />
   );
-
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} aria-pressed={active} className={`${base} cursor-pointer`}>
-        {content}
-      </button>
-    );
-  }
-  return <div className={base}>{content}</div>;
 };
 
-/** Accessible modal dialog for Admin inspectors and forms (Escape key, ARIA, scroll lock). */
+/* ============================================================================
+ * Enterprise Inspector & Form Modal (Escape key, ARIA, crisp 12px radius)
+ * ========================================================================== */
 export const AdminModal: React.FC<{
   title: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -167,21 +311,21 @@ export const AdminModal: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#151513]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
       onMouseDown={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${widthCls} bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-soft-xl my-4 max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`w-full ${widthCls} bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-soft-xl my-4 max-h-[90vh] flex flex-col overflow-hidden`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
-              <h3 id={titleId} className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
+              <h3 id={titleId} className="text-[15px] font-semibold text-slate-900 dark:text-[#F2EFE9] truncate">
                 {title}
               </h3>
               {subtitle && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{subtitle}</div>}
@@ -191,16 +335,16 @@ export const AdminModal: React.FC<{
             type="button"
             onClick={onClose}
             aria-label={language === 'vi' ? 'Đóng hộp thoại' : 'Close dialog'}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors shrink-0"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
+        <div className="px-5 py-4 overflow-y-auto flex-1">{children}</div>
 
         {footer && (
-          <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614] flex flex-wrap items-center justify-between gap-3 shrink-0">
             {footer}
           </div>
         )}
@@ -209,7 +353,9 @@ export const AdminModal: React.FC<{
   );
 };
 
-/** Client-side pagination state helper that resets to page 0 when filtered size shrinks. */
+/* ============================================================================
+ * Client Pagination Hook & Compact Table Footer Bar
+ * ========================================================================== */
 export function useClientPagination<T>(items: T[], pageSize: number) {
   const [page, setPage] = useState(0);
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
@@ -235,7 +381,6 @@ export function useClientPagination<T>(items: T[], pageSize: number) {
   };
 }
 
-/** Compact pagination bar for Admin tables and card grids. */
 export const AdminPaginationBar: React.FC<{
   page: number;
   totalPages: number;
@@ -257,15 +402,15 @@ export const AdminPaginationBar: React.FC<{
   for (let i = winStart; i < Math.min(totalPages, winStart + 5); i++) pages.push(i);
 
   const btnBase =
-    'min-w-[34px] h-[34px] px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center border transition-colors';
+    'min-w-[30px] h-[30px] px-2 rounded-md text-xs font-medium inline-flex items-center justify-center border transition-colors cursor-pointer tabular-nums';
   const btnIdle =
-    'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400';
+    'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-700/90 text-slate-600 dark:text-slate-300 hover:border-slate-400 hover:text-slate-900 dark:hover:text-white';
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60 no-print">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#171614] no-print">
       <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
         {isVi
-          ? `Hiển thị ${start}–${end} / ${totalItems} ${itemLabelVi}`
+          ? `Hiển thị ${start}–${end} trên ${totalItems} ${itemLabelVi}`
           : `Showing ${start}–${end} of ${totalItems} ${itemLabelEn}`}
       </p>
 
@@ -278,7 +423,7 @@ export const AdminPaginationBar: React.FC<{
             aria-label={isVi ? 'Trang trước' : 'Previous page'}
             className={`${btnBase} ${btnIdle} disabled:opacity-40 disabled:cursor-not-allowed`}
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
           {winStart > 0 && (
@@ -298,7 +443,7 @@ export const AdminPaginationBar: React.FC<{
               aria-current={p === page ? 'page' : undefined}
               className={`${btnBase} ${
                 p === page
-                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-soft-xs'
+                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] border-emerald-600 dark:border-[#F2EFE9] text-white dark:text-[#151513]'
                   : btnIdle
               }`}
             >
@@ -322,7 +467,7 @@ export const AdminPaginationBar: React.FC<{
             aria-label={isVi ? 'Trang sau' : 'Next page'}
             className={`${btnBase} ${btnIdle} disabled:opacity-40 disabled:cursor-not-allowed`}
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </nav>
       )}
@@ -330,7 +475,9 @@ export const AdminPaginationBar: React.FC<{
   );
 };
 
-/** Formats salary ranges accurately for both VND and USD (never outputs empty or 0M for USD). */
+/* ============================================================================
+ * Accurate Multi-Currency Job Salary Formatter
+ * ========================================================================== */
 export function formatAdminJobSalary(
   minSalary?: number | null,
   maxSalary?: number | null,
@@ -348,13 +495,12 @@ export function formatAdminJobSalary(
     if (minSalary != null) return isVi ? `Từ ${fmt(minSalary)}` : `From ${fmt(minSalary)}`;
     if (maxSalary != null) return isVi ? `Tới ${fmt(maxSalary)}` : `Up to ${fmt(maxSalary)}`;
   }
-  // Default VND
   const toM = (n: number) => {
     const val = n >= 100_000 ? n / 1_000_000 : n;
     return Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
   };
-  const unit = isVi ? ' triệu' : 'M VND';
-  if (minSalary != null && maxSalary != null) return `${toM(minSalary)} – ${toM(maxSalary)}${unit}`;
+  const unit = isVi ? ' tr' : 'M VND';
+  if (minSalary != null && maxSalary != null) return `${toM(minSalary)}–${toM(maxSalary)}${unit}`;
   if (minSalary != null) return isVi ? `Từ ${toM(minSalary)}${unit}` : `From ${toM(minSalary)}${unit}`;
   if (maxSalary != null) return isVi ? `Tới ${toM(maxSalary)}${unit}` : `Up to ${toM(maxSalary)}${unit}`;
   return isVi ? 'Thỏa thuận' : 'Negotiable';

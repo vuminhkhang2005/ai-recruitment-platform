@@ -2,75 +2,49 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   BookOpen,
-  Briefcase,
-  CheckCircle2,
   Edit3,
-  Layers,
   Plus,
   Power,
   RefreshCw,
   RotateCcw,
   Search,
-  Users,
   X,
 } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import type { AdminSkill, SaveSkillInput } from '../../lib/types';
-import { EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
+import { EmptyState, ErrorBox, PageLoader } from '../../components/ui/primitives';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { AdminHeader } from './AdminHeader';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
-  AdminKpiCard,
+  AdminMetricStrip,
   AdminModal,
   AdminPaginationBar,
+  AdminStatusBadge,
   AdminToastBanner,
+  adminBtnPrimary,
+  adminBtnSecondary,
+  adminInputCls,
+  adminPageCls,
+  adminRowBtn,
+  adminRowBtnAccent,
+  adminRowBtnWarn,
   adminSelectCls,
   adminSurfaceCls,
+  adminTableHeadCls,
+  adminTextareaCls,
   useClientPagination,
 } from './adminShared';
 
 const SKILL_CATEGORIES = [
-  {
-    code: 'PROGRAMMING_LANGUAGE',
-    shortVi: 'Ngôn ngữ lập trình',
-    shortEn: 'Programming Language',
-  },
-  {
-    code: 'FRAMEWORK',
-    shortVi: 'Framework / Thư viện',
-    shortEn: 'Framework / Library',
-  },
-  {
-    code: 'DATABASE',
-    shortVi: 'Cơ sở dữ liệu',
-    shortEn: 'Database',
-  },
-  {
-    code: 'CLOUD_DEVOPS',
-    shortVi: 'Cloud & DevOps',
-    shortEn: 'Cloud & DevOps',
-  },
-  {
-    code: 'TESTING',
-    shortVi: 'Kiểm thử phần mềm',
-    shortEn: 'Software Testing',
-  },
-  {
-    code: 'METHODOLOGY',
-    shortVi: 'Phương pháp luận',
-    shortEn: 'Methodology',
-  },
-  {
-    code: 'SOFT_SKILL',
-    shortVi: 'Kỹ năng mềm',
-    shortEn: 'Soft Skill',
-  },
-  {
-    code: 'OTHER',
-    shortVi: 'Chuyên môn khác',
-    shortEn: 'Domain & Other',
-  },
+  { code: 'PROGRAMMING_LANGUAGE', shortVi: 'Ngôn ngữ lập trình', shortEn: 'Programming Language' },
+  { code: 'FRAMEWORK', shortVi: 'Framework / Thư viện', shortEn: 'Framework / Library' },
+  { code: 'DATABASE', shortVi: 'Cơ sở dữ liệu', shortEn: 'Database' },
+  { code: 'CLOUD_DEVOPS', shortVi: 'Cloud & DevOps', shortEn: 'Cloud & DevOps' },
+  { code: 'TESTING', shortVi: 'Kiểm thử phần mềm', shortEn: 'Software Testing' },
+  { code: 'METHODOLOGY', shortVi: 'Phương pháp luận', shortEn: 'Methodology' },
+  { code: 'SOFT_SKILL', shortVi: 'Kỹ năng mềm', shortEn: 'Soft Skill' },
+  { code: 'OTHER', shortVi: 'Chuyên môn khác', shortEn: 'Domain & Other' },
 ];
 
 function previewSlug(name: string): string {
@@ -113,9 +87,12 @@ export const AdminSkillsPage: React.FC = () => {
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -182,7 +159,7 @@ export const AdminSkillsPage: React.FC = () => {
       });
   }, [allSkills, keyword, categoryFilter, activeStatusFilter, sortBy]);
 
-  const pagination = useClientPagination(filteredAndSortedSkills, 18);
+  const pagination = useClientPagination(filteredAndSortedSkills, 15);
   const hasFilters =
     keyword.trim() !== '' || categoryFilter !== 'ALL' || activeStatusFilter !== 'ALL' || sortBy !== 'NAME';
 
@@ -275,375 +252,396 @@ export const AdminSkillsPage: React.FC = () => {
   const computedSlug = form.name.trim() ? previewSlug(form.name.trim()) : editingSkill?.slug || '';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6" data-testid="admin-skills-page">
+    <div className={adminPageCls} data-testid="admin-skills-page">
       <AdminHeader
         title={isVi ? 'Từ điển Kỹ năng Chuẩn AI' : 'Master AI Skill Taxonomy'}
         subtitle={
           isVi
-            ? 'Chuẩn hóa danh mục kỹ năng phục vụ thuật toán bóc tách CV (AI Resume Parser) và chấm điểm độ khớp ATS.'
+            ? 'Chuẩn hóa danh mục kỹ năng phục vụ bóc tách CV (AI Resume Parser) và đối chiếu độ khớp ATS.'
             : 'Standardize the canonical skill ontology powering AI Resume Parsing and ATS Job-Candidate Matching.'
         }
         rightSlot={
           <>
+            <button type="button" onClick={loadSkills} disabled={loading} className={adminBtnSecondary}>
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>{isVi ? 'Làm mới' : 'Refresh'}</span>
+            </button>
             <button
               type="button"
               onClick={openCreateModal}
               data-testid="btn-open-create-skill"
-              className={`${btnPrimary} !py-2 !px-4 text-xs sm:text-sm font-bold`}
+              className={adminBtnPrimary}
             >
-              <Plus className="w-4 h-4" />
-              <span>{isVi ? 'Thêm Kỹ năng mới' : 'Add New Skill'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={loadSkills}
-              disabled={loading}
-              className={`${btnSecondary} !py-2 !px-3.5 text-xs sm:text-sm font-bold`}
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              <span>{isVi ? 'Làm mới' : 'Refresh'}</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isVi ? 'Thêm kỹ năng' : 'Add skill'}</span>
             </button>
           </>
         }
       />
 
-      {/* 4 Interactive KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <AdminKpiCard
-          label={isVi ? 'Tổng Kỹ năng Chuẩn' : 'Canonical Skills'}
-          value={stats.total}
-          caption={isVi ? 'Phân bổ trong 8 nhóm công nghệ' : 'Across 8 technical categories'}
-          icon={BookOpen}
-          tone="slate"
-          active={categoryFilter === 'ALL' && activeStatusFilter === 'ALL'}
-          onClick={resetFilters}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Đang kích hoạt AI' : 'Active in AI Engine'}
-          value={stats.active}
-          caption={
-            stats.inactive > 0
-              ? isVi
-                ? `${stats.inactive} kỹ năng đang tạm ẩn`
-                : `${stats.inactive} currently inactive`
-              : isVi
-              ? '100% sẵn sàng cho CV & ATS'
-              : '100% active for CV & ATS'
-          }
-          icon={CheckCircle2}
-          tone="emerald"
-          active={activeStatusFilter === 'ACTIVE'}
-          onClick={() => {
-            setActiveStatusFilter((prev) => (prev === 'ACTIVE' ? 'ALL' : 'ACTIVE'));
-            pagination.resetPage();
-          }}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Tổng Cầu (Job Skills)' : 'Job Demand Links'}
-          value={stats.totalJobLinks}
-          caption={isVi ? 'Nhấn để xếp theo cầu cao nhất' : 'Click to sort by highest demand'}
-          icon={Briefcase}
-          tone="cyan"
-          active={sortBy === 'DEMAND'}
-          onClick={() => {
-            setSortBy((prev) => (prev === 'DEMAND' ? 'NAME' : 'DEMAND'));
-            pagination.resetPage();
-          }}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Tổng Cung (Hồ sơ UV)' : 'Candidate Supply'}
-          value={stats.totalCandidateLinks}
-          caption={isVi ? 'Nhấn để xếp theo cung cao nhất' : 'Click to sort by highest supply'}
-          icon={Users}
-          tone="sky"
-          active={sortBy === 'SUPPLY'}
-          onClick={() => {
-            setSortBy((prev) => (prev === 'SUPPLY' ? 'NAME' : 'SUPPLY'));
-            pagination.resetPage();
-          }}
-        />
-      </div>
+      {/* Unified 4-cell Metric Strip (restrained neutral/emerald tones — zero cyan/sky noise) */}
+      <AdminMetricStrip
+        items={[
+          {
+            key: 'total',
+            label: isVi ? 'Tổng kỹ năng chuẩn' : 'Canonical skills',
+            value: stats.total,
+            meta: isVi ? 'Phân bổ trong 8 nhóm chuyên môn' : 'Across 8 technical categories',
+            active: categoryFilter === 'ALL' && activeStatusFilter === 'ALL' && sortBy === 'NAME',
+            onClick: resetFilters,
+          },
+          {
+            key: 'active',
+            label: isVi ? 'Đang kích hoạt AI' : 'Active in AI engine',
+            value: stats.active,
+            tone: 'emerald',
+            meta:
+              stats.inactive > 0
+                ? isVi
+                  ? `${stats.inactive} kỹ năng đang tạm ẩn`
+                  : `${stats.inactive} inactive`
+                : isVi
+                ? '100% sẵn sàng cho CV & ATS'
+                : '100% active for CV & ATS',
+            active: activeStatusFilter === 'ACTIVE',
+            onClick: () => {
+              setActiveStatusFilter((prev) => (prev === 'ACTIVE' ? 'ALL' : 'ACTIVE'));
+              pagination.resetPage();
+            },
+          },
+          {
+            key: 'demand',
+            label: isVi ? 'Tổng cầu (Job Skills)' : 'Job demand links',
+            value: stats.totalJobLinks,
+            meta: isVi ? 'Nhấn để xếp theo cầu cao nhất' : 'Click to sort by highest demand',
+            active: sortBy === 'DEMAND',
+            onClick: () => {
+              setSortBy((prev) => (prev === 'DEMAND' ? 'NAME' : 'DEMAND'));
+              pagination.resetPage();
+            },
+          },
+          {
+            key: 'supply',
+            label: isVi ? 'Tổng cung (Hồ sơ UV)' : 'Candidate supply',
+            value: stats.totalCandidateLinks,
+            meta: isVi ? 'Nhấn để xếp theo cung cao nhất' : 'Click to sort by highest supply',
+            active: sortBy === 'SUPPLY',
+            onClick: () => {
+              setSortBy((prev) => (prev === 'SUPPLY' ? 'NAME' : 'SUPPLY'));
+              pagination.resetPage();
+            },
+          },
+        ]}
+      />
 
       <AdminToastBanner message={toast} onDismiss={() => setToast(null)} testId="admin-skill-toast" />
       {error && <ErrorBox message={error} onRetry={loadSkills} />}
 
-      {/* Streamlined Single-Card Filter Bar (no duplicate category pill row) */}
-      <div className={`${adminSurfaceCls} p-4 sm:p-5 space-y-3.5`}>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div className="md:col-span-5 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                pagination.resetPage();
-              }}
-              placeholder={isVi ? 'Tìm theo tên kỹ năng, slug hoặc mô tả...' : 'Search by skill name, slug, or description...'}
-              className={`${inputCls} pl-10 pr-9`}
-              data-testid="admin-skill-search-input"
-            />
-            {keyword && (
-              <button
-                type="button"
-                onClick={() => {
-                  setKeyword('');
+      {/* Unified Data Panel: Attached Filter Toolbar + Dense Enterprise Taxonomy Table + Pagination */}
+      <div className={`${adminSurfaceCls} overflow-hidden`}>
+        <div className="p-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+            <div className="md:col-span-5 relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
                   pagination.resetPage();
                 }}
-                aria-label={isVi ? 'Xóa từ khóa' : 'Clear search'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="md:col-span-4">
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                pagination.resetPage();
-              }}
-              className={adminSelectCls}
-              data-testid="admin-skill-category-filter"
-              aria-label={isVi ? 'Lọc theo danh mục kỹ năng' : 'Filter by skill category'}
-            >
-              <option value="ALL">
-                {isVi ? `Tất cả 8 nhóm kỹ năng (${allSkills.length})` : `All 8 Categories (${allSkills.length})`}
-              </option>
-              {SKILL_CATEGORIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {isVi ? c.shortVi : c.shortEn} ({categoryCounts[c.code] || 0})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-3">
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as 'NAME' | 'DEMAND' | 'SUPPLY');
-                pagination.resetPage();
-              }}
-              className={adminSelectCls}
-              aria-label={isVi ? 'Sắp xếp kỹ năng' : 'Sort skills'}
-            >
-              <option value="NAME">{isVi ? 'Sắp xếp: Tên A–Z' : 'Sort: Name A–Z'}</option>
-              <option value="DEMAND">{isVi ? 'Sắp xếp: Cầu cao nhất' : 'Sort: Highest Demand'}</option>
-              <option value="SUPPLY">{isVi ? 'Sắp xếp: Cung cao nhất' : 'Sort: Highest Supply'}</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-              {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((st) => (
+                placeholder={isVi ? 'Tìm theo tên kỹ năng, slug hoặc mô tả...' : 'Search by skill name, slug, or description...'}
+                className={`${adminInputCls} pl-9 pr-8`}
+                data-testid="admin-skill-search-input"
+              />
+              {keyword && (
                 <button
-                  key={st}
                   type="button"
                   onClick={() => {
-                    setActiveStatusFilter(st);
+                    setKeyword('');
                     pagination.resetPage();
                   }}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    activeStatusFilter === st
-                      ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-soft-xs'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
+                  aria-label={isVi ? 'Xóa từ khóa' : 'Clear search'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
-                  {st === 'ALL'
-                    ? isVi
-                      ? 'Tất cả'
-                      : 'All'
-                    : st === 'ACTIVE'
-                    ? isVi
-                      ? 'Đang bật'
-                      : 'Active'
-                    : isVi
-                    ? 'Tạm ẩn'
-                    : 'Inactive'}
+                  <X className="w-3.5 h-3.5" />
                 </button>
-              ))}
+              )}
             </div>
 
-            <div className="hidden sm:flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                {isVi ? 'Cầu (JD)' : 'Demand (Jobs)'}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
-                {isVi ? 'Cung (Ứng viên)' : 'Supply (Candidates)'}
-              </span>
+            <div className="md:col-span-4">
+              <select
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  pagination.resetPage();
+                }}
+                className={adminSelectCls}
+                data-testid="admin-skill-category-filter"
+                aria-label={isVi ? 'Lọc theo danh mục kỹ năng' : 'Filter by skill category'}
+              >
+                <option value="ALL">
+                  {isVi ? `Tất cả 8 nhóm kỹ năng (${allSkills.length})` : `All 8 categories (${allSkills.length})`}
+                </option>
+                {SKILL_CATEGORIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {isVi ? c.shortVi : c.shortEn} ({categoryCounts[c.code] || 0})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-3">
+              <select
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as 'NAME' | 'DEMAND' | 'SUPPLY');
+                  pagination.resetPage();
+                }}
+                className={adminSelectCls}
+                aria-label={isVi ? 'Sắp xếp kỹ năng' : 'Sort skills'}
+              >
+                <option value="NAME">{isVi ? 'Sắp xếp: Tên A–Z' : 'Sort: Name A–Z'}</option>
+                <option value="DEMAND">{isVi ? 'Sắp xếp: Cầu cao nhất' : 'Sort: Highest demand'}</option>
+                <option value="SUPPLY">{isVi ? 'Sắp xếp: Cung cao nhất' : 'Sort: Highest supply'}</option>
+              </select>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <span className="tabular-nums">
-              {isVi
-                ? `Khớp ${filteredAndSortedSkills.length} / ${allSkills.length} kỹ năng`
-                : `Matched ${filteredAndSortedSkills.length} of ${allSkills.length} skills`}
-            </span>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                {isVi ? 'Đặt lại' : 'Reset'}
-              </button>
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+                {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => {
+                      setActiveStatusFilter(st);
+                      pagination.resetPage();
+                    }}
+                    className={`h-7 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      activeStatusFilter === st
+                        ? 'bg-white dark:bg-[#1C1B19] text-slate-900 dark:text-[#F2EFE9] shadow-soft-xs'
+                        : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {st === 'ALL'
+                      ? isVi
+                        ? 'Tất cả'
+                        : 'All'
+                      : st === 'ACTIVE'
+                      ? isVi
+                        ? 'Đang bật'
+                        : 'Active'
+                      : isVi
+                      ? 'Tạm ẩn'
+                      : 'Inactive'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="hidden sm:flex items-center gap-3 text-[11.5px] text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                  {isVi ? 'Cầu (JD)' : 'Demand (Jobs)'}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
+                  {isVi ? 'Cung (Ứng viên)' : 'Supply (Candidates)'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <span className="tabular-nums">
+                {isVi
+                  ? `Khớp ${filteredAndSortedSkills.length} / ${allSkills.length} kỹ năng`
+                  : `Matched ${filteredAndSortedSkills.length} of ${allSkills.length} skills`}
+              </span>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {isVi ? 'Đặt lại' : 'Reset'}
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Skills Grid + Pagination */}
-      {loading && allSkills.length === 0 ? (
-        <PageLoader />
-      ) : filteredAndSortedSkills.length === 0 ? (
-        <EmptyState
-          title={isVi ? 'Không tìm thấy kỹ năng nào phù hợp' : 'No matching skills found'}
-          description={
-            isVi
-              ? 'Thử đổi từ khóa tìm kiếm, danh mục hoặc nhấn Thêm Kỹ năng mới.'
-              : 'Try changing your search query, category filter, or add a new skill.'
-          }
-        />
-      ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pagination.pageItems.map((sk) => {
-              const rawVol = (sk.jobCount || 0) + (sk.candidateCount || 0);
-              const demandPct = rawVol > 0 ? Math.round((sk.jobCount / rawVol) * 100) : 0;
-              const catLabel = getCategoryDisplay(sk.category);
-              return (
-                <div
-                  key={sk.id}
-                  data-testid={`admin-skill-card-${sk.id}`}
-                  className={`rounded-2xl border p-5 transition-colors flex flex-col justify-between gap-4 ${
-                    sk.isActive
-                      ? 'bg-white dark:bg-slate-900/95 border-slate-200/85 dark:border-slate-800 hover:border-emerald-400/70 shadow-soft-sm hover:shadow-card-hover'
-                      : 'bg-slate-50/75 dark:bg-slate-900/45 border-slate-200/60 dark:border-slate-800/60 opacity-80'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug break-words">
-                          {sk.name}
-                        </h3>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
-                            <Layers className="w-3 h-3 shrink-0" />
-                            <span>{catLabel}</span>
-                          </span>
-                          <span className="text-[11px] font-mono text-slate-400 truncate max-w-[140px]">/{sk.slug}</span>
-                        </div>
-                      </div>
-
-                      {sk.isActive ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 shrink-0">
-                          <CheckCircle2 className="w-3 h-3" />
-                          {isVi ? 'Đang bật' : 'Active'}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/90 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
-                          {isVi ? 'Tạm ẩn' : 'Inactive'}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {sk.description ||
-                        (isVi
-                          ? `Kỹ năng chuẩn hóa thuộc nhóm ${catLabel} trong từ điển AI Matching TalentBridge.`
-                          : `Standardized ${catLabel} skill in the TalentBridge AI Matching taxonomy.`)}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-                    <div
-                      className={`w-full h-1.5 rounded-full overflow-hidden flex ${
-                        rawVol > 0 ? 'bg-sky-300/80 dark:bg-sky-900/60' : 'bg-slate-200 dark:bg-slate-800'
-                      }`}
-                      title={
-                        rawVol > 0
-                          ? isVi
-                            ? `Tỷ trọng Cầu ${demandPct}% / Cung ${100 - demandPct}%`
-                            : `Demand ${demandPct}% / Supply ${100 - demandPct}%`
-                          : isVi
-                          ? 'Chưa có lượt gắn kỹ năng'
-                          : 'No job or candidate links yet'
-                      }
-                    >
-                      {rawVol > 0 && <div className="h-full bg-emerald-500 transition-[width]" style={{ width: `${demandPct}%` }} />}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3 text-xs tabular-nums">
-                        <span className="text-slate-500 dark:text-slate-400">
-                          {isVi ? 'Cầu:' : 'Jobs:'}{' '}
-                          <strong className="text-emerald-600 dark:text-emerald-400">{sk.jobCount}</strong>
-                        </span>
-                        <span className="text-slate-500 dark:text-slate-400">
-                          {isVi ? 'Cung:' : 'Cand.:'}{' '}
-                          <strong className="text-sky-600 dark:text-sky-400">{sk.candidateCount}</strong>
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(sk)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer whitespace-nowrap"
-                          title={isVi ? 'Chỉnh sửa kỹ năng' : 'Edit skill'}
-                        >
-                          <Edit3 className="w-3.5 h-3.5 shrink-0" />
-                          <span>{isVi ? 'Sửa' : 'Edit'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={togglingId === sk.id}
-                          onClick={() => handleToggleSkill(sk)}
-                          aria-label={
-                            sk.isActive
-                              ? isVi
-                                ? `Tạm ẩn kỹ năng ${sk.name}`
-                                : `Deactivate ${sk.name}`
-                              : isVi
-                              ? `Kích hoạt kỹ năng ${sk.name}`
-                              : `Activate ${sk.name}`
-                          }
-                          className={`p-1.5 rounded-xl transition cursor-pointer disabled:opacity-40 ${
-                            sk.isActive
-                              ? 'text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50'
-                              : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
-                          }`}
-                          title={
-                            sk.isActive
-                              ? isVi
-                                ? 'Tạm ẩn kỹ năng'
-                                : 'Deactivate skill'
-                              : isVi
-                              ? 'Kích hoạt kỹ năng'
-                              : 'Activate skill'
-                          }
-                        >
-                          <Power className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+        {/* High-Density Enterprise Skill Taxonomy Table */}
+        {loading && allSkills.length === 0 ? (
+          <PageLoader />
+        ) : filteredAndSortedSkills.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title={isVi ? 'Không tìm thấy kỹ năng nào phù hợp' : 'No matching skills found'}
+              description={
+                isVi
+                  ? 'Thử đổi từ khóa tìm kiếm, danh mục hoặc nhấn Thêm kỹ năng.'
+                  : 'Try changing your search query, category filter, or add a new skill.'
+              }
+              action={
+                hasFilters ? (
+                  <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
+                  </button>
+                ) : undefined
+              }
+            />
           </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={adminTableHeadCls}>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                      {isVi ? 'Kỹ năng & Slug' : 'Skill & slug'}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                      {isVi ? 'Danh mục' : 'Category'}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap hidden xl:table-cell">
+                      {isVi ? 'Mô tả' : 'Description'}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap w-48">
+                      {isVi ? 'Cầu / Cung' : 'Demand / Supply'}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                      {isVi ? 'Trạng thái' : 'Status'}
+                    </th>
+                    <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                      {isVi ? 'Thao tác' : 'Actions'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+                  {pagination.pageItems.map((sk) => {
+                    const rawVol = (sk.jobCount || 0) + (sk.candidateCount || 0);
+                    const demandPct = rawVol > 0 ? Math.round((sk.jobCount / rawVol) * 100) : 0;
+                    const catLabel = getCategoryDisplay(sk.category);
+                    return (
+                      <tr
+                        key={sk.id}
+                        data-testid={`admin-skill-card-${sk.id}`}
+                        className={`transition-colors ${
+                          sk.isActive
+                            ? 'hover:bg-[#FAF9F5] dark:hover:bg-[#23221F]'
+                            : 'bg-slate-50/50 dark:bg-slate-900/30 opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <td className="py-2.5 px-4">
+                          <div className="font-medium text-slate-900 dark:text-[#F2EFE9] leading-snug">
+                            {sk.name}
+                          </div>
+                          <div className="text-[11px] font-mono text-slate-400 truncate max-w-[190px]">
+                            /{sk.slug}
+                          </div>
+                        </td>
 
-          <div className={`${adminSurfaceCls} overflow-hidden`}>
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/75 dark:border-slate-700">
+                            {catLabel}
+                          </span>
+                        </td>
+
+                        <td className="py-2.5 px-4 hidden xl:table-cell max-w-xs">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                            {sk.description ||
+                              (isVi
+                                ? `Kỹ năng chuẩn hóa thuộc nhóm ${catLabel}`
+                                : `Standardized ${catLabel} skill`)}
+                          </p>
+                        </td>
+
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <div className="space-y-1 min-w-[145px]">
+                            <div className="flex items-center justify-between text-xs tabular-nums">
+                              <span className="text-slate-500 dark:text-slate-400">
+                                {isVi ? 'Cầu' : 'Jobs'}{' '}
+                                <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                  {sk.jobCount}
+                                </strong>
+                              </span>
+                              <span className="text-slate-500 dark:text-slate-400">
+                                {isVi ? 'Cung' : 'Cand.'}{' '}
+                                <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                                  {sk.candidateCount}
+                                </strong>
+                              </span>
+                            </div>
+                            <div
+                              className={`w-full h-1.5 rounded-full overflow-hidden flex ${
+                                rawVol > 0 ? 'bg-slate-200 dark:bg-slate-700' : 'bg-slate-100 dark:bg-slate-800'
+                              }`}
+                            >
+                              {rawVol > 0 && (
+                                <div
+                                  className="h-full bg-emerald-600 dark:bg-emerald-400"
+                                  style={{ width: `${demandPct}%` }}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <AdminStatusBadge tone={sk.isActive ? 'emerald' : 'slate'}>
+                            {sk.isActive ? (isVi ? 'Đang bật' : 'Active') : isVi ? 'Tạm ẩn' : 'Inactive'}
+                          </AdminStatusBadge>
+                        </td>
+
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(sk)}
+                              className={adminRowBtn}
+                              title={isVi ? 'Chỉnh sửa kỹ năng' : 'Edit skill'}
+                            >
+                              <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isVi ? 'Sửa' : 'Edit'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={togglingId === sk.id}
+                              onClick={() => handleToggleSkill(sk)}
+                              aria-label={
+                                sk.isActive
+                                  ? isVi
+                                    ? `Tạm ẩn kỹ năng ${sk.name}`
+                                    : `Deactivate ${sk.name}`
+                                  : isVi
+                                  ? `Kích hoạt kỹ năng ${sk.name}`
+                                  : `Activate ${sk.name}`
+                              }
+                              className={sk.isActive ? adminRowBtnWarn : adminRowBtnAccent}
+                              title={
+                                sk.isActive
+                                  ? isVi
+                                    ? 'Tạm ẩn kỹ năng'
+                                    : 'Deactivate skill'
+                                  : isVi
+                                  ? 'Kích hoạt kỹ năng'
+                                  : 'Activate skill'
+                              }
+                            >
+                              <Power className="w-3.5 h-3.5 shrink-0" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
             <AdminPaginationBar
               page={pagination.page}
               totalPages={pagination.totalPages}
@@ -653,9 +651,9 @@ export const AdminSkillsPage: React.FC = () => {
               itemLabelVi="kỹ năng"
               itemLabelEn="skills"
             />
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {/* Create / Edit Skill Modal */}
       {modalOpen && (
@@ -664,10 +662,10 @@ export const AdminSkillsPage: React.FC = () => {
             editingSkill
               ? isVi
                 ? `Chỉnh sửa kỹ năng: ${editingSkill.name}`
-                : `Edit Skill: ${editingSkill.name}`
+                : `Edit skill: ${editingSkill.name}`
               : isVi
-              ? 'Thêm Kỹ năng mới vào Từ điển AI'
-              : 'Add New Skill to AI Taxonomy'
+              ? 'Thêm kỹ năng mới vào từ điển AI'
+              : 'Add new skill to AI taxonomy'
           }
           subtitle={
             editingSkill
@@ -679,8 +677,8 @@ export const AdminSkillsPage: React.FC = () => {
               : 'Normalized slug is automatically generated from the skill name'
           }
           icon={
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <BookOpen className="w-4 h-4" />
             </div>
           }
           onClose={() => setModalOpen(false)}
@@ -688,15 +686,15 @@ export const AdminSkillsPage: React.FC = () => {
         >
           <form onSubmit={handleSaveSkill} className="space-y-4">
             {modalError && (
-              <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <div className="rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{modalError}</span>
               </div>
             )}
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-[0.05em] text-slate-600 dark:text-slate-300">
-                {isVi ? 'Tên kỹ năng chuẩn *' : 'Canonical Skill Name *'}
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
+                {isVi ? 'Tên kỹ năng chuẩn *' : 'Canonical skill name *'}
               </label>
               <input
                 type="text"
@@ -704,18 +702,18 @@ export const AdminSkillsPage: React.FC = () => {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder={isVi ? 'VD: LangChain, Vector Database, Terraform...' : 'e.g. LangChain, Vector Database, Terraform...'}
-                className={`${inputCls} mt-1.5`}
+                className={`${adminInputCls} mt-1.5`}
                 data-testid="input-skill-name"
               />
               {computedSlug && (
                 <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                  Slug: <span className="text-emerald-600 dark:text-emerald-400">/{computedSlug}</span>
+                  Slug: <span className="text-emerald-700 dark:text-emerald-400">/{computedSlug}</span>
                 </p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-[0.05em] text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
                 {isVi ? 'Danh mục phân loại *' : 'Category *'}
               </label>
               <select
@@ -733,8 +731,8 @@ export const AdminSkillsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-[0.05em] text-slate-600 dark:text-slate-300">
-                {isVi ? 'Mô tả kỹ năng' : 'Skill Description'}
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
+                {isVi ? 'Mô tả kỹ năng' : 'Skill description'}
               </label>
               <textarea
                 rows={3}
@@ -745,20 +743,20 @@ export const AdminSkillsPage: React.FC = () => {
                     ? 'Mô tả ngắn gọn ứng dụng của kỹ năng trong tuyển dụng và bóc tách CV...'
                     : 'Briefly describe how this skill is used in technical roles and CV parsing...'
                 }
-                className={`${inputCls} mt-1.5`}
+                className={`${adminTextareaCls} mt-1.5`}
                 data-testid="input-skill-description"
               />
             </div>
 
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer">
+            <label className="flex items-start gap-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isActive ?? true}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 accent-emerald-600 cursor-pointer"
               />
               <div>
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-100 block">
+                <span className="text-[13px] font-medium text-slate-900 dark:text-[#F2EFE9] block">
                   {isVi ? 'Kích hoạt ngay trong AI Matching & CV Parser' : 'Active in AI Matching & CV Parser'}
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -769,15 +767,15 @@ export const AdminSkillsPage: React.FC = () => {
               </div>
             </label>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onClick={() => setModalOpen(false)} className={btnSecondary}>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+              <button type="button" onClick={() => setModalOpen(false)} className={adminBtnSecondary}>
                 {isVi ? 'Hủy' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={saving || !form.name.trim()}
                 data-testid="btn-submit-skill"
-                className={`${btnPrimary} !px-5`}
+                className={adminBtnPrimary}
               >
                 {saving
                   ? isVi
@@ -786,10 +784,10 @@ export const AdminSkillsPage: React.FC = () => {
                   : editingSkill
                   ? isVi
                     ? 'Lưu thay đổi'
-                    : 'Save Changes'
+                    : 'Save changes'
                   : isVi
                   ? 'Tạo kỹ năng mới'
-                  : 'Create Skill'}
+                  : 'Create skill'}
               </button>
             </div>
           </form>

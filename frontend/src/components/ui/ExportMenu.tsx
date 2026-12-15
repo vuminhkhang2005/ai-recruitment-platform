@@ -61,7 +61,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({ onExportCsv, allowPrint 
   };
 
   const itemCls =
-    'w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg';
+    'w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer';
 
   return (
     <div ref={ref} className={`relative no-print ${className}`} data-testid={testId}>
@@ -71,26 +71,26 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({ onExportCsv, allowPrint 
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#1C1B19] text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-        {isVi ? 'Xuất báo cáo' : 'Export'}
-        <ChevronDown className="w-3.5 h-3.5" />
+        {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
+        <span>{isVi ? 'Xuất báo cáo' : 'Export'}</span>
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-56 z-40 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg"
+          className="absolute right-0 mt-1.5 w-52 z-40 p-1 rounded-xl border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-[#1C1B19] shadow-soft-lg"
         >
           <button type="button" role="menuitem" className={itemCls} onClick={runCsv} data-testid={`${testId}-csv`}>
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>
               {isVi ? 'Tải CSV (Excel)' : 'Download CSV (Excel)'}
             </span>
           </button>
           {allowPrint && (
             <button type="button" role="menuitem" className={itemCls} onClick={runPrint} data-testid={`${testId}-print`}>
-              <Printer className="w-4 h-4 text-sky-600" />
+              <Printer className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               <span>{isVi ? 'In / Lưu PDF' : 'Print / Save as PDF'}</span>
             </button>
           )}

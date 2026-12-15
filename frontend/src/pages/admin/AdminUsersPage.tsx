@@ -3,42 +3,45 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Ban,
   Building2,
-  Calendar,
   CheckCircle2,
-  Clock,
   Eye,
   KeyRound,
   Lock,
-  Mail,
-  Phone,
   RefreshCw,
   RotateCcw,
   Search,
-  Shield,
-  ShieldAlert,
   ShieldCheck,
   Unlock,
-  UserCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { adminApi, exportApi } from '../../lib/api';
 import type { AdminUser } from '../../lib/types';
-import { EmptyState, ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
+import { EmptyState, ErrorBox, PageLoader } from '../../components/ui/primitives';
 import { ExportMenu } from '../../components/ui/ExportMenu';
 import { Avatar } from '../../components/layout/Navbar';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { useAuth } from '../../context/AuthContext';
 import { AdminHeader } from './AdminHeader';
 import {
-  AdminKpiCard,
+  AdminMetricStrip,
   AdminModal,
   AdminPaginationBar,
+  AdminStatusBadge,
   AdminToastBanner,
+  adminBtnPrimary,
+  adminBtnSecondary,
+  adminInputCls,
+  adminPageCls,
+  adminRowBtn,
+  adminRowBtnAccent,
+  adminRowBtnSolid,
+  adminRowBtnWarn,
   adminSelectCls,
   adminSurfaceCls,
   adminTableHeadCls,
+  formatAdminDateTime,
   useClientPagination,
+  type AdminStatusTone,
 } from './adminShared';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -51,13 +54,13 @@ export const AdminUsersPage: React.FC = () => {
   const { user: currentAdmin } = useAuth();
   const [searchParams] = useSearchParams();
 
-  // Keep full list so KPI totals remain stable while filtering
+  // Keep full list so metric totals remain stable while filtering
   const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Filters (initialized from optional query string for deep-linking from Dashboard)
+  // Filters (initialized from optional query string for deep-linking from Overview)
   const [keyword, setKeyword] = useState(() => searchParams.get('keyword') || '');
   const [roleFilter, setRoleFilter] = useState(() => searchParams.get('role') || 'ALL');
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || 'ALL');
@@ -123,7 +126,6 @@ export const AdminUsersPage: React.FC = () => {
     loadUsers();
   }, [loadUsers]);
 
-  // Instant client-side filtering against full dataset (zero loading flash)
   const filteredUsers = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     return allUsers.filter((u) => {
@@ -147,7 +149,6 @@ export const AdminUsersPage: React.FC = () => {
 
   const pagination = useClientPagination(filteredUsers, PAGE_SIZE);
 
-  // Accurate global metrics (never drop to 0 when a filter is selected)
   const stats = useMemo(() => {
     const total = allUsers.length;
     const active = allUsers.filter((u) => u.status === 'ACTIVE').length;
@@ -170,9 +171,12 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   const toastTimerRef = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -192,10 +196,17 @@ export const AdminUsersPage: React.FC = () => {
       case 'BANNED':
         return isVi ? 'Đã cấm' : 'Banned';
       case 'PENDING_VERIFY':
-        return isVi ? 'Chờ xác thực' : 'Pending Verify';
+        return isVi ? 'Chờ xác thực' : 'Pending verify';
       default:
         return status;
     }
+  };
+
+  const statusTone = (status: string): AdminStatusTone => {
+    if (status === 'ACTIVE') return 'emerald';
+    if (status === 'SUSPENDED' || status === 'PENDING_VERIFY') return 'amber';
+    if (status === 'BANNED') return 'rose';
+    return 'slate';
   };
 
   const handleStatusChange = async (target: AdminUser, nextStatus: string, customReason?: string) => {
@@ -276,45 +287,6 @@ export const AdminUsersPage: React.FC = () => {
     }
   };
 
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case 'ACTIVE':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 whitespace-nowrap">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            {statusText(status)}
-          </span>
-        );
-      case 'SUSPENDED':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800 whitespace-nowrap">
-            <Lock className="w-3.5 h-3.5" />
-            {statusText(status)}
-          </span>
-        );
-      case 'BANNED':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800 whitespace-nowrap">
-            <Ban className="w-3.5 h-3.5" />
-            {statusText(status)}
-          </span>
-        );
-      case 'PENDING_VERIFY':
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800 whitespace-nowrap">
-            <Clock className="w-3.5 h-3.5" />
-            {statusText(status)}
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-            {status}
-          </span>
-        );
-    }
-  };
-
   const roleDisplayName = (role: string) => {
     switch (role) {
       case 'ROLE_ADMIN':
@@ -330,19 +302,16 @@ export const AdminUsersPage: React.FC = () => {
     }
   };
 
-  const roleBadge = (role: string) => {
-    const color =
+  const roleChip = (role: string) => {
+    const tone =
       role === 'ROLE_ADMIN'
-        ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800'
-        : role === 'ROLE_RECRUITER' || role === 'ROLE_HIRING_MANAGER'
-        ? 'bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border-teal-200/80 dark:border-teal-800'
-        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700';
+        ? 'bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70'
+        : 'bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700';
     return (
       <span
         key={role}
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border whitespace-nowrap ${color}`}
+        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11.5px] font-medium border whitespace-nowrap ${tone}`}
       >
-        <Shield className="w-3 h-3 shrink-0" />
         {roleDisplayName(role)}
       </span>
     );
@@ -365,41 +334,37 @@ export const AdminUsersPage: React.FC = () => {
   const renderUserOrg = (u: AdminUser) => {
     if (u.companyName) {
       return (
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50 px-2.5 py-1 rounded-lg border border-teal-200/60 dark:border-teal-800/60 max-w-[220px]">
-          <Building2 className="w-3.5 h-3.5 shrink-0" />
+        <div className="flex items-center gap-1.5 text-[13px] text-slate-700 dark:text-slate-200 max-w-[220px]">
+          <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span className="truncate">{u.companyName}</span>
         </div>
       );
     }
     if (u.candidateHeadline) {
       return (
-        <span className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1 max-w-[240px]" title={u.candidateHeadline}>
+        <span className="text-[13px] text-slate-600 dark:text-slate-300 line-clamp-1 max-w-[230px]" title={u.candidateHeadline}>
           {u.candidateHeadline}
         </span>
       );
     }
     if (u.roles.includes('ROLE_ADMIN')) {
       return (
-        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-          {isVi ? 'Quản trị viên hệ thống' : 'System Administrator'}
+        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+          {isVi ? 'Quản trị hệ thống' : 'System Administrator'}
         </span>
       );
     }
-    return (
-      <span className="text-xs text-slate-400 italic">
-        {isVi ? 'Chưa cập nhật' : 'Not provided'}
-      </span>
-    );
+    return <span className="text-xs text-slate-400">—</span>;
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6" data-testid="admin-users-page">
+    <div className={adminPageCls} data-testid="admin-users-page">
       <AdminHeader
-        title={isVi ? 'Quản lý Người dùng & Phân quyền RBAC' : 'User Management & RBAC Permissions'}
+        title={isVi ? 'Người dùng & Phân quyền RBAC' : 'Users & RBAC Permissions'}
         subtitle={
           isVi
-            ? 'Tra cứu, lọc theo vai trò/trạng thái, tạm khóa hoặc mở khóa tài khoản và cấp phát quyền RBAC thời gian thực.'
-            : 'Search, filter by role/status, suspend or reactivate accounts, and assign real-time RBAC permissions.'
+            ? 'Tra cứu tài khoản, lọc vai trò hoặc trạng thái hoạt động, tạm khóa/mở khóa và cấp phát quyền truy cập.'
+            : 'Search accounts, filter by role or status, suspend or reactivate access, and manage RBAC assignments.'
         }
         rightSlot={
           <>
@@ -413,86 +378,83 @@ export const AdminUsersPage: React.FC = () => {
                 })
               }
             />
-            <button
-              type="button"
-              onClick={loadUsers}
-              disabled={loading}
-              className={`${btnPrimary} !py-2 !px-4 text-xs sm:text-sm font-bold`}
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <button type="button" onClick={loadUsers} disabled={loading} className={adminBtnPrimary}>
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{isVi ? 'Làm mới' : 'Refresh'}</span>
             </button>
           </>
         }
       />
 
-      {/* 4 Accurate Global KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <AdminKpiCard
-          label={isVi ? 'Tổng Tài khoản' : 'Total Accounts'}
-          value={stats.total}
-          caption={`${stats.admins} ${isVi ? 'Quản trị viên' : 'System Admins'}`}
-          icon={Users}
-          tone="slate"
-          active={roleFilter === 'ALL' && statusFilter === 'ALL'}
-          onClick={resetFilters}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Đang hoạt động' : 'Active Accounts'}
-          value={stats.active}
-          caption={isVi ? 'Đã xác thực & hoạt động' : 'Verified & operational'}
-          icon={UserCheck}
-          tone="emerald"
-          active={statusFilter === 'ACTIVE'}
-          onClick={() => {
-            setStatusFilter((s) => (s === 'ACTIVE' ? 'ALL' : 'ACTIVE'));
-            pagination.resetPage();
-          }}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Ứng viên / NTD' : 'Candidates / Recruiters'}
-          value={
-            <span>
-              {stats.candidates} <span className="text-sm font-medium text-slate-400">/</span> {stats.recruiters}
-            </span>
-          }
-          caption={isVi ? 'Lọc nhanh nhà tuyển dụng' : 'Click to filter recruiters'}
-          icon={Building2}
-          tone="teal"
-          active={roleFilter === 'ROLE_RECRUITER'}
-          onClick={() => {
-            setRoleFilter((r) => (r === 'ROLE_RECRUITER' ? 'ALL' : 'ROLE_RECRUITER'));
-            pagination.resetPage();
-          }}
-        />
-        <AdminKpiCard
-          label={isVi ? 'Tạm khóa / Cấm' : 'Suspended / Banned'}
-          value={stats.restricted}
-          caption={isVi ? 'Tài khoản bị hạn chế' : 'Restricted access accounts'}
-          icon={ShieldAlert}
-          tone="amber"
-          active={statusFilter === 'RESTRICTED' || statusFilter === 'SUSPENDED' || statusFilter === 'BANNED'}
-          onClick={() => {
-            setStatusFilter((s) => (s === 'RESTRICTED' || s === 'SUSPENDED' || s === 'BANNED' ? 'ALL' : 'RESTRICTED'));
-            pagination.resetPage();
-          }}
-        />
-      </div>
+      {/* Unified 4-cell Metric Strip (interactive quick filters) */}
+      <AdminMetricStrip
+        items={[
+          {
+            key: 'total',
+            label: isVi ? 'Tổng tài khoản' : 'Total accounts',
+            value: stats.total,
+            meta: `${stats.admins} ${isVi ? 'quản trị viên' : 'system admins'}`,
+            active: roleFilter === 'ALL' && statusFilter === 'ALL',
+            onClick: resetFilters,
+          },
+          {
+            key: 'active',
+            label: isVi ? 'Đang hoạt động' : 'Active accounts',
+            value: stats.active,
+            meta: isVi ? 'Xác thực & bình thường' : 'Verified & operational',
+            tone: 'emerald',
+            active: statusFilter === 'ACTIVE',
+            onClick: () => {
+              setStatusFilter((s) => (s === 'ACTIVE' ? 'ALL' : 'ACTIVE'));
+              pagination.resetPage();
+            },
+          },
+          {
+            key: 'split',
+            label: isVi ? 'Ứng viên / NTD' : 'Candidates / Recruiters',
+            value: (
+              <span>
+                {stats.candidates} <span className="text-sm font-normal text-slate-400">/</span> {stats.recruiters}
+              </span>
+            ),
+            meta: isVi ? 'Nhấn để lọc nhà tuyển dụng' : 'Click to filter recruiters',
+            active: roleFilter === 'ROLE_RECRUITER',
+            onClick: () => {
+              setRoleFilter((r) => (r === 'ROLE_RECRUITER' ? 'ALL' : 'ROLE_RECRUITER'));
+              pagination.resetPage();
+            },
+          },
+          {
+            key: 'restricted',
+            label: isVi ? 'Tạm khóa / Cấm' : 'Suspended / Banned',
+            value: stats.restricted,
+            meta: isVi ? 'Tài khoản bị hạn chế' : 'Restricted access accounts',
+            tone: stats.restricted > 0 ? 'amber' : 'neutral',
+            active: statusFilter === 'RESTRICTED' || statusFilter === 'SUSPENDED' || statusFilter === 'BANNED',
+            onClick: () => {
+              setStatusFilter((s) =>
+                s === 'RESTRICTED' || s === 'SUSPENDED' || s === 'BANNED' ? 'ALL' : 'RESTRICTED'
+              );
+              pagination.resetPage();
+            },
+          },
+        ]}
+      />
 
       <AdminToastBanner message={toast} onDismiss={() => setToast(null)} testId="admin-user-toast" />
       {error && <ErrorBox message={error} onRetry={loadUsers} />}
 
-      {/* Streamlined Single-Row Filter Bar (No duplicate role dropdown + pills) */}
-      <div className={`${adminSurfaceCls} p-4 sm:p-5`}>
+      {/* Unified Data Panel: Attached Filter Toolbar + Dense Table + Pagination */}
+      <div className={`${adminSurfaceCls} overflow-hidden`}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             pagination.resetPage();
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center"
+          className="p-3.5 border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center"
         >
-          <div className="sm:col-span-2 lg:col-span-4 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="sm:col-span-2 lg:col-span-5 relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={keyword}
@@ -506,7 +468,7 @@ export const AdminUsersPage: React.FC = () => {
                   : 'Search name, email, phone, company, or #ID...'
               }
               aria-label={isVi ? 'Tìm tài khoản người dùng' : 'Search user accounts'}
-              className={`${inputCls} pl-10 pr-8`}
+              className={`${adminInputCls} pl-9 pr-8`}
               data-testid="admin-user-search-input"
             />
             {keyword && (
@@ -517,7 +479,7 @@ export const AdminUsersPage: React.FC = () => {
                   pagination.resetPage();
                 }}
                 aria-label={isVi ? 'Xóa từ khóa' : 'Clear search'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -535,17 +497,15 @@ export const AdminUsersPage: React.FC = () => {
               className={adminSelectCls}
               data-testid="admin-user-role-filter"
             >
-              <option value="ALL">{isVi ? 'Tất cả vai trò' : 'All Roles'}</option>
+              <option value="ALL">{isVi ? 'Tất cả vai trò' : 'All roles'}</option>
               <option value="ROLE_CANDIDATE">{isVi ? 'Ứng viên' : 'Candidate'}</option>
               <option value="ROLE_RECRUITER">{isVi ? 'Nhà tuyển dụng' : 'Recruiter'}</option>
-              <option value="ROLE_HIRING_MANAGER">
-                {isVi ? 'Quản lý tuyển dụng (Hiring Manager)' : 'Hiring Manager'}
-              </option>
+              <option value="ROLE_HIRING_MANAGER">{isVi ? 'Quản lý tuyển dụng' : 'Hiring Manager'}</option>
               <option value="ROLE_ADMIN">{isVi ? 'Quản trị viên' : 'Administrator'}</option>
             </select>
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <select
               value={statusFilter}
               onChange={(e) => {
@@ -556,145 +516,146 @@ export const AdminUsersPage: React.FC = () => {
               className={adminSelectCls}
               data-testid="admin-user-status-filter"
             >
-              <option value="ALL">{isVi ? 'Mọi trạng thái' : 'All Statuses'}</option>
+              <option value="ALL">{isVi ? 'Mọi trạng thái' : 'All statuses'}</option>
               <option value="ACTIVE">{isVi ? 'Hoạt động' : 'Active'}</option>
               <option value="RESTRICTED">{isVi ? 'Tạm khóa / Cấm' : 'Suspended / Banned'}</option>
               <option value="SUSPENDED">{isVi ? 'Tạm khóa' : 'Suspended'}</option>
               <option value="BANNED">{isVi ? 'Cấm vĩnh viễn' : 'Banned'}</option>
-              <option value="PENDING_VERIFY">{isVi ? 'Chờ xác thực' : 'Pending Verify'}</option>
+              <option value="PENDING_VERIFY">{isVi ? 'Chờ xác thực' : 'Pending verify'}</option>
             </select>
           </div>
 
           <div className="sm:col-span-2 lg:col-span-2 flex items-center justify-end gap-2">
             {hasFilters ? (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className={`${btnSecondary} w-full !py-2.5 text-xs font-bold`}
-              >
+              <button type="button" onClick={resetFilters} className={`${adminBtnSecondary} w-full`}>
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isVi ? 'Đặt lại' : 'Reset'}</span>
               </button>
             ) : (
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap px-1">
                 {isVi ? `${filteredUsers.length} tài khoản` : `${filteredUsers.length} accounts`}
               </span>
             )}
           </div>
         </form>
-      </div>
 
-      {/* Paginated Users Table */}
-      {loading && allUsers.length === 0 ? (
-        <PageLoader />
-      ) : filteredUsers.length === 0 ? (
-        <EmptyState
-          title={isVi ? 'Không tìm thấy tài khoản phù hợp' : 'No matching user accounts found'}
-          description={
-            isVi
-              ? 'Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc vai trò / trạng thái.'
-              : 'Try adjusting your search query or resetting the role/status filters.'
-          }
-          action={
-            hasFilters ? (
-              <button type="button" onClick={resetFilters} className={btnSecondary}>
-                <RotateCcw className="w-4 h-4" />
-                {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
-              </button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className={`${adminSurfaceCls} overflow-hidden`}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className={adminTableHeadCls}>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{isVi ? 'Tài khoản' : 'User Account'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{isVi ? 'Đơn vị / Chức danh' : 'Organization / Headline'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{isVi ? 'Vai trò (RBAC)' : 'Roles (RBAC)'}</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
-                  <th className="py-3.5 px-4 text-right whitespace-nowrap">{isVi ? 'Thao tác' : 'Actions'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                {pagination.pageItems.map((u) => {
-                  const isSelf = currentAdmin?.id === u.id;
-                  return (
-                    <tr
-                      key={u.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
-                      data-testid={`admin-user-row-${u.id}`}
-                    >
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-3 min-w-[210px]">
-                          <Avatar name={u.fullName || 'U'} url={u.avatarUrl} size="w-9 h-9" />
-                          <div className="min-w-0">
-                            <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => openInspectModal(u)}
-                                className="hover:text-emerald-600 dark:hover:text-emerald-400 truncate cursor-pointer text-left max-w-[180px]"
-                              >
-                                {u.fullName}
-                              </button>
-                              <span className="text-[11px] font-mono text-slate-400 shrink-0">#{u.id}</span>
-                              {u.isEmailVerified && (
-                                <span title={isVi ? 'Email đã xác thực' : 'Verified Email'}>
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                </span>
-                              )}
-                              {isSelf && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
-                                  {isVi ? 'Bạn' : 'You'}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[230px]">
-                              {u.email}
+        {loading && allUsers.length === 0 ? (
+          <PageLoader />
+        ) : filteredUsers.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title={isVi ? 'Không tìm thấy tài khoản phù hợp' : 'No matching user accounts found'}
+              description={
+                isVi
+                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc vai trò / trạng thái.'
+                  : 'Try adjusting your search query or resetting the role/status filters.'
+              }
+              action={
+                hasFilters ? (
+                  <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
+                  </button>
+                ) : undefined
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={adminTableHeadCls}>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Tài khoản' : 'Account'}</th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                      {isVi ? 'Đơn vị / Chức danh' : 'Organization / Title'}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Vai trò' : 'Roles'}</th>
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
+                    <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                      {isVi ? 'Thao tác' : 'Actions'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+                  {pagination.pageItems.map((u) => {
+                    const isSelf = currentAdmin?.id === u.id;
+                    return (
+                      <tr
+                        key={u.id}
+                        className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
+                        data-testid={`admin-user-row-${u.id}`}
+                      >
+                        <td className="py-2.5 px-4">
+                          <div className="flex items-center gap-2.5 min-w-[215px]">
+                            <Avatar name={u.fullName || 'U'} url={u.avatarUrl} size="w-8 h-8 text-[11px]" />
+                            <div className="min-w-0">
+                              <div className="font-medium text-slate-900 dark:text-[#F2EFE9] flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => openInspectModal(u)}
+                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 truncate cursor-pointer text-left max-w-[175px]"
+                                >
+                                  {u.fullName}
+                                </button>
+                                <span className="text-[11px] font-mono text-slate-400 shrink-0">#{u.id}</span>
+                                {isSelf && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 shrink-0">
+                                    {isVi ? 'Bạn' : 'You'}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[230px] flex items-center gap-1">
+                                <span className="truncate">{u.email}</span>
+                                {u.isEmailVerified && (
+                                  <span title={isVi ? 'Email đã xác thực' : 'Verified email'}>
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td className="py-3.5 px-4">{renderUserOrg(u)}</td>
+                        <td className="py-2.5 px-4">{renderUserOrg(u)}</td>
 
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-wrap gap-1">{u.roles.map(roleBadge)}</div>
-                      </td>
+                        <td className="py-2.5 px-4">
+                          <div className="flex flex-wrap gap-1">{u.roles.map(roleChip)}</div>
+                        </td>
 
-                      <td className="py-3.5 px-4 whitespace-nowrap">{statusBadge(u.status)}</td>
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <AdminStatusBadge tone={statusTone(u.status)}>{statusText(u.status)}</AdminStatusBadge>
+                        </td>
 
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => openInspectModal(u)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                            title={isVi ? 'Xem chi tiết & quản lý trạng thái' : 'Inspect user dossier & status'}
-                          >
-                            <Eye className="w-3.5 h-3.5 shrink-0" />
-                            <span>{isVi ? 'Chi tiết' : 'Inspect'}</span>
-                          </button>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openInspectModal(u)}
+                              className={adminRowBtn}
+                              title={isVi ? 'Xem hồ sơ & quản lý trạng thái' : 'Inspect user dossier & status'}
+                            >
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isVi ? 'Chi tiết' : 'Inspect'}</span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => openRoleModal(u)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/70 dark:border-emerald-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                            data-testid={`btn-edit-roles-${u.id}`}
-                          >
-                            <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                            <span>{isVi ? 'Phân quyền' : 'Roles'}</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => openRoleModal(u)}
+                              className={adminRowBtnAccent}
+                              data-testid={`btn-edit-roles-${u.id}`}
+                            >
+                              <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isVi ? 'Phân quyền' : 'Roles'}</span>
+                            </button>
 
-                          {!isSelf && (
-                            <>
-                              {u.status === 'ACTIVE' ? (
+                            {!isSelf &&
+                              (u.status === 'ACTIVE' ? (
                                 <button
                                   type="button"
                                   disabled={savingAction}
                                   onClick={() => handleStatusChange(u, 'SUSPENDED')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/70 dark:border-amber-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+                                  className={adminRowBtnWarn}
                                   data-testid={`btn-suspend-user-${u.id}`}
                                 >
                                   <Lock className="w-3.5 h-3.5 shrink-0" />
@@ -705,35 +666,34 @@ export const AdminUsersPage: React.FC = () => {
                                   type="button"
                                   disabled={savingAction}
                                   onClick={() => handleStatusChange(u, 'ACTIVE')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+                                  className={adminRowBtnSolid}
                                   data-testid={`btn-activate-user-${u.id}`}
                                 >
                                   <Unlock className="w-3.5 h-3.5 shrink-0" />
                                   <span>{isVi ? 'Mở khóa' : 'Activate'}</span>
                                 </button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              ))}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
-          <AdminPaginationBar
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-            totalItems={pagination.totalItems}
-            pageSize={pagination.pageSize}
-            onChange={pagination.setPage}
-            itemLabelVi="tài khoản"
-            itemLabelEn="accounts"
-          />
-        </div>
-      )}
+            <AdminPaginationBar
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalItems}
+              pageSize={pagination.pageSize}
+              onChange={pagination.setPage}
+              itemLabelVi="tài khoản"
+              itemLabelEn="accounts"
+            />
+          </>
+        )}
+      </div>
 
       {/* User Dossier & Account Status Governance Modal */}
       {inspectingUser && (
@@ -741,24 +701,22 @@ export const AdminUsersPage: React.FC = () => {
           title={
             <span className="inline-flex items-center gap-2 flex-wrap">
               <span>{inspectingUser.fullName}</span>
-              {statusBadge(inspectingUser.status)}
+              <AdminStatusBadge tone={statusTone(inspectingUser.status)}>
+                {statusText(inspectingUser.status)}
+              </AdminStatusBadge>
             </span>
           }
           subtitle={
             <span className="font-mono">
-              ID #{inspectingUser.id} · UUID: {inspectingUser.uuid}
+              #{inspectingUser.id} · {inspectingUser.uuid}
             </span>
           }
-          icon={<Avatar name={inspectingUser.fullName || 'U'} url={inspectingUser.avatarUrl} size="w-11 h-11" />}
+          icon={<Avatar name={inspectingUser.fullName || 'U'} url={inspectingUser.avatarUrl} size="w-9 h-9" />}
           maxWidth="xl"
           onClose={() => setInspectingUser(null)}
           footer={
             <div className="w-full flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setInspectingUser(null)}
-                className={`${btnSecondary} !py-2 !px-4 text-xs font-bold`}
-              >
+              <button type="button" onClick={() => setInspectingUser(null)} className={adminBtnSecondary}>
                 {isVi ? 'Đóng' : 'Close'}
               </button>
               {currentAdmin?.id !== inspectingUser.id && (
@@ -766,7 +724,7 @@ export const AdminUsersPage: React.FC = () => {
                   type="button"
                   disabled={savingAction || statusTarget === inspectingUser.status}
                   onClick={() => handleStatusChange(inspectingUser, statusTarget, statusReason)}
-                  className={`${btnPrimary} !py-2 !px-4 text-xs font-bold`}
+                  className={adminBtnPrimary}
                 >
                   {savingAction
                     ? isVi
@@ -781,58 +739,47 @@ export const AdminUsersPage: React.FC = () => {
           }
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800">
-              <div className="flex items-center gap-2.5 text-xs">
-                <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <div className="min-w-0">
-                  <span className="text-slate-400 block">{isVi ? 'Địa chỉ Email' : 'Email Address'}</span>
-                  <strong className="text-slate-900 dark:text-white truncate block">{inspectingUser.email}</strong>
-                </div>
+            {/* Flat hairline-divided metadata definition grid (no nested card) */}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 py-3 border-y border-slate-200/80 dark:border-slate-800 text-xs">
+              <div className="min-w-0">
+                <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Địa chỉ Email' : 'Email address'}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900 dark:text-[#F2EFE9] truncate">{inspectingUser.email}</dd>
               </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <div>
-                  <span className="text-slate-400 block">{isVi ? 'Số điện thoại' : 'Phone Number'}</span>
-                  <strong className="text-slate-900 dark:text-white">{inspectingUser.phone || '—'}</strong>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <div className="min-w-0">
-                  <span className="text-slate-400 block">{isVi ? 'Đơn vị / Chức danh' : 'Organization / Title'}</span>
-                  <strong className="text-slate-900 dark:text-white truncate block">
-                    {inspectingUser.companyName ||
-                      inspectingUser.candidateHeadline ||
-                      (inspectingUser.roles.includes('ROLE_ADMIN')
-                        ? isVi
-                          ? 'Quản trị viên hệ thống'
-                          : 'System Administrator'
-                        : isVi
-                        ? 'Chưa cập nhật'
-                        : 'Not provided')}
-                  </strong>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <div>
-                  <span className="text-slate-400 block">{isVi ? 'Ngày tham gia' : 'Registered Date'}</span>
-                  <strong className="text-slate-900 dark:text-white tabular-nums">
-                    {inspectingUser.createdAt
-                      ? new Date(inspectingUser.createdAt).toLocaleDateString(isVi ? 'vi-VN' : 'en-US')
-                      : '—'}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Roles summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                  {isVi ? 'Vai trò RBAC hiện tại' : 'Assigned RBAC Roles'}
+                <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Số điện thoại' : 'Phone number'}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900 dark:text-[#F2EFE9] tabular-nums">
+                  {inspectingUser.phone || '—'}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-slate-500 dark:text-slate-400">
+                  {isVi ? 'Đơn vị / Chức danh' : 'Organization / Title'}
+                </dt>
+                <dd className="mt-0.5 font-medium text-slate-900 dark:text-[#F2EFE9] truncate">
+                  {inspectingUser.companyName ||
+                    inspectingUser.candidateHeadline ||
+                    (inspectingUser.roles.includes('ROLE_ADMIN')
+                      ? isVi
+                        ? 'Quản trị hệ thống'
+                        : 'System Administrator'
+                      : '—')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Ngày đăng ký' : 'Registered date'}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900 dark:text-[#F2EFE9] tabular-nums">
+                  {formatAdminDateTime(inspectingUser.createdAt, isVi)}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Roles summary row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+              <div>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                  {isVi ? 'Vai trò RBAC hiện tại' : 'Assigned RBAC roles'}
                 </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">{inspectingUser.roles.map(roleBadge)}</div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">{inspectingUser.roles.map(roleChip)}</div>
               </div>
               <button
                 type="button"
@@ -841,17 +788,18 @@ export const AdminUsersPage: React.FC = () => {
                   setInspectingUser(null);
                   openRoleModal(target);
                 }}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer shrink-0"
+                className={adminRowBtnAccent}
               >
-                {isVi ? 'Đổi phân quyền' : 'Edit Roles'}
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>{isVi ? 'Đổi phân quyền' : 'Edit roles'}</span>
               </button>
             </div>
 
             {/* Status Governance Controls (Only for non-self accounts) */}
             {currentAdmin?.id !== inspectingUser.id ? (
-              <div className="pt-1 space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 block">
-                  {isVi ? 'Cập nhật Trạng thái Tài khoản & Ghi chú Audit' : 'Update Account Status & Audit Reason'}
+              <div className="space-y-3">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
+                  {isVi ? 'Cập nhật trạng thái tài khoản & ghi chú Audit' : 'Update account status & audit reason'}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
@@ -866,14 +814,14 @@ export const AdminUsersPage: React.FC = () => {
                         key={st.code}
                         type="button"
                         onClick={() => setStatusTarget(st.code)}
-                        className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap ${
+                        className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                           selected
                             ? st.code === 'ACTIVE'
-                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-soft-xs'
+                              ? 'bg-emerald-600 text-white border-emerald-600'
                               : st.code === 'SUSPENDED'
-                              ? 'bg-amber-500 text-white border-amber-500 shadow-soft-xs'
-                              : 'bg-rose-600 text-white border-rose-600 shadow-soft-xs'
-                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+                              ? 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white dark:bg-[#151513] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -893,7 +841,7 @@ export const AdminUsersPage: React.FC = () => {
                         ? 'Nhập lý do thay đổi trạng thái (lưu vào Audit Log & gửi thông báo)...'
                         : 'Enter reason for status change (recorded in Audit Trail & notification)...'
                     }
-                    className={inputCls}
+                    className={adminInputCls}
                   />
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {presetReasons.map((r) => (
@@ -901,7 +849,7 @@ export const AdminUsersPage: React.FC = () => {
                         key={r}
                         type="button"
                         onClick={() => setStatusReason(r)}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
                       >
                         {r}
                       </button>
@@ -910,11 +858,11 @@ export const AdminUsersPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-300">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isVi
                   ? 'Đây là tài khoản Quản trị viên bạn đang đăng nhập — hệ thống bảo vệ không cho phép tự khóa tài khoản của chính mình.'
                   : 'This is your active Administrator account — self-suspension is disabled to prevent lockouts.'}
-              </div>
+              </p>
             )}
           </div>
         </AdminModal>
@@ -923,29 +871,25 @@ export const AdminUsersPage: React.FC = () => {
       {/* Edit RBAC Roles Modal */}
       {editingRoleUser && (
         <AdminModal
-          title={isVi ? 'Cấu hình Quyền RBAC' : 'Configure RBAC Permissions'}
-          subtitle={`${editingRoleUser.fullName} (${editingRoleUser.email})`}
+          title={isVi ? 'Cấu hình quyền RBAC' : 'Configure RBAC permissions'}
+          subtitle={`${editingRoleUser.fullName} · ${editingRoleUser.email}`}
           icon={
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" />
             </div>
           }
           maxWidth="lg"
           onClose={() => setEditingRoleUser(null)}
           footer={
             <div className="w-full flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditingRoleUser(null)}
-                className={`${btnSecondary} !py-2 !px-4 text-xs font-bold`}
-              >
+              <button type="button" onClick={() => setEditingRoleUser(null)} className={adminBtnSecondary}>
                 {isVi ? 'Hủy' : 'Cancel'}
               </button>
               <button
                 type="button"
                 disabled={savingAction || selectedRoles.length === 0 || rolesUnchanged}
                 onClick={saveRoles}
-                className={`${btnPrimary} !py-2 !px-4 text-xs font-bold`}
+                className={adminBtnPrimary}
                 data-testid="btn-save-user-roles"
               >
                 {savingAction
@@ -954,35 +898,35 @@ export const AdminUsersPage: React.FC = () => {
                     : 'Saving...'
                   : isVi
                   ? 'Lưu phân quyền RBAC'
-                  : 'Save RBAC Permissions'}
+                  : 'Save RBAC permissions'}
               </button>
             </div>
           }
         >
-          <div className="space-y-2.5">
+          <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
             {allRoles.map((r) => {
               const checked = selectedRoles.includes(r.code);
               const lockedSelfAdmin = currentAdmin?.id === editingRoleUser.id && r.code === 'ROLE_ADMIN';
               return (
                 <label
                   key={r.code}
-                  className={`flex items-start justify-between gap-3 p-3.5 rounded-2xl border transition ${
-                    lockedSelfAdmin ? 'cursor-not-allowed opacity-85' : 'cursor-pointer'
+                  className={`flex items-start justify-between gap-3 px-4 py-3 transition-colors ${
+                    lockedSelfAdmin ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
                   } ${
                     checked
-                      ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40'
-                      : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      ? 'bg-emerald-50/45 dark:bg-emerald-950/25'
+                      : 'bg-white dark:bg-[#1C1B19] hover:bg-[#FAF9F5] dark:hover:bg-[#23221F]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-bold block text-slate-900 dark:text-white">
+                    <span className="text-[13px] font-medium block text-slate-900 dark:text-[#F2EFE9]">
                       {r.label}
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block leading-relaxed">
                       {r.desc}
                     </span>
                     {lockedSelfAdmin && (
-                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-1 block">
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-1 block">
                         {isVi
                           ? 'Không thể tự gỡ quyền Quản trị viên khỏi tài khoản đang đăng nhập.'
                           : 'Cannot remove ROLE_ADMIN from your own active account.'}
@@ -994,7 +938,7 @@ export const AdminUsersPage: React.FC = () => {
                     checked={checked}
                     disabled={lockedSelfAdmin}
                     onChange={() => toggleRoleInModal(r.code)}
-                    className="w-4 h-4 mt-1 accent-emerald-600 shrink-0 disabled:cursor-not-allowed"
+                    className="w-4 h-4 mt-0.5 accent-emerald-600 shrink-0 disabled:cursor-not-allowed"
                   />
                 </label>
               );
