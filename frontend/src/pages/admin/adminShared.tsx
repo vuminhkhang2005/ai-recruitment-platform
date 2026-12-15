@@ -8,11 +8,11 @@ export const adminSelectCls =
 
 /** Shared elevated surface card for Admin sections, tables, and filter toolbars. */
 export const adminSurfaceCls =
-  'bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl shadow-soft-sm';
+  'bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]';
 
 /** Table header row styling consistent with TalentBridge dashboards. */
 export const adminTableHeadCls =
-  'border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50 text-xs font-medium text-slate-500 dark:text-slate-400';
+  'border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-slate-800/50 text-xs font-medium text-slate-500 dark:text-slate-400';
 
 /** Inline dismissible success banner (preserves page-specific data-testid hooks). */
 export const AdminToastBanner: React.FC<{

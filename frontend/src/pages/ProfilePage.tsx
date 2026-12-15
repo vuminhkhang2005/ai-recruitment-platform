@@ -714,12 +714,20 @@ export const ProfilePage: React.FC = () => {
       ]
     : [];
 
+  const isVipCandidate = (subStatus?.activeTier ?? '').toUpperCase() === 'VIP';
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs">
-        <div className="relative h-24 sm:h-28 bg-[#EFECE5] dark:bg-[#262522] border-b border-slate-200 dark:border-slate-800">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+        <div
+          className={`relative h-24 sm:h-28 bg-studio-grid border-b ${
+            isVipCandidate
+              ? 'bg-[#F5EEDB] dark:bg-[#241E15] border-amber-200/80 dark:border-amber-800/40'
+              : 'bg-[#EFECE5]/90 dark:bg-[#1E1D1B] border-slate-200/80 dark:border-slate-800'
+          }`}
+        >
           {isCandidate && profile.isOpenToWork && (
-            <span className="absolute top-3.5 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+            <span className="absolute top-3.5 left-4 sm:left-8 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/95 dark:bg-[#1C1B19]/95 border border-emerald-200/90 dark:border-emerald-800/70 shadow-soft-xs text-emerald-800 dark:text-emerald-300 text-xs font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
               {isVi ? 'Đang tìm việc' : 'Open to work'}
             </span>
@@ -727,7 +735,7 @@ export const ProfilePage: React.FC = () => {
         </div>
         <div className="px-5 sm:px-8 pb-6">
           <div className="relative flex flex-col sm:flex-row sm:items-start gap-4 -mt-10 sm:-mt-12">
-            <div className={`p-1 bg-white dark:bg-slate-900 rounded-2xl shadow-soft-xs w-fit shrink-0 ${(subStatus?.activeTier ?? '').toUpperCase() === 'VIP' ? 'ring-2 ring-amber-500/80' : 'ring-1 ring-slate-200 dark:ring-slate-800'}`}>
+            <div className={`p-1 bg-white dark:bg-[#1C1B19] rounded-2xl shadow-soft-sm w-fit shrink-0 ${isVipCandidate ? 'ring-2 ring-amber-500/80' : 'ring-1 ring-slate-200 dark:ring-slate-800'}`}>
               <Avatar name={profile.fullName} url={profile.avatarUrl} size="w-20 h-20 sm:w-24 sm:h-24 text-2xl rounded-xl" />
             </div>
             <div className="min-w-0 flex-1 sm:pt-14">
@@ -760,34 +768,35 @@ export const ProfilePage: React.FC = () => {
             {isCandidate && (
               <Link
                 to="/applications"
-                className="sm:self-end sm:mb-1 shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-sm font-medium transition-colors"
+                className="sm:self-end sm:mb-1 shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] text-sm font-medium transition-colors"
               >
                 {isVi ? 'Việc đã ứng tuyển →' : 'My applications →'}
               </Link>
             )}
           </div>
-
-          {stats.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3">
-              {stats.map((s) => (
-                <Link
-                  key={s.label}
-                  to={s.to}
-                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-400 dark:hover:border-slate-600 flex items-center gap-3 transition-colors"
-                >
-                  <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
-                    <s.icon className="w-4 h-4 stroke-[1.5]" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-mono text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 leading-tight">{s.value}</span>
-                    <span className="block text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug">{s.label}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400 leading-snug">{s.sub}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
         </div>
+
+        {/* Flush Hairline-Divided KPI Ledger Strip (Zero Nested Cards) */}
+        {stats.length > 0 && (
+          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 divide-y min-[480px]:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+            {stats.map((s) => (
+              <Link
+                key={s.label}
+                to={s.to}
+                className="group px-5 py-4 hover:bg-white/80 dark:hover:bg-[#1C1B19] flex items-center gap-3.5 transition-colors duration-150"
+              >
+                <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
+                  <s.icon className="w-4 h-4 stroke-[1.5]" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-mono text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">{s.value}</span>
+                  <span className="block text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug mt-0.5">{s.label}</span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400 leading-snug">{s.sub}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       {isCandidate && subStatus && (

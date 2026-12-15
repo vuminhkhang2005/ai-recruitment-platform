@@ -223,10 +223,10 @@ export const TalentPoolPage: React.FC = () => {
         key={cand.candidateProfileId}
         data-testid="talent-pool-card"
         data-candidate-tier={candTier}
-        className={`rounded-2xl p-5 transition-colors flex flex-col justify-between group ${
+        className={`rounded-2xl p-5 transition-[border-color,box-shadow] duration-150 flex flex-col justify-between group ${
           isVipCand
-            ? 'bg-white dark:bg-slate-900 border border-amber-300/90 dark:border-amber-600/60 shadow-soft-xs hover:border-amber-500'
-            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft-xs hover:border-slate-400 dark:hover:border-slate-600'
+            ? 'bg-white dark:bg-[#1C1B19] border border-amber-300/90 dark:border-amber-600/60 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-amber-500 hover:shadow-card-hover'
+            : 'bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-card-hover'
         }`}
       >
         <div className="space-y-3.5">
@@ -373,20 +373,23 @@ export const TalentPoolPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6" data-testid="talent-pool-page">
-      {/* Unified Header */}
+      {/* Unified Header — clean editorial h1 without eyebrow above heading */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-            <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-            <span>{isEn ? 'Candidate discovery' : 'Tìm kiếm ứng viên chủ động'}</span>
-          </div>
+        <div className="space-y-1.5">
           <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
             {isEn ? 'Talent Pool' : 'Kho ứng viên'}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {isEn
-              ? 'Discover candidates open to work and compare their skills directly against your job openings.'
-              : 'Khám phá ứng viên đang mở tìm việc và đối chiếu mức độ khớp kỹ năng theo từng tin tuyển dụng.'}
+          <p className="text-sm text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+              <Compass className="w-3.5 h-3.5 stroke-[1.5]" />
+              {isEn ? 'Proactive sourcing' : 'Tìm kiếm ứng viên chủ động'}
+            </span>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span>
+              {isEn
+                ? 'Compare skills directly against your job openings and send direct invitations.'
+                : 'Đối chiếu mức độ khớp kỹ năng theo từng tin tuyển dụng và gửi lời mời trực tiếp.'}
+            </span>
           </p>
         </div>
 
@@ -402,7 +405,7 @@ export const TalentPoolPage: React.FC = () => {
       </div>
 
       {/* 2-Row Filter Console with labeled Filter button */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-soft-xs space-y-3">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] space-y-3">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div className="md:col-span-3 relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 stroke-[1.5]" />

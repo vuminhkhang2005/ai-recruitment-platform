@@ -38,7 +38,7 @@ const Stat: React.FC<{ label: string; value: number; to?: string; emphasis?: boo
     return (
       <Link
         to={to}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-soft-xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
+        className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-soft-sm transition-[border-color,box-shadow] duration-150"
       >
         {body}
       </Link>
@@ -48,8 +48,8 @@ const Stat: React.FC<{ label: string; value: number; to?: string; emphasis?: boo
     <div
       className={`rounded-xl p-5 border shadow-soft-xs ${
         emphasis
-          ? 'bg-emerald-50/55 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70'
-          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+          ? 'bg-[#F3FAF6] dark:bg-emerald-950/30 border-emerald-200/90 dark:border-emerald-800/70'
+          : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800 dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]'
       }`}
     >
       {body}
@@ -291,9 +291,9 @@ export const EmployerDashboard: React.FC = () => {
             }
           />
         ) : (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto shadow-soft-xs">
+          <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-x-auto shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
             <table className="w-full text-sm" data-testid="my-jobs">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 text-left text-xs">
+              <thead className="bg-[#FAF9F5] dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-left text-xs">
                 <tr>
                   <th className="px-5 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Vị trí' : 'Position'}</th>
                   <th className="px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>

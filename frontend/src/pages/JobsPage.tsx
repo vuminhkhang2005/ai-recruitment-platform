@@ -859,7 +859,7 @@ export const JobsPage: React.FC = () => {
               {/* LEFT COLUMN: Master Job List (5 cols ~42%) */}
               <div className={`lg:col-span-5 space-y-3 ${routeJobId ? 'hidden lg:block' : 'block'}`}>
                 {/* Result count & active query */}
-                <div className="flex items-center justify-between px-0.5">
+                <div className="flex items-center justify-between lg:pr-1.5">
                   <h1 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-100 flex items-center gap-2 tabular-nums" data-testid="result-count">
                     <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
                       {result
@@ -876,7 +876,7 @@ export const JobsPage: React.FC = () => {
 
                 {/* AI Recommendation Console for Candidate */}
                 {isAuthenticated && !isRecruiter && (
-                  <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 space-y-2.5">
+                  <div className="bg-white dark:bg-[#1C1B19] border border-emerald-200/90 dark:border-emerald-800/60 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] rounded-xl p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">

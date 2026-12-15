@@ -159,59 +159,59 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
   };
 
   return (
-    <li className="bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors" data-testid="application-row">
-      <div className="p-5 flex gap-4">
+    <li className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-soft-sm transition-[border-color,box-shadow] duration-150" data-testid="application-row">
+      <div className="p-5 sm:p-6 flex gap-4">
         <CompanyAvatar name={app.companyName} logoUrl={app.companyLogo} />
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <Link to={`/jobs/${app.jobId}`} className="font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
+              <Link to={`/jobs/${app.jobId}`} className="font-semibold text-base text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
                 {app.jobTitle}
               </Link>
-              <p className="text-sm text-slate-600 dark:text-slate-400">{app.companyName}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{app.companyName}</p>
             </div>
             <StageBadge stage={app.currentStage} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{isVi ? `Nộp ngày ${formatDate(app.appliedAt, 'vi')}` : `Applied on ${formatDate(app.appliedAt, 'en')}`}</span>
-            {app.jobSalary && <span>{formatSalary(app.jobSalary, lang)}</span>}
+            {app.jobSalary && <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>}
             {app.cvTitle && <span>CV: {app.cvTitle}</span>}
             {jobClosed && <span className="text-slate-400 dark:text-slate-500">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>}
           </div>
           <ApplicationProgressTracker stage={app.currentStage} />
           {interviews.length > 0 && (
-            <div className="mt-3 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-xs space-y-2">
+            <div className="mt-3.5 p-3.5 rounded-xl bg-[#F3FAF6] dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/70 text-xs space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
-                  <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
                   {isVi
-                    ? `Lịch phỏng vấn: Vòng ${interviews[0].roundNumber} (${interviews[0].title || 'Phỏng vấn'})`
-                    : `Interview Schedule: Round ${interviews[0].roundNumber} (${interviews[0].title || 'Interview'})`}
+                    ? `Lịch phỏng vấn · Vòng ${interviews[0].roundNumber} (${interviews[0].title || 'Phỏng vấn'})`
+                    : `Interview · Round ${interviews[0].roundNumber} (${interviews[0].title || 'Interview'})`}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/80 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-100 uppercase whitespace-nowrap">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-100/90 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-100 whitespace-nowrap">
                   {interviewStatusLabel(interviews[0].status)}
                 </span>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-700 dark:text-slate-300">
-                <span className="flex items-center gap-1">
-                  <strong>{isVi ? 'Thời gian:' : 'Time:'}</strong> {formatDateTime(interviews[0].scheduledStart, lang)}
+                <span className="flex items-center gap-1 tabular-nums">
+                  <strong className="font-medium">{isVi ? 'Thời gian:' : 'Time:'}</strong> {formatDateTime(interviews[0].scheduledStart, lang)}
                 </span>
                 <span className="flex items-center gap-1">
                   {interviews[0].format === 'ONLINE' ? (
-                    <Video className="w-3.5 h-3.5 text-emerald-600" />
+                    <Video className="w-3.5 h-3.5 text-emerald-600 stroke-[1.5]" />
                   ) : (
-                    <Building className="w-3.5 h-3.5 text-teal-600" />
+                    <Building className="w-3.5 h-3.5 text-teal-600 stroke-[1.5]" />
                   )}
-                  <strong>{interviews[0].format === 'ONLINE' ? (isVi ? 'Trực tuyến' : 'Online') : isVi ? 'Trực tiếp' : 'In-person'}:</strong>{' '}
+                  <strong className="font-medium">{interviews[0].format === 'ONLINE' ? (isVi ? 'Trực tuyến' : 'Online') : isVi ? 'Trực tiếp' : 'In-person'}:</strong>{' '}
                   {interviews[0].location ? (
                     interviews[0].location.startsWith('http') ? (
                       <a
                         href={interviews[0].location}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline inline-flex items-center gap-0.5"
+                        className="text-emerald-700 dark:text-emerald-400 font-medium hover:underline inline-flex items-center gap-0.5"
                       >
-                        {isVi ? 'Vào phòng họp' : 'Join meeting'} <ExternalLink className="w-3 h-3" />
+                        {isVi ? 'Vào phòng họp' : 'Join meeting'} <ExternalLink className="w-3 h-3 stroke-[1.5]" />
                       </a>
                     ) : (
                       interviews[0].location
@@ -231,8 +231,8 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
             </div>
           )}
           {app.currentStage === 'REJECTED' && app.rejectionReason && (
-            <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
-              <span className="font-medium">{isVi ? 'Phản hồi từ nhà tuyển dụng: ' : 'Employer feedback: '}</span>
+            <p className="mt-3.5 text-sm text-slate-700 dark:text-slate-300 bg-[#FAF9F5] dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
+              <span className="font-medium text-slate-900 dark:text-slate-100">{isVi ? 'Phản hồi từ nhà tuyển dụng: ' : 'Employer feedback: '}</span>
               {app.rejectionReason}
             </p>
           )}

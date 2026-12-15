@@ -124,20 +124,27 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-testid="employer-analytics-page">
-      {/* Header */}
+      {/* Header — no eyebrow above h1; company context folded cleanly into subtitle */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5 text-sm text-slate-500 dark:text-slate-400">
-            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-            <span>{data?.companyName || (isEn ? 'Employer workspace' : 'Không gian doanh nghiệp')}</span>
-          </div>
-          <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
-            {isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu tuyển dụng'}
+        <div className="space-y-1.5">
+          <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+            <span>{isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu tuyển dụng'}</span>
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {isEn
-              ? 'End-to-end hiring conversion across 5 stages and skill match quality distribution.'
-              : 'Hiệu quả chuyển đổi xuyên suốt quy trình 5 vòng và chất lượng độ khớp kỹ năng ứng viên.'}
+          <p className="text-sm text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {data?.companyName && (
+              <>
+                <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                  <BarChart3 className="w-3.5 h-3.5 stroke-[1.5]" />
+                  {data.companyName}
+                </span>
+                <span className="text-slate-300 dark:text-slate-700">·</span>
+              </>
+            )}
+            <span>
+              {isEn
+                ? 'End-to-end hiring conversion across 5 stages and skill match quality distribution.'
+                : 'Hiệu quả chuyển đổi xuyên suốt quy trình 5 vòng và chất lượng độ khớp kỹ năng ứng viên.'}
+            </span>
           </p>
           <p className="print-only text-xs text-slate-500 mt-1">
             {isEn ? 'Exported on ' : 'Xuất ngày '}
@@ -169,14 +176,16 @@ export const EmployerAnalyticsPage: React.FC = () => {
         <>
           {/* Top 4 KPI Cards — True end-to-end metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
                 <span className="text-xs font-medium">
                   {isEn ? 'Total applications' : 'Tổng hồ sơ ứng tuyển'}
                 </span>
-                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                <span className="w-8 h-8 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                  <Users className="w-4 h-4 stroke-[1.5]" />
+                </span>
               </div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-total-apps">
+              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-total-apps">
                 {data.kpis.totalApplications}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
@@ -185,14 +194,16 @@ export const EmployerAnalyticsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
                 <span className="text-xs font-medium">
                   {isEn ? 'Overall hire rate' : 'Tỷ lệ tuyển thành công'}
                 </span>
-                <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                <span className="w-8 h-8 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                  <TrendingUp className="w-4 h-4 stroke-[1.5]" />
+                </span>
               </div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-hire-rate">
+              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-hire-rate">
                 {overallHirePct}%
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
@@ -202,14 +213,16 @@ export const EmployerAnalyticsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
                 <span className="text-xs font-medium">
                   {isEn ? 'Interview reach rate' : 'Tỷ lệ vào phỏng vấn'}
                 </span>
-                <UserCheck className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
+                <span className="w-8 h-8 rounded-lg bg-[#FAF9F5] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                  <UserCheck className="w-4 h-4 stroke-[1.5]" />
+                </span>
               </div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-interview-rate">
+              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-interview-rate">
                 {overallInterviewPct}%
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
@@ -219,16 +232,18 @@ export const EmployerAnalyticsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2">
+            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
                 <span className="text-xs font-medium">
                   {isEn ? 'Avg time to hire' : 'Thời gian nhận việc TB'}
                 </span>
-                <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
+                <span className="w-8 h-8 rounded-lg bg-[#FAF9F5] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                  <Clock className="w-4 h-4 stroke-[1.5]" />
+                </span>
               </div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                 {data.kpis.avgDaysToHire}{' '}
-                <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
+                <span className="font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
                   {isEn ? 'days' : 'ngày'}
                 </span>
               </p>
@@ -241,7 +256,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
           </div>
 
           {/* 5-Stage Hiring Funnel Visual — Monochrome warm slate + forest emerald emphasis */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-6">
+          <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">

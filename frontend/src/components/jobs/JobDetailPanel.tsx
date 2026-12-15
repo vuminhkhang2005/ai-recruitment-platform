@@ -24,7 +24,7 @@ import { daysLeft, formatDate, formatSalary, getCityLabel, getExpLevels, getJobT
 import { useAuth } from '../../context/AuthContext';
 import { useMyApplications } from '../../context/MyApplicationsContext';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { CompanyAvatar, Tag, cardCls } from '../ui/primitives';
+import { CompanyAvatar, Tag } from '../ui/primitives';
 import { TierBadge } from '../ui/TierBadge';
 import { SaveJobButton } from './JobCard';
 import { ApplyModal } from './ApplyModal';
@@ -33,17 +33,17 @@ export const Section: React.FC<{ title: string; text: string | null }> = ({ titl
   const lines = toLines(text);
   if (!lines.length) return null;
   return (
-    <section className="mt-6 first:mt-0">
-      <h2 className="text-sm font-medium text-slate-900 dark:text-slate-50 mb-2.5 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+    <section className="mt-7 first:mt-0">
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800/90">
         {title}
       </h2>
       {lines.length === 1 ? (
-        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 selectable-text">{lines[0]}</p>
+        <p className="text-sm leading-[1.7] text-slate-700 dark:text-slate-300 selectable-text max-w-[68ch]">{lines[0]}</p>
       ) : (
-        <ul className="space-y-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300 selectable-text">
+        <ul className="space-y-2 text-sm leading-[1.68] text-slate-700 dark:text-slate-300 selectable-text max-w-[68ch]">
           {lines.map((l, i) => (
             <li key={i} className="flex gap-2.5">
-              <span className="mt-2 w-1 h-1 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
+              <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-emerald-600/75 dark:bg-emerald-400/75 shrink-0" />
               <span>{l}</span>
             </li>
           ))}
@@ -157,7 +157,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
       applyButton = (
         <button
           onClick={() => onApplyClick(false)}
-          className={`${ctaBase} bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] active:scale-[0.98]`}
+          className={`${ctaBase} bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] active:scale-[0.98]`}
           data-testid="apply-button"
         >
           <Send className="w-4 h-4 stroke-[1.5]" />
@@ -168,20 +168,22 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
   }
 
   return (
-    <div className={`flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden ${standalone ? '' : 'h-full'}`}>
-      {/* Quiet Sticky Header */}
-      <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+    <div className={`flex flex-col bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden ${standalone ? '' : 'h-full'}`}>
+      {/* Quiet Sticky Editorial Header */}
+      <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shrink-0">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3.5 min-w-0 flex-1">
-            <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="md" />
+            <div className="mt-1 shrink-0">
+              <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="md" />
+            </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {standalone ? (
-                  <h1 className="text-lg font-medium text-slate-900 dark:text-slate-50 leading-snug">
+                  <h1 className="font-editorial text-2xl sm:text-[26px] font-medium tracking-[-0.015em] text-slate-900 dark:text-slate-50 leading-tight">
                     {job.title}
                   </h1>
                 ) : (
-                  <h2 className="text-lg font-medium text-slate-900 dark:text-slate-50 leading-snug">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-medium tracking-[-0.015em] text-slate-900 dark:text-slate-50 leading-tight">
                     {job.title}
                   </h2>
                 )}
@@ -263,9 +265,9 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         )}
       </div>
 
-      {/* Scrollable Body */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        <dl className="grid gap-3 sm:grid-cols-2 text-xs text-slate-600 dark:text-slate-300 p-4 rounded-xl bg-[#F6F5F0] dark:bg-[#151513] border border-slate-200/80 dark:border-slate-800">
+      {/* Scrollable Editorial Dossier Body (Hairline-separated bands — zero nested cards) */}
+      <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/90">
+        <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2 text-xs text-slate-600 dark:text-slate-300 px-5 sm:px-6 py-4 bg-[#FAF9F5] dark:bg-[#161513]">
           <div className="flex items-start gap-2.5">
             <MapPin className="w-4 h-4 stroke-[1.5] text-slate-400 shrink-0 mt-0.5" />
             <span>
@@ -305,10 +307,10 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           </div>
         </dl>
 
-        {/* Explainable ATS Match Panel */}
+        {/* Explainable ATS Match Band */}
         {atsData ? (
           <div
-            className="rounded-xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] space-y-4"
+            className="px-5 sm:px-6 py-5 bg-[#F5F9F7] dark:bg-[#141E1A]/60 space-y-4"
             data-testid="ats-match-panel"
           >
             <div className="flex items-center justify-between gap-3">
@@ -505,7 +507,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           </div>
         ) : !isRecruiter ? (
           <div
-            className="rounded-xl p-4 border border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="px-5 sm:px-6 py-4 bg-[#F5F9F7] dark:bg-[#141E1A]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             data-testid="opt-in-ai-cv-jd-banner"
           >
             <div className="min-w-0 flex-1">
@@ -526,7 +528,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               onClick={handleQuickAnalyzeCvJd}
               disabled={analyzingCvJd}
               data-testid="btn-quick-analyze-cv-jd"
-              className="shrink-0 h-9 px-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-500 font-medium text-xs transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="shrink-0 h-9 px-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 shadow-soft-xs text-slate-800 dark:text-slate-100 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 font-medium text-xs transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <BarChart3 className={`w-3.5 h-3.5 stroke-[1.5] text-emerald-700 dark:text-emerald-400 ${analyzingCvJd ? 'animate-spin' : ''}`} />
               {analyzingCvJd
@@ -540,15 +542,15 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           </div>
         ) : null}
 
-        <div className={`${cardCls} p-5 job-description-content`}>
+        <div className="px-5 sm:px-6 py-6 job-description-content">
           <Section title={isVi ? 'Mô tả công việc' : 'Job description'} text={job.description} />
           <Section title={isVi ? 'Yêu cầu' : 'Requirements'} text={job.requirements} />
           <Section title={isVi ? 'Quyền lợi' : 'Benefits'} text={job.benefits} />
         </div>
 
         {job.skills.length > 0 && (
-          <div className={`${cardCls} p-4`}>
-            <h2 className="text-sm font-medium text-slate-900 dark:text-slate-50 mb-3">
+          <div className="px-5 sm:px-6 py-5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 mb-3">
               {isVi ? 'Kỹ năng chuyên môn' : 'Required skills'}
             </h2>
             <div className="flex flex-wrap gap-1.5">
@@ -561,7 +563,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           </div>
         )}
 
-        <div className={`${cardCls} p-4`}>
+        <div className="px-5 sm:px-6 py-5">
           <div className="flex items-center gap-3">
             <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="md" />
             <div className="min-w-0">
@@ -618,9 +620,9 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         </div>
 
         {isAuthenticated && !isRecruiter && recommendedJobs.filter((r) => r.job.id !== job.id).length > 0 && (
-          <div className={`${cardCls} p-4 space-y-3`} data-testid="similar-recommended-jobs">
+          <div className="px-5 sm:px-6 py-5 space-y-3" data-testid="similar-recommended-jobs">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium text-slate-900 dark:text-slate-50">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                 {isVi ? 'Việc làm tương tự phù hợp' : 'Similar matched openings'}
               </h2>
               <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -649,7 +651,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                           else navigate(`/jobs/${sj.id}`);
                         }
                       }}
-                      className="group p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-[#F6F5F0]/60 dark:bg-[#151513] hover:border-slate-400 dark:hover:border-slate-600 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2"
+                      className="group p-3 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#151513] hover:border-emerald-600/50 dark:hover:border-emerald-500/50 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -682,7 +684,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         )}
 
         {!applied && isOpen && !isRecruiter && (
-          <div className="p-4 rounded-xl bg-[#F6F5F0] dark:bg-[#151513] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="px-5 sm:px-6 py-4 bg-[#FAF9F5] dark:bg-[#161513] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
                 {isVi ? 'Sẵn sàng ứng tuyển cho vị trí này?' : 'Ready to apply for this role?'}
@@ -695,7 +697,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
             </div>
             <button
               onClick={() => onApplyClick(false)}
-              className="h-9 px-4 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs transition-colors duration-150 shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+              className="h-9 px-4 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] font-medium text-xs transition-colors duration-150 shrink-0 cursor-pointer inline-flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5 stroke-[1.5]" />
               {isVi ? 'Ứng tuyển ngay' : 'Apply now'}

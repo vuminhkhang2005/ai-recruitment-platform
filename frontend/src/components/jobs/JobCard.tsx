@@ -123,12 +123,12 @@ export const JobCard: React.FC<JobCardProps> = ({
   if (compact) {
     return (
       <article
-        className={`group flex flex-col relative overflow-hidden transition-colors duration-150 cursor-pointer p-4 rounded-xl border ${
+        className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-4 rounded-xl border ${
           selected
-            ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 lg:border-emerald-600/80 dark:lg:border-emerald-500/80 lg:bg-emerald-50/35 dark:lg:bg-emerald-950/25'
+            ? 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-xs lg:border-emerald-600/80 dark:lg:border-emerald-500/75 lg:bg-[#F3FAF6] dark:lg:bg-emerald-950/30 lg:shadow-soft-sm'
             : isVipCard
-            ? 'border-amber-300/80 dark:border-amber-700/60 bg-white dark:bg-slate-900 hover:border-amber-500/80 dark:hover:border-amber-600'
-            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+            ? 'border-amber-300/85 dark:border-amber-700/60 bg-white dark:bg-[#1C1B19] shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-amber-500/80 dark:hover:border-amber-500/80 hover:shadow-soft-sm'
+            : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-soft-sm'
         }`}
         data-testid="job-card"
         data-testid-id={`job-card-${job.id}`}
@@ -216,7 +216,7 @@ export const JobCard: React.FC<JobCardProps> = ({
               </div>
               <span className="text-slate-600 dark:text-slate-300 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 font-medium inline-flex items-center gap-0.5 shrink-0">
                 {language === 'vi' ? 'Chi tiết' : 'Details'}
-                <ChevronRight className="w-3.5 h-3.5 stroke-[1.5]" />
+                <ChevronRight className="w-3.5 h-3.5 stroke-[1.5] transition-transform duration-150 group-hover:translate-x-0.5" />
               </span>
             </div>
           </div>
@@ -227,12 +227,12 @@ export const JobCard: React.FC<JobCardProps> = ({
 
   return (
     <article
-      className={`group flex flex-col relative overflow-hidden transition-colors duration-150 cursor-pointer p-5 rounded-xl border ${
+      className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-5 rounded-xl border ${
         selected
-          ? 'border-emerald-600/80 dark:border-emerald-500/80 bg-emerald-50/30 dark:bg-emerald-950/25'
+          ? 'border-emerald-600/80 dark:border-emerald-500/75 bg-[#F3FAF6] dark:bg-emerald-950/30 shadow-soft-sm'
           : isVipCard
-          ? 'border-amber-300/80 dark:border-amber-700/60 bg-white dark:bg-slate-900 hover:border-amber-500/80 dark:hover:border-amber-600'
-          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
+          ? 'border-amber-300/85 dark:border-amber-700/60 bg-white dark:bg-[#1C1B19] shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-amber-500/80 dark:hover:border-amber-500/80 hover:shadow-card-hover'
+          : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-card-hover'
       }`}
       data-testid="job-card"
       data-testid-id={`job-card-${job.id}`}

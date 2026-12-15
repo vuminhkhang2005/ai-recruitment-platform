@@ -464,150 +464,241 @@ export const PricingPage: React.FC = () => {
               <div
                 key={plan.code}
                 data-testid={`plan-card-${plan.code}`}
-                className={`relative rounded-2xl p-6 sm:p-7 flex flex-col border transition-colors ${
+                className={`relative rounded-2xl overflow-hidden flex flex-col border transition-[border-color,box-shadow] duration-150 ${
                   isVip
-                    ? 'order-first md:order-none bg-white dark:bg-slate-900 border-amber-400/90 dark:border-amber-600/60 shadow-soft-md'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-soft-xs'
+                    ? 'order-first md:order-none bg-white dark:bg-[#1C1B19] border-amber-400/90 dark:border-amber-600/60 shadow-soft-lg'
+                    : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]'
                 }`}
               >
-                {/* Top label row */}
-                <div className="flex items-center justify-between gap-2 min-h-[26px]">
-                  {isVip ? (
-                    <TierBadge tier="VIP" kind={roleTab === 'RECRUITER' ? 'company' : 'candidate'} size="sm" />
-                  ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">
-                      {isVi ? 'Tiêu chuẩn' : 'Standard'}
-                    </span>
-                  )}
-                  {isVip && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60 text-xs font-medium">
-                      {isVi ? 'Ưu tiên hiển thị' : 'Priority placement'}
-                    </span>
-                  )}
-                </div>
-
-                <h2 className="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
-                  {isVi ? plan.nameVi : plan.nameEn}
-                </h2>
-                <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed min-h-[40px]">
-                  {isVi ? plan.taglineVi : plan.taglineEn}
-                </p>
-
-                {/* Pricing display */}
-                <div className="mt-5 pb-5 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <span
-                      className={`font-mono text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums ${
-                        isVip
-                          ? 'text-amber-700 dark:text-amber-300'
-                          : 'text-slate-900 dark:text-slate-50'
-                      }`}
-                    >
-                      {isFree ? (isVi ? '0 đ' : '0 VND') : formatVnd(perMonth, lang)}
-                    </span>
-                    {!isFree && (
-                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        / {isVi ? 'tháng' : 'month'}
+                {/* Upper Editorial Price Band */}
+                <div
+                  className={`p-6 sm:p-7 border-b ${
+                    isVip
+                      ? 'bg-[#FCF8EE] dark:bg-[#231E15] border-amber-200/80 dark:border-amber-800/50'
+                      : 'bg-[#FAF9F5] dark:bg-[#161513] border-slate-200/80 dark:border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 min-h-[26px]">
+                    {isVip ? (
+                      <TierBadge tier="VIP" kind={roleTab === 'RECRUITER' ? 'company' : 'candidate'} size="sm" />
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                        {isVi ? 'Tiêu chuẩn' : 'Standard'}
+                      </span>
+                    )}
+                    {isVip && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/60 text-xs font-medium">
+                        {isVi ? 'Ưu tiên hiển thị' : 'Priority placement'}
                       </span>
                     )}
                   </div>
-                  {!isFree && billingCycle !== 'MONTHLY' ? (
-                    <p className="mt-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
-                      {isVi
-                        ? `Thanh toán ${formatVnd(totalPrice, lang)} / ${billingCycle === 'QUARTERLY' ? '3 tháng' : '12 tháng'}`
-                        : `Billed ${formatVnd(totalPrice, lang)} every ${billingCycle === 'QUARTERLY' ? '3 months' : '12 months'}`}
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                      {isFree
-                        ? isVi
-                          ? 'Miễn phí trọn đời, không cần thẻ thanh toán'
-                          : 'Free forever, no payment method required'
-                        : isVi
-                          ? 'Gia hạn linh hoạt, hủy bất kỳ lúc nào'
-                          : 'Flexible renewal, cancel anytime'}
-                    </p>
-                  )}
-                </div>
 
-                {/* Feature Highlights */}
-                <ul className="mt-5 space-y-3 flex-1">
-                  {features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                  <h2 className="mt-4 font-editorial text-2xl font-medium tracking-[-0.015em] text-slate-900 dark:text-slate-50">
+                    {isVi ? plan.nameVi : plan.nameEn}
+                  </h2>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed min-h-[40px]">
+                    {isVi ? plan.taglineVi : plan.taglineEn}
+                  </p>
+
+                  {/* Pricing display */}
+                  <div className="mt-5">
+                    <div className="flex items-baseline gap-1.5 flex-wrap">
                       <span
-                        className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                        className={`font-mono text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums ${
                           isVip
-                            ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                            ? 'text-amber-800 dark:text-amber-300'
+                            : 'text-slate-900 dark:text-slate-50'
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5 stroke-[2]" />
+                        {isFree ? (isVi ? '0 đ' : '0 VND') : formatVnd(perMonth, lang)}
                       </span>
-                      <span className="leading-snug">{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* CTA Button */}
-                <div className="mt-7 pt-2">
-                  {isCurrent ? (
-                    <div
-                      data-testid={`plan-current-${plan.code}`}
-                      className="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium text-center flex items-center justify-center gap-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-                      {isVi ? 'Đang sử dụng gói này' : 'Your current plan'}
+                      {!isFree && (
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          / {isVi ? 'tháng' : 'month'}
+                        </span>
+                      )}
                     </div>
-                  ) : isFree ? (
-                    <Link
-                      to={isAuthenticated ? (isRecruiter ? '/employer' : '/jobs') : '/register'}
-                      className="w-full py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white text-sm font-medium text-center flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      {isAuthenticated
-                        ? isVi
-                          ? 'Tiếp tục dùng miễn phí'
-                          : 'Continue with Free'
-                        : isVi
-                          ? 'Bắt đầu miễn phí'
-                          : 'Get started free'}
-                      <ArrowRight className="w-4 h-4 stroke-[1.5]" />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      data-testid={`btn-select-plan-${plan.code}`}
-                      onClick={() => openCheckout(plan)}
-                      className={`w-full py-3 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.99] ${
-                        !isViewingOwnRole
-                          ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                          : isVip
-                            ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                            : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                      }`}
-                    >
-                      <Crown className="w-4 h-4 stroke-[1.5]" />
-                      {!isAuthenticated
-                        ? isVi
-                          ? `Đăng nhập để nâng cấp ${tier}`
-                          : `Sign in to upgrade to ${tier}`
-                        : isVi
-                          ? `Nâng cấp lên ${tier}`
-                          : `Upgrade to ${tier}`}
-                    </button>
-                  )}
+                    {!isFree && billingCycle !== 'MONTHLY' ? (
+                      <p className="mt-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                        {isVi
+                          ? `Thanh toán ${formatVnd(totalPrice, lang)} / ${billingCycle === 'QUARTERLY' ? '3 tháng' : '12 tháng'}`
+                          : `Billed ${formatVnd(totalPrice, lang)} every ${billingCycle === 'QUARTERLY' ? '3 months' : '12 months'}`}
+                      </p>
+                    ) : (
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        {isFree
+                          ? isVi
+                            ? 'Miễn phí trọn đời, không cần thẻ thanh toán'
+                            : 'Free forever, no payment method required'
+                          : isVi
+                            ? 'Gia hạn linh hoạt, hủy bất kỳ lúc nào'
+                            : 'Flexible renewal, cancel anytime'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Lower Features & CTA Body */}
+                <div className="p-6 sm:p-7 flex-1 flex flex-col">
+                  <ul className="space-y-3 flex-1">
+                    {features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                        <span
+                          className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                            isVip
+                              ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[2]" />
+                        </span>
+                        <span className="leading-snug">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* CTA Button */}
+                  <div className="mt-7 pt-2">
+                    {isCurrent ? (
+                      <div
+                        data-testid={`plan-current-${plan.code}`}
+                        className="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium text-center flex items-center justify-center gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                        {isVi ? 'Đang sử dụng gói này' : 'Your current plan'}
+                      </div>
+                    ) : isFree ? (
+                      <Link
+                        to={isAuthenticated ? (isRecruiter ? '/employer' : '/jobs') : '/register'}
+                        className="w-full py-3 px-4 rounded-xl border border-slate-200/90 dark:border-slate-700 shadow-soft-xs text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white text-sm font-medium text-center flex items-center justify-center gap-1.5 transition-[border-color,color,box-shadow] duration-150"
+                      >
+                        {isAuthenticated
+                          ? isVi
+                            ? 'Tiếp tục dùng miễn phí'
+                            : 'Continue with Free'
+                          : isVi
+                            ? 'Bắt đầu miễn phí'
+                            : 'Get started free'}
+                        <ArrowRight className="w-4 h-4 stroke-[1.5]" />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid={`btn-select-plan-${plan.code}`}
+                        onClick={() => openCheckout(plan)}
+                        className={`w-full py-3 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-[background-color,box-shadow,transform] duration-150 cursor-pointer active:scale-[0.99] ${
+                          !isViewingOwnRole
+                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                            : isVip
+                              ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-[0_1px_2px_rgba(146,64,14,0.24),inset_0_1px_0_rgba(255,255,255,0.18)]'
+                              : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)]'
+                        }`}
+                      >
+                        <Crown className="w-4 h-4 stroke-[1.5]" />
+                        {!isAuthenticated
+                          ? isVi
+                            ? `Đăng nhập để nâng cấp ${tier}`
+                            : `Sign in to upgrade to ${tier}`
+                          : isVi
+                            ? `Nâng cấp lên ${tier}`
+                            : `Upgrade to ${tier}`}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
 
+        {/* ============ QUICK FEATURE COMPARISON LEDGER ============ */}
+        <div className="max-w-4xl mx-auto rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 shadow-soft-xs overflow-hidden">
+          <div className="px-6 py-4 bg-[#FAF9F5] dark:bg-[#161513] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+              {roleTab === 'RECRUITER'
+                ? isVi
+                  ? 'So sánh nhanh quyền lợi Doanh nghiệp'
+                  : 'Employer plan comparison at a glance'
+                : isVi
+                  ? 'So sánh nhanh quyền lợi Ứng viên'
+                  : 'Candidate plan comparison at a glance'}
+            </h2>
+            <span className="font-mono text-xs text-slate-500 dark:text-slate-400">FREE vs VIP</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-left text-xs text-slate-500 dark:text-slate-400">
+                  <th className="px-6 py-3 font-medium">{isVi ? 'Quyền lợi' : 'Capability'}</th>
+                  <th className="px-4 py-3 font-medium w-32 text-center">{isVi ? 'Tiêu chuẩn' : 'Standard'}</th>
+                  <th className="px-4 py-3 font-semibold w-36 text-center text-amber-800 dark:text-amber-300">VIP</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {(roleTab === 'RECRUITER'
+                  ? [
+                      {
+                        label: isVi ? 'Đăng tin tuyển dụng không giới hạn' : 'Unlimited job postings',
+                        free: isVi ? 'Có' : 'Included',
+                        vip: isVi ? 'Có' : 'Included',
+                      },
+                      {
+                        label: isVi ? 'Tin Spotlight ưu tiên trên Trang chủ & Tìm kiếm' : 'Spotlight jobs prioritized on Home & Search',
+                        free: '—',
+                        vip: isVi ? 'Tối đa 10 tin' : 'Up to 10 roles',
+                      },
+                      {
+                        label: isVi ? 'Huy hiệu VIP Partner trên thẻ công ty & việc làm' : 'VIP Partner badge across directory & jobs',
+                        free: '—',
+                        vip: isVi ? 'Hiển thị nổi bật' : 'Highlighted',
+                      },
+                      {
+                        label: isVi ? 'Mời ứng viên chủ động từ Kho ứng viên (Talent Pool)' : 'Proactive invites from Talent Pool',
+                        free: isVi ? 'Cơ bản' : 'Basic',
+                        vip: isVi ? 'Ưu tiên tiếp cận' : 'Priority access',
+                      },
+                    ]
+                  : [
+                      {
+                        label: isVi ? 'Trình soạn CV A4 song ngữ & xuất PDF UTF-8' : 'Bilingual A4 CV Studio & UTF-8 PDF export',
+                        free: isVi ? '8 mẫu đầy đủ' : 'All 8 templates',
+                        vip: isVi ? '8 mẫu đầy đủ' : 'All 8 templates',
+                      },
+                      {
+                        label: isVi ? 'Huy hiệu Ứng viên VIP trong danh sách tiếp nhận' : 'VIP Talent badge in recruiter queues',
+                        free: '—',
+                        vip: isVi ? 'Hiển thị nổi bật' : 'Highlighted',
+                      },
+                      {
+                        label: isVi ? 'Ưu tiên xuất hiện ở đầu Kho ứng viên (Talent Pool)' : 'Priority visibility in Talent Pool search',
+                        free: '—',
+                        vip: isVi ? 'Đẩy top hiển thị' : 'Top placement',
+                      },
+                      {
+                        label: isVi ? 'Đối chiếu độ khớp ATS & gợi ý phỏng vấn' : 'ATS compatibility check & interview prep',
+                        free: isVi ? 'Đầy đủ' : 'Included',
+                        vip: isVi ? 'Đầy đủ + ưu tiên' : 'Included + priority',
+                      },
+                    ]
+                ).map((row) => (
+                  <tr key={row.label} className="hover:bg-[#FAF9F5]/70 dark:hover:bg-slate-800/30 transition-colors">
+                    <td className="px-6 py-3 text-slate-700 dark:text-slate-200">{row.label}</td>
+                    <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400">{row.free}</td>
+                    <td className="px-4 py-3 text-center font-medium text-amber-800 dark:text-amber-300">{row.vip}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         {/* ============ HOW PRIORITY WORKS ============ */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+        <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 shadow-soft-xs p-6 sm:p-7">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
             {isVi ? 'Cơ chế ưu tiên minh bạch' : 'Transparent priority mechanics'}
-          </div>
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-5">
+          </h2>
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
                 icon: Crown,
@@ -631,11 +722,11 @@ export const PricingPage: React.FC = () => {
                   : 'Benefits activate right away. Employers can toggle Spotlight per job anytime from their dashboard.',
               },
             ].map((item) => (
-              <div key={item.title} className="space-y-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <item.icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
-                  <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">{item.title}</h3>
-                </div>
+              <div key={item.title} className="space-y-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+                <h3 className="flex items-start gap-2 text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+                  <item.icon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 stroke-[1.5] shrink-0 mt-0.5" />
+                  <span>{item.title}</span>
+                </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
               </div>
             ))}
