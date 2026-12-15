@@ -39,7 +39,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.classList.remove('theme-transitioning');
         root.removeAttribute('data-theme-dir');
         transitionTimerRef.current = null;
-      }, 1250);
+      }, 2350);
     }
 
     if (theme === 'dark') {

@@ -222,13 +222,13 @@
 }
 
 /* ============================================================================
- * Cinematic Day <-> Night Theme Transition Choreography (1.15s)
+ * Cinematic Day <-> Night Theme Transition Choreography (2.2s Slow Dissolve)
  * ========================================================================== */
 .hero-night-layer {
-  transition: opacity 1150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 2200ms cubic-bezier(0.37, 0, 0.2, 1);
 }
 .hero-scrim-layer {
-  transition: opacity 1050ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 2000ms cubic-bezier(0.37, 0, 0.2, 1);
 }
 
 @keyframes hero-dusk-wash {
@@ -280,10 +280,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme-dir="to-night"] .hero-sunset-wash {
-    animation: hero-dusk-wash 1150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: hero-dusk-wash 2200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
   html[data-theme-dir="to-day"] .hero-sunrise-wash {
-    animation: hero-dawn-wash 1150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: hero-dawn-wash 2200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
   /* Synchronized global surface & ink glide during active Light <-> Dark click (skipped on initial boot & CV white paper) */
@@ -306,8 +306,8 @@
   html.theme-transitioning span:not(.theme-switch-thumb),
   html.theme-transitioning div:not(.cv-paper-light):not(.hero-night-layer):not(.hero-scrim-layer):not(.hero-sunset-wash):not(.hero-sunrise-wash) {
     transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
-    transition-duration: 900ms !important;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-duration: 1800ms !important;
+    transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !important;
   }
 }
 

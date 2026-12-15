@@ -101,7 +101,7 @@ const ThemeSwitch: React.FC = () => {
     <div className="relative bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg flex items-center border border-slate-200 dark:border-slate-700/80">
       <span
         aria-hidden="true"
-        className={`theme-switch-thumb pointer-events-none absolute top-0.5 left-0.5 w-7 h-7 rounded-md bg-white dark:bg-slate-700 shadow-soft-xs transition-[transform,background-color] duration-300 ease-unslop ${
+        className={`theme-switch-thumb pointer-events-none absolute top-0.5 left-0.5 w-7 h-7 rounded-md bg-white dark:bg-slate-700 shadow-soft-xs transition-[transform,background-color] duration-500 ease-unslop ${
           theme === 'dark' ? 'translate-x-7' : 'translate-x-0'
         }`}
       />
@@ -118,7 +118,7 @@ const ThemeSwitch: React.FC = () => {
         aria-pressed={theme === 'light'}
       >
         <Sun
-          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-500 ease-unslop ${
+          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-700 ease-unslop ${
             theme === 'light' ? 'rotate-0 scale-100' : '-rotate-45 scale-90'
           }`}
         />
@@ -136,7 +136,7 @@ const ThemeSwitch: React.FC = () => {
         aria-pressed={theme === 'dark'}
       >
         <Moon
-          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-500 ease-unslop ${
+          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-700 ease-unslop ${
             theme === 'dark' ? 'rotate-0 scale-100' : 'rotate-12 scale-90'
           }`}
         />
