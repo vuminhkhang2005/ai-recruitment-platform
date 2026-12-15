@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Award,
   BadgeCheck,
   BellRing,
@@ -13,18 +14,23 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Code2,
+  Cpu,
   FileText,
-  Layout,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
   MapPin,
+  Megaphone,
   MousePointerClick,
   PenTool,
   Search,
   Send,
-  Server,
   ShieldCheck,
   SlidersHorizontal,
   Star,
   TrendingUp,
+  Truck,
   UploadCloud,
   UserPlus,
   Users,
@@ -47,67 +53,127 @@ import { useLanguage } from '../i18n/LanguageContext';
 const POPULAR_KEYWORDS_VI = ['Kinh doanh', 'Marketing', 'Tài chính', 'Logistics', 'Java', 'Thiết kế'];
 const POPULAR_KEYWORDS_EN = ['Sales', 'Marketing', 'Finance', 'Logistics', 'Java', 'Design'];
 
-/** Categories shown in the career fields grid (uniform neutral icon treatment, no rainbow tiles). */
+/** Curated mineral/editorial accents for each career discipline (refined in both Light & Dark modes). */
 const getSpecialties = (lang: string) => [
   {
     keyword: 'Developer',
     matchTerms: ['developer', 'software engineer', 'backend', 'frontend', 'fullstack', 'full-stack', 'java', 'react', 'devops', 'flutter', 'kotlin', 'golang', 'cloud architect'],
     label: lang === 'vi' ? 'Công nghệ thông tin' : 'Information Technology',
-    icon: Layout,
+    roles: lang === 'vi' ? 'Backend · Cloud · React' : 'Backend · Cloud · React',
+    icon: Code2,
+    iconBg: 'bg-emerald-500/10 dark:bg-emerald-400/15 border-emerald-600/20 dark:border-emerald-400/25',
+    iconColor: 'text-emerald-700 dark:text-emerald-300',
+    hoverBorder: 'hover:border-emerald-500/50 dark:hover:border-emerald-400/50',
+    barColor: 'bg-emerald-600 dark:bg-emerald-400',
+    glowColor: 'rgba(16, 185, 129, 0.16)',
   },
   {
     keyword: 'Kinh doanh',
     matchTerms: ['kinh doanh', 'bán hàng', 'sales', 'b2b', 'account manager', 'account executive', 'business development', 'leasing', 'property consultant', 'showroom', 'partnership'],
     label: lang === 'vi' ? 'Kinh doanh & Bán lẻ' : 'Sales & Retail',
+    roles: lang === 'vi' ? 'B2B · Account · Bán lẻ' : 'B2B · Account · Retail',
     icon: TrendingUp,
+    iconBg: 'bg-amber-500/10 dark:bg-amber-400/15 border-amber-600/20 dark:border-amber-400/25',
+    iconColor: 'text-amber-700 dark:text-amber-300',
+    hoverBorder: 'hover:border-amber-500/50 dark:hover:border-amber-400/50',
+    barColor: 'bg-amber-600 dark:bg-amber-400',
+    glowColor: 'rgba(245, 158, 11, 0.16)',
   },
   {
     keyword: 'Marketing',
     matchTerms: ['marketing', 'seo', 'sem', 'content', 'brand manager', 'livestream', 'trade marketing', 'e-commerce', 'crm', 'truyền thông'],
     label: lang === 'vi' ? 'Marketing & TMĐT' : 'Marketing & E-commerce',
-    icon: Send,
+    roles: lang === 'vi' ? 'Brand · SEO · TMĐT' : 'Brand · SEO · Growth',
+    icon: Megaphone,
+    iconBg: 'bg-orange-500/10 dark:bg-orange-400/15 border-orange-600/20 dark:border-orange-400/25',
+    iconColor: 'text-orange-700 dark:text-orange-300',
+    hoverBorder: 'hover:border-orange-500/50 dark:hover:border-orange-400/50',
+    barColor: 'bg-orange-600 dark:bg-orange-400',
+    glowColor: 'rgba(249, 115, 22, 0.16)',
   },
   {
     keyword: 'Tài chính',
     matchTerms: ['tài chính', 'ngân hàng', 'kế toán', 'kiểm toán', 'accounting', 'accountant', 'auditing', 'financial audit', 'assurance', 'corporate tax', 'transfer pricing', 'fp&a', 'wealth management', 'credit appraisal', 'credit risk', 'due diligence', 'relationship manager'],
     label: lang === 'vi' ? 'Tài chính – Kiểm toán' : 'Finance, Tax & Audit',
-    icon: Building2,
+    roles: lang === 'vi' ? 'FP&A · Kiểm toán · Thuế' : 'FP&A · Audit · Tax',
+    icon: Landmark,
+    iconBg: 'bg-sky-500/10 dark:bg-sky-400/15 border-sky-600/20 dark:border-sky-400/25',
+    iconColor: 'text-sky-700 dark:text-sky-300',
+    hoverBorder: 'hover:border-sky-500/50 dark:hover:border-sky-400/50',
+    barColor: 'bg-sky-600 dark:bg-sky-400',
+    glowColor: 'rgba(56, 189, 248, 0.15)',
   },
   {
     keyword: 'Logistics',
     matchTerms: ['logistics', 'supply chain', 'import-export', 'customs', 'warehouse', 'freight', 'fulfillment', 'procurement', 'dispatch', 'chuỗi cung ứng', 'xuất nhập khẩu'],
     label: lang === 'vi' ? 'Logistics & Cung ứng' : 'Supply Chain & Logistics',
-    icon: Workflow,
+    roles: lang === 'vi' ? 'Xuất nhập khẩu · Kho vận' : 'Freight · Warehouse · Ops',
+    icon: Truck,
+    iconBg: 'bg-teal-500/10 dark:bg-teal-400/15 border-teal-600/20 dark:border-teal-400/25',
+    iconColor: 'text-teal-700 dark:text-teal-300',
+    hoverBorder: 'hover:border-teal-500/50 dark:hover:border-teal-400/50',
+    barColor: 'bg-teal-600 dark:bg-teal-400',
+    glowColor: 'rgba(20, 184, 166, 0.16)',
   },
   {
     keyword: 'Sản xuất',
     matchTerms: ['manufacturing', 'industrial', 'automation', 'plc', 'qa/qc', 'biomedical', 'culinary quality', 'sản xuất', 'cơ khí', 'tự động hóa'],
     label: lang === 'vi' ? 'Sản xuất & Kỹ thuật' : 'Manufacturing & Engineering',
-    icon: Server,
+    roles: lang === 'vi' ? 'Tự động hóa · QA/QC · PLC' : 'Automation · QA/QC · PLC',
+    icon: Cpu,
+    iconBg: 'bg-indigo-500/10 dark:bg-indigo-400/15 border-indigo-600/20 dark:border-indigo-400/25',
+    iconColor: 'text-indigo-700 dark:text-indigo-300',
+    hoverBorder: 'hover:border-indigo-500/50 dark:hover:border-indigo-400/50',
+    barColor: 'bg-indigo-600 dark:bg-indigo-400',
+    glowColor: 'rgba(99, 102, 241, 0.16)',
   },
   {
     keyword: 'Y tế',
     matchTerms: ['pharmacist', 'hospital', 'medical', 'clinical', 'patient', 'healthcare', 'y tế', 'dược', 'bệnh viện'],
     label: lang === 'vi' ? 'Y tế & Dược phẩm' : 'Healthcare & Pharma',
-    icon: ShieldCheck,
+    roles: lang === 'vi' ? 'Lâm sàng · Dược · Bệnh viện' : 'Clinical · Pharma · Care',
+    icon: HeartPulse,
+    iconBg: 'bg-rose-500/10 dark:bg-rose-400/15 border-rose-600/20 dark:border-rose-400/25',
+    iconColor: 'text-rose-700 dark:text-rose-300',
+    hoverBorder: 'hover:border-rose-500/50 dark:hover:border-rose-400/50',
+    barColor: 'bg-rose-600 dark:bg-rose-400',
+    glowColor: 'rgba(244, 63, 94, 0.16)',
   },
   {
     keyword: 'Giáo dục',
     matchTerms: ['ielts', 'instructor', 'academic', 'curriculum', 'admissions', 'education', 'campus', 'giáo dục', 'giảng viên', 'đào tạo'],
     label: lang === 'vi' ? 'Giáo dục & Đào tạo' : 'Education & Training',
-    icon: Award,
+    roles: lang === 'vi' ? 'IELTS · Học thuật · Đào tạo' : 'IELTS · Academic · L&D',
+    icon: GraduationCap,
+    iconBg: 'bg-yellow-500/10 dark:bg-yellow-400/15 border-yellow-600/20 dark:border-yellow-400/25',
+    iconColor: 'text-yellow-700 dark:text-yellow-300',
+    hoverBorder: 'hover:border-yellow-500/50 dark:hover:border-yellow-400/50',
+    barColor: 'bg-yellow-600 dark:bg-yellow-400',
+    glowColor: 'rgba(234, 179, 8, 0.15)',
   },
   {
     keyword: 'Thiết kế',
     matchTerms: ['thiết kế', 'đồ họa', 'designer', 'architectural', 'jewelry', 'ui/ux', 'figma', '3d product', 'kiến trúc'],
     label: lang === 'vi' ? 'Thiết kế & Kiến trúc' : 'Design & Architecture',
+    roles: lang === 'vi' ? 'UI/UX · 3D · Kiến trúc' : 'UI/UX · 3D · Architecture',
     icon: PenTool,
+    iconBg: 'bg-fuchsia-500/10 dark:bg-fuchsia-400/15 border-fuchsia-600/20 dark:border-fuchsia-400/25',
+    iconColor: 'text-fuchsia-700 dark:text-fuchsia-300',
+    hoverBorder: 'hover:border-fuchsia-500/50 dark:hover:border-fuchsia-400/50',
+    barColor: 'bg-fuchsia-600 dark:bg-fuchsia-400',
+    glowColor: 'rgba(192, 132, 252, 0.15)',
   },
   {
     keyword: 'Nhân sự',
     matchTerms: ['nhân sự', 'tuyển dụng', 'hành chính', 'talent acquisition', 'hrbp', 'human resources', 'c&b', 'payroll', 'restaurant', 'hospitality', 'customer experience'],
     label: lang === 'vi' ? 'Nhân sự & Dịch vụ' : 'HR & Hospitality',
+    roles: lang === 'vi' ? 'HRBP · C&B · Dịch vụ' : 'HRBP · C&B · Hospitality',
     icon: Users,
+    iconBg: 'bg-lime-500/10 dark:bg-lime-400/15 border-lime-600/20 dark:border-lime-400/25',
+    iconColor: 'text-lime-700 dark:text-lime-300',
+    hoverBorder: 'hover:border-lime-500/50 dark:hover:border-lime-400/50',
+    barColor: 'bg-lime-600 dark:bg-lime-400',
+    glowColor: 'rgba(132, 204, 22, 0.15)',
   },
 ];
 
@@ -466,6 +532,53 @@ export const HomePage: React.FC = () => {
   const visibleJobs = useMemo(() => (allJobs ? filterJobs(allJobs, tab).slice(0, 6) : null), [allJobs, tab]);
   const scores = useMatchScores(visibleJobs?.map((j) => j.id) ?? []);
 
+  // Derive live hiring company logos, urgent count, and relative market demand per discipline from real jobs
+  const specialtyInsights = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        count: number;
+        urgentCount: number;
+        companies: { id: number; name: string; logoUrl: string | null }[];
+        totalCompanies: number;
+        sharePct: number;
+      }
+    > = {};
+    if (!allJobs) return map;
+
+    let maxCount = 1;
+    const rawEntries = specialties.map((s) => {
+      const terms = s.matchTerms?.map((t) => t.toLowerCase()) ?? [s.keyword.toLowerCase()];
+      const matched = allJobs.filter((j) => {
+        const haystack = `${j.title ?? ''} ${j.description ?? ''} ${(j.skills ?? []).join(' ')}`.toLowerCase();
+        return terms.some((term) => haystack.includes(term));
+      });
+      if (matched.length > maxCount) maxCount = matched.length;
+      const seen = new Map<number, { id: number; name: string; logoUrl: string | null }>();
+      for (const j of matched) {
+        if (j.companyId && j.companyName && !seen.has(j.companyId)) {
+          seen.set(j.companyId, { id: j.companyId, name: j.companyName, logoUrl: j.companyLogo });
+        }
+      }
+      const uniqueCompanies = Array.from(seen.values());
+      return {
+        keyword: s.keyword,
+        count: matched.length,
+        urgentCount: matched.filter((j) => j.urgent).length,
+        companies: uniqueCompanies.slice(0, 3),
+        totalCompanies: uniqueCompanies.length,
+      };
+    });
+
+    for (const item of rawEntries) {
+      map[item.keyword] = {
+        ...item,
+        sharePct: item.count > 0 ? Math.max(18, Math.round((item.count / maxCount) * 100)) : 0,
+      };
+    }
+    return map;
+  }, [allJobs, specialties]);
+
   const [homeSkills, setHomeSkills] = useState<string[]>([]);
   const [homeSkillMode, setHomeSkillMode] = useState<SkillMatchMode>('ALL');
   const [showHomeSkillPicker, setShowHomeSkillPicker] = useState(false);
@@ -751,7 +864,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ============ TOP CATEGORIES (Quiet Uniform Drafting Grid) ============ */}
+      {/* ============ TOP CATEGORIES (Tactile Editorial Discipline Matrix) ============ */}
       <section id="home-disciplines" className="scroll-mt-16 bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
@@ -759,26 +872,105 @@ export const HomePage: React.FC = () => {
             subtitle={isVi ? 'Chọn nhóm lĩnh vực để lọc nhanh các vị trí đang mở trên TalentBridge' : 'Select a discipline to browse active openings across TalentBridge'}
             action={<SeeAll to="/jobs">{isVi ? 'Xem tất cả việc làm' : 'View all jobs'}</SeeAll>}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
             {specialties.map((s) => {
-              const count = specialtyCounts[s.keyword];
+              const insight = specialtyInsights[s.keyword];
+              const count = insight?.count ?? specialtyCounts[s.keyword];
+              const sharePct = insight?.sharePct ?? 0;
+              const companies = insight?.companies ?? [];
+              const extraCompanies = Math.max(0, (insight?.totalCompanies ?? 0) - companies.length);
+              const Icon = s.icon;
               return (
                 <Link
                   key={s.keyword}
                   to={`/jobs?q=${encodeURIComponent(s.keyword)}`}
-                  className="group p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#F6F5F0]/55 dark:bg-[#151513] hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-soft-sm transition-[background-color,border-color,box-shadow] duration-150 flex flex-col justify-between gap-4"
+                  className={`group relative overflow-hidden p-4 sm:p-[18px] rounded-2xl border border-slate-200/90 dark:border-slate-800/95 bg-[#FAF9F5] dark:bg-[#151513] hover:bg-white dark:hover:bg-[#191816] ${s.hoverBorder} hover:-translate-y-1 hover:shadow-soft-md dark:hover:shadow-[0_14px_30px_rgba(0,0,0,0.42)] transition-[transform,background-color,border-color,box-shadow] duration-300 ease-unslop motion-reduce:transform-none flex flex-col justify-between gap-4 min-h-[164px]`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 group-hover:border-emerald-300 dark:group-hover:border-emerald-700/70 flex items-center justify-center transition-colors duration-150">
-                      <s.icon className="w-4 h-4 stroke-[1.5] text-slate-600 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150" />
+                  {/* Ambient studio corner light wash tailored to each discipline */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-70 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{
+                      background: `radial-gradient(110% 90% at 100% 0%, ${s.glowColor} 0%, transparent 64%)`,
+                    }}
+                  />
+
+                  {/* Sculptural architectural line-art watermark tucked at bottom-right */}
+                  <Icon
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -right-3 -bottom-3 w-20 h-20 stroke-[1] ${s.iconColor} opacity-[0.06] dark:opacity-[0.075] group-hover:opacity-[0.14] group-hover:scale-110 group-hover:-rotate-6 transition-[transform,opacity] duration-500 ease-unslop motion-reduce:transform-none`}
+                  />
+
+                  {/* Top Row: Bespoke Mineral Icon Tile + Live Opening Counter */}
+                  <div className="relative z-10 flex items-start justify-between gap-2">
+                    <span
+                      className={`w-9 h-9 rounded-xl border ${s.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300 ease-unslop motion-reduce:transform-none`}
+                    >
+                      <Icon className={`w-[18px] h-[18px] stroke-[1.7] ${s.iconColor}`} />
                     </span>
-                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      {count === undefined ? '—' : count}
-                    </span>
+
+                    <div className="text-right tabular-nums">
+                      <span className="block text-[17px] font-semibold tracking-[-0.02em] text-slate-900 dark:text-[#F2EFE9] leading-none">
+                        {count === undefined ? '—' : count}
+                      </span>
+                      <span className="block mt-1 text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                        {isVi ? 'vị trí' : 'openings'}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors duration-150">
-                    {s.label}
-                  </p>
+
+                  {/* Middle: Discipline Title + Real Sub-roles Preview */}
+                  <div className="relative z-10">
+                    <p className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9] leading-snug tracking-[-0.01em] group-hover:text-slate-950 dark:group-hover:text-white transition-colors duration-150">
+                      {s.label}
+                    </p>
+                    <p className="mt-1 text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
+                      {s.roles}
+                    </p>
+                  </div>
+
+                  {/* Bottom: Real Hiring Companies Logo Stack + Animated Reveal Arrow */}
+                  <div className="relative z-10 pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                    <div className="flex items-center min-w-0">
+                      {companies.length > 0 ? (
+                        <div className="flex items-center -space-x-1.5">
+                          {companies.map((c) => (
+                            <span
+                              key={c.id}
+                              title={c.name}
+                              className="inline-flex rounded-md ring-2 ring-[#FAF9F5] dark:ring-[#151513] group-hover:ring-white dark:group-hover:ring-[#191816] transition-colors duration-300"
+                            >
+                              <CompanyAvatar name={c.name} logoUrl={c.logoUrl} size="xs" />
+                            </span>
+                          ))}
+                          {extraCompanies > 0 && (
+                            <span className="pl-2.5 text-[10.5px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                              +{extraCompanies}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                          {isVi ? 'Khám phá' : 'Explore'}
+                        </span>
+                      )}
+                    </div>
+
+                    <ArrowUpRight
+                      className={`w-4 h-4 stroke-[1.75] text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 ${s.iconColor} opacity-70 group-hover:opacity-100`}
+                    />
+                  </div>
+
+                  {/* Subtle Relative Demand Momentum Bar along Bottom Edge */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-slate-200/50 dark:bg-slate-800/80"
+                  >
+                    <span
+                      className={`block h-full ${s.barColor} opacity-60 group-hover:opacity-100 transition-[width,opacity] duration-500 ease-unslop`}
+                      style={{ width: `${sharePct}%` }}
+                    />
+                  </span>
                 </Link>
               );
             })}

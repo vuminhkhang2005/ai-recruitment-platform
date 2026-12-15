@@ -63,22 +63,28 @@ export function resolveCompanyBanner(name: string, bannerUrl?: string | null): s
 }
 
 /** Restrained neutral initials tile for companies without a logo file. */
-export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl' }> = ({
+export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }> = ({
   name,
   logoUrl,
   size = 'md',
 }) => {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
-  const box = { sm: 'w-10 h-10 text-xs', md: 'w-12 h-12 text-sm', lg: 'w-16 h-16 text-base', xl: 'w-24 h-24 text-xl' }[size];
+  const box = {
+    xs: 'w-6 h-6 text-[9px] rounded-md',
+    sm: 'w-10 h-10 text-xs rounded-xl',
+    md: 'w-12 h-12 text-sm rounded-xl',
+    lg: 'w-16 h-16 text-base rounded-xl',
+    xl: 'w-24 h-24 text-xl rounded-xl',
+  }[size];
   const lower = name.toLowerCase();
   const brand = BRAND_LOGOS.find((b) => b.match.some((m) => lower.includes(m)));
   const rawSrc = brand?.src ?? (logoUrl || undefined);
   const broken = Boolean(rawSrc && brokenSrc === rawSrc);
   if (rawSrc && !broken) {
-    const pad = brand?.pad ?? 'p-1.5';
+    const pad = size === 'xs' ? 'p-0.5' : brand?.pad ?? 'p-1.5';
     return (
       <div
-        className={`${box} bg-[#FFFFFF] ${pad} shrink-0 rounded-xl border border-slate-200 dark:border-slate-700/80 flex items-center justify-center overflow-hidden select-none`}
+        className={`${box} bg-[#FFFFFF] ${pad} shrink-0 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center overflow-hidden select-none`}
       >
         <img
           src={rawSrc}
@@ -100,7 +106,7 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
     .toUpperCase();
   return (
     <div
-      className={`${box} bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shrink-0 rounded-xl font-medium flex items-center justify-center select-none`}
+      className={`${box} bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shrink-0 font-medium flex items-center justify-center select-none`}
     >
       {initials}
     </div>
