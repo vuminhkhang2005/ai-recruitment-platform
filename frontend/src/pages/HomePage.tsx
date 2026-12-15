@@ -482,28 +482,27 @@ export const HomePage: React.FC = () => {
   const visibleJobs = useMemo(() => (allJobs ? filterJobs(allJobs, tab).slice(0, 6) : null), [allJobs, tab]);
   const scores = useMatchScores(visibleJobs?.map((j) => j.id) ?? []);
 
-  const [activeDisciplineKey, setActiveDisciplineKey] = useState<string>('Developer');
-
-  // Derive live hiring roles, top salary ceiling, urgent roles, and unique employer count per discipline from real jobs
+  // Derive live opening count, real salary ceiling, and relative demand share per discipline from real jobs
   const specialtyInsights = useMemo(() => {
     const map: Record<
       string,
       {
         count: number;
-        urgentCount: number;
         totalCompanies: number;
         topSalaryLabel: string | null;
-        topJobs: Job[];
+        sharePct: number;
       }
     > = {};
     if (!allJobs) return map;
 
-    for (const s of specialties) {
+    let maxCount = 1;
+    const raw = specialties.map((s) => {
       const terms = s.matchTerms?.map((t) => t.toLowerCase()) ?? [s.keyword.toLowerCase()];
       const matched = allJobs.filter((j) => {
         const haystack = `${j.title ?? ''} ${j.description ?? ''} ${(j.skills ?? []).join(' ')}`.toLowerCase();
         return terms.some((term) => haystack.includes(term));
       });
+      if (matched.length > maxCount) maxCount = matched.length;
 
       const companyIds = new Set<number>();
       let maxVndSalary = 0;
@@ -516,51 +515,26 @@ export const HomePage: React.FC = () => {
         }
       }
 
-      // Rank roles: direct title match first so preview jobs are 100% authentic to the discipline, then VIP priority & salary
-      const titleMatches = (j: Job) => {
-        const lowerTitle = (j.title ?? '').toLowerCase();
-        return terms.some((term) => lowerTitle.includes(term));
-      };
-      const sorted = [...matched].sort(
-        (a, b) =>
-          Number(titleMatches(b)) - Number(titleMatches(a)) ||
-          (b.priorityWeight ?? 0) - (a.priorityWeight ?? 0) ||
-          (b.maxSalary ?? b.minSalary ?? 0) - (a.maxSalary ?? a.minSalary ?? 0)
-      );
-      const topJobs: Job[] = [];
-      const usedCompanies = new Set<number>();
-      for (const j of sorted) {
-        if (topJobs.length >= 3) break;
-        if (!j.companyId || !usedCompanies.has(j.companyId)) {
-          topJobs.push(j);
-          if (j.companyId) usedCompanies.add(j.companyId);
-        }
-      }
-      if (topJobs.length < 3) {
-        for (const j of sorted) {
-          if (topJobs.length >= 3) break;
-          if (!topJobs.some((x) => x.id === j.id)) topJobs.push(j);
-        }
-      }
-
       const maxM = maxVndSalary >= 1_000_000 ? Math.round(maxVndSalary / 1_000_000) : 0;
       const topSalaryLabel =
-        maxM > 0 ? (isVi ? `Lương tới ${maxM} triệu` : `Up to ${maxM}M VND`) : null;
+        maxM > 0 ? (isVi ? `Tới ${maxM} triệu` : `Up to ${maxM}M`) : null;
 
-      map[s.keyword] = {
+      return {
+        keyword: s.keyword,
         count: matched.length,
-        urgentCount: matched.filter((j) => j.urgent).length,
         totalCompanies: companyIds.size,
         topSalaryLabel,
-        topJobs,
+      };
+    });
+
+    for (const item of raw) {
+      map[item.keyword] = {
+        ...item,
+        sharePct: item.count > 0 ? Math.max(16, Math.round((item.count / maxCount) * 100)) : 0,
       };
     }
     return map;
   }, [allJobs, specialties, isVi]);
-
-  const activeSpecialty =
-    specialties.find((s) => s.keyword === activeDisciplineKey) ?? specialties[0];
-  const activeInsight = specialtyInsights[activeSpecialty.keyword];
 
   const [homeSkills, setHomeSkills] = useState<string[]>([]);
   const [homeSkillMode, setHomeSkillMode] = useState<SkillMatchMode>('ALL');
@@ -847,204 +821,102 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ============ TOP CATEGORIES (Interactive Editorial Directory + Live Job Spotlight) ============ */}
+      {/* ============ TOP CATEGORIES (Refined Architectural 5x2 Grid) ============ */}
       <section id="home-disciplines" className="scroll-mt-16 bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
             title={isVi ? 'Ngành nghề đang tuyển' : 'Hiring across disciplines'}
             subtitle={
               isVi
-                ? 'Di chuột hoặc chọn một lĩnh vực để xem ngay vị trí tiêu biểu, mức lương và doanh nghiệp đang tuyển'
-                : 'Hover or select a discipline to preview live roles, salary ceilings, and hiring teams'
+                ? 'Chọn nhóm lĩnh vực để lọc nhanh các vị trí đang mở trên TalentBridge'
+                : 'Select a discipline to browse active openings across TalentBridge'
             }
             action={<SeeAll to="/jobs">{isVi ? 'Xem tất cả việc làm' : 'View all jobs'}</SeeAll>}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left (7 cols): Interactive 2-Column Editorial Hairline Directory */}
-            <div
-              className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 border-t border-slate-200/85 dark:border-slate-800"
-              data-testid="home-disciplines-index"
-            >
-              {specialties.map((s) => {
-                const count = specialtyInsights[s.keyword]?.count ?? specialtyCounts[s.keyword];
-                const isActive = activeSpecialty.keyword === s.keyword;
-                const Icon = s.icon;
-                return (
-                  <Link
-                    key={s.keyword}
-                    to={`/jobs?q=${encodeURIComponent(s.keyword)}`}
-                    onMouseEnter={() => setActiveDisciplineKey(s.keyword)}
-                    onFocus={() => setActiveDisciplineKey(s.keyword)}
-                    onClick={(e) => {
-                      // On touch/smaller screens, first tap selects into live preview below; second tap navigates
-                      if (window.innerWidth < 1024 && !isActive) {
-                        e.preventDefault();
-                        setActiveDisciplineKey(s.keyword);
-                      }
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            {specialties.map((s) => {
+              const insight = specialtyInsights[s.keyword];
+              const count = insight?.count ?? specialtyCounts[s.keyword];
+              const sharePct = insight?.sharePct ?? 0;
+              const Icon = s.icon;
+              return (
+                <Link
+                  key={s.keyword}
+                  to={`/jobs?q=${encodeURIComponent(s.keyword)}`}
+                  data-testid={`discipline-card-${s.keyword}`}
+                  className="group relative overflow-hidden p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-[#2B2926] bg-[#FAF9F5] dark:bg-[#161513] hover:bg-white dark:hover:bg-[#1E1D1A] hover:border-emerald-600/40 dark:hover:border-emerald-400/40 shadow-[0_1px_2px_rgba(28,25,23,0.03)] dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.05)] hover:-translate-y-1 hover:shadow-soft-md dark:hover:shadow-[inset_0_1px_0_rgba(242,239,233,0.09),0_14px_28px_rgba(0,0,0,0.42)] transition-[transform,background-color,border-color,box-shadow] duration-300 ease-unslop motion-reduce:transform-none flex flex-col justify-between gap-4 min-h-[156px]"
+                >
+                  {/* Unified subtle emerald studio corner light on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{
+                      background:
+                        'radial-gradient(115% 95% at 100% 0%, rgba(62, 163, 127, 0.14) 0%, transparent 65%)',
                     }}
-                    data-testid={`discipline-row-${s.keyword}`}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`group border-b border-slate-200/80 dark:border-slate-800/90 py-3.5 px-3 rounded-lg transition-[background-color,color] duration-200 flex items-center justify-between gap-3 ${
-                      isActive
-                        ? 'bg-[#F6F5F0] dark:bg-[#252421]'
-                        : 'hover:bg-[#F6F5F0]/60 dark:hover:bg-[#22211E]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        className={`w-4 h-4 stroke-[1.6] shrink-0 transition-colors duration-200 ${
-                          isActive
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300'
-                        }`}
-                      />
-                      <div className="min-w-0">
-                        <p
-                          className={`text-[14.5px] leading-snug truncate transition-[color,transform] duration-200 ${
-                            isActive
-                              ? 'font-semibold text-slate-950 dark:text-[#F2EFE9] translate-x-0.5'
-                              : 'font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white'
-                          }`}
-                        >
-                          {s.label}
-                        </p>
-                        <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          {s.roles}
-                        </p>
-                      </div>
-                    </div>
+                  />
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span
-                        className={`font-mono text-xs tabular-nums px-2 py-0.5 rounded-md transition-colors duration-200 ${
-                          isActive
-                            ? 'bg-emerald-600/10 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300 font-medium'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
+                  {/* Subtle architectural line-art watermark tucked in bottom-right */}
+                  <Icon
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-3 -bottom-3 w-16 h-16 stroke-[1] text-slate-900 dark:text-[#F2EFE9] opacity-[0.035] dark:opacity-[0.04] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:opacity-[0.11] group-hover:scale-110 group-hover:-rotate-6 transition-[transform,opacity,color] duration-500 ease-unslop motion-reduce:transform-none"
+                  />
+
+                  {/* Top Row: Sculpted Icon Badge + Crisp Editorial Count */}
+                  <div className="relative z-10 flex items-start justify-between gap-2">
+                    <span className="w-10 h-10 rounded-xl bg-white dark:bg-[#22211E] border border-slate-200/85 dark:border-[#32302C] group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950/60 group-hover:border-emerald-600/30 dark:group-hover:border-emerald-400/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-[transform,background-color,border-color] duration-300 ease-unslop motion-reduce:transform-none">
+                      <Icon className="w-[18px] h-[18px] stroke-[1.6] text-slate-700 dark:text-[#D6D0C5] group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors duration-200" />
+                    </span>
+
+                    <div className="text-right tabular-nums">
+                      <span className="block text-[18px] font-semibold tracking-[-0.02em] text-slate-900 dark:text-[#F2EFE9] group-hover:text-emerald-700 dark:group-hover:text-emerald-300 leading-none transition-colors duration-200">
                         {count === undefined ? '—' : count}
                       </span>
-                      <ArrowRight
-                        className={`w-3.5 h-3.5 stroke-[1.75] transition-[opacity,transform,color] duration-200 ${
-                          isActive
-                            ? 'opacity-100 translate-x-0 text-emerald-700 dark:text-emerald-400'
-                            : 'opacity-0 -translate-x-1 text-slate-400 group-hover:opacity-70 group-hover:translate-x-0'
-                        }`}
-                      />
+                      <span className="block mt-1 text-[10.5px] font-medium text-slate-500 dark:text-[#8E887F]">
+                        {isVi ? 'vị trí' : 'openings'}
+                      </span>
                     </div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Right (5 cols): Live Interactive Discipline Spotlight Panel */}
-            <div
-              className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[#F6F5F0]/75 dark:bg-[#151513] overflow-hidden shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]"
-              data-testid="home-discipline-spotlight"
-            >
-              <div key={activeSpecialty.keyword} className="animate-fade-rise">
-                {/* Spotlight Header */}
-                <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-200/80 dark:border-slate-800/90">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 truncate">
-                      <activeSpecialty.icon className="w-3.5 h-3.5 stroke-[1.6] text-emerald-700 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">{activeSpecialty.roles}</span>
-                    </span>
-                    <span className="font-mono font-medium text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
-                      {activeInsight?.count ?? specialtyCounts[activeSpecialty.keyword] ?? '—'}{' '}
-                      {isVi ? 'vị trí' : 'openings'}
-                    </span>
                   </div>
 
-                  <h3 className="mt-2 font-editorial text-2xl sm:text-[26px] text-slate-900 dark:text-[#F2EFE9] leading-[1.15]">
-                    {activeSpecialty.label}
-                  </h3>
+                  {/* Middle: Discipline Name + Quiet Sub-role Context */}
+                  <div className="relative z-10">
+                    <p className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9] leading-snug tracking-[-0.01em] group-hover:text-emerald-800 dark:group-hover:text-emerald-200 transition-colors duration-200">
+                      {s.label}
+                    </p>
+                    <p className="mt-1 text-[11.5px] text-slate-500 dark:text-[#8E887F] truncate">
+                      {s.roles}
+                    </p>
+                  </div>
 
-                  {activeInsight && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
-                      <span>
-                        <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">
-                          {activeInsight.totalCompanies}
-                        </strong>{' '}
-                        {isVi ? 'doanh nghiệp đang tuyển' : 'companies hiring'}
-                      </span>
-                      {activeInsight.topSalaryLabel && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                            {activeInsight.topSalaryLabel}
-                          </span>
-                        </>
-                      )}
-                      {activeInsight.urgentCount > 0 && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {activeInsight.urgentCount} {isVi ? 'tuyển gấp' : 'urgent'}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Live Top 3 Open Positions in Selected Discipline */}
-                <div className="divide-y divide-slate-200/75 dark:divide-slate-800/85">
-                  {activeInsight && activeInsight.topJobs.length > 0 ? (
-                    activeInsight.topJobs.map((job) => (
-                      <Link
-                        key={job.id}
-                        to={`/jobs/${job.id}`}
-                        className="group/job px-5 sm:px-6 py-3.5 hover:bg-white dark:hover:bg-[#1C1B19] transition-colors duration-150 flex items-center justify-between gap-3.5"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="sm" />
-                          <div className="min-w-0">
-                            <p className="text-[13.5px] font-medium text-slate-900 dark:text-[#F2EFE9] group-hover/job:text-emerald-700 dark:group-hover/job:text-emerald-400 truncate transition-colors">
-                              {job.title}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
-                              {job.companyName}
-                              {job.locationCity ? ` · ${getCityLabel(job.locationCity, language)}` : ''}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
-                            {job.salaryFormatted || (isVi ? 'Thỏa thuận' : 'Negotiable')}
-                          </span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover/job:text-emerald-700 dark:group-hover/job:text-emerald-400 group-hover/job:translate-x-0.5 group-hover/job:-translate-y-0.5 transition-transform duration-150 shrink-0" />
-                        </div>
-                      </Link>
-                    ))
-                  ) : (
-                    <div className="px-6 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                      {isVi ? 'Đang tải các vị trí tiêu biểu...' : 'Loading featured openings...'}
-                    </div>
-                  )}
-                </div>
-
-                {/* Spotlight Footer CTA */}
-                <div className="px-5 sm:px-6 py-3.5 bg-white/80 dark:bg-[#191816] border-t border-slate-200/80 dark:border-slate-800/90 flex items-center justify-between gap-3">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    {isVi ? 'Dữ liệu thực tế từ sàn việc làm' : 'Live active platform openings'}
-                  </span>
-                  <Link
-                    to={`/jobs?q=${encodeURIComponent(activeSpecialty.keyword)}`}
-                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors duration-150 shrink-0 whitespace-nowrap"
-                  >
-                    <span>
-                      {isVi
-                        ? `Xem tất cả ${activeInsight?.count ?? ''} vị trí`
-                        : `Explore all ${activeInsight?.count ?? ''} roles`}
+                  {/* Bottom Quiet Meta Strip: Real Salary Ceiling + Animated Reveal Arrow */}
+                  <div className="relative z-10 pt-2.5 border-t border-slate-200/75 dark:border-[#262421] flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-medium text-slate-600 dark:text-[#A8A29A] group-hover:text-slate-900 dark:group-hover:text-[#E5E0D7] truncate tabular-nums transition-colors duration-200">
+                      {insight?.topSalaryLabel ||
+                        (insight?.totalCompanies
+                          ? isVi
+                            ? `${insight.totalCompanies} doanh nghiệp`
+                            : `${insight.totalCompanies} companies`
+                          : isVi
+                          ? 'Khám phá'
+                          : 'Explore')}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 stroke-[1.75]" />
-                  </Link>
-                </div>
-              </div>
-            </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.75] text-slate-400 dark:text-[#736E66] group-hover:text-emerald-700 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[transform,color] duration-200 shrink-0" />
+                  </div>
+
+                  {/* Restrained Unified Emerald Demand Pulse Bar along Bottom Edge */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-slate-200/50 dark:bg-[#262421]"
+                  >
+                    <span
+                      className="block h-full bg-emerald-600/50 dark:bg-emerald-400/40 group-hover:bg-emerald-600 dark:group-hover:bg-emerald-400 transition-[width,background-color] duration-500 ease-unslop"
+                      style={{ width: `${sharePct}%` }}
+                    />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
