@@ -497,8 +497,11 @@ export const HomePage: React.FC = () => {
 
   return (
     <>
-      {/* ============ IMMERSIVE FULL-SCREEN ARCHITECTURAL HERO (100svh · Day ↔ Night Dynamic Crossfade) ============ */}
+      {/* ============ IMMERSIVE FULL-SCREEN ARCHITECTURAL HERO (100svh · Day ↔ Night Dynamic Wave) ============ */}
       <section className="relative -mt-16 pt-16 min-h-[100svh] flex flex-col justify-between bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-700 ease-in-out motion-reduce:transition-none">
+        {/* Top-layer View Transition golden sunset/sunrise window beam (single instance across desktop & mobile for unique view-transition-name) */}
+        <div className="hero-atmosphere-beam absolute inset-0 z-20 pointer-events-none select-none" aria-hidden="true" />
+
         {/* Desktop & Tablet: Pixel-Locked Day -> Night Crossfade Studio Photography */}
         <div className="hidden md:block pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
           {/* Base Morning Daylight Layer (always opaque underneath for artifact-free linear blend) */}
@@ -510,7 +513,7 @@ export const HomePage: React.FC = () => {
             fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
           />
-          {/* Pixel-Locked Twilight Evening Layer (1.15s cinematic crossfade over daylight) */}
+          {/* Pixel-Locked Twilight Evening Layer */}
           <img
             src="/images/hero-immersive-dark.webp"
             alt=""
@@ -519,7 +522,7 @@ export const HomePage: React.FC = () => {
             fetchPriority="high"
             className="hero-night-layer absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right opacity-0 dark:opacity-100 will-change-[opacity]"
           />
-          {/* Organic golden-hour sunset/sunrise atmospheric light wash during active theme switch */}
+          {/* Fallback golden-hour light washes for browsers without View Transitions API */}
           <div className="hero-sunset-wash absolute inset-0" />
           <div className="hero-sunrise-wash absolute inset-0" />
           {/* Whisper-soft directional veil over the left architectural plaster wall (crossfades Day <-> Night) */}

@@ -97,6 +97,10 @@ const ThemeSwitch: React.FC = () => {
   const lightLabel = language === 'vi' ? 'Giao diện sáng' : 'Light mode';
   const darkLabel = language === 'vi' ? 'Giao diện tối' : 'Dark mode';
   const btn = 'relative z-10 w-7 h-7 rounded-md transition-colors duration-300 flex items-center justify-center cursor-pointer';
+  const pickTheme = (next: 'light' | 'dark', e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setTheme(next, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  };
   return (
     <div className="relative bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg flex items-center border border-slate-200 dark:border-slate-700/80">
       <span
@@ -107,7 +111,7 @@ const ThemeSwitch: React.FC = () => {
       />
       <button
         type="button"
-        onClick={() => setTheme('light')}
+        onClick={(e) => pickTheme('light', e)}
         className={`${btn} ${
           theme === 'light'
             ? 'text-amber-600'
@@ -125,7 +129,7 @@ const ThemeSwitch: React.FC = () => {
       </button>
       <button
         type="button"
-        onClick={() => setTheme('dark')}
+        onClick={(e) => pickTheme('dark', e)}
         className={`${btn} ${
           theme === 'dark'
             ? 'text-[#F2EFE9]'
