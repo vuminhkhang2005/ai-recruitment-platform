@@ -125,7 +125,7 @@ export const SearchBar: React.FC<{
         className={
           compact
             ? 'rounded-xl border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-soft-xs focus-within:ring-2 focus-within:ring-emerald-600/15 focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-[border-color,box-shadow] duration-150'
-            : 'rounded-2xl border border-slate-300/80 dark:border-slate-700/85 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md shadow-[0_14px_38px_-10px_rgba(28,25,23,0.14),0_2px_6px_rgba(28,25,23,0.05)] dark:shadow-[0_18px_42px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(242,239,233,0.06)] focus-within:ring-4 focus-within:ring-emerald-600/12 dark:focus-within:ring-emerald-400/15 focus-within:border-emerald-600/80 dark:focus-within:border-emerald-400/80 transition-[border-color,box-shadow] duration-150'
+            : 'rounded-2xl border border-slate-300/80 dark:border-slate-700/85 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md shadow-[0_14px_38px_-10px_rgba(28,25,23,0.14),0_2px_6px_rgba(28,25,23,0.05)] dark:shadow-[0_18px_42px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(242,239,233,0.06)] focus-within:ring-4 focus-within:ring-emerald-600/12 dark:focus-within:ring-emerald-400/15 focus-within:border-emerald-600/80 dark:focus-within:border-emerald-400/80 transition-[background-color,border-color,box-shadow] duration-500 ease-in-out'
         }
       >
         <form

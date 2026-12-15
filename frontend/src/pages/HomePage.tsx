@@ -497,59 +497,61 @@ export const HomePage: React.FC = () => {
 
   return (
     <>
-      {/* ============ IMMERSIVE FULL-SCREEN ARCHITECTURAL HERO (100svh) ============ */}
-      <section className="relative -mt-16 pt-16 min-h-[100svh] flex flex-col justify-between bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
-        {/* Desktop & Tablet: Seamless Full-Bleed Architectural Daylight & Evening Photography */}
+      {/* ============ IMMERSIVE FULL-SCREEN ARCHITECTURAL HERO (100svh · Day ↔ Night Dynamic Crossfade) ============ */}
+      <section className="relative -mt-16 pt-16 min-h-[100svh] flex flex-col justify-between bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-700 ease-in-out motion-reduce:transition-none">
+        {/* Desktop & Tablet: Pixel-Locked Day -> Night Crossfade Studio Photography */}
         <div className="hidden md:block pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {/* Base Morning Daylight Layer (always opaque underneath for artifact-free linear blend) */}
           <img
             src="/images/hero-immersive-light.webp"
             alt=""
             width={1344}
             height={756}
             fetchPriority="high"
-            className="dark:hidden absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
+            className="absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
           />
+          {/* Pixel-Locked Twilight Evening Layer (crossfades smoothly over daylight on Light <-> Dark toggle) */}
           <img
             src="/images/hero-immersive-dark.webp"
             alt=""
             width={1344}
             height={756}
             fetchPriority="high"
-            className="hidden dark:block absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
+            className="absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none will-change-[opacity]"
           />
-          {/* Whisper-soft directional veil over the left architectural plaster wall for effortless >10:1 legibility while keeping the right studio 100% pure */}
+          {/* Whisper-soft directional veil over the left architectural plaster wall (crossfades Day <-> Night) */}
           <div
-            className="dark:hidden absolute inset-0"
+            className="absolute inset-0 opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
             style={{
               background:
                 'linear-gradient(90deg, rgba(246,245,240,0.90) 0%, rgba(246,245,240,0.78) 36%, rgba(246,245,240,0.26) 53%, rgba(246,245,240,0) 68%)',
             }}
           />
           <div
-            className="hidden dark:block absolute inset-0"
+            className="absolute inset-0 opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
             style={{
               background:
-                'linear-gradient(90deg, rgba(21,21,19,0.82) 0%, rgba(21,21,19,0.56) 36%, rgba(21,21,19,0.12) 54%, rgba(21,21,19,0) 68%)',
+                'linear-gradient(90deg, rgba(21,21,19,0.84) 0%, rgba(21,21,19,0.58) 36%, rgba(21,21,19,0.14) 54%, rgba(21,21,19,0) 68%)',
             }}
           />
-          {/* Subtle bottom grounding mist so the architectural ledger spans seamlessly edge-to-edge */}
+          {/* Subtle bottom grounding mist (crossfades Day <-> Night) */}
           <div
-            className="dark:hidden absolute inset-x-0 bottom-0 h-36"
+            className="absolute inset-x-0 bottom-0 h-36 opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
             style={{
               background:
                 'linear-gradient(0deg, rgba(246,245,240,0.92) 0%, rgba(246,245,240,0.56) 45%, rgba(246,245,240,0) 100%)',
             }}
           />
           <div
-            className="hidden dark:block absolute inset-x-0 bottom-0 h-36"
+            className="absolute inset-x-0 bottom-0 h-36 opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
             style={{
               background:
-                'linear-gradient(0deg, rgba(21,21,19,0.94) 0%, rgba(21,21,19,0.56) 45%, rgba(21,21,19,0) 100%)',
+                'linear-gradient(0deg, rgba(21,21,19,0.94) 0%, rgba(21,21,19,0.58) 45%, rgba(21,21,19,0) 100%)',
             }}
           />
         </div>
 
-        {/* Mobile (<768px): Seamless Top Studio Plate framed cleanly on the sunlit/evening architectural desk & window */}
+        {/* Mobile (<768px): Pixel-Locked Day -> Night Top Studio Plate */}
         <div className="md:hidden relative -mt-16 h-[225px] sm:h-[280px] w-full overflow-hidden pointer-events-none select-none shrink-0" aria-hidden="true">
           <img
             src="/images/hero-immersive-light.webp"
@@ -557,7 +559,7 @@ export const HomePage: React.FC = () => {
             width={1344}
             height={756}
             fetchPriority="high"
-            className="dark:hidden w-full h-full object-cover object-[84%_54%]"
+            className="absolute inset-0 w-full h-full object-cover object-[84%_54%]"
           />
           <img
             src="/images/hero-immersive-dark.webp"
@@ -565,17 +567,19 @@ export const HomePage: React.FC = () => {
             width={1344}
             height={756}
             fetchPriority="high"
-            className="hidden dark:block w-full h-full object-cover object-[80%_46%]"
+            className="absolute inset-0 w-full h-full object-cover object-[84%_54%] opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none will-change-[opacity]"
           />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F6F5F0]/75 to-transparent dark:from-[#151513]/80" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/75 to-transparent dark:from-[#151513] dark:via-[#151513]/75" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#151513]/80 to-transparent opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#151513] via-[#151513]/75 to-transparent opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
         </div>
 
         {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
         <div className="relative z-10 flex-1 flex items-center">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-1 pb-5 md:py-12 lg:py-14">
             <div className="max-w-[500px] lg:max-w-[550px] xl:max-w-[625px] animate-fade-rise">
-              <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em]">
+              <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em] transition-colors duration-700 ease-in-out">
                 {isVi ? (
                   <>
                     Tìm đúng vị trí,
@@ -591,7 +595,7 @@ export const HomePage: React.FC = () => {
                 )}
               </h1>
 
-              <p className="mt-3.5 md:mt-5 text-[14.5px] sm:text-[16px] xl:text-[17px] text-slate-700 dark:text-[#CFC9BE] max-w-[30rem] leading-[1.58] font-normal">
+              <p className="mt-3.5 md:mt-5 text-[14.5px] sm:text-[16px] xl:text-[17px] text-slate-700 dark:text-[#CFC9BE] max-w-[30rem] leading-[1.58] font-normal transition-colors duration-700 ease-in-out">
                 {isVi
                   ? 'Khám phá việc làm đa ngành theo đúng kỹ năng, soạn CV song ngữ trực tiếp trên trang A4 và đối chiếu độ khớp trước khi ứng tuyển.'
                   : 'Filter multi-industry openings by exact skills, author bilingual resumes directly on A4, and verify role fit before you apply.'}

@@ -367,7 +367,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-[background-color,border-color] duration-200 ${
+      className={`sticky top-0 z-40 transition-[background-color,border-color,color] duration-500 ease-in-out ${
         isHomeHero && !scrolled && !mobileOpen ? 'glass-nav-hero' : 'glass-nav'
       }`}
     >
