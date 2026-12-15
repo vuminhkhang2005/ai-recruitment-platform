@@ -96,36 +96,50 @@ const ThemeSwitch: React.FC = () => {
   const { language } = useLanguage();
   const lightLabel = language === 'vi' ? 'Giao diện sáng' : 'Light mode';
   const darkLabel = language === 'vi' ? 'Giao diện tối' : 'Dark mode';
-  const btn = 'w-7 h-7 rounded-md transition-colors duration-150 flex items-center justify-center cursor-pointer';
+  const btn = 'relative z-10 w-7 h-7 rounded-md transition-colors duration-300 flex items-center justify-center cursor-pointer';
   return (
-    <div className="bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg flex items-center border border-slate-200 dark:border-slate-700/80">
+    <div className="relative bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg flex items-center border border-slate-200 dark:border-slate-700/80">
+      <span
+        aria-hidden="true"
+        className={`theme-switch-thumb pointer-events-none absolute top-0.5 left-0.5 w-7 h-7 rounded-md bg-white dark:bg-slate-700 shadow-soft-xs transition-[transform,background-color] duration-300 ease-unslop ${
+          theme === 'dark' ? 'translate-x-7' : 'translate-x-0'
+        }`}
+      />
       <button
         type="button"
         onClick={() => setTheme('light')}
         className={`${btn} ${
           theme === 'light'
-            ? 'bg-white text-slate-900 shadow-soft-xs'
+            ? 'text-amber-600'
             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
         }`}
         title={lightLabel}
         aria-label={lightLabel}
         aria-pressed={theme === 'light'}
       >
-        <Sun className="w-3.5 h-3.5 stroke-[1.5]" />
+        <Sun
+          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-500 ease-unslop ${
+            theme === 'light' ? 'rotate-0 scale-100' : '-rotate-45 scale-90'
+          }`}
+        />
       </button>
       <button
         type="button"
         onClick={() => setTheme('dark')}
         className={`${btn} ${
           theme === 'dark'
-            ? 'bg-slate-700 text-slate-50 shadow-soft-xs'
+            ? 'text-[#F2EFE9]'
             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
         }`}
         title={darkLabel}
         aria-label={darkLabel}
         aria-pressed={theme === 'dark'}
       >
-        <Moon className="w-3.5 h-3.5 stroke-[1.5]" />
+        <Moon
+          className={`w-3.5 h-3.5 stroke-[1.75] transition-transform duration-500 ease-unslop ${
+            theme === 'dark' ? 'rotate-0 scale-100' : 'rotate-12 scale-90'
+          }`}
+        />
       </button>
     </div>
   );

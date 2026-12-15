@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 
@@ -18,9 +18,30 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
+  const isFirstRenderRef = useRef(true);
+  const transitionTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
+    const isInitial = isFirstRenderRef.current;
+    isFirstRenderRef.current = false;
+
+    if (!isInitial) {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+      // Restart golden-hour dusk/dawn animation cleanly on rapid toggles
+      root.removeAttribute('data-theme-dir');
+      void root.offsetWidth;
+      root.classList.add('theme-transitioning');
+      root.setAttribute('data-theme-dir', theme === 'dark' ? 'to-night' : 'to-day');
+      transitionTimerRef.current = window.setTimeout(() => {
+        root.classList.remove('theme-transitioning');
+        root.removeAttribute('data-theme-dir');
+        transitionTimerRef.current = null;
+      }, 1250);
+    }
+
     if (theme === 'dark') {
       root.classList.add('dark');
       document.body.classList.add('dark');
@@ -34,6 +55,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     localStorage.setItem('talentbridge_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
 
   const toggleTheme = () => {
     setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));

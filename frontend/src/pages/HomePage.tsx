@@ -510,25 +510,28 @@ export const HomePage: React.FC = () => {
             fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
           />
-          {/* Pixel-Locked Twilight Evening Layer (crossfades smoothly over daylight on Light <-> Dark toggle) */}
+          {/* Pixel-Locked Twilight Evening Layer (1.15s cinematic crossfade over daylight) */}
           <img
             src="/images/hero-immersive-dark.webp"
             alt=""
             width={1344}
             height={756}
             fetchPriority="high"
-            className="absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none will-change-[opacity]"
+            className="hero-night-layer absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right opacity-0 dark:opacity-100 will-change-[opacity]"
           />
+          {/* Organic golden-hour sunset/sunrise atmospheric light wash during active theme switch */}
+          <div className="hero-sunset-wash absolute inset-0" />
+          <div className="hero-sunrise-wash absolute inset-0" />
           {/* Whisper-soft directional veil over the left architectural plaster wall (crossfades Day <-> Night) */}
           <div
-            className="absolute inset-0 opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
+            className="hero-scrim-layer absolute inset-0 opacity-100 dark:opacity-0"
             style={{
               background:
                 'linear-gradient(90deg, rgba(246,245,240,0.90) 0%, rgba(246,245,240,0.78) 36%, rgba(246,245,240,0.26) 53%, rgba(246,245,240,0) 68%)',
             }}
           />
           <div
-            className="absolute inset-0 opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
+            className="hero-scrim-layer absolute inset-0 opacity-0 dark:opacity-100"
             style={{
               background:
                 'linear-gradient(90deg, rgba(21,21,19,0.84) 0%, rgba(21,21,19,0.58) 36%, rgba(21,21,19,0.14) 54%, rgba(21,21,19,0) 68%)',
@@ -536,14 +539,14 @@ export const HomePage: React.FC = () => {
           />
           {/* Subtle bottom grounding mist (crossfades Day <-> Night) */}
           <div
-            className="absolute inset-x-0 bottom-0 h-36 opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
+            className="hero-scrim-layer absolute inset-x-0 bottom-0 h-36 opacity-100 dark:opacity-0"
             style={{
               background:
                 'linear-gradient(0deg, rgba(246,245,240,0.92) 0%, rgba(246,245,240,0.56) 45%, rgba(246,245,240,0) 100%)',
             }}
           />
           <div
-            className="absolute inset-x-0 bottom-0 h-36 opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none"
+            className="hero-scrim-layer absolute inset-x-0 bottom-0 h-36 opacity-0 dark:opacity-100"
             style={{
               background:
                 'linear-gradient(0deg, rgba(21,21,19,0.94) 0%, rgba(21,21,19,0.58) 45%, rgba(21,21,19,0) 100%)',
@@ -567,12 +570,14 @@ export const HomePage: React.FC = () => {
             width={1344}
             height={756}
             fetchPriority="high"
-            className="absolute inset-0 w-full h-full object-cover object-[84%_54%] opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none will-change-[opacity]"
+            className="hero-night-layer absolute inset-0 w-full h-full object-cover object-[84%_54%] opacity-0 dark:opacity-100 will-change-[opacity]"
           />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#151513]/80 to-transparent opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#151513] via-[#151513]/75 to-transparent opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out motion-reduce:transition-none" />
+          <div className="hero-sunset-wash absolute inset-0" />
+          <div className="hero-sunrise-wash absolute inset-0" />
+          <div className="hero-scrim-layer absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0" />
+          <div className="hero-scrim-layer absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#151513]/80 to-transparent opacity-0 dark:opacity-100" />
+          <div className="hero-scrim-layer absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/75 to-transparent opacity-100 dark:opacity-0" />
+          <div className="hero-scrim-layer absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#151513] via-[#151513]/75 to-transparent opacity-0 dark:opacity-100" />
         </div>
 
         {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
