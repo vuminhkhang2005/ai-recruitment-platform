@@ -85,10 +85,10 @@ export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boo
 };
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center gap-1.5 h-9 px-3 text-[13.5px] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 ${
+  `inline-flex items-center gap-1.5 h-9 px-3 text-[13.5px] rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 ${
     isActive
-      ? 'font-medium bg-slate-200/75 dark:bg-slate-800 text-slate-900 dark:text-slate-50'
-      : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/40 dark:hover:bg-slate-800/60'
+      ? 'font-medium bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 ring-1 ring-slate-200/90 dark:ring-slate-700/80 shadow-soft-xs'
+      : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-800/60'
   }`;
 
 const ThemeSwitch: React.FC = () => {

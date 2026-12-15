@@ -137,7 +137,7 @@ export const CompaniesPage: React.FC = () => {
         </div>
 
         {/* Multi-option Company Filter Bar */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] flex flex-wrap items-center gap-2">
           {industries.length > 0 && (
             <select
               aria-label={isVi ? 'Lọc theo lĩnh vực' : 'Filter by industry'}
@@ -263,7 +263,7 @@ export const CompaniesPage: React.FC = () => {
                   to={`/companies/${c.id}`}
                   data-testid="company-card"
                   data-company-tier={cTier}
-                  className={`group relative bg-white dark:bg-slate-900 rounded-xl transition-[border-color,box-shadow] duration-150 flex flex-col overflow-hidden ${
+                  className={`group relative bg-white dark:bg-[#1C1B19] rounded-xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] transition-[border-color,box-shadow] duration-150 flex flex-col overflow-hidden ${
                     isVipCompany
                       ? 'border border-amber-300/90 dark:border-amber-600/50 hover:border-amber-500 hover:shadow-card-hover'
                       : 'border border-slate-200/90 dark:border-slate-800 hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-card-hover'
@@ -276,7 +276,7 @@ export const CompaniesPage: React.FC = () => {
                           src={bannerSrc}
                           alt={`${c.name} cover`}
                           loading="lazy"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
                         />
                       ) : (
                         <div className="w-full h-full bg-slate-800 dark:bg-slate-800" />
@@ -298,7 +298,7 @@ export const CompaniesPage: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <div className="absolute -bottom-6 left-5 rounded-xl ring-4 ring-white dark:ring-slate-900">
+                    <div className="absolute -bottom-6 left-5 rounded-xl ring-4 ring-white dark:ring-[#1C1B19] shadow-soft-xs">
                       <CompanyAvatar name={c.name} logoUrl={c.logoUrl} size="md" />
                     </div>
                   </div>

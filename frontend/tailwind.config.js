@@ -103,23 +103,28 @@ export default {
         unslop: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       boxShadow: {
-        // Pure neutral shadows only (no colored glows)
+        // Layered neutral contact + ambient paper shadows (zero colored glows)
         'soft-xs': '0 1px 2px rgba(28, 25, 23, 0.04)',
-        'soft-sm': '0 1px 3px rgba(28, 25, 23, 0.05)',
-        'soft': '0 4px 12px rgba(28, 25, 23, 0.06)',
-        'soft-md': '0 8px 24px rgba(28, 25, 23, 0.07)',
-        'soft-lg': '0 14px 32px rgba(28, 25, 23, 0.08)',
-        'soft-xl': '0 20px 44px rgba(28, 25, 23, 0.12)',
-        'card-hover': '0 8px 24px rgba(28, 25, 23, 0.07)',
-        'vip-glow': '0 2px 8px rgba(28, 25, 23, 0.05)',
+        'soft-sm': '0 1px 2px rgba(28, 25, 23, 0.045), 0 3px 10px -2px rgba(28, 25, 23, 0.03)',
+        'soft': '0 2px 6px rgba(28, 25, 23, 0.045), 0 8px 20px -6px rgba(28, 25, 23, 0.055)',
+        'soft-md': '0 4px 10px rgba(28, 25, 23, 0.05), 0 14px 30px -10px rgba(28, 25, 23, 0.075)',
+        'soft-lg': '0 8px 20px rgba(28, 25, 23, 0.06), 0 20px 40px -14px rgba(28, 25, 23, 0.10)',
+        'soft-xl': '0 12px 28px rgba(28, 25, 23, 0.09), 0 28px 56px -18px rgba(28, 25, 23, 0.16)',
+        'card-hover': '0 4px 12px rgba(28, 25, 23, 0.05), 0 14px 28px -10px rgba(28, 25, 23, 0.08)',
+        'vip-glow': '0 2px 8px rgba(28, 25, 23, 0.05), 0 10px 24px -10px rgba(130, 89, 20, 0.12)',
       },
       animation: {
-        'fade-rise': 'fade-rise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'fade-rise': 'fade-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'dialog-in': 'dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both',
       },
       keyframes: {
         'fade-rise': {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'dialog-in': {
+          '0%': { opacity: '0', transform: 'translateY(6px) scale(0.985)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
       },
     },

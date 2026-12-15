@@ -66,6 +66,15 @@
     text-wrap: pretty;
   }
 
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  input, textarea {
+    caret-color: var(--tb-accent);
+  }
+
   button,
   [role="button"],
   select,
@@ -140,6 +149,17 @@
 }
 .dark .bg-hero-atmosphere {
   background-color: #151513;
+}
+
+/* Tactile warm architectural surface depth (clean light-falloff, zero grid lines or blobs) */
+.bg-studio-grid {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(239, 236, 229, 0.18) 100%);
+}
+.dark .bg-studio-grid {
+  background-image: linear-gradient(180deg, rgba(242, 239, 233, 0.025) 0%, rgba(21, 21, 19, 0) 100%);
+}
+.bg-studio-grid-emerald {
+  background-image: linear-gradient(160deg, rgba(28, 122, 95, 0.36) 0%, rgba(15, 61, 48, 0) 60%);
 }
 
 /* Custom scrollbar */

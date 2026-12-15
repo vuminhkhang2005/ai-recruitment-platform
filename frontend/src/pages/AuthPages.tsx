@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, Eye, EyeOff, Lock, UserPlus, X } from 'lucide-react';
+import { Briefcase, CheckCircle2, ChevronDown, Eye, EyeOff, FileText, Lock, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authApi, companyApi, type OAuth2LoginPayload } from '../lib/api';
 import type { Company, UserSummary } from '../lib/types';
@@ -239,7 +239,7 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-[420px] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-[420px] border border-slate-200 dark:border-slate-800 shadow-soft-xl animate-dialog-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Browser Bar */}
@@ -525,14 +525,14 @@ const SocialOAuth2Buttons: React.FC<{
   onSelectProvider: (provider: 'google' | 'linkedin') => void;
   isVi: boolean;
 }> = ({ loading, onSelectProvider, isVi }) => (
-  <div className="space-y-3">
+  <div className="space-y-3.5">
     <div className="grid grid-cols-2 gap-2.5">
       <button
         type="button"
         disabled={loading}
         onClick={() => onSelectProvider('google')}
         data-testid="oauth2-google-btn"
-        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer disabled:opacity-60"
+        className="h-10 px-3 bg-white dark:bg-slate-800/80 hover:bg-[#FAF9F5] dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-lg shadow-soft-xs text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer disabled:opacity-60"
       >
         <GoogleIcon />
         <span>Google (Gmail)</span>
@@ -542,7 +542,7 @@ const SocialOAuth2Buttons: React.FC<{
         disabled={loading}
         onClick={() => onSelectProvider('linkedin')}
         data-testid="oauth2-linkedin-btn"
-        className="py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer disabled:opacity-60"
+        className="h-10 px-3 bg-white dark:bg-slate-800/80 hover:bg-[#FAF9F5] dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-lg shadow-soft-xs text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer disabled:opacity-60"
       >
         <LinkedInIcon />
         <span>LinkedIn</span>
@@ -550,31 +550,116 @@ const SocialOAuth2Buttons: React.FC<{
     </div>
 
     <div className="relative flex py-1 items-center">
-      <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-      <span className="flex-shrink mx-3 text-xs text-slate-400">
+      <div className="flex-grow border-t border-slate-200/80 dark:border-slate-800" />
+      <span className="flex-shrink mx-3 text-xs text-slate-500 dark:text-slate-400">
         {isVi ? 'Hoặc tiếp tục với email' : 'Or continue with email'}
       </span>
-      <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+      <div className="flex-grow border-t border-slate-200/80 dark:border-slate-800" />
     </div>
   </div>
 );
 
-const AuthShell: React.FC<{ title: string; subtitle?: React.ReactNode; children: React.ReactNode }> = ({ title, subtitle, children }) => (
-  <div className="min-h-[calc(100vh-4rem)] py-12 px-4 flex items-start sm:items-center justify-center">
-    <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-7 sm:p-8 shadow-soft-md">
-      <div className="inline-flex items-center gap-2">
-        <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] flex items-center justify-center">
-          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 18V12a8 8 0 0 1 16 0v6" />
-            <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
-            <path d="M2 18h20" />
-          </svg>
-        </span>
-        <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">TalentBridge</span>
+const AuthShell: React.FC<{
+  title: string;
+  subtitle?: React.ReactNode;
+  isVi: boolean;
+  mode: 'login' | 'register';
+  children: React.ReactNode;
+}> = ({ title, subtitle, isVi, mode, children }) => (
+  <div className="min-h-[calc(100vh-4rem)] py-8 sm:py-12 px-4 sm:px-6 flex items-start sm:items-center justify-center bg-[#F6F5F0] dark:bg-[#151513]">
+    <div className="w-full max-w-5xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-lg dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden grid lg:grid-cols-12">
+      {/* Left Architectural Editorial Studio Panel */}
+      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between p-9 xl:p-10 bg-[#0F3D30] dark:bg-[#15221D] bg-studio-grid-emerald text-[#F2EFE9] border-r border-emerald-950/20 dark:border-slate-800">
+        <div>
+          <Link to="/" className="inline-flex items-center gap-2.5 group">
+            <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 text-[#F2EFE9] flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+                <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
+                <path d="M2 18h20" />
+              </svg>
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-[#F2EFE9]">TalentBridge</span>
+          </Link>
+
+          <p className="mt-10 font-editorial text-3xl leading-[1.15] tracking-[-0.015em] text-[#F2EFE9]">
+            {mode === 'login'
+              ? isVi
+                ? 'Quay lại không gian nghề nghiệp gọn gàng của bạn'
+                : 'Return to your quiet hiring and career desk'
+              : isVi
+              ? 'Bắt đầu với hồ sơ rõ ràng và quy trình minh bạch'
+              : 'Begin with a clear profile and transparent hiring'}
+          </p>
+          <p className="mt-3.5 text-sm text-[#CBE3D9] leading-relaxed">
+            {mode === 'login'
+              ? isVi
+                ? 'Theo dõi hồ sơ ứng tuyển, tinh chỉnh CV song ngữ A4 và nhận phản hồi trực tiếp từ nhà tuyển dụng.'
+                : 'Track active applications, polish bilingual A4 resumes, and message hiring teams directly.'
+              : isVi
+              ? 'Dành cho cả ứng viên và đội ngũ HR — lọc đa kỹ năng, đối chiếu CV tức thì và quản lý phễu 5 vòng.'
+              : 'Built for both candidates and HR teams — multi-skill filtering, instant CV fit checks, and a 5-stage pipeline.'}
+          </p>
+
+          <ul className="mt-8 space-y-3.5 text-sm text-[#DCF0E7]">
+            {[
+              {
+                icon: Briefcase,
+                text: isVi ? 'Lọc chính xác theo kỹ năng, khoảng lương và thành phố' : 'Filter precisely by skills, salary bands, and cities',
+              },
+              {
+                icon: FileText,
+                text: isVi ? 'Trình soạn CV A4 song ngữ Việt – Anh, xuất PDF chuẩn' : 'Bilingual A4 CV studio with crisp UTF-8 PDF export',
+              },
+              {
+                icon: CheckCircle2,
+                text: isVi ? 'Theo dõi 5 chặng hồ sơ minh bạch và lịch phỏng vấn .ics' : '5-stage application tracker with .ics interview invites',
+              },
+            ].map((item) => (
+              <li key={item.text} className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-md bg-white/10 border border-white/15 flex items-center justify-center text-[#8CE0BD] shrink-0 mt-0.5">
+                  <item.icon className="w-3.5 h-3.5 stroke-[1.5]" />
+                </span>
+                <span className="leading-snug">{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="pt-6 mt-10 border-t border-white/15 grid grid-cols-3 gap-4">
+          <div>
+            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">8</p>
+            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Mẫu CV A4' : 'A4 templates'}</p>
+          </div>
+          <div className="border-l border-white/15 pl-4">
+            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">5</p>
+            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Vòng minh bạch' : 'Hiring stages'}</p>
+          </div>
+          <div className="border-l border-white/15 pl-4">
+            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">VI·EN</p>
+            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Song ngữ' : 'Bilingual'}</p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right Crisp Form Panel */}
+      <div className="lg:col-span-7 p-6 sm:p-10 lg:p-11 flex flex-col justify-center">
+        <div className="w-full max-w-md mx-auto">
+          <div className="lg:hidden inline-flex items-center gap-2 mb-5">
+            <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+                <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
+                <path d="M2 18h20" />
+              </svg>
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">TalentBridge</span>
+          </div>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
+          <div className="mt-6">{children}</div>
+        </div>
       </div>
-      <h1 className="mt-5 font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
-      <div className="mt-6">{children}</div>
     </div>
   </div>
 );
@@ -707,11 +792,13 @@ export const LoginPage: React.FC = () => {
 
   return (
     <AuthShell
+      isVi={isVi}
+      mode="login"
       title={isVi ? "Đăng nhập" : "Sign In"}
       subtitle={
         <>
           {isVi ? 'Chưa có tài khoản? ' : "Don't have an account? "}
-          <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
+          <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
             {isVi ? 'Đăng ký' : 'Sign Up'}
           </Link>
         </>
@@ -802,7 +889,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('nguyenvanan.it@gmail.com')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-candidate"
               title="nguyenvanan.it@gmail.com / Password@123"
             >
@@ -813,7 +900,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('recruiter.fpt@fpt.com')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-recruiter"
               title="recruiter.fpt@fpt.com / Password@123"
             >
@@ -824,7 +911,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('admin@talentbridge.vn')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
               data-testid="demo-login-admin"
               title="admin@talentbridge.vn / Password@123"
             >
@@ -1014,17 +1101,19 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <AuthShell
+      isVi={isVi}
+      mode="register"
       title={isVi ? "Tạo tài khoản" : "Create Account"}
       subtitle={
         <>
           {isVi ? 'Đã có tài khoản? ' : 'Already have an account? '}
-          <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
+          <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
             {isVi ? 'Đăng nhập' : 'Sign In'}
           </Link>
         </>
       }
     >
-      <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700 mb-5">
+      <div className="flex gap-1 p-1 bg-[#F3F1EB] dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700 mb-5">
         {tab('ROLE_CANDIDATE', isVi ? 'Tôi tìm việc' : 'Job Seeker')}
         {tab('ROLE_RECRUITER', isVi ? 'Tôi tuyển dụng' : 'Employer')}
       </div>

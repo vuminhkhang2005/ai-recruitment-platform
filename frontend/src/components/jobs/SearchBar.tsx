@@ -124,8 +124,8 @@ export const SearchBar: React.FC<{
       <div
         className={
           compact
-            ? 'rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-colors duration-150'
-            : 'rounded-xl border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-soft-md focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-colors duration-150'
+            ? 'rounded-xl border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-soft-xs focus-within:ring-2 focus-within:ring-emerald-600/15 focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-[border-color,box-shadow] duration-150'
+            : 'rounded-2xl border border-slate-300/85 dark:border-slate-700/90 bg-white/95 dark:bg-slate-900/95 shadow-soft-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(242,239,233,0.05)] focus-within:ring-4 focus-within:ring-emerald-600/10 dark:focus-within:ring-emerald-400/15 focus-within:border-emerald-600/80 dark:focus-within:border-emerald-400/80 transition-[border-color,box-shadow] duration-150'
         }
       >
         <form
@@ -204,8 +204,8 @@ export const SearchBar: React.FC<{
             type="submit"
             data-testid="search-submit-btn"
             className={`sm:ml-1.5 ${
-              compact ? 'h-9 px-4 text-xs sm:text-sm' : 'h-11 px-5 text-sm'
-            } rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer`}
+              compact ? 'h-9 px-4 text-xs sm:text-sm rounded-lg' : 'h-11 px-5 text-sm rounded-xl'
+            } bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(28,25,23,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_1px_2px_rgba(0,0,0,0.3)] inline-flex items-center justify-center gap-1.5 transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer`}
           >
             {isVi ? 'Tìm kiếm' : 'Search'}
             <ArrowRight className="w-4 h-4 stroke-[1.5]" />
@@ -217,7 +217,7 @@ export const SearchBar: React.FC<{
       {focused && (recents.length > 0 || suggestions.length > 0) && (
         <div
           data-testid="search-suggestions-dropdown"
-          className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-soft-lg p-3 z-40 space-y-3 text-left"
+          className="absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200/95 dark:border-slate-800 rounded-2xl shadow-soft-lg dark:shadow-[0_20px_44px_rgba(0,0,0,0.5)] p-3.5 z-40 space-y-3 text-left animate-dialog-in"
         >
           {recents.length > 0 && !kw.trim() && (
             <div>

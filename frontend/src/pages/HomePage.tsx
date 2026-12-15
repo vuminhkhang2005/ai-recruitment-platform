@@ -307,11 +307,11 @@ const RecruitmentProgressTracker: React.FC = () => {
           </div>
         </div>
 
-        {/* Stage Detail Card */}
-        <div className="mt-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        {/* Stage Detail Panel (hairline-separated, zero nested card) */}
+        <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-xs font-medium px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+              <span className="font-mono text-xs font-medium px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 tabular-nums">
                 0{activeStage.step}
               </span>
               <div>
@@ -329,7 +329,7 @@ const RecruitmentProgressTracker: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-3.5">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
               {activeStage.title}
             </p>
@@ -338,7 +338,7 @@ const RecruitmentProgressTracker: React.FC = () => {
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-4 pt-3.5 border-t border-slate-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
               {activeStage.highlight}
@@ -348,7 +348,7 @@ const RecruitmentProgressTracker: React.FC = () => {
                 type="button"
                 onClick={() => setActiveStageIndex((prev) => Math.max(0, prev - 1))}
                 disabled={activeStageIndex === 0}
-                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:border-slate-300 dark:hover:border-slate-600 transition-colors duration-150 cursor-pointer"
                 aria-label={isVi ? 'Giai đoạn trước' : 'Previous stage'}
               >
                 {isVi ? '← Trước' : '← Previous'}
@@ -357,7 +357,7 @@ const RecruitmentProgressTracker: React.FC = () => {
                 type="button"
                 onClick={() => setActiveStageIndex((prev) => Math.min(pipelineStages.length - 1, prev + 1))}
                 disabled={activeStageIndex === pipelineStages.length - 1}
-                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed hover:border-slate-300 dark:hover:border-slate-600 transition-colors duration-150 cursor-pointer"
                 aria-label={isVi ? 'Giai đoạn kế tiếp' : 'Next stage'}
               >
                 {isVi ? 'Sau →' : 'Next →'}
@@ -573,44 +573,44 @@ export const HomePage: React.FC = () => {
               <SearchBar onSearch={search} />
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 mr-1">
+                <span className="text-slate-500 dark:text-slate-400 mr-0.5">
                   {isVi ? 'Phổ biến:' : 'Popular:'}
                 </span>
-                {popularKeywords.slice(0, 5).map((k) => (
+                {popularKeywords.slice(0, 4).map((k) => (
                   <Link
                     key={k}
                     to={`/jobs?q=${encodeURIComponent(k)}`}
-                    className="px-2.5 py-1 rounded-md bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-soft-xs hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
                   >
                     {k}
                   </Link>
                 ))}
-                <span className="text-slate-300 dark:text-slate-700 mx-1 hidden sm:inline">·</span>
+                <span className="text-slate-300 dark:text-slate-700 mx-0.5 hidden sm:inline">·</span>
                 <button
                   type="button"
                   data-testid="home-toggle-multi-skill"
                   onClick={() => setShowHomeSkillPicker((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     showHomeSkillPicker || homeSkills.length > 0
                       ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
-                      : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'
+                      : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/90 dark:hover:bg-emerald-950/60'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>
                     {isVi
                       ? homeSkills.length > 0
-                        ? `${homeSkills.length} kỹ năng đã chọn`
+                        ? `${homeSkills.length} kỹ năng`
                         : 'Lọc nhiều kỹ năng'
                       : homeSkills.length > 0
-                        ? `${homeSkills.length} skills selected`
-                        : 'Multi-skill filter'}
+                        ? `${homeSkills.length} skills`
+                        : 'Multi-skill'}
                   </span>
                 </button>
                 <Link
                   to="/jobs?filters=open"
                   data-testid="home-open-advanced-filters"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
                 >
                   {isVi ? 'Bộ lọc nâng cao →' : 'More filters →'}
                 </Link>
@@ -649,41 +649,44 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Quiet Architectural Footer Strip inside Hero: 3 direct actions + tabular figures */}
-          <div className="mt-12 pt-6 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Quiet Architectural Footer Strip inside Hero: 3 direct actions + tabular ledger */}
+          <div className="mt-12 pt-6 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {!isRecruiter && (
-              <div className="lg:col-span-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm" data-testid="home-quick-start">
+              <div className="lg:col-span-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm pt-0.5" data-testid="home-quick-start">
                 <Link
                   to="/jobs"
                   className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
                 >
-                  <Search className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  <Search className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
                   {isVi ? 'Khám phá việc làm' : 'Browse jobs'}
                 </Link>
                 <Link
                   to="/cv-builder"
                   className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
                 >
-                  <FileText className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  <FileText className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
                   {isVi ? 'Tạo CV chuẩn ATS' : 'Build ATS resume'}
                 </Link>
                 <Link
                   to="/companies"
                   className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
                 >
-                  <Building2 className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
+                  <Building2 className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
                   {isVi ? 'Danh bạ doanh nghiệp' : 'Company directory'}
                 </Link>
               </div>
             )}
 
-            <div className={`${isRecruiter ? 'lg:col-span-12' : 'lg:col-span-5'} grid grid-cols-2 sm:grid-cols-4 gap-4`}>
-              {stats.map((s) => (
-                <div key={s.label}>
+            <div className={`${isRecruiter ? 'lg:col-span-12' : 'lg:col-span-6'} grid grid-cols-2 sm:grid-cols-4 gap-4`}>
+              {stats.map((s, idx) => (
+                <div
+                  key={s.label}
+                  className={idx > 0 ? 'sm:border-l sm:border-slate-200/85 dark:sm:border-slate-800 sm:pl-4' : ''}
+                >
                   <p className="font-mono text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 tabular-nums leading-none">
                     {s.value ?? '—'}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-snug">
+                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">
                     {s.label}
                   </p>
                 </div>
@@ -701,22 +704,24 @@ export const HomePage: React.FC = () => {
             subtitle={isVi ? 'Chọn nhóm lĩnh vực để lọc nhanh các vị trí đang mở trên TalentBridge' : 'Select a discipline to browse active openings across TalentBridge'}
             action={<SeeAll to="/jobs">{isVi ? 'Xem tất cả việc làm' : 'View all jobs'}</SeeAll>}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
             {specialties.map((s) => {
               const count = specialtyCounts[s.keyword];
               return (
                 <Link
                   key={s.keyword}
                   to={`/jobs?q=${encodeURIComponent(s.keyword)}`}
-                  className="group p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F5F0]/55 dark:bg-[#151513] hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-400 dark:hover:border-slate-600 transition-colors duration-150 flex flex-col justify-between gap-4"
+                  className="group p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#F6F5F0]/55 dark:bg-[#151513] hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-soft-sm transition-[background-color,border-color,box-shadow] duration-150 flex flex-col justify-between gap-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <s.icon className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150" />
+                    <span className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 group-hover:border-emerald-300 dark:group-hover:border-emerald-700/70 flex items-center justify-center transition-colors duration-150">
+                      <s.icon className="w-4 h-4 stroke-[1.5] text-slate-600 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150" />
+                    </span>
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {count === undefined ? '—' : count}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors duration-150">
                     {s.label}
                   </p>
                 </Link>
@@ -889,10 +894,10 @@ export const HomePage: React.FC = () => {
                     to={`/companies/${c.id}`}
                     data-testid="home-company-card"
                     data-company-tier={cTier}
-                    className={`group relative bg-white dark:bg-[#151513] rounded-xl overflow-hidden border transition-colors duration-150 flex flex-col ${
+                    className={`group relative bg-white dark:bg-[#1C1B19] rounded-xl overflow-hidden border shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] transition-[border-color,box-shadow] duration-150 flex flex-col ${
                       isVipCompany
-                        ? 'border-amber-300/80 dark:border-amber-700/60 hover:border-amber-500 dark:hover:border-amber-500/80'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+                        ? 'border-amber-300/85 dark:border-amber-700/60 hover:border-amber-500 dark:hover:border-amber-500/80 hover:shadow-card-hover'
+                        : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-card-hover'
                     }`}
                   >
                     <div className="relative">
@@ -902,24 +907,24 @@ export const HomePage: React.FC = () => {
                             src={resolveCompanyBanner(c.name, c.bannerUrl)}
                             alt={`${c.name} office`}
                             loading="lazy"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
                           />
                         ) : (
                           <div className="w-full h-full bg-slate-200 dark:bg-slate-800" />
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
                         {(isVipCompany || isProCompany) && (
                           <div className="absolute top-3 left-3">
                             <TierBadge tier={c.planTier} kind="company" size="sm" />
                           </div>
                         )}
                         {c.industry && (
-                          <span className="absolute top-3 right-3 px-2 py-0.5 bg-[#151513]/75 text-[#F2EFE9] text-[11px] font-normal rounded-md border border-white/10">
+                          <span className="absolute top-3 right-3 px-2.5 py-0.5 bg-[#151513]/80 backdrop-blur-sm text-[#F2EFE9] text-[11px] font-medium rounded-md border border-white/10">
                             {c.industry}
                           </span>
                         )}
                       </div>
-                      <div className="absolute -bottom-6 left-4 rounded-xl ring-4 ring-white dark:ring-[#151513]">
+                      <div className="absolute -bottom-6 left-4 rounded-xl ring-4 ring-white dark:ring-[#1C1B19] shadow-soft-xs">
                         <CompanyAvatar name={c.name} logoUrl={c.logoUrl} size="md" />
                       </div>
                     </div>
@@ -973,29 +978,29 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* ============ CV STUDIO EDITORIAL SHOWCASE (Coded A4 Sheet Moment) ============ */}
+      {/* ============ CV STUDIO EDITORIAL SHOWCASE (Full-Bleed Drafting Table Band) ============ */}
       {!isRecruiter && (
-        <section className="bg-white dark:bg-[#1C1B19] pb-16 sm:pb-20 transition-colors duration-200">
+        <section className="bg-[#EFECE5]/85 dark:bg-[#151513] bg-studio-grid border-t border-slate-200/90 dark:border-slate-800/80 py-16 sm:py-20 transition-colors duration-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="rounded-2xl bg-[#EFECE5] dark:bg-[#151513] border border-slate-200 dark:border-slate-800 p-6 sm:p-10 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7">
-                <h2 className="font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14]">
+                <h2 className="font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14] tracking-[-0.015em]">
                   {isVi
                     ? 'Soạn CV trực tiếp trên trang A4, xuất PDF chuẩn tiếng Việt'
                     : 'Author your resume directly on A4, export crisp UTF-8 PDF'}
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+                <p className="mt-3.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
                   {isVi
                     ? 'Chọn 8 mẫu song ngữ Việt – Anh, kéo thả sắp xếp thứ tự mục, hoàn tác nhanh bằng bàn phím và lưu nhiều phiên bản để ứng tuyển từng vị trí.'
                     : 'Pick from 8 bilingual templates, reorder sections in place, undo freely with keyboard shortcuts, and keep tailored CV versions ready for each role.'}
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <FileText className="w-3.5 h-3.5 stroke-[1.5] text-emerald-700 dark:text-emerald-400" />
                     {isVi ? 'PDF, DOC, DOCX · tối đa 5MB' : 'PDF, DOC, DOCX · up to 5MB'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <ShieldCheck className="w-3.5 h-3.5 stroke-[1.5] text-emerald-700 dark:text-emerald-400" />
                     {isVi ? 'Chỉ gửi CV khi bạn xác nhận ứng tuyển' : 'Shared only when you apply'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -1008,14 +1013,14 @@ export const HomePage: React.FC = () => {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     to="/cv-builder"
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm transition-colors duration-150"
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] transition-[background-color,box-shadow] duration-150"
                   >
                     <FileText className="w-4 h-4 stroke-[1.5]" />
                     {isVi ? 'Mở trình tạo CV' : 'Open CV builder'}
                   </Link>
                   <Link
                     to={user ? '/profile' : '/register'}
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-500 text-slate-800 dark:text-slate-200 font-medium text-sm transition-colors duration-150"
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-500 hover:shadow-soft-xs text-slate-800 dark:text-slate-200 font-medium text-sm transition-[border-color,box-shadow] duration-150"
                   >
                     <UploadCloud className="w-4 h-4 stroke-[1.5]" />
                     {user ? (isVi ? 'Quản lý hồ sơ' : 'Manage profile') : (isVi ? 'Tạo hồ sơ miễn phí' : 'Create profile')}
@@ -1023,36 +1028,41 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Miniature crisp paper A4 dossier preview (real product artifact, zero stock filler) */}
+              {/* Miniature crisp paper A4 dossier sheet floating directly on linen drafting grid */}
               <div className="lg:col-span-5">
-                <div className="bg-[#FFFFFF] text-[#1C1917] rounded-xl border border-slate-300/80 dark:border-slate-700 shadow-soft-md p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                <div className="bg-[#FFFFFF] text-[#1C1917] rounded-xl border border-slate-300/80 dark:border-slate-700 shadow-soft-lg p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
                     <div>
-                      <p className="text-sm font-semibold text-[#1C1917]">Nguyễn Minh Quân</p>
-                      <p className="text-xs text-[#15614B] mt-0.5">
+                      <p className="font-editorial text-lg font-medium text-[#1C1917] leading-tight">Nguyễn Minh Quân</p>
+                      <p className="text-xs text-[#15614B] mt-1 font-medium">
                         {isVi ? 'Kỹ sư Phần mềm Fullstack' : 'Fullstack Software Engineer'}
                       </p>
                     </div>
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#EDF6F2] text-[#104C3B] tabular-nums">
-                      ATS 96/100
-                    </span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#EDF6F2] text-[#104C3B] tabular-nums">
+                        ATS 96/100
+                      </span>
+                      <span className="font-mono text-[11px] text-[#6E6861] tabular-nums">
+                        A4 · VI / EN
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-3 space-y-2.5 text-xs text-[#57534E]">
+                  <div className="mt-3.5 space-y-3 text-xs text-[#57534E]">
                     <div>
-                      <p className="font-medium text-[#1C1917]">{isVi ? 'Kinh nghiệm làm việc' : 'Experience'}</p>
+                      <p className="font-semibold text-[#1C1917]">{isVi ? 'Kinh nghiệm làm việc' : 'Experience'}</p>
                       <div className="mt-1 flex items-center justify-between gap-2">
-                        <span>Senior Backend Engineer · VNG</span>
+                        <span className="font-medium text-[#292524]">Senior Backend Engineer · VNG</span>
                         <span className="font-mono text-xs text-[#6E6861] tabular-nums shrink-0">2023 – Nay</span>
                       </div>
-                      <p className="mt-0.5 text-xs leading-relaxed">
+                      <p className="mt-1 text-xs leading-relaxed">
                         {isVi
                           ? 'Thiết kế dịch vụ thanh toán Spring Boot, giảm độ trễ P99 từ 420ms xuống 68ms.'
                           : 'Architected Spring Boot billing services, cutting P99 latency from 420ms to 68ms.'}
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                    <div className="pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
                       {['Java', 'Spring Boot', 'React', 'TypeScript', 'MySQL', 'Docker'].map((sk) => (
-                        <span key={sk} className="px-2 py-0.5 rounded bg-[#F6F5F0] text-[#44403C] text-xs">
+                        <span key={sk} className="px-2 py-0.5 rounded-md bg-[#F6F5F0] border border-slate-200/70 text-[#44403C] text-xs">
                           {sk}
                         </span>
                       ))}
@@ -1082,10 +1092,12 @@ export const HomePage: React.FC = () => {
               ].map((step, i) => (
                 <div
                   key={step.title}
-                  className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-3"
+                  className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-soft-sm transition-[border-color,box-shadow] duration-150 flex flex-col justify-between gap-3.5"
                 >
                   <div className="flex items-center justify-between">
-                    <step.icon className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400" />
+                    <span className="w-8 h-8 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                      <step.icon className="w-4 h-4 stroke-[1.5]" />
+                    </span>
                     <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">0{i + 1}</span>
                   </div>
                   <div>
@@ -1098,37 +1110,34 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/tools"
-              className="group p-6 rounded-xl bg-emerald-700 dark:bg-slate-900 border border-emerald-800 dark:border-slate-700 text-white flex flex-col justify-between transition-colors duration-150 hover:bg-emerald-800 dark:hover:bg-slate-800"
+              className="group p-6 sm:p-7 rounded-xl bg-[#0F3D30] dark:bg-[#16221D] bg-studio-grid-emerald border border-emerald-950/30 dark:border-emerald-900/40 shadow-soft-md hover:shadow-soft-lg text-[#F2EFE9] flex flex-col justify-between transition-[background-color,box-shadow] duration-150 hover:bg-[#124839] dark:hover:bg-[#1B2A24]"
             >
               <div>
-                <Calculator className="w-5 h-5 stroke-[1.5] text-emerald-200 dark:text-emerald-400" />
-                <p className="mt-4 text-xs text-emerald-100/80 dark:text-slate-400">
-                  {isVi ? 'Bộ công cụ nghề nghiệp' : 'Career tools'}
-                </p>
-                <h3 className="mt-1 font-editorial text-2xl leading-tight">
-                  {isVi ? 'Tính lương Gross ⇄ Net' : 'Gross ⇄ Net Salary Calculator'}
+                <h3 className="flex items-center gap-2.5 font-editorial text-2xl sm:text-[1.7rem] leading-[1.16] tracking-[-0.015em] text-[#F2EFE9]">
+                  <Calculator className="w-5 h-5 stroke-[1.5] text-[#9EE2C4] shrink-0" />
+                  <span>{isVi ? 'Tính lương Gross ⇄ Net' : 'Gross ⇄ Net Salary Calculator'}</span>
                 </h3>
-                <p className="mt-2.5 text-sm text-emerald-50/90 dark:text-slate-300 leading-relaxed">
+                <p className="mt-2.5 text-sm text-[#CBE3D9] leading-relaxed">
                   {isVi
                     ? 'Quy đổi lương theo quy định BHXH, BHYT, BHTN và biểu thuế TNCN hiện hành để biết rõ thu nhập thực nhận trước khi thương lượng.'
                     : 'Convert Gross to Net pay under current Vietnam social insurance and personal income tax brackets before negotiating.'}
                 </p>
-                <ul className="mt-4 space-y-2 text-xs text-emerald-50/90 dark:text-slate-300">
+                <ul className="mt-5 space-y-2.5 text-xs text-[#DCF0E7]">
                   {[
                     isVi ? 'Giảm trừ gia cảnh và người phụ thuộc' : 'Personal and dependent tax deductions',
                     isVi ? 'Mức trần đóng bảo hiểm theo từng vùng' : 'Regional minimum wage insurance caps',
                     isVi ? 'So sánh Offer và lộ trình kỹ năng' : 'Offer comparison and skill roadmap',
                   ].map((t) => (
                     <li key={t} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5] text-emerald-200 dark:text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5] text-[#8CE0BD] shrink-0" />
                       {t}
                     </li>
                   ))}
                 </ul>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white dark:text-emerald-400">
-                {isVi ? 'Mở công cụ tính lương' : 'Open salary calculator'}
-                <ArrowRight className="w-4 h-4 stroke-[1.5]" />
+              <span className="mt-6 pt-4 border-t border-white/15 inline-flex items-center justify-between text-sm font-medium text-[#F2EFE9]">
+                <span>{isVi ? 'Mở công cụ tính lương' : 'Open salary calculator'}</span>
+                <ArrowRight className="w-4 h-4 stroke-[1.5] transition-transform duration-150 group-hover:translate-x-0.5" />
               </span>
             </Link>
           </div>
@@ -1137,19 +1146,16 @@ export const HomePage: React.FC = () => {
 
       {/* ============ EMPLOYER SECTION ============ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 grid lg:grid-cols-2 gap-10 p-6 sm:p-10">
-          <div className="flex flex-col justify-between">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                {isVi ? 'Dành cho đội ngũ tuyển dụng' : 'For hiring teams'}
-              </p>
-              <h2 className="mt-2 font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14]">
+              <h2 className="font-editorial text-2xl sm:text-4xl text-slate-900 dark:text-slate-50 leading-[1.14] tracking-[-0.015em]">
                 {isVi ? 'Vận hành tuyển dụng gọn gàng trên một bảng điều khiển' : 'Run structured hiring from one quiet desk'}
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="mt-3.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
                 {isVi
-                  ? 'Đăng tin miễn phí, nhận hồ sơ trực tiếp, phân quyền cho hội đồng phỏng vấn và theo dõi toàn bộ phễu ứng viên theo thời gian thực.'
-                  : 'Publish jobs for free, review candidates with your interview panel, and track funnel conversion in real time.'}
+                  ? 'Dành cho đội ngũ HR và Hiring Manager: đăng tin miễn phí, nhận hồ sơ trực tiếp, chấm điểm hội đồng phỏng vấn và theo dõi toàn bộ phễu ứng viên theo thời gian thực.'
+                  : 'Built for HR teams and hiring managers: publish jobs for free, review candidates with your interview panel, and track funnel conversion in real time.'}
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -1159,8 +1165,10 @@ export const HomePage: React.FC = () => {
                   { icon: BellRing, text: isVi ? 'Gửi email mẫu hàng loạt và lịch phỏng vấn .ics tự động' : 'Send batch stage emails and .ics calendar invites automatically' },
                 ].map((f) => (
                   <li key={f.text} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
-                    <f.icon className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
-                    <span>{f.text}</span>
+                    <span className="w-6 h-6 rounded-md bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5">
+                      <f.icon className="w-3.5 h-3.5 stroke-[1.5]" />
+                    </span>
+                    <span className="leading-relaxed">{f.text}</span>
                   </li>
                 ))}
               </ul>
@@ -1169,21 +1177,23 @@ export const HomePage: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/employers"
-                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm transition-colors duration-150"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm shadow-[0_1px_2px_rgba(16,76,59,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] transition-[background-color,box-shadow] duration-150"
               >
                 {isVi ? 'Đăng tin tuyển dụng' : 'Post a job opening'}
                 <ArrowRight className="w-4 h-4 stroke-[1.5]" />
               </Link>
               <Link
                 to="/pricing"
-                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium text-sm hover:border-slate-500 transition-colors duration-150"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium text-sm hover:border-slate-500 hover:shadow-soft-xs transition-[border-color,box-shadow] duration-150"
               >
                 {isVi ? 'Xem gói VIP Doanh nghiệp' : 'View employer VIP plan'}
               </Link>
             </div>
           </div>
 
-          <RecruitmentProgressTracker />
+          <div className="lg:col-span-6">
+            <RecruitmentProgressTracker />
+          </div>
         </div>
       </section>
     </>

@@ -273,7 +273,7 @@ export const Modal: React.FC<{
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft-xl my-8 focus:outline-none`}
+        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xl dark:shadow-[0_24px_54px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(242,239,233,0.05)] my-8 focus:outline-none animate-dialog-in`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
@@ -343,10 +343,10 @@ export const ConfirmDialog: React.FC<{
 };
 
 export const cardCls =
-  'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-soft-xs';
+  'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]';
 export const inputCls =
-  'w-full rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-800/70 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-colors duration-150';
+  'w-full rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-slate-800/75 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(28,25,23,0.03)] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 dark:focus:border-emerald-400 transition-[border-color,box-shadow,background-color] duration-150';
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] px-4 py-2.5 text-sm font-medium text-white dark:text-[#151513] hover:bg-emerald-700 dark:hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] px-4 py-2.5 text-sm font-medium text-white dark:text-[#151513] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(28,25,23,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_1px_2px_rgba(0,0,0,0.3)] hover:bg-emerald-700 dark:hover:bg-white active:scale-[0.98] transition-[background-color,box-shadow,transform] duration-150 disabled:opacity-50 disabled:cursor-not-allowed';
 export const btnSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-soft-xs hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/90 dark:hover:bg-slate-800 hover:shadow-soft-sm active:scale-[0.98] transition-[background-color,border-color,box-shadow,transform] duration-150 disabled:opacity-50';
