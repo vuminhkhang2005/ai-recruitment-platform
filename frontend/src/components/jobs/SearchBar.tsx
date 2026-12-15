@@ -125,7 +125,7 @@ export const SearchBar: React.FC<{
         className={
           compact
             ? 'rounded-xl border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-soft-xs focus-within:ring-2 focus-within:ring-emerald-600/15 focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-[border-color,box-shadow] duration-150'
-            : 'rounded-2xl border border-slate-300/85 dark:border-slate-700/90 bg-white/95 dark:bg-slate-900/95 shadow-soft-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(242,239,233,0.05)] focus-within:ring-4 focus-within:ring-emerald-600/10 dark:focus-within:ring-emerald-400/15 focus-within:border-emerald-600/80 dark:focus-within:border-emerald-400/80 transition-[border-color,box-shadow] duration-150'
+            : 'rounded-2xl border border-slate-300/80 dark:border-slate-700/85 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md shadow-[0_14px_38px_-10px_rgba(28,25,23,0.14),0_2px_6px_rgba(28,25,23,0.05)] dark:shadow-[0_18px_42px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(242,239,233,0.06)] focus-within:ring-4 focus-within:ring-emerald-600/12 dark:focus-within:ring-emerald-400/15 focus-within:border-emerald-600/80 dark:focus-within:border-emerald-400/80 transition-[border-color,box-shadow] duration-150'
         }
       >
         <form
@@ -151,7 +151,7 @@ export const SearchBar: React.FC<{
               onChange={(e) => setKw(e.target.value)}
               placeholder={
                 isVi
-                  ? 'Chức vụ, kỹ năng hoặc công ty'
+                  ? 'Chức vụ, kỹ năng, công ty…'
                   : 'Job title, skill, or company'
               }
               aria-label={isVi ? 'Từ khóa' : 'Keywords'}
@@ -174,8 +174,8 @@ export const SearchBar: React.FC<{
               </button>
             )}
           </div>
-          <span className={`hidden sm:block w-px ${compact ? 'h-5' : 'h-6'} bg-slate-200 dark:bg-slate-800 mx-1.5`} />
-          <div className={`relative ${compact ? 'sm:w-52' : 'sm:w-52'}`}>
+          <span className={`hidden sm:block w-px ${compact ? 'h-5' : 'h-6'} bg-slate-200 dark:bg-slate-800 mx-1`} />
+          <div className={`relative ${compact ? 'sm:w-48' : 'sm:w-44 lg:w-48'}`}>
             <MapPin
               className="w-4 h-4 stroke-[1.5] left-3 text-slate-400 absolute top-1/2 -translate-y-1/2 pointer-events-none"
             />

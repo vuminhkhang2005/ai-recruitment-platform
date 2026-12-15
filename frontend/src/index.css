@@ -207,6 +207,20 @@
   border-bottom: 1px solid rgba(242, 239, 233, 0.08);
 }
 
+/* Seamless floating masthead over full-screen Home hero at scrollY=0 */
+.glass-nav-hero {
+  background: linear-gradient(180deg, rgba(246, 245, 240, 0.84) 0%, rgba(246, 245, 240, 0.46) 72%, rgba(246, 245, 240, 0.08) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+}
+.dark .glass-nav-hero {
+  background: linear-gradient(180deg, rgba(21, 21, 19, 0.84) 0%, rgba(21, 21, 19, 0.44) 72%, rgba(21, 21, 19, 0.08) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+}
+
 /* Clean raised card surface */
 .glass-card {
   background: #FFFFFF;

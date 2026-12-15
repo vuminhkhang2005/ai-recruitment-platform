@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowDown,
   ArrowRight,
   Award,
   BadgeCheck,
@@ -491,213 +492,255 @@ export const HomePage: React.FC = () => {
   const topCompanies = ranked?.slice(0, 6) ?? null;
   const cities = allCompanies ? new Set(allCompanies.map((c) => c.city).filter(Boolean)).size : null;
 
-  const stats = [
-    { value: total, label: isVi ? 'Việc đang tuyển' : 'Open jobs' },
-    { value: hiring?.length ?? null, label: isVi ? 'Doanh nghiệp' : 'Employers' },
-    { value: cities, label: isVi ? 'Thành phố' : 'Cities' },
-    { value: '100%', label: isVi ? 'Miễn phí ứng viên' : 'Free for seekers' },
-  ];
-
   const activeTab = tabs.find((t) => t.key === tab) || tabs[0];
   const popularKeywords = isVi ? POPULAR_KEYWORDS_VI : POPULAR_KEYWORDS_EN;
 
   return (
     <>
-      {/* ============ EDITORIAL STUDIO SCENE HERO ============ */}
-      <section className="relative bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-200">
-        {/* Bespoke daylight & evening drafting-table scene anchored cleanly on the right */}
-        <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* ============ IMMERSIVE FULL-SCREEN ARCHITECTURAL HERO (100svh) ============ */}
+      <section className="relative -mt-16 pt-16 min-h-[100svh] flex flex-col justify-between bg-[#F6F5F0] dark:bg-[#151513] overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
+        {/* Desktop & Tablet: Seamless Full-Bleed Architectural Daylight & Evening Photography */}
+        <div className="hidden md:block pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <img
-            src="/images/hero-studio-light.webp"
+            src="/images/hero-immersive-light.webp"
             alt=""
             width={1344}
             height={756}
             fetchPriority="high"
-            className="dark:hidden absolute inset-0 w-full h-full object-cover object-right opacity-95"
+            className="dark:hidden absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
           />
           <img
-            src="/images/hero-studio-dark.webp"
+            src="/images/hero-immersive-dark.webp"
             alt=""
             width={1344}
             height={756}
             fetchPriority="high"
-            className="hidden dark:block absolute inset-0 w-full h-full object-cover object-right opacity-95"
+            className="hidden dark:block absolute inset-0 w-full h-full object-cover object-[76%_center] lg:object-[70%_center] xl:object-right"
           />
-          {/* Soft edge blend so text on the left 60% and bottom edge sits on calm seamless canvas */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F5F0] via-[#F6F5F0]/85 to-transparent dark:from-[#151513] dark:via-[#151513]/85 dark:to-transparent sm:w-[68%]" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F6F5F0] to-transparent dark:from-[#151513] dark:to-transparent" />
+          {/* Whisper-soft directional veil over the left architectural plaster wall for effortless >10:1 legibility while keeping the right studio 100% pure */}
+          <div
+            className="dark:hidden absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(246,245,240,0.90) 0%, rgba(246,245,240,0.78) 36%, rgba(246,245,240,0.26) 53%, rgba(246,245,240,0) 68%)',
+            }}
+          />
+          <div
+            className="hidden dark:block absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(21,21,19,0.82) 0%, rgba(21,21,19,0.56) 36%, rgba(21,21,19,0.12) 54%, rgba(21,21,19,0) 68%)',
+            }}
+          />
+          {/* Subtle bottom grounding mist so the architectural ledger spans seamlessly edge-to-edge */}
+          <div
+            className="dark:hidden absolute inset-x-0 bottom-0 h-36"
+            style={{
+              background:
+                'linear-gradient(0deg, rgba(246,245,240,0.92) 0%, rgba(246,245,240,0.56) 45%, rgba(246,245,240,0) 100%)',
+            }}
+          />
+          <div
+            className="hidden dark:block absolute inset-x-0 bottom-0 h-36"
+            style={{
+              background:
+                'linear-gradient(0deg, rgba(21,21,19,0.94) 0%, rgba(21,21,19,0.56) 45%, rgba(21,21,19,0) 100%)',
+            }}
+          />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 sm:pb-16">
-          <div className="max-w-3xl animate-fade-rise">
-            {/* Quiet live inventory meta line (no pill, no ping animation) */}
-            <p className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-              <span data-testid="home-job-count">
-                {total !== null
-                  ? (isVi ? `${total} việc làm đang tuyển` : `${total} open jobs`)
-                  : (isVi ? 'Việc làm đang tuyển' : 'Open jobs')}
-              </span>
-              {hiring && hiring.length > 0 && (
-                <span>
-                  · {isVi ? `${hiring.length} doanh nghiệp xác thực` : `${hiring.length} verified employers`}
-                </span>
-              )}
-            </p>
+        {/* Mobile (<768px): Seamless Top Studio Plate framed cleanly on the sunlit/evening architectural desk & window */}
+        <div className="md:hidden relative -mt-16 h-[225px] sm:h-[280px] w-full overflow-hidden pointer-events-none select-none shrink-0" aria-hidden="true">
+          <img
+            src="/images/hero-immersive-light.webp"
+            alt=""
+            width={1344}
+            height={756}
+            fetchPriority="high"
+            className="dark:hidden w-full h-full object-cover object-[84%_54%]"
+          />
+          <img
+            src="/images/hero-immersive-dark.webp"
+            alt=""
+            width={1344}
+            height={756}
+            fetchPriority="high"
+            className="hidden dark:block w-full h-full object-cover object-[80%_46%]"
+          />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F6F5F0]/75 to-transparent dark:from-[#151513]/80" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F5F0] via-[#F6F5F0]/75 to-transparent dark:from-[#151513] dark:via-[#151513]/75" />
+        </div>
 
-            {/* Editorial Newsreader serif headline on calm paper space */}
-            <h1 className="mt-4 font-editorial text-4xl sm:text-5xl lg:text-[62px] text-slate-900 dark:text-[#F2EFE9] leading-[1.06] tracking-[-0.025em]">
-              {isVi ? (
-                <>
-                  Tìm đúng vị trí,
-                  <br />
-                  chuẩn bị đúng hồ sơ
-                </>
-              ) : (
-                <>
-                  Find the right role,
-                  <br />
-                  bring the right CV
-                </>
-              )}
-            </h1>
+        {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
+        <div className="relative z-10 flex-1 flex items-center">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-1 pb-5 md:py-12 lg:py-14">
+            <div className="max-w-[500px] lg:max-w-[550px] xl:max-w-[625px] animate-fade-rise">
+              <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em]">
+                {isVi ? (
+                  <>
+                    Tìm đúng vị trí,
+                    <br />
+                    chuẩn bị đúng hồ sơ
+                  </>
+                ) : (
+                  <>
+                    Find the right role,
+                    <br />
+                    bring the right CV
+                  </>
+                )}
+              </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-[34rem] leading-relaxed font-normal">
-              {isVi
-                ? 'Lọc việc làm đa ngành theo nhiều kỹ năng, soạn CV chuẩn ATS trực tiếp trên trang A4 và đối chiếu độ khớp từng vị trí trước khi nộp'
-                : 'Filter multi-industry openings by exact skills, build ATS resumes directly on A4, and inspect role compatibility before applying'}
-            </p>
+              <p className="mt-3.5 md:mt-5 text-[14.5px] sm:text-[16px] xl:text-[17px] text-slate-700 dark:text-[#CFC9BE] max-w-[30rem] leading-[1.58] font-normal">
+                {isVi
+                  ? 'Khám phá việc làm đa ngành theo đúng kỹ năng, soạn CV song ngữ trực tiếp trên trang A4 và đối chiếu độ khớp trước khi ứng tuyển.'
+                  : 'Filter multi-industry openings by exact skills, author bilingual resumes directly on A4, and verify role fit before you apply.'}
+              </p>
 
-            {/* Search Console */}
-            <div className="mt-8 max-w-[740px] space-y-3">
-              <SearchBar onSearch={search} />
+              {/* Primary Search Console */}
+              <div className="mt-5 md:mt-8 space-y-2.5 md:space-y-3">
+                <SearchBar onSearch={search} />
 
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 mr-0.5">
-                  {isVi ? 'Phổ biến:' : 'Popular:'}
-                </span>
-                {popularKeywords.slice(0, 4).map((k) => (
-                  <Link
-                    key={k}
-                    to={`/jobs?q=${encodeURIComponent(k)}`}
-                    className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-soft-xs hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
-                  >
-                    {k}
-                  </Link>
-                ))}
-                <span className="text-slate-300 dark:text-slate-700 mx-0.5 hidden sm:inline">·</span>
-                <button
-                  type="button"
-                  data-testid="home-toggle-multi-skill"
-                  onClick={() => setShowHomeSkillPicker((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                    showHomeSkillPicker || homeSkills.length > 0
-                      ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
-                      : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/90 dark:hover:bg-emerald-950/60'
-                  }`}
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
-                  <span>
-                    {isVi
-                      ? homeSkills.length > 0
-                        ? `${homeSkills.length} kỹ năng`
-                        : 'Lọc nhiều kỹ năng'
-                      : homeSkills.length > 0
-                        ? `${homeSkills.length} skills`
-                        : 'Multi-skill'}
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 pt-0.5 text-xs">
+                  <span className="text-slate-600 dark:text-[#A8A29E] mr-0.5">
+                    {isVi ? 'Phổ biến:' : 'Popular:'}
                   </span>
-                </button>
-                <Link
-                  to="/jobs?filters=open"
-                  data-testid="home-open-advanced-filters"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
-                >
-                  {isVi ? 'Bộ lọc nâng cao →' : 'More filters →'}
-                </Link>
+                  {popularKeywords.slice(0, 3).map((k, idx) => (
+                    <Link
+                      key={k}
+                      to={`/jobs?q=${encodeURIComponent(k)}`}
+                      className={`${idx === 2 ? 'hidden xl:inline-flex' : 'inline-flex'} px-2.5 py-1 rounded-lg bg-white/85 dark:bg-[#1C1B19]/90 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shadow-soft-xs hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap`}
+                    >
+                      {k}
+                    </Link>
+                  ))}
+                  <span className="text-slate-300 dark:text-slate-700 mx-0.5 hidden sm:inline">·</span>
+                  <button
+                    type="button"
+                    data-testid="home-toggle-multi-skill"
+                    onClick={() => setShowHomeSkillPicker((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                      showHomeSkillPicker || homeSkills.length > 0
+                        ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                        : 'text-emerald-800 dark:text-emerald-400 hover:bg-emerald-50/85 dark:hover:bg-emerald-950/60'
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <span>
+                      {isVi
+                        ? homeSkills.length > 0
+                          ? `${homeSkills.length} kỹ năng`
+                          : 'Lọc nhiều kỹ năng'
+                        : homeSkills.length > 0
+                          ? `${homeSkills.length} skills`
+                          : 'Multi-skill'}
+                    </span>
+                  </button>
+                  <Link
+                    to="/jobs?filters=open"
+                    data-testid="home-open-advanced-filters"
+                    className="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
+                  >
+                    {isVi ? 'Bộ lọc nâng cao →' : 'More filters →'}
+                  </Link>
+                </div>
+
+                {showHomeSkillPicker && (
+                  <div className="p-4 rounded-xl bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-soft-lg space-y-3 animate-dialog-in">
+                    <MultiSkillSelector
+                      selectedSkills={homeSkills}
+                      matchMode={homeSkillMode}
+                      onChangeSkills={setHomeSkills}
+                      onChangeMatchMode={setHomeSkillMode}
+                      tone="emerald"
+                      showQuickPicks
+                      alwaysShowModeToggle
+                      compact
+                      testIdPrefix="home-skill-filter"
+                    />
+                    {homeSkills.length > 0 && (
+                      <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button
+                          type="button"
+                          data-testid="home-multi-skill-go"
+                          onClick={() => search('', '')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors duration-150 cursor-pointer"
+                        >
+                          <span>
+                            {isVi ? `Xem việc làm khớp ${homeSkills.length} kỹ năng` : `View jobs matching ${homeSkills.length} skills`}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {showHomeSkillPicker && (
-                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft-md space-y-3">
-                  <MultiSkillSelector
-                    selectedSkills={homeSkills}
-                    matchMode={homeSkillMode}
-                    onChangeSkills={setHomeSkills}
-                    onChangeMatchMode={setHomeSkillMode}
-                    tone="emerald"
-                    showQuickPicks
-                    alwaysShowModeToggle
-                    compact
-                    testIdPrefix="home-skill-filter"
-                  />
-                  {homeSkills.length > 0 && (
-                    <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <button
-                        type="button"
-                        data-testid="home-multi-skill-go"
-                        onClick={() => search('', '')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium transition-colors duration-150 cursor-pointer"
-                      >
-                        <span>
-                          {isVi ? `Xem việc làm khớp ${homeSkills.length} kỹ năng` : `View jobs matching ${homeSkills.length} skills`}
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
-                      </button>
-                    </div>
-                  )}
+              {/* Quiet Direct Editorial Paths */}
+              {!isRecruiter && (
+                <div className="mt-5 md:mt-7 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px] sm:text-sm" data-testid="home-quick-start">
+                  <Link
+                    to="/cv-builder"
+                    className="group inline-flex items-center gap-1.5 font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150 whitespace-nowrap"
+                  >
+                    <FileText className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400 shrink-0" />
+                    <span>{isVi ? 'Tạo CV chuẩn ATS' : 'Build ATS resume'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 stroke-[1.5] text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />
+                  </Link>
+                  <Link
+                    to="/companies"
+                    className="group inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-[#CFC9BE] hover:text-slate-950 dark:hover:text-white transition-colors duration-150 whitespace-nowrap"
+                  >
+                    <Building2 className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-150 shrink-0" />
+                    <span>{isVi ? 'Danh bạ doanh nghiệp' : 'Company directory'}</span>
+                  </Link>
                 </div>
               )}
             </div>
           </div>
+        </div>
 
-          {/* Quiet Architectural Footer Strip inside Hero: 3 direct actions + tabular ledger */}
-          <div className="mt-12 pt-6 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {!isRecruiter && (
-              <div className="lg:col-span-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm pt-0.5" data-testid="home-quick-start">
-                <Link
-                  to="/jobs"
-                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
-                >
-                  <Search className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
-                  {isVi ? 'Khám phá việc làm' : 'Browse jobs'}
-                </Link>
-                <Link
-                  to="/cv-builder"
-                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
-                >
-                  <FileText className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
-                  {isVi ? 'Tạo CV chuẩn ATS' : 'Build ATS resume'}
-                </Link>
-                <Link
-                  to="/companies"
-                  className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
-                >
-                  <Building2 className="w-4 h-4 stroke-[1.5] text-emerald-700/80 dark:text-emerald-400/80" />
-                  {isVi ? 'Danh bạ doanh nghiệp' : 'Company directory'}
-                </Link>
-              </div>
-            )}
-
-            <div className={`${isRecruiter ? 'lg:col-span-12' : 'lg:col-span-6'} grid grid-cols-2 sm:grid-cols-4 gap-4`}>
-              {stats.map((s, idx) => (
-                <div
-                  key={s.label}
-                  className={idx > 0 ? 'sm:border-l sm:border-slate-200/85 dark:sm:border-slate-800 sm:pl-4' : ''}
-                >
-                  <p className="font-mono text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 tabular-nums leading-none">
-                    {s.value ?? '—'}
-                  </p>
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                    {s.label}
-                  </p>
-                </div>
-              ))}
+        {/* Anchored Bottom Architectural Ledger Bar — Completes the 100svh First Viewport */}
+        <div className="relative z-10 w-full">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-5 border-t border-slate-900/10 dark:border-[#F2EFE9]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs sm:text-[13px] text-slate-700 dark:text-[#CFC9BE] tabular-nums">
+              <span className="inline-flex items-center gap-2 font-medium text-slate-900 dark:text-[#F2EFE9]">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                <span data-testid="home-job-count">
+                  {total !== null
+                    ? (isVi ? `${total} việc làm đang tuyển` : `${total} open jobs`)
+                    : (isVi ? 'Việc làm đang tuyển' : 'Open jobs')}
+                </span>
+              </span>
+              {hiring && hiring.length > 0 && (
+                <span className="sm:border-l sm:border-slate-900/15 dark:sm:border-[#F2EFE9]/15 sm:pl-5">
+                  {isVi ? `${hiring.length} doanh nghiệp xác thực` : `${hiring.length} verified employers`}
+                </span>
+              )}
+              {cities !== null && cities > 0 && (
+                <span className="hidden md:inline sm:border-l sm:border-slate-900/15 dark:sm:border-[#F2EFE9]/15 sm:pl-5">
+                  {isVi ? `${cities} thành phố lớn` : `${cities} major cities`}
+                </span>
+              )}
+              <span className="hidden lg:inline sm:border-l sm:border-slate-900/15 dark:sm:border-[#F2EFE9]/15 sm:pl-5">
+                {isVi ? '100% miễn phí ứng viên' : '100% free for seekers'}
+              </span>
             </div>
+
+            <a
+              href="#home-disciplines"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-[#CFC9BE] hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150 shrink-0"
+            >
+              <span>{isVi ? 'Khám phá ngành nghề' : 'Explore disciplines'}</span>
+              <ArrowDown className="w-3.5 h-3.5 stroke-[1.5]" />
+            </a>
           </div>
         </div>
       </section>
 
       {/* ============ TOP CATEGORIES (Quiet Uniform Drafting Grid) ============ */}
-      <section className="bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
+      <section id="home-disciplines" className="scroll-mt-16 bg-white dark:bg-[#1C1B19] py-16 sm:py-20 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <SectionHeading
             title={isVi ? 'Ngành nghề đang tuyển' : 'Hiring across disciplines'}

@@ -85,7 +85,7 @@ export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boo
 };
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center gap-1.5 h-9 px-3 text-[13.5px] rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 ${
+  `inline-flex items-center gap-1.5 h-9 px-2.5 xl:px-3 text-[13.5px] rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 ${
     isActive
       ? 'font-medium bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 ring-1 ring-slate-200/90 dark:ring-slate-700/80 shadow-soft-xs'
       : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-800/60'
@@ -180,14 +180,27 @@ export const Navbar: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreNavOpen, setMoreNavOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const moreNavRef = useRef<HTMLDivElement>(null);
+  const isHomeHero = location.pathname === '/';
 
   useEffect(() => {
     setMenuOpen(false);
     setMoreNavOpen(false);
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isHomeHero) {
+      setScrolled(true);
+      return;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHomeHero]);
 
   useEffect(() => {
     if (!menuOpen && !moreNavOpen && !mobileOpen) return;
@@ -353,7 +366,11 @@ export const Navbar: React.FC = () => {
     : (language === 'vi' ? 'Ứng viên' : 'Candidate');
 
   return (
-    <header className="sticky top-0 z-40 glass-nav transition-colors duration-200">
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,border-color] duration-200 ${
+        isHomeHero && !scrolled && !mobileOpen ? 'glass-nav-hero' : 'glass-nav'
+      }`}
+    >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <Logo to={isAdmin ? '/admin' : isRecruiter ? '/employer' : '/'} iconOnly={isAdmin || isRecruiter} />
 
@@ -457,10 +474,10 @@ export const Navbar: React.FC = () => {
           </div>
           {!isAuthenticated ? (
             <>
-              <span className="hidden sm:block w-px h-4 bg-slate-200 dark:bg-slate-800 mx-0.5" />
+              <span className="hidden xl:block w-px h-4 bg-slate-200 dark:bg-slate-800 mx-0.5" />
               <Link
                 to="/employers"
-                className="hidden lg:inline-flex items-center h-9 px-2.5 text-[13.5px] font-normal text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors duration-150 whitespace-nowrap"
+                className="hidden xl:inline-flex items-center h-9 px-2.5 text-[13.5px] font-normal text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors duration-150 whitespace-nowrap"
               >
                 {language === 'vi' ? 'Nhà tuyển dụng' : 'Employers'}
               </Link>
