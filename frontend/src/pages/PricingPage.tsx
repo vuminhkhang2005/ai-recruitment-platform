@@ -245,101 +245,119 @@ export const PricingPage: React.FC = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-9" data-testid="pricing-page">
-        {/* ============ HEADER ============ */}
-        <div className="text-center max-w-3xl mx-auto">
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] text-slate-900 dark:text-slate-50 leading-[1.12]">
-            {roleTab === 'RECRUITER'
-              ? isVi
-                ? 'Đưa thương hiệu và tin tuyển dụng lên đầu Trang chủ'
-                : 'Showcase your company and roles at the top of TalentBridge'
-              : isVi
-                ? 'Làm nổi bật hồ sơ ứng viên trước nhà tuyển dụng'
-                : 'Make your candidate profile stand out to hiring teams'}
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            {roleTab === 'RECRUITER'
-              ? isVi
-                ? 'Hiển thị ưu tiên tại mục Công ty đang tuyển, gắn huy hiệu VIP Partner và bật tối đa 10 tin nổi bật lên đầu danh sách.'
-                : 'Appear first in Top Hiring Companies, carry the VIP Partner mark, and highlight up to 10 Spotlight job openings.'
-              : isVi
-                ? 'Gắn huy hiệu Ứng viên VIP và hiển thị ở vị trí ưu tiên trong Kho ứng viên cũng như danh sách tiếp nhận hồ sơ.'
-                : 'Carry the VIP Talent badge and stand out at the top of Recruiter Talent Pool views and applicant queues.'}
-          </p>
+        {/* ============ ARCHITECTURAL VIP HERO HEADER ============ */}
+        <section className="relative rounded-2xl overflow-hidden bg-[#171614] text-[#F2EFE9] border border-slate-800/90 shadow-soft-lg">
+          <img
+            src={roleTab === 'RECRUITER' ? '/images/employer-vip-atelier.webp' : '/images/auth-studio-dark.webp'}
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-50"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(21, 20, 18, 0.72) 0%, rgba(21, 20, 18, 0.80) 55%, rgba(21, 20, 18, 0.94) 100%)',
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 px-6 sm:px-10 py-10 sm:py-14 text-center max-w-3xl mx-auto">
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[44px] font-normal tracking-[-0.025em] text-[#F7F4ED] leading-[1.12]">
+              {roleTab === 'RECRUITER'
+                ? isVi
+                  ? 'Đưa thương hiệu và tin tuyển dụng lên đầu Trang chủ'
+                  : 'Showcase your company and roles at the top of TalentBridge'
+                : isVi
+                  ? 'Làm nổi bật hồ sơ ứng viên trước nhà tuyển dụng'
+                  : 'Make your candidate profile stand out to hiring teams'}
+            </h1>
+            <p className="mt-3.5 text-sm sm:text-base text-[#D3CEC4] leading-relaxed">
+              {roleTab === 'RECRUITER'
+                ? isVi
+                  ? 'Hiển thị ưu tiên tại mục Công ty đang tuyển, gắn huy hiệu VIP Partner và bật tối đa 10 tin nổi bật lên đầu danh sách.'
+                  : 'Appear first in Top Hiring Companies, carry the VIP Partner mark, and highlight up to 10 Spotlight job openings.'
+                : isVi
+                  ? 'Gắn huy hiệu Ứng viên VIP và hiển thị ở vị trí ưu tiên trong Kho ứng viên cũng như danh sách tiếp nhận hồ sơ.'
+                  : 'Carry the VIP Talent badge and stand out at the top of Recruiter Talent Pool views and applicant queues.'}
+            </p>
 
-          {/* Role & Billing Controls */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            {/* Role Switcher */}
-            <div
-              className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
-              role="tablist"
-              aria-label={isVi ? 'Chọn đối tượng gói' : 'Choose plan audience'}
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={roleTab === 'CANDIDATE'}
-                data-testid="pricing-tab-candidate"
-                onClick={() => setRoleTab('CANDIDATE')}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  roleTab === 'CANDIDATE'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-soft-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
+            {/* Role & Billing Controls */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {/* Role Switcher */}
+              <div
+                className="inline-flex p-1 rounded-xl bg-black/45 backdrop-blur-sm border border-white/15"
+                role="tablist"
+                aria-label={isVi ? 'Chọn đối tượng gói' : 'Choose plan audience'}
               >
-                <UserCheck className="w-4 h-4 stroke-[1.5] shrink-0" />
-                {isVi ? 'Ứng viên' : 'Candidates'}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={roleTab === 'RECRUITER'}
-                data-testid="pricing-tab-recruiter"
-                onClick={() => setRoleTab('RECRUITER')}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  roleTab === 'RECRUITER'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-soft-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Building2 className="w-4 h-4 stroke-[1.5] shrink-0" />
-                {isVi ? 'Doanh nghiệp' : 'Employers'}
-              </button>
-            </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={roleTab === 'CANDIDATE'}
+                  data-testid="pricing-tab-candidate"
+                  onClick={() => setRoleTab('CANDIDATE')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    roleTab === 'CANDIDATE'
+                      ? 'bg-[#F2EFE9] text-[#151513] shadow-soft-xs'
+                      : 'text-[#D3CEC4] hover:text-white'
+                  }`}
+                >
+                  <UserCheck className="w-4 h-4 stroke-[1.5] shrink-0" />
+                  {isVi ? 'Ứng viên' : 'Candidates'}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={roleTab === 'RECRUITER'}
+                  data-testid="pricing-tab-recruiter"
+                  onClick={() => setRoleTab('RECRUITER')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    roleTab === 'RECRUITER'
+                      ? 'bg-[#F2EFE9] text-[#151513] shadow-soft-xs'
+                      : 'text-[#D3CEC4] hover:text-white'
+                  }`}
+                >
+                  <Building2 className="w-4 h-4 stroke-[1.5] shrink-0" />
+                  {isVi ? 'Doanh nghiệp' : 'Employers'}
+                </button>
+              </div>
 
-            {/* Billing Cycle Toggle */}
-            <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              {BILLING_CYCLES.map((c) => {
-                const active = billingCycle === c.key;
-                return (
-                  <button
-                    key={c.key}
-                    type="button"
-                    data-testid={`billing-cycle-${c.key.toLowerCase()}`}
-                    onClick={() => setBillingCycle(c.key)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <span>{isVi ? c.labelVi : c.labelEn}</span>
-                    {(c.saveVi || c.saveEn) && (
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-xs font-mono tabular-nums ${
-                          active
-                            ? 'bg-white/20 dark:bg-black/10 text-current'
-                            : 'bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
-                        }`}
-                      >
-                        {isVi ? c.saveVi : c.saveEn}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+              {/* Billing Cycle Toggle */}
+              <div className="inline-flex p-1 rounded-xl bg-black/45 backdrop-blur-sm border border-white/15">
+                {BILLING_CYCLES.map((c) => {
+                  const active = billingCycle === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      data-testid={`billing-cycle-${c.key.toLowerCase()}`}
+                      onClick={() => setBillingCycle(c.key)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-[#D3CEC4] hover:text-white'
+                      }`}
+                    >
+                      <span>{isVi ? c.labelVi : c.labelEn}</span>
+                      {(c.saveVi || c.saveEn) && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-xs font-mono tabular-nums ${
+                            active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-amber-950/80 text-amber-300 border border-amber-500/30'
+                          }`}
+                        >
+                          {isVi ? c.saveVi : c.saveEn}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* ============ ACTIVE SUBSCRIPTION STATUS BANNER ============ */}
         {isAuthenticated && !isAdmin && myStatus && (

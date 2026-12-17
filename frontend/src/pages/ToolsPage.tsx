@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Calculator, Code2, Compass, FileText, Scale } from 'lucide-react';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useLanguage } from '../i18n/LanguageContext';
 import { PageLoader } from '../components/ui/primitives';
@@ -18,11 +19,51 @@ const CareerRoadmapPreview = lazy(() =>
 );
 
 const getTools = (lang: string) => [
-  { slug: 'salary', label: lang === 'vi' ? 'Tính lương Gross / Net' : 'Gross / Net salary', description: lang === 'vi' ? 'Quy đổi lương Gross sang Net theo bảo hiểm và thuế TNCN hiện hành.' : 'Convert Gross to Net salary based on current insurance and personal income tax.' },
-  { slug: 'offer', label: lang === 'vi' ? 'So sánh offer' : 'Offer comparison', description: lang === 'vi' ? 'Đặt các offer cạnh nhau để so sánh tổng thu nhập và phúc lợi.' : 'Compare compensation packages and benefits side-by-side.' },
-  { slug: 'cv-builder', label: lang === 'vi' ? 'Tạo CV' : 'CV builder', description: lang === 'vi' ? 'Soạn CV theo mẫu và xuất ra file.' : 'Create structured resumes and export to file.' },
-  { slug: 'coding', label: lang === 'vi' ? 'Luyện code' : 'Code practice', description: lang === 'vi' ? 'Bài tập thuật toán để ôn phỏng vấn kỹ thuật.' : 'Practice coding challenges for technical interviews.' },
-  { slug: 'roadmap', label: lang === 'vi' ? 'Lộ trình kỹ năng' : 'Skill roadmaps', description: lang === 'vi' ? 'Lộ trình học tham khảo cho các vị trí phổ biến.' : 'Skill roadmaps and career progression for popular roles.' },
+  {
+    slug: 'salary',
+    icon: Calculator,
+    label: lang === 'vi' ? 'Tính lương Gross / Net' : 'Gross / Net salary',
+    description:
+      lang === 'vi'
+        ? 'Quy đổi lương Gross sang Net theo mức lương cơ sở, trần đóng bảo hiểm và biểu thuế TNCN hiện hành.'
+        : 'Convert Gross to Net salary accurately under current Vietnam social insurance caps and progressive income tax.',
+  },
+  {
+    slug: 'offer',
+    icon: Scale,
+    label: lang === 'vi' ? 'So sánh offer' : 'Offer comparison',
+    description:
+      lang === 'vi'
+        ? 'Đặt các gói đãi ngộ cạnh nhau để so sánh tổng thu nhập năm, thưởng KPI, cổ phần và tạo thư thương lượng.'
+        : 'Compare total compensation packages side-by-side — base, KPI bonus, equity, benefits — and draft counter-offers.',
+  },
+  {
+    slug: 'cv-builder',
+    icon: FileText,
+    label: lang === 'vi' ? 'Tạo CV' : 'CV builder',
+    description:
+      lang === 'vi'
+        ? 'Soạn CV A4 song ngữ Việt – Anh trực tiếp trên giấy và xuất PDF chuẩn ATS.'
+        : 'Craft bilingual A4 resumes directly on canvas and export crisp ATS-ready PDFs.',
+  },
+  {
+    slug: 'coding',
+    icon: Code2,
+    label: lang === 'vi' ? 'Luyện code' : 'Code practice',
+    description:
+      lang === 'vi'
+        ? 'Thực hành bài tập thuật toán và kiểm tra test case ngay trên trình duyệt để ôn phỏng vấn kỹ thuật.'
+        : 'Practice algorithmic coding challenges with instant test-case feedback for technical interviews.',
+  },
+  {
+    slug: 'roadmap',
+    icon: Compass,
+    label: lang === 'vi' ? 'Lộ trình kỹ năng' : 'Skill roadmaps',
+    description:
+      lang === 'vi'
+        ? 'Đối chiếu kỹ năng hiện tại với yêu cầu tuyển dụng thực tế theo từng cột mốc thăng tiến.'
+        : 'Benchmark current skills against real hiring expectations across structured career tracks.',
+  },
 ] as const;
 
 export const ToolsPage: React.FC = () => {
@@ -32,7 +73,7 @@ export const ToolsPage: React.FC = () => {
   const isVi = language === 'vi';
   const tools = getTools(language);
   const current = tools.find((t) => t.slug === tool);
-  usePageTitle(current ? current.label : (isVi ? 'Công cụ' : 'Tools'));
+  usePageTitle(current ? current.label : isVi ? 'Công cụ' : 'Tools');
 
   if (!current) return <Navigate to="/tools/salary" replace />;
   if (current.slug === 'cv-builder') return <Navigate to="/cv-builder" replace />;
@@ -40,32 +81,81 @@ export const ToolsPage: React.FC = () => {
   const goJobs = () => navigate('/jobs');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
-        {isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
-      </h1>
-      <nav
-        className="mt-5 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800"
-        aria-label={isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
-      >
-        {tools.map((t) => (
-          <NavLink
-            key={t.slug}
-            to={`/tools/${t.slug}`}
-            className={({ isActive }) =>
-              `px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors duration-150 ${
-                isActive
-                  ? 'border-emerald-600 dark:border-emerald-400 text-slate-900 dark:text-slate-50'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`
-            }
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+      {/* Architectural Editorial Career Studio Header */}
+      <header className="rounded-2xl overflow-hidden bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50 leading-[1.12]">
+              {isVi ? 'Công cụ nghề nghiệp' : 'Career studio'}
+            </h1>
+            <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+              {current.description}
+            </p>
+          </div>
+
+          <nav
+            className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-1.5"
+            aria-label={isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
           >
-            {t.label}
-          </NavLink>
-        ))}
-      </nav>
-      <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{current.description}</p>
-      <div className="mt-5">
+            {tools.map((t) => {
+              const Icon = t.icon;
+              return (
+                <NavLink
+                  key={t.slug}
+                  to={`/tools/${t.slug}`}
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-emerald-600 dark:bg-[#F2EFE9] border-emerald-600 dark:border-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                        : 'bg-[#FAF9F5] dark:bg-[#23221F] border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-900 dark:hover:text-white'
+                    }`
+                  }
+                >
+                  <Icon className="w-3.5 h-3.5 stroke-[1.6] shrink-0" />
+                  <span>{t.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Right Architectural Desk Visual (Day/Night Adaptive, Cached from Hero) */}
+        <div className="hidden lg:block lg:col-span-4 relative bg-[#EFECE5] dark:bg-[#171614] overflow-hidden min-h-[210px]">
+          <img
+            src="/images/hero-immersive-light.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            className="block dark:hidden w-full h-full object-cover object-right"
+          />
+          <img
+            src="/images/hero-immersive-dark.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            className="hidden dark:block w-full h-full object-cover object-right"
+          />
+          <div
+            className="block dark:hidden absolute inset-y-0 left-0 w-16 pointer-events-none"
+            style={{
+              background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%)',
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="hidden dark:block absolute inset-y-0 left-0 w-16 pointer-events-none"
+            style={{
+              background: 'linear-gradient(90deg, rgba(28,27,25,1) 0%, rgba(28,27,25,0) 100%)',
+            }}
+            aria-hidden="true"
+          />
+        </div>
+      </header>
+
+      <div className="mt-7">
         <Suspense fallback={<PageLoader />}>
           {current.slug === 'salary' && <SalaryCalculatorSection onFindMatchingJobs={goJobs} />}
           {current.slug === 'offer' && <OfferNegotiationStudio onFindMatchingJobs={goJobs} />}
