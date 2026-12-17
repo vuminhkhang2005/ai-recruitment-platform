@@ -720,17 +720,42 @@ export const ProfilePage: React.FC = () => {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
         <div
-          className={`relative h-24 sm:h-28 bg-studio-grid border-b ${
+          className={`relative h-36 sm:h-44 overflow-hidden border-b ${
             isVipCandidate
-              ? 'bg-[#F5EEDB] dark:bg-[#241E15] border-amber-200/80 dark:border-amber-800/40'
-              : 'bg-[#EFECE5]/90 dark:bg-[#1E1D1B] border-slate-200/80 dark:border-slate-800'
+              ? 'border-amber-300/80 dark:border-amber-700/50'
+              : 'border-slate-200/80 dark:border-slate-800'
           }`}
         >
+          <img
+            src="/images/profile-cover-studio.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            className="w-full h-full object-cover object-center dark:brightness-[0.62] dark:contrast-[1.06]"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(21, 21, 19, 0.14) 0%, rgba(21, 21, 19, 0.04) 50%, rgba(21, 21, 19, 0.34) 100%)',
+            }}
+            aria-hidden="true"
+          />
           {isCandidate && profile.isOpenToWork && (
-            <span className="absolute top-3.5 left-4 sm:left-8 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/95 dark:bg-[#1C1B19]/95 border border-emerald-200/90 dark:border-emerald-800/70 shadow-soft-xs text-emerald-800 dark:text-emerald-300 text-xs font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            <span className="absolute top-3.5 left-4 sm:left-8 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/95 dark:bg-[#1C1B19]/90 backdrop-blur-sm border border-emerald-200/90 dark:border-emerald-800/70 shadow-soft-xs text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
               {isVi ? 'Đang tìm việc' : 'Open to work'}
             </span>
+          )}
+          {isCandidate && (
+            <Link
+              to="/cv-builder"
+              className="hidden sm:inline-flex items-center gap-1.5 absolute top-3.5 right-6 px-3 py-1.5 rounded-lg bg-white/90 dark:bg-[#1C1B19]/90 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-[#1C1B19] shadow-soft-xs transition-colors duration-150"
+            >
+              <FileCheck2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 stroke-[1.6]" />
+              <span>{isVi ? 'Mở trình tạo CV A4' : 'Open A4 CV Studio'}</span>
+            </Link>
           )}
         </div>
         <div className="px-5 sm:px-8 pb-6">
