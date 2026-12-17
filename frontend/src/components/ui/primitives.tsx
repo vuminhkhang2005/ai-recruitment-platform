@@ -89,7 +89,6 @@ export const CompanyAvatar: React.FC<{ name: string; logoUrl?: string | null; si
         <img
           src={rawSrc}
           alt={name}
-          loading="lazy"
           className="w-full h-full object-contain pointer-events-none"
           onError={() => setBrokenSrc(rawSrc)}
         />

@@ -217,16 +217,16 @@ export const TeamPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
-            </span>
-            {isVi ? 'Đội ngũ tuyển dụng' : 'Hiring Team'}
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50">
+            {isVi ? 'Đội ngũ tuyển dụng' : 'Hiring team'}
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm mt-1.5">
-            {isVi
-              ? `Quản lý thành viên và phân quyền trong doanh nghiệp ${overview?.companyName || ''}`
-              : `Manage team members and permissions at ${overview?.companyName || ''}`}
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5 flex items-center gap-1.5">
+            <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.6]" />
+            <span>
+              {isVi
+                ? `Quản lý thành viên và phân quyền trong doanh nghiệp ${overview?.companyName || ''}`
+                : `Manage team members and permissions at ${overview?.companyName || ''}`}
+            </span>
           </p>
         </div>
 

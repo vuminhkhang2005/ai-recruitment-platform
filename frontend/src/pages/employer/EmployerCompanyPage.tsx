@@ -4,7 +4,7 @@ import { userApi, companyApi } from '../../lib/api';
 import type { Company, UserProfile } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { usePageTitle } from '../../lib/usePageTitle';
-import { btnPrimary, inputCls } from '../../components/ui/primitives';
+import { CompanyAvatar, btnPrimary, inputCls, resolveCompanyBanner } from '../../components/ui/primitives';
 
 export const EmployerCompanyPage: React.FC = () => {
   const { language } = useLanguage();
@@ -101,14 +101,13 @@ export const EmployerCompanyPage: React.FC = () => {
 
   const isAdmin = profile?.teamRole === 'ADMIN' || profile?.isCompanyAdmin;
   const fieldCls = `${inputCls} disabled:bg-slate-100/80 dark:disabled:bg-slate-800/70 disabled:text-slate-500`;
+  const previewName = name || company?.name || profile?.companyName || '';
+  const bannerSrc = resolveCompanyBanner(previewName, company?.bannerUrl);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-7">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <Building2 className="w-5 h-5" />
-          </span>
+      <div className="mb-6">
+        <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50">
           {isVi ? 'Hồ sơ Công ty Tuyển dụng' : 'Company Profile'}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5">
@@ -117,6 +116,40 @@ export const EmployerCompanyPage: React.FC = () => {
             : 'Update company branding, description, and enterprise details on TalentBridge'}
         </p>
       </div>
+
+      {/* Live Brand Cover Preview */}
+      {previewName && (
+        <div className="mb-6 bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-sm">
+          <div className="relative h-32 sm:h-36 bg-slate-800 overflow-hidden">
+            <img
+              src={bannerSrc || '/images/employer-hero-boardroom.webp'}
+              alt={`${previewName} cover`}
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: 'linear-gradient(180deg, rgba(21,21,19,0.10) 0%, rgba(21,21,19,0.52) 100%)',
+              }}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="px-6 pb-5 flex items-center gap-4 -mt-8 relative z-10">
+            <div className="rounded-xl ring-4 ring-white dark:ring-[#1C1B19] shadow-soft-xs shrink-0">
+              <CompanyAvatar name={previewName} logoUrl={logoUrl || company?.logoUrl} size="lg" />
+            </div>
+            <div className="pt-9 min-w-0">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.6]" />
+                <p className="font-semibold text-base text-slate-900 dark:text-slate-50 truncate">{previewName}</p>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                {[industry || company?.industry, city || company?.city, companySize || company?.companySize].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-3">
