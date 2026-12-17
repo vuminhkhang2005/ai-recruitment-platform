@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Briefcase, CheckCircle2, ChevronDown, Eye, EyeOff, FileText, Lock, UserPlus, X } from 'lucide-react';
+import { Briefcase, Building2, CheckCircle2, ChevronDown, Eye, EyeOff, FileText, Lock, ShieldCheck, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authApi, companyApi, type OAuth2LoginPayload } from '../lib/api';
 import type { Company, UserSummary } from '../lib/types';
@@ -564,105 +564,182 @@ const AuthShell: React.FC<{
   subtitle?: React.ReactNode;
   isVi: boolean;
   mode: 'login' | 'register';
+  roleContext?: 'ROLE_CANDIDATE' | 'ROLE_RECRUITER';
   children: React.ReactNode;
-}> = ({ title, subtitle, isVi, mode, children }) => (
-  <div className="min-h-[calc(100vh-4rem)] py-8 sm:py-12 px-4 sm:px-6 flex items-start sm:items-center justify-center bg-[#F6F5F0] dark:bg-[#151513]">
-    <div className="w-full max-w-5xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-lg dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden grid lg:grid-cols-12">
-      {/* Left Architectural Editorial Studio Panel */}
-      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between p-9 xl:p-10 bg-[#0F3D30] dark:bg-[#15221D] bg-studio-grid-emerald text-[#F2EFE9] border-r border-emerald-950/20 dark:border-slate-800">
-        <div>
-          <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 text-[#F2EFE9] flex items-center justify-center">
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 18V12a8 8 0 0 1 16 0v6" />
-                <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
-                <path d="M2 18h20" />
-              </svg>
+}> = ({ title, subtitle, isVi, mode, roleContext = 'ROLE_CANDIDATE', children }) => {
+  const isRecruiterView = mode === 'register' && roleContext === 'ROLE_RECRUITER';
+
+  const editorialHeading = isRecruiterView
+    ? isVi
+      ? 'Xây dựng đội ngũ tuyển dụng bài bản và minh bạch'
+      : 'Build a structured, transparent hiring workspace'
+    : mode === 'login'
+      ? isVi
+        ? 'Quay lại không gian nghề nghiệp gọn gàng của bạn'
+        : 'Return to your quiet hiring and career desk'
+      : isVi
+        ? 'Bắt đầu với hồ sơ rõ ràng và quy trình minh bạch'
+        : 'Begin with a clear profile and transparent hiring';
+
+  const editorialDesc = isRecruiterView
+    ? isVi
+      ? 'Xác minh doanh nghiệp, chuẩn hóa kỹ năng đầu vào, lọc ứng viên bằng điểm khớp ATS và phỏng vấn hội đồng.'
+      : 'Verify your company, standardize skill requirements, screen with explainable ATS scores, and run panel interviews.'
+    : mode === 'login'
+      ? isVi
+        ? 'Theo dõi hồ sơ ứng tuyển, tinh chỉnh CV song ngữ A4 và nhận phản hồi trực tiếp từ nhà tuyển dụng.'
+        : 'Track active applications, polish bilingual A4 resumes, and message hiring teams directly.'
+      : isVi
+        ? 'Tìm việc đa ngành theo nhiều kỹ năng, tạo CV chuẩn ATS và theo dõi tiến độ tuyển dụng từng vòng.'
+        : 'Filter roles across multiple skills, craft ATS-ready bilingual resumes, and follow every interview round.';
+
+  const highlights = isRecruiterView
+    ? [
+        {
+          icon: Users,
+          text: isVi ? 'Chủ động tìm ứng viên sẵn sàng nhận việc trong Talent Pool' : 'Source Open-to-Work candidates directly in the Talent Pool',
+        },
+        {
+          icon: ShieldCheck,
+          text: isVi ? 'Phân quyền Company Admin, Recruiter và Interviewer rõ ràng' : 'Granular roles for Company Admins, Recruiters, and Interviewers',
+        },
+        {
+          icon: CheckCircle2,
+          text: isVi ? 'Phễu tuyển dụng 5 vòng kèm lịch phỏng vấn .ics tự động' : '5-stage hiring funnel with automated .ics interview invites',
+        },
+      ]
+    : [
+        {
+          icon: Briefcase,
+          text: isVi ? 'Lọc chính xác theo đa kỹ năng, khoảng lương và thành phố' : 'Filter precisely by multiple skills, salary bands, and cities',
+        },
+        {
+          icon: FileText,
+          text: isVi ? 'Trình soạn CV A4 song ngữ Việt – Anh, xuất PDF chuẩn' : 'Bilingual A4 CV studio with crisp UTF-8 PDF export',
+        },
+        {
+          icon: CheckCircle2,
+          text: isVi ? 'Theo dõi 5 chặng hồ sơ minh bạch và lịch phỏng vấn .ics' : '5-stage application tracker with .ics interview invites',
+        },
+      ];
+
+  const stats = isRecruiterView
+    ? [
+        { value: 'ATS', label: isVi ? 'Khớp CV–JD' : 'CV–JD fit' },
+        { value: '5', label: isVi ? 'Vòng tuyển' : 'Stages' },
+        { value: 'RBAC', label: isVi ? 'Đội ngũ HR' : 'Team roles' },
+      ]
+    : [
+        { value: '8', label: isVi ? 'Mẫu CV A4' : 'A4 templates' },
+        { value: '5', label: isVi ? 'Vòng minh bạch' : 'Hiring stages' },
+        { value: 'VI·EN', label: isVi ? 'Song ngữ' : 'Bilingual' },
+      ];
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] py-8 sm:py-12 px-4 sm:px-6 flex items-start sm:items-center justify-center bg-[#F6F5F0] dark:bg-[#151513]">
+      <div className="w-full max-w-5xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-lg dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden grid lg:grid-cols-12">
+        {/* Left Photographic Architectural Editorial Stage (Day/Night Adaptive) */}
+        <aside className="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-9 xl:p-10 bg-[#171614] text-[#F2EFE9] border-r border-slate-200/60 dark:border-slate-800 overflow-hidden min-h-[640px]">
+          <img
+            src="/images/auth-studio-light.webp"
+            alt=""
+            aria-hidden="true"
+            width={864}
+            height={1152}
+            className="block dark:hidden absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <img
+            src="/images/auth-studio-dark.webp"
+            alt=""
+            aria-hidden="true"
+            width={864}
+            height={1152}
+            className="hidden dark:block absolute inset-0 w-full h-full object-cover object-center"
+          />
+          {/* Single-axis editorial legibility scrim: luminous upper studio + grounded lower typography */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(16, 20, 18, 0.44) 0%, rgba(16, 20, 18, 0.16) 28%, rgba(15, 22, 19, 0.68) 50%, rgba(14, 18, 16, 0.90) 72%, rgba(14, 18, 16, 0.96) 100%)',
+            }}
+            aria-hidden="true"
+          />
+
+          {/* Top Brand Mark */}
+          <div className="relative z-10 flex items-center justify-between">
+            <Link to="/" className="inline-flex items-center gap-2.5 group">
+              <span className="w-8 h-8 rounded-lg bg-black/35 backdrop-blur-sm border border-white/25 text-[#F6F3EC] flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+                  <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
+                  <path d="M2 18h20" />
+                </svg>
+              </span>
+              <span className="text-sm font-semibold tracking-tight text-[#F6F3EC] drop-shadow-sm">TalentBridge</span>
+            </Link>
+            <span className="px-2.5 py-1 rounded-md bg-black/35 backdrop-blur-sm border border-white/20 font-mono text-[11px] text-[#EDE9E0]">
+              {isRecruiterView
+                ? isVi
+                  ? 'Doanh nghiệp'
+                  : 'Employer'
+                : isVi
+                  ? 'Không gian nghề nghiệp'
+                  : 'Career Studio'}
             </span>
-            <span className="text-sm font-semibold tracking-tight text-[#F2EFE9]">TalentBridge</span>
-          </Link>
-
-          <p className="mt-10 font-editorial text-3xl leading-[1.15] tracking-[-0.015em] text-[#F2EFE9]">
-            {mode === 'login'
-              ? isVi
-                ? 'Quay lại không gian nghề nghiệp gọn gàng của bạn'
-                : 'Return to your quiet hiring and career desk'
-              : isVi
-              ? 'Bắt đầu với hồ sơ rõ ràng và quy trình minh bạch'
-              : 'Begin with a clear profile and transparent hiring'}
-          </p>
-          <p className="mt-3.5 text-sm text-[#CBE3D9] leading-relaxed">
-            {mode === 'login'
-              ? isVi
-                ? 'Theo dõi hồ sơ ứng tuyển, tinh chỉnh CV song ngữ A4 và nhận phản hồi trực tiếp từ nhà tuyển dụng.'
-                : 'Track active applications, polish bilingual A4 resumes, and message hiring teams directly.'
-              : isVi
-              ? 'Dành cho cả ứng viên và đội ngũ HR — lọc đa kỹ năng, đối chiếu CV tức thì và quản lý phễu 5 vòng.'
-              : 'Built for both candidates and HR teams — multi-skill filtering, instant CV fit checks, and a 5-stage pipeline.'}
-          </p>
-
-          <ul className="mt-8 space-y-3.5 text-sm text-[#DCF0E7]">
-            {[
-              {
-                icon: Briefcase,
-                text: isVi ? 'Lọc chính xác theo kỹ năng, khoảng lương và thành phố' : 'Filter precisely by skills, salary bands, and cities',
-              },
-              {
-                icon: FileText,
-                text: isVi ? 'Trình soạn CV A4 song ngữ Việt – Anh, xuất PDF chuẩn' : 'Bilingual A4 CV studio with crisp UTF-8 PDF export',
-              },
-              {
-                icon: CheckCircle2,
-                text: isVi ? 'Theo dõi 5 chặng hồ sơ minh bạch và lịch phỏng vấn .ics' : '5-stage application tracker with .ics interview invites',
-              },
-            ].map((item) => (
-              <li key={item.text} className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-md bg-white/10 border border-white/15 flex items-center justify-center text-[#8CE0BD] shrink-0 mt-0.5">
-                  <item.icon className="w-3.5 h-3.5 stroke-[1.5]" />
-                </span>
-                <span className="leading-snug">{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="pt-6 mt-10 border-t border-white/15 grid grid-cols-3 gap-4">
-          <div>
-            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">8</p>
-            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Mẫu CV A4' : 'A4 templates'}</p>
           </div>
-          <div className="border-l border-white/15 pl-4">
-            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">5</p>
-            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Vòng minh bạch' : 'Hiring stages'}</p>
-          </div>
-          <div className="border-l border-white/15 pl-4">
-            <p className="font-mono text-lg font-medium text-[#F2EFE9] tabular-nums">VI·EN</p>
-            <p className="text-xs text-[#CBE3D9] mt-0.5">{isVi ? 'Song ngữ' : 'Bilingual'}</p>
-          </div>
-        </div>
-      </aside>
 
-      {/* Right Crisp Form Panel */}
-      <div className="lg:col-span-7 p-6 sm:p-10 lg:p-11 flex flex-col justify-center">
-        <div className="w-full max-w-md mx-auto">
-          <div className="lg:hidden inline-flex items-center gap-2 mb-5">
-            <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] flex items-center justify-center">
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 18V12a8 8 0 0 1 16 0v6" />
-                <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
-                <path d="M2 18h20" />
-              </svg>
-            </span>
-            <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">TalentBridge</span>
+          {/* Lower Editorial Narrative + Proof */}
+          <div className="relative z-10 mt-auto pt-36">
+            <p className="font-editorial text-[28px] xl:text-[31px] leading-[1.14] tracking-[-0.02em] text-[#F7F4ED]">
+              {editorialHeading}
+            </p>
+            <p className="mt-3 text-sm text-[#D8D3C9] leading-relaxed">
+              {editorialDesc}
+            </p>
+
+            <ul className="mt-6 space-y-2.5 text-xs sm:text-[13px] text-[#EAE6DD]">
+              {highlights.map((item) => (
+                <li key={item.text} className="flex items-start gap-2.5">
+                  <item.icon className="w-4 h-4 text-[#7AD0AE] shrink-0 mt-0.5 stroke-[1.6]" />
+                  <span className="leading-snug">{item.text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="pt-5 mt-6 border-t border-white/15 grid grid-cols-3 gap-4">
+              {stats.map((st, idx) => (
+                <div key={st.label} className={idx > 0 ? 'border-l border-white/15 pl-4' : ''}>
+                  <p className="font-mono text-base font-medium text-[#F7F4ED] tabular-nums">{st.value}</p>
+                  <p className="text-xs text-[#C7C2B8] mt-0.5">{st.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
-          <div className="mt-6">{children}</div>
+        </aside>
+
+        {/* Right Crisp Form Panel */}
+        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-11 flex flex-col justify-center">
+          <div className="w-full max-w-md mx-auto">
+            <div className="lg:hidden inline-flex items-center gap-2 mb-5">
+              <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+                  <path d="M8 18v-5a4 4 0 0 1 8 0v5" />
+                  <path d="M2 18h20" />
+                </svg>
+              </span>
+              <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">TalentBridge</span>
+            </div>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
+            {subtitle && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{subtitle}</p>}
+            <div className="mt-6">{children}</div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const LoginPage: React.FC = () => {
   const { language } = useLanguage();
@@ -1048,20 +1125,30 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
-  const tab = (r: typeof role, text: string) => (
-    <button
-      type="button"
-      onClick={() => setRole(r)}
-      aria-pressed={role === r}
-      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors duration-150 cursor-pointer ${
-        role === r
-          ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
-          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-      }`}
-    >
-      {text}
-    </button>
-  );
+  const tab = (r: typeof role, text: string, hint: string, Icon: React.ElementType) => {
+    const active = role === r;
+    return (
+      <button
+        type="button"
+        onClick={() => setRole(r)}
+        aria-pressed={active}
+        data-testid={r === 'ROLE_RECRUITER' ? 'register-role-recruiter' : 'register-role-candidate'}
+        className={`flex-1 px-3 py-2.5 text-left rounded-lg transition-colors duration-150 cursor-pointer flex items-center gap-2.5 ${
+          active
+            ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/60'
+        }`}
+      >
+        <Icon className={`w-4 h-4 shrink-0 stroke-[1.6] ${active ? '' : 'text-slate-500 dark:text-slate-400'}`} />
+        <span className="min-w-0">
+          <span className="block text-sm font-medium leading-tight truncate">{text}</span>
+          <span className={`block text-[11px] mt-0.5 truncate ${active ? 'text-emerald-100 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}>
+            {hint}
+          </span>
+        </span>
+      </button>
+    );
+  };
 
   const handleSelectOAuth2Provider = async (provider: 'google' | 'linkedin') => {
     try {
@@ -1103,6 +1190,7 @@ export const RegisterPage: React.FC = () => {
     <AuthShell
       isVi={isVi}
       mode="register"
+      roleContext={role}
       title={isVi ? "Tạo tài khoản" : "Create Account"}
       subtitle={
         <>
@@ -1113,9 +1201,9 @@ export const RegisterPage: React.FC = () => {
         </>
       }
     >
-      <div className="flex gap-1 p-1 bg-[#F3F1EB] dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700 mb-5">
-        {tab('ROLE_CANDIDATE', isVi ? 'Tôi tìm việc' : 'Job Seeker')}
-        {tab('ROLE_RECRUITER', isVi ? 'Tôi tuyển dụng' : 'Employer')}
+      <div className="flex gap-1.5 p-1 bg-[#F3F1EB] dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700 mb-5">
+        {tab('ROLE_CANDIDATE', isVi ? 'Tôi tìm việc' : 'Job Seeker', isVi ? 'Tìm việc & tạo CV' : 'Jobs & CV studio', Briefcase)}
+        {tab('ROLE_RECRUITER', isVi ? 'Tôi tuyển dụng' : 'Employer', isVi ? 'Đăng tin & ATS' : 'Post & screen', Building2)}
       </div>
       <SocialOAuth2Buttons
         loading={loading}
