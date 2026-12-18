@@ -887,7 +887,7 @@ export const JobsPage: React.FC = () => {
                             <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                               {isVi ? 'Gợi ý phù hợp với CV' : 'Matched to your CV'}
                             </h2>
-                            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                               Hybrid AI
                             </span>
                           </div>

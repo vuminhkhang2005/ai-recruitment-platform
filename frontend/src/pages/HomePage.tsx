@@ -936,18 +936,18 @@ export const HomePage: React.FC = () => {
                   : 'Ranked from your uploaded CV, verified skills, seniority level, and preferred location'
               }
               action={
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 max-w-full min-w-0">
                   {candidateCvs.length > 0 && (
-                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 h-9">
+                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 h-9 max-w-full min-w-0">
                       <FileText className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0" />
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
                         {isVi ? 'CV đối chiếu:' : 'Active CV:'}
                       </span>
                       <select
                         aria-label={isVi ? 'Chọn CV gợi ý trang chủ' : 'Select CV for home recommendations'}
                         value={selectedHomeCvId ?? ''}
                         onChange={(e) => setSelectedHomeCvId(e.target.value ? Number(e.target.value) : null)}
-                        className="text-xs font-medium text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer"
+                        className="text-xs font-medium text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer min-w-0 max-w-[180px] sm:max-w-[240px] truncate"
                       >
                         {candidateCvs.map((cv) => (
                           <option key={cv.id} value={cv.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
@@ -973,7 +973,7 @@ export const HomePage: React.FC = () => {
                 {homeRecs.map((rec) => {
                   const j = rec.job;
                   return (
-                    <div key={j.id} className="flex flex-col gap-2">
+                    <div key={j.id} className="flex flex-col gap-2 min-w-0">
                       <JobCard
                         job={j}
                         match={{
@@ -984,8 +984,8 @@ export const HomePage: React.FC = () => {
                         }}
                         applied={appliedJobIds.has(j.id) || Boolean(rec.alreadyApplied)}
                       />
-                      <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                        <span className="text-slate-600 dark:text-slate-400 truncate">
+                      <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs min-w-0">
+                        <span className="text-slate-600 dark:text-slate-400 truncate min-w-0 flex-1">
                           {rec.recommendationReason}
                         </span>
                         <span className="shrink-0 font-mono font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">

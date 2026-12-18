@@ -324,7 +324,7 @@ export const PricingPage: React.FC = () => {
               </div>
 
               {/* Billing Cycle Toggle */}
-              <div className="inline-flex flex-wrap items-center justify-center max-w-full gap-1 p-1 rounded-xl bg-black/45 backdrop-blur-sm border border-white/15">
+              <div className="inline-flex items-center justify-center max-w-full gap-0.5 sm:gap-1 p-1 rounded-xl bg-black/45 backdrop-blur-sm border border-white/15">
                 {BILLING_CYCLES.map((c) => {
                   const active = billingCycle === c.key;
                   return (
@@ -333,7 +333,7 @@ export const PricingPage: React.FC = () => {
                       type="button"
                       data-testid={`billing-cycle-${c.key.toLowerCase()}`}
                       onClick={() => setBillingCycle(c.key)}
-                      className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? 'bg-emerald-600 text-white'
                           : 'text-[#D3CEC4] hover:text-white'
@@ -342,7 +342,7 @@ export const PricingPage: React.FC = () => {
                       <span>{isVi ? c.labelVi : c.labelEn}</span>
                       {(c.saveVi || c.saveEn) && (
                         <span
-                          className={`px-1 sm:px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-mono tabular-nums ${
+                          className={`px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-mono tabular-nums ${
                             active
                               ? 'bg-white/20 text-white'
                               : 'bg-amber-950/80 text-amber-300 border border-amber-500/30'
