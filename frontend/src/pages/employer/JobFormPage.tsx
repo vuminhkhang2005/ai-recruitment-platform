@@ -166,7 +166,7 @@ const EMPTY: FormState = {
 };
 
 const Label: React.FC<{ htmlFor: string; children: React.ReactNode; required?: boolean }> = ({ htmlFor, children, required }) => (
-  <label htmlFor={htmlFor} className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+  <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700 dark:text-slate-300">
     {children}
     {required && <span className="text-rose-500"> *</span>}
   </label>
@@ -354,16 +354,16 @@ export const JobFormPage: React.FC = () => {
                   aria-label={language === 'en' ? 'Currency' : 'Đơn vị tiền tệ'}
                   value={form.currency}
                   onChange={(e) => setForm({ ...form, currency: e.target.value === 'USD' ? 'USD' : 'VND' })}
-                  className="text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 cursor-pointer"
+                  className="text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-[#151513] text-slate-700 dark:text-slate-200 px-2 py-0.5 cursor-pointer"
                 >
                   <option value="VND">{language === 'en' ? 'VND (M)' : 'VND (tr)'}</option>
                   <option value="USD">USD ($)</option>
                 </select>
               </div>
               <div className="mt-1 flex items-center gap-2">
-                <input id="minSalary" type="number" min={0} disabled={form.negotiable} value={form.minSalary} onChange={set('minSalary')} placeholder={t.salaryFrom} className={inputCls} />
+                <input id="minSalary" type="number" min={0} disabled={form.negotiable} value={form.minSalary} onChange={set('minSalary')} placeholder={t.salaryFrom} className={`${inputCls} font-mono tabular-nums`} />
                 <span className="text-slate-400">–</span>
-                <input aria-label={t.salaryMaxAria} type="number" min={0} disabled={form.negotiable} value={form.maxSalary} onChange={set('maxSalary')} placeholder={t.salaryTo} className={inputCls} />
+                <input aria-label={t.salaryMaxAria} type="number" min={0} disabled={form.negotiable} value={form.maxSalary} onChange={set('maxSalary')} placeholder={t.salaryTo} className={`${inputCls} font-mono tabular-nums`} />
               </div>
               <label className="mt-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
                 <input type="checkbox" checked={form.negotiable} onChange={(e) => setForm({ ...form, negotiable: e.target.checked })} className="accent-emerald-600" />

@@ -263,7 +263,7 @@ export const JobDetailPage: React.FC = () => {
 
         {!isRecruiter && isOpen && !applied && (
           <div
-            className="mt-5 rounded-xl p-5 sm:p-6 border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="mt-5 rounded-xl p-5 sm:p-6 border border-emerald-200/90 dark:border-emerald-800/60 bg-white dark:bg-[#1C1B19] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             data-testid="opt-in-ai-cv-jd-banner"
           >
             <div>
@@ -282,7 +282,7 @@ export const JobDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => onApplyClick(true)}
-              className="px-4 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs sm:text-sm shrink-0 cursor-pointer inline-flex items-center gap-2 transition-colors duration-150"
+              className="px-4 py-2.5 rounded-lg border border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/75 dark:bg-emerald-950/40 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-medium text-xs sm:text-sm shrink-0 cursor-pointer inline-flex items-center justify-center gap-2 transition-colors duration-150 whitespace-nowrap"
             >
               <FileCheck2 className="w-4 h-4 stroke-[1.5]" />
               {language === 'vi' ? 'Chọn CV & Phân tích' : 'Select CV & analyze'}
@@ -317,7 +317,7 @@ export const JobDetailPage: React.FC = () => {
           )}
           <div className="p-6">
           <div className={`flex items-center gap-3 ${companyBanner ? '-mt-11 relative z-10' : ''}`}>
-            <div className={companyBanner ? 'rounded-xl ring-4 ring-white dark:ring-slate-900 shadow-soft-xs shrink-0' : 'shrink-0'}>
+            <div className={companyBanner ? 'rounded-xl ring-4 ring-white dark:ring-[#1C1B19] shadow-soft-xs shrink-0' : 'shrink-0'}>
               <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="md" />
             </div>
             <div className={`min-w-0 ${companyBanner ? 'pt-6' : ''}`}>
@@ -365,7 +365,7 @@ export const JobDetailPage: React.FC = () => {
           )}
           <Link
             to={`/companies/${job.companyId}`}
-            className="mt-5 block text-center text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
+            className="mt-5 block text-center text-sm font-medium text-slate-700 dark:text-slate-200 bg-[#FAF9F5] dark:bg-[#151513] border border-slate-200 dark:border-slate-700 rounded-lg py-2.5 hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
           >
             {language === 'vi' ? 'Xem công ty' : 'View company'}
           </Link>

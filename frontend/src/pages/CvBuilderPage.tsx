@@ -884,7 +884,7 @@ export const CvBuilderPage: React.FC = () => {
       <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-auto sm:h-14 py-2 sm:py-0 flex flex-wrap items-center gap-2 sm:gap-3 justify-between">
           {/* Left: Editable CV Title + Honest Status */}
-          <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-md">
+          <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-xl">
             <PenLine className="w-4 h-4 text-slate-400 shrink-0 stroke-[1.5]" />
             <input
               data-testid="cv-title-input"
@@ -1399,13 +1399,13 @@ export const CvBuilderPage: React.FC = () => {
             {/* TAB 2: REORDER & TOGGLE CV SECTIONS + ATS CHECKLIST */}
             {leftTab === 'sections' && (
               <div className="space-y-3 lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto custom-scrollbar pr-0.5">
-                <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 p-4 space-y-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-slate-200/75 dark:border-slate-800">
                     <div>
-                      <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
                         {isVi ? 'Thứ tự & Bật/Tắt các mục CV' : 'Reorder & Toggle Sections'}
                       </h3>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         {isVi ? 'Bấm mũi tên để đổi vị trí hiển thị trên CV & file PDF.' : 'Use arrows to reorder sections on both CV & PDF.'}
                       </p>
                     </div>
@@ -1413,13 +1413,13 @@ export const CvBuilderPage: React.FC = () => {
                       type="button"
                       onClick={() => updateContent((prev) => ({ ...prev, sectionOrder: [...DEFAULT_SECTION_ORDER] }))}
                       title={isVi ? 'Khôi phục thứ tự mặc định' : 'Reset default order'}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="divide-y divide-slate-200/70 dark:divide-slate-800/90">
                     {sectionOrder.map((key, idx) => {
                       const meta = SECTION_META[key];
                       const Icon = meta.icon;
@@ -1429,19 +1429,19 @@ export const CvBuilderPage: React.FC = () => {
                         <div
                           key={key}
                           data-testid={`sidebar-section-row-${key}`}
-                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition-colors ${
+                          className={`flex items-center justify-between gap-2 px-4 py-2.5 transition-colors ${
                             isVis
-                              ? 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800'
-                              : 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200/50 dark:border-slate-800/60 opacity-60'
+                              ? 'hover:bg-[#FAF9F5] dark:hover:bg-[#23221F]'
+                              : 'bg-[#FAF9F5]/70 dark:bg-[#161513]/70 opacity-60'
                           }`}
                         >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <Icon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span className={`text-xs font-semibold truncate ${isVis ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <Icon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.6]" />
+                            <span className={`text-xs font-medium truncate ${isVis ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 line-through'}`}>
                               {isVi ? meta.labelVi : meta.labelEn}
                             </span>
                             {typeof count === 'number' && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+                              <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                                 {count}
                               </span>
                             )}
@@ -1454,7 +1454,7 @@ export const CvBuilderPage: React.FC = () => {
                               disabled={idx === 0}
                               onClick={() => moveOrderSection(idx, -1)}
                               aria-label={`Move ${key} up`}
-                              className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed"
+                              className="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed transition-colors"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
@@ -1464,7 +1464,7 @@ export const CvBuilderPage: React.FC = () => {
                               disabled={idx === sectionOrder.length - 1}
                               onClick={() => moveOrderSection(idx, 1)}
                               aria-label={`Move ${key} down`}
-                              className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed"
+                              className="p-1 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed transition-colors"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
@@ -1478,9 +1478,9 @@ export const CvBuilderPage: React.FC = () => {
                                 }))
                               }
                               title={isVis ? (isVi ? 'Ẩn mục này' : 'Hide section') : (isVi ? 'Hiện mục này' : 'Show section')}
-                              className={`p-1 rounded-lg cursor-pointer ${
+                              className={`p-1 rounded-md cursor-pointer transition-colors ${
                                 isVis
-                                  ? 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
+                                  ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
                                   : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                               }`}
                             >
@@ -1493,21 +1493,23 @@ export const CvBuilderPage: React.FC = () => {
                   </div>
 
                   {isAuthenticated && isCandidate && content.skills.length > 0 && (
-                    <button
-                      type="button"
-                      disabled={syncingSkills}
-                      onClick={() => void handleSyncSkillsToProfile()}
-                      className="w-full py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      {syncingSkills
-                        ? isVi
-                          ? 'Đang đồng bộ...'
-                          : 'Syncing...'
-                        : isVi
-                        ? 'Đồng bộ kỹ năng lên Hồ sơ'
-                        : 'Sync skills to Profile'}
-                    </button>
+                    <div className="p-3.5 border-t border-slate-200/75 dark:border-slate-800 bg-[#FAF9F5]/70 dark:bg-[#161513]/70">
+                      <button
+                        type="button"
+                        disabled={syncingSkills}
+                        onClick={() => void handleSyncSkillsToProfile()}
+                        className="w-full py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer transition-colors"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {syncingSkills
+                          ? isVi
+                            ? 'Đang đồng bộ...'
+                            : 'Syncing...'
+                          : isVi
+                          ? 'Đồng bộ kỹ năng lên Hồ sơ'
+                          : 'Sync skills to Profile'}
+                      </button>
+                    </div>
                   )}
                 </div>
 

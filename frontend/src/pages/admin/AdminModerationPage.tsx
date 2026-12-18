@@ -588,7 +588,7 @@ export const AdminModerationPage: React.FC = () => {
                                       setInspectingCompany(comp);
                                       setCompanyNote('');
                                     }}
-                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[200px]"
+                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[280px]"
                                   >
                                     {comp.name}
                                   </button>
