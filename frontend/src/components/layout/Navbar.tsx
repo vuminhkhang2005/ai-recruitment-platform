@@ -71,7 +71,7 @@ export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boo
           <path d="M8.5 18v-4.5a3.5 3.5 0 0 1 7 0V18" />
         </svg>
       </span>
-      <span className={`${iconOnly ? 'hidden xl:inline-flex' : 'inline-flex'} items-center`}>
+      <span className={`${iconOnly ? 'hidden sm:inline-flex lg:hidden xl:inline-flex' : 'inline-flex'} items-center`}>
         <span
           className={`text-[16px] font-semibold tracking-[-0.015em] whitespace-nowrap ${
             darkSurface ? 'text-[#F2EFE9]' : 'text-slate-900 dark:text-slate-50'
@@ -85,7 +85,7 @@ export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boo
 };
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center gap-1.5 h-9 px-2.5 xl:px-3 text-[13.5px] rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 ${
+  `inline-flex items-center gap-1.5 h-9 px-2 xl:px-2.5 text-[13.5px] rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 ${
     isActive
       ? 'font-medium bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 ring-1 ring-slate-200/90 dark:ring-slate-700/80 shadow-soft-xs'
       : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-800/60'
@@ -389,11 +389,11 @@ export const Navbar: React.FC = () => {
         isHomeHero && !scrolled && !mobileOpen ? 'glass-nav-hero' : 'glass-nav'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         <Logo to={isAdmin ? '/admin' : isRecruiter ? '/employer' : '/'} iconOnly={isAdmin || isRecruiter} />
 
         <nav
-          className={`${isAdmin || isRecruiter ? 'hidden lg:flex' : 'hidden md:flex'} items-center ${isAdmin ? 'gap-0.5' : 'gap-1'} shrink-0`}
+          className={`hidden lg:flex items-center ${isAdmin || isRecruiter ? 'gap-0.5 xl:gap-1' : 'gap-1'} shrink-0`}
           aria-label={language === 'vi' ? 'Điều hướng chính' : 'Primary navigation'}
         >
           {primaryLinks.map((l) => (
@@ -404,7 +404,7 @@ export const Navbar: React.FC = () => {
               data-testid={l.testId}
               className={(state) => `${linkCls(state)} ${isAdmin ? '!px-2.5' : ''}`}
             >
-              <l.icon className="w-4 h-4 stroke-[1.5] shrink-0" />
+              <l.icon className={`${isRecruiter ? 'hidden xl:block' : ''} w-4 h-4 stroke-[1.5] shrink-0`} />
               {l.label}
             </NavLink>
           ))}
@@ -416,16 +416,16 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMoreNavOpen((v) => !v)}
                 aria-expanded={moreNavOpen}
                 data-testid="navbar-more-dropdown"
-                className={`inline-flex items-center gap-1.5 h-9 px-3 text-[13.5px] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 h-9 px-2 xl:px-2.5 text-[13.5px] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                   activeDropdownItem || moreNavOpen
                     ? 'font-medium bg-slate-200/75 dark:bg-slate-800 text-slate-900 dark:text-slate-50'
                     : 'font-normal text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/40 dark:hover:bg-slate-800/60'
                 }`}
               >
                 {activeDropdownItem ? (
-                  <activeDropdownItem.icon className="w-4 h-4 stroke-[1.5] shrink-0" />
+                  <activeDropdownItem.icon className="hidden xl:block w-4 h-4 stroke-[1.5] shrink-0" />
                 ) : (
-                  <Wrench className="w-4 h-4 stroke-[1.5] shrink-0" />
+                  <Wrench className="hidden xl:block w-4 h-4 stroke-[1.5] shrink-0" />
                 )}
                 <span>{activeDropdownItem ? (activeDropdownItem.shortLabel ?? activeDropdownItem.label) : dropdownTriggerLabel}</span>
                 <ChevronDown
@@ -477,7 +477,7 @@ export const Navbar: React.FC = () => {
           {isRecruiter && (
             <NavLink
               to="/employer/jobs/new"
-              className="ml-2 inline-flex items-center gap-1.5 h-9 px-3.5 text-[13.5px] font-medium rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="ml-1 xl:ml-1.5 inline-flex items-center gap-1.5 h-9 px-3 text-[13.5px] font-medium rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               <PlusCircle className="w-4 h-4 stroke-[1.5] shrink-0" />
               {language === 'vi' ? 'Đăng tin' : 'Post job'}
@@ -556,11 +556,11 @@ export const Navbar: React.FC = () => {
                   data-testid="account-menu"
                 >
                   <Avatar name={user!.fullName} url={user!.avatarUrl} size="w-7 h-7" />
-                  <span className="text-left hidden lg:block">
-                    <span className="block text-xs font-medium text-slate-900 dark:text-slate-100 max-w-[120px] truncate leading-tight">
+                  <span className="text-left hidden xl:block">
+                    <span className="block text-xs font-medium text-slate-900 dark:text-slate-100 max-w-[104px] truncate leading-tight">
                       {user!.fullName}
                     </span>
-                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-none mt-0.5">
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-none mt-0.5 whitespace-nowrap">
                       {roleLabel}
                     </span>
                   </span>
@@ -608,7 +608,7 @@ export const Navbar: React.FC = () => {
             </>
           )}
           <button
-            className={`${isAdmin || isRecruiter ? 'lg:hidden' : 'md:hidden'} w-9 h-9 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-150 cursor-pointer`}
+            className="lg:hidden w-9 h-9 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-150 cursor-pointer"
             onClick={() => setMobileOpen((o) => !o)}
             aria-expanded={mobileOpen}
             aria-label={
@@ -627,7 +627,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       {mobileOpen && (
-        <div className={`${isAdmin || isRecruiter ? 'lg:hidden' : 'md:hidden'} border-t border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] px-4 pt-3 pb-5 space-y-3`}>
+        <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] px-4 pt-3 pb-5 space-y-3">
           {isAuthenticated && user && (
             <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
               <Avatar name={user.fullName} url={user.avatarUrl} size="w-9 h-9" />

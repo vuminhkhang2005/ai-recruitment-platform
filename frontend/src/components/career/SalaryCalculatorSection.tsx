@@ -50,24 +50,24 @@ const TEXT = {
     insuranceCustom: 'Mức khác...',
     customInsuranceLabel: 'Mức lương đóng bảo hiểm (VNĐ)',
     regulationNote: 'Áp dụng quy định mới nhất từ 01/07/2024: Mức lương cơ sở 2,340,000 đ/tháng; Giảm trừ cá nhân 11 tr, người phụ thuộc 4.4 tr.',
-    grossCardLabel: 'Lương GROSS',
+    grossCardLabel: 'Lương Gross',
     currency: 'VNĐ',
     grossCardDesc: 'Tổng thu nhập theo hợp đồng trước khi trích bảo hiểm và thuế thu nhập cá nhân.',
-    netCardLabel: 'LƯƠNG NET (THỰC NHẬN)',
+    netCardLabel: 'Lương Net (Thực nhận)',
     netCardDesc: 'Khoản tiền thực nhận về tài khoản sau khi đã khấu trừ đầy đủ BHXH, BHYT, BHTN và Thuế TNCN.',
     breakdownTitle: 'Diễn giải chi tiết các khoản trích nộp (VNĐ)',
     unit: 'Đơn vị: VNĐ / tháng',
-    rowGross: '1. Lương GROSS',
+    rowGross: '1. Lương Gross',
     rowBhxh: '- Bảo hiểm xã hội (8%)',
     rowBhyt: '- Bảo hiểm y tế (1.5%)',
     rowBhtn: '- Bảo hiểm thất nghiệp (1%)',
     capped468: '(đã chạm trần 46.8 tr)',
     capped: '(đã chạm trần)',
-    rowIncomeBeforeTax: '2. Thu nhập trước thuế (Lương Gross - Tổng BH)',
+    rowIncomeBeforeTax: '2. Thu nhập trước thuế (Lương Gross − Tổng BH)',
     rowPersonalDeduction: '- Giảm trừ gia cảnh bản thân',
     rowTaxable: '3. Thu nhập tính thuế (TNTT)',
     rowPit: '- Thuế thu nhập cá nhân (TNCN) (*)',
-    rowNet: '4. LƯƠNG NET THỰC NHẬN (2 - Thuế TNCN)',
+    rowNet: '4. Lương Net thực nhận (2 − Thuế TNCN)',
     bracketsTitle: '(*) Chi tiết các bậc thuế thu nhập cá nhân (Lũy tiến từng phần)',
     thBracket: 'Bậc',
     thRange: 'Mức thu nhập tính thuế',
@@ -92,14 +92,14 @@ const TEXT = {
     insuranceCustom: 'Custom amount...',
     customInsuranceLabel: 'Insurance salary base (VND)',
     regulationNote: 'Based on the latest regulations effective July 1, 2024: base salary 2,340,000 VND/month; personal deduction 11M, dependent deduction 4.4M per person.',
-    grossCardLabel: 'GROSS salary',
+    grossCardLabel: 'Gross salary',
     currency: 'VND',
     grossCardDesc: 'Total contractual income before social insurance and personal income tax deductions.',
-    netCardLabel: 'NET SALARY (TAKE-HOME)',
+    netCardLabel: 'Net salary (take-home)',
     netCardDesc: 'The amount actually paid into your account after deducting social insurance, health insurance, unemployment insurance and personal income tax.',
     breakdownTitle: 'Detailed breakdown of deductions (VND)',
     unit: 'Unit: VND / month',
-    rowGross: '1. GROSS salary',
+    rowGross: '1. Gross salary',
     rowBhxh: '- Social insurance (8%)',
     rowBhyt: '- Health insurance (1.5%)',
     rowBhtn: '- Unemployment insurance (1%)',
@@ -109,7 +109,7 @@ const TEXT = {
     rowPersonalDeduction: '- Personal deduction',
     rowTaxable: '3. Taxable income',
     rowPit: '- Personal income tax (PIT) (*)',
-    rowNet: '4. NET TAKE-HOME PAY (2 − PIT)',
+    rowNet: '4. Net take-home pay (2 − PIT)',
     bracketsTitle: '(*) Personal income tax brackets (progressive rates)',
     thBracket: 'Bracket',
     thRange: 'Taxable income range',
@@ -447,7 +447,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         </div>
 
         {insuranceType === 'custom' && (
-          <div className="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 max-w-sm">
+          <div className="mt-4 p-4 rounded-xl bg-[#FAF9F5] dark:bg-[#161513] border border-slate-200/80 dark:border-slate-800 max-w-sm">
             <label htmlFor="salary-input-custom-insurance" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               {t.customInsuranceLabel}
             </label>
@@ -642,7 +642,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
             {t.employerDesc}
           </p>
         </div>
-        <div className="text-right shrink-0">
+        <div className="sm:text-right shrink-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">{t.employerTotal}</p>
           <p className="text-xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">{fmt(result.employerTotalCost)} {t.currency}</p>
         </div>

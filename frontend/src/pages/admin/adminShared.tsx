@@ -172,7 +172,7 @@ export const AdminMetricStrip: React.FC<{
               {item.value}
             </div>
             {item.meta && (
-              <div className="mt-1 text-[11.5px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+              <div className="mt-1 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400 tabular-nums">
                 {item.meta}
               </div>
             )}

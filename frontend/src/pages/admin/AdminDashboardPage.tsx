@@ -276,7 +276,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-[#F2EFE9]">
                   {isVi ? 'AI Matching & Hệ thống ATS' : 'AI Matching & ATS Engine'}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate" title={data.aiMetrics.activeModelName}>
+                <p className="text-xs leading-snug text-slate-500 dark:text-slate-400 mt-0.5" title={data.aiMetrics.activeModelName}>
                   {data.aiMetrics.activeModelName}
                 </p>
               </div>
