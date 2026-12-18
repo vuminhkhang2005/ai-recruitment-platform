@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Briefcase, Building2, CheckCircle2, ChevronDown, Eye, EyeOff, FileText, Lock, ShieldCheck, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -229,9 +230,9 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
     );
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#151513]/65 backdrop-blur-[2px] animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={isGoogle ? 'Google OAuth Sign-In' : 'LinkedIn OAuth Sign-In'}
@@ -239,11 +240,11 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-[420px] border border-slate-200 dark:border-slate-800 shadow-soft-xl animate-dialog-in overflow-hidden"
+        className="bg-white dark:bg-[#1C1B19] rounded-2xl w-full max-w-[420px] border border-slate-200/90 dark:border-slate-800 shadow-soft-xl animate-dialog-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Browser Bar */}
-        <div className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-[#FAF9F5] dark:bg-[#161513] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 font-medium truncate">
             <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span className="font-mono text-[11px] truncate">
@@ -516,7 +517,8 @@ const OAuth2AuthorizationModal: React.FC<OAuth2FlowModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

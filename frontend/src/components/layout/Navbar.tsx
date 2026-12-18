@@ -438,7 +438,7 @@ export const Navbar: React.FC = () => {
               {moreNavOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-soft-lg border border-slate-200 dark:border-slate-800 p-1.5 z-50 space-y-0.5"
+                  className="absolute left-0 mt-2 w-72 bg-white dark:bg-[#1C1B19] rounded-xl shadow-soft-lg border border-slate-200/90 dark:border-slate-800 p-1.5 z-50 space-y-0.5"
                 >
                   {dropdownLinks.map((item) => {
                     const isItemActive = location.pathname.startsWith(item.to);
@@ -569,7 +569,7 @@ export const Navbar: React.FC = () => {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 rounded-xl shadow-soft-lg border border-slate-200 dark:border-slate-800 py-1.5 z-50 divide-y divide-slate-100 dark:divide-slate-800"
+                    className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#1C1B19] rounded-xl shadow-soft-lg border border-slate-200/90 dark:border-slate-800 py-1.5 z-50 divide-y divide-slate-100 dark:divide-slate-800"
                   >
                     <div className="px-3.5 py-2.5 flex items-center gap-3">
                       <Avatar name={user!.fullName} url={user!.avatarUrl} size="w-9 h-9" />
@@ -596,7 +596,7 @@ export const Navbar: React.FC = () => {
                       <button
                         onClick={onLogout}
                         role="menuitem"
-                        className="w-full px-2.5 h-9 rounded-lg text-sm font-normal text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-2.5 transition-colors duration-150"
+                        className="w-full px-2.5 h-9 rounded-lg text-sm font-normal text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                       >
                         <LogOut className="w-4 h-4 stroke-[1.5] shrink-0" />
                         {language === 'vi' ? 'Đăng xuất' : 'Sign out'}
@@ -608,7 +608,7 @@ export const Navbar: React.FC = () => {
             </>
           )}
           <button
-            className={`${isAdmin || isRecruiter ? 'lg:hidden' : 'md:hidden'} w-9 h-9 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-150`}
+            className={`${isAdmin || isRecruiter ? 'lg:hidden' : 'md:hidden'} w-9 h-9 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-150 cursor-pointer`}
             onClick={() => setMobileOpen((o) => !o)}
             aria-expanded={mobileOpen}
             aria-label={
@@ -671,7 +671,7 @@ export const Navbar: React.FC = () => {
                   ))}
                 <button
                   onClick={onLogout}
-                  className="w-full mt-2 h-10 px-4 text-sm font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-lg flex items-center justify-center gap-2"
+                  className="w-full mt-2 h-10 px-4 text-sm font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-lg flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 stroke-[1.5]" />
                   {language === 'vi' ? 'Đăng xuất' : 'Sign out'}
