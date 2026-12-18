@@ -65,17 +65,17 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-soft-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <FolderOpen className="w-5 h-5" />
+            <span className="w-9 h-9 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <FolderOpen className="w-4 h-4 stroke-[1.5]" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
                 {isVi ? `CV đã tạo trên hệ thống (${documents.length})` : `My Online CVs (${documents.length})`}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isVi
                   ? 'Mở lại bất kỳ CV nào để chỉnh sửa, nhân bản hoặc tải file PDF.'
                   : 'Re-open any saved CV to edit, duplicate for another role, or export PDF.'}
@@ -84,16 +84,16 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={onCreateNew} className={btnPrimary}>
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 stroke-[1.75]" />
               <span>{isVi ? 'Tạo CV mới' : 'New CV'}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label={isVi ? 'Đóng' : 'Close'}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 stroke-[1.5]" />
             </button>
           </div>
         </div>

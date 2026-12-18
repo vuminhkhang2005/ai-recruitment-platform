@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { JobFilterOptions } from '../../lib/types';
-import { CITIES, getExpLevels, getJobTypes } from '../../lib/format';
+import { CITIES, getCityLabel, getExpLevels, getJobTypes } from '../../lib/format';
 import { useLanguage } from '../../i18n/LanguageContext';
 
 export interface AdvancedFilterState {
@@ -131,13 +131,13 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
   return (
     <div
       data-testid="advanced-filter-panel"
-      className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F5F0] dark:bg-[#151513] p-4 sm:p-5 space-y-4"
+      className="mt-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80">
         <div className="flex items-center gap-2.5">
-          <SlidersHorizontal className="w-4 h-4 stroke-[1.5] text-slate-600 dark:text-slate-400 shrink-0" />
+          <SlidersHorizontal className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400 shrink-0" />
           <div>
-            <h3 className="text-sm font-medium text-slate-900 dark:text-slate-50 leading-tight">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
               {isVi ? 'Bộ lọc tìm kiếm nâng cao' : 'Advanced search filters'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -164,16 +164,16 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
             type="button"
             onClick={onClose}
             aria-label={isVi ? 'Đóng bộ lọc nâng cao' : 'Close advanced filters'}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
           >
             <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
         {/* Column 1 */}
-        <div className="space-y-4 bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
+        <div className="p-5 space-y-4">
           <div>
             <p className={sectionTitleCls}>
               <Briefcase className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
@@ -249,7 +249,7 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
                     className={chipCls(active)}
                   >
                     {active && <Check className="w-3 h-3 stroke-[2] shrink-0" />}
-                    <span>{item.value}</span>
+                    <span>{getCityLabel(item.value, language)}</span>
                     {item.count > 0 && (
                       <span className={`font-mono text-[11px] tabular-nums ${active ? 'opacity-80' : 'text-slate-400'}`}>
                         {item.count}
@@ -263,7 +263,7 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
         </div>
 
         {/* Column 2 */}
-        <div className="space-y-4 bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
+        <div className="p-5 space-y-4">
           <div>
             <p className={sectionTitleCls}>
               <DollarSign className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
@@ -416,7 +416,7 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
         </div>
 
         {/* Column 3 */}
-        <div className="space-y-4 bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col">
+        <div className="p-5 space-y-4 flex flex-col">
           <div className="flex-1 flex flex-col min-h-0">
             <p className={sectionTitleCls}>
               <Building2 className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
@@ -430,10 +430,10 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
                 onChange={(e) => setIndustryQuery(e.target.value)}
                 data-testid="filter-industry-search"
                 placeholder={isVi ? 'Lọc ngành nghề' : 'Filter industries'}
-                className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F6F5F0]/60 dark:bg-slate-800/70 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+                className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-[#151513] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
               />
             </div>
-            <div className="max-h-44 overflow-y-auto p-2 rounded-lg bg-[#F6F5F0]/60 dark:bg-[#151513] border border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-1.5 content-start">
+            <div className="max-h-44 overflow-y-auto pt-1 flex flex-wrap gap-1.5 content-start">
               {filteredIndustries.length === 0 ? (
                 <p className="text-xs text-slate-400 py-2">
                   {isVi ? 'Không có ngành nghề khớp' : 'No matching industries'}
@@ -492,7 +492,7 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+      <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80 text-xs">
         <span className="text-slate-600 dark:text-slate-300 font-mono tabular-nums">
           {totalMatching !== undefined
             ? isVi

@@ -137,14 +137,16 @@ export const Footer: React.FC = () => {
           wide
           testId="help-faq-modal"
         >
-          <div className="space-y-4">
-            {faqs.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4"
-              >
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.q}</p>
-                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>
+          <div className="divide-y divide-slate-200/80 dark:divide-slate-800 -my-2">
+            {faqs.map((item, idx) => (
+              <div key={item.q} className="py-4 first:pt-2 last:pb-2 flex items-start gap-3.5">
+                <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 pt-0.5 shrink-0 tabular-nums">
+                  0{idx + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.q}</p>
+                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{item.a}</p>
+                </div>
               </div>
             ))}
           </div>

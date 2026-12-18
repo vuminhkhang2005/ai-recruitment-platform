@@ -66,18 +66,18 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-soft-xl overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-white dark:bg-slate-900">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-4 bg-white dark:bg-[#1C1B19]">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+            <span className="w-9 h-9 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <LayoutTemplate className="w-4 h-4 stroke-[1.5]" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
                 {isVi ? 'Kho mẫu CV chuẩn ATS (Tiếng Việt & Tiếng Anh)' : 'ATS CV Templates (VI & EN)'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isVi
                   ? 'Chọn mẫu kèm nội dung mẫu điền sẵn để sửa nhanh, hoặc chỉ đổi giao diện giữ nguyên nội dung của bạn.'
                   : 'Use a template with ready-to-edit sample content, or switch layout while preserving your current data.'}
@@ -88,15 +88,15 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isVi ? 'Đóng' : 'Close'}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 stroke-[1.5]" />
           </button>
         </div>
 
         {/* Filters */}
-        <div className="px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/80">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div className="px-6 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F5] dark:bg-[#171614]/80">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-700">
             {[
               { key: 'all' as const, label: isVi ? `Tất cả (${templates.length})` : `All (${templates.length})` },
               { key: 'vi' as const, label: `Tiếng Việt (${viCount})` },
@@ -107,10 +107,10 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                 type="button"
                 data-testid={`tpl-filter-lang-${tab.key}`}
                 onClick={() => setLangFilter(tab.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   langFilter === tab.key
-                    ? 'bg-emerald-600 text-white shadow-soft-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {tab.label}
@@ -124,10 +124,10 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                 key={c.key}
                 type="button"
                 onClick={() => setCatFilter(c.key)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors border ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                   catFilter === c.key
-                    ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-300'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-white dark:bg-[#1C1B19] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400'
                 }`}
               >
                 {isVi ? c.vi : c.en}

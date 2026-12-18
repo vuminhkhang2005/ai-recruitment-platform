@@ -282,7 +282,7 @@ export const Modal: React.FC<{
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 id={titleId} className="text-base font-medium text-slate-900 dark:text-slate-50">
+          <h2 id={titleId} className="font-editorial text-xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
             {title}
           </h2>
           <button
