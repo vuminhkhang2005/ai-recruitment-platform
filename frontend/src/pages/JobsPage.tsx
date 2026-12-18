@@ -1093,7 +1093,11 @@ export const JobsPage: React.FC = () => {
                                 )}
                                 {(rec.locationStatus === 'SAME_CITY' || rec.locationStatus === 'REMOTE') && (
                                   <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
-                                    {rec.locationStatus === 'REMOTE' ? 'Remote' : isVi ? `Gần bạn · ${j.locationCity}` : `Near you · ${j.locationCity}`}
+                                    {rec.locationStatus === 'REMOTE'
+                                      ? 'Remote'
+                                      : isVi
+                                        ? `Gần bạn · ${getCityLabel(j.locationCity, language)}`
+                                        : `Near you · ${getCityLabel(j.locationCity, language)}`}
                                   </span>
                                 )}
                               </div>

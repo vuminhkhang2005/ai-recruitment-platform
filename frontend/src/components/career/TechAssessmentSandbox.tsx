@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Code2, 
   Play,
@@ -1030,30 +1031,29 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
 
       </div>
 
-      {/* Submission Success Modal / Certified Report */}
-      {isSubmitted && (
+      {/* Submission Success Modal / Certified Report (Portaled to document.body at z-[100]) */}
+      {isSubmitted && createPortal(
         <div
           data-testid="assessment-success-modal"
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#151513]/65 backdrop-blur-[2px]"
           onMouseDown={() => setIsSubmitted(false)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-soft-xl space-y-6 text-center"
+            className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-soft-xl space-y-6 text-center"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border border-emerald-200/70 dark:border-emerald-800">
-              <Award className="w-8 h-8" />
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto border border-emerald-200/80 dark:border-emerald-800/60">
+              <Award className="w-7 h-7 stroke-[1.5]" />
             </div>
 
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                 <span>{isVi ? 'Mã báo cáo' : 'Report ID'}: EVAL-2026-ALG-889</span>
               </span>
-              <h3 className="text-xl sm:text-2xl font-editorial font-medium text-slate-900 dark:text-white">
+              <h3 className="text-xl sm:text-2xl font-editorial font-medium text-slate-900 dark:text-slate-50">
                 {isVi ? 'Bài đánh giá kỹ thuật đã được ghi nhận' : 'Technical Assessment Completed'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -1063,18 +1063,18 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 grid grid-cols-3 gap-2 text-center text-xs">
-              <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isVi ? 'Độ chính xác' : 'Accuracy'}</span>
-                <p className="text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">100%</p>
+            <div className="py-4 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-slate-800 text-center text-xs">
+              <div className="px-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400">{isVi ? 'Độ chính xác' : 'Accuracy'}</span>
+                <p className="mt-1 font-mono text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">100%</p>
               </div>
-              <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isVi ? 'Điểm Clean Code' : 'Clean Code'}</span>
-                <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">98/100</p>
+              <div className="px-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400">{isVi ? 'Điểm Clean Code' : 'Clean Code'}</span>
+                <p className="mt-1 font-mono text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">98/100</p>
               </div>
-              <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isVi ? 'Xếp hạng' : 'Percentile'}</span>
-                <p className="text-base font-semibold tabular-nums text-teal-700 dark:text-teal-400">Top 3%</p>
+              <div className="px-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400">{isVi ? 'Xếp hạng' : 'Percentile'}</span>
+                <p className="mt-1 font-mono text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">Top 3%</p>
               </div>
             </div>
 
@@ -1083,14 +1083,14 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 type="button"
                 data-testid="btn-close-assessment-modal"
                 onClick={() => setIsSubmitted(false)}
-                className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] font-medium text-sm transition-colors cursor-pointer"
               >
                 {isVi ? 'Hoàn tất & Tiếp tục' : 'Done & Continue'}
               </button>
             </div>
-
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
     </div>

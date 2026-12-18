@@ -2596,8 +2596,8 @@ export const ApplicantsPage: React.FC = () => {
                             : isChecked
                               ? 'border-emerald-400/70 bg-emerald-50/20 dark:bg-emerald-950/10'
                               : isVipCandidate
-                                ? 'bg-gradient-to-r from-amber-50/60 via-white to-white dark:from-amber-950/20 dark:via-slate-900/95 dark:to-slate-900/95 border-amber-300/90 dark:border-amber-700/70'
-                                : 'bg-white dark:bg-slate-900/95 border-slate-200 dark:border-slate-800'
+                                ? 'bg-amber-50/40 dark:bg-[#1C1B19] border-amber-300/85 dark:border-amber-700/60'
+                                : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800'
                         }`}
                         data-testid="applicant-item"
                         data-candidate-tier={(a.candidatePlanTier ?? 'FREE').toUpperCase()}

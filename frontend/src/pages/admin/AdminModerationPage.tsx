@@ -1038,7 +1038,7 @@ export const AdminModerationPage: React.FC = () => {
       {inspectingCompany && (
         <AdminModal
           title={inspectingCompany.name}
-          subtitle={`${inspectingCompany.industry || (isVi ? 'Chưa cập nhật lĩnh vực' : 'Industry N/A')} · ${inspectingCompany.city || (isVi ? 'Chưa cập nhật thành phố' : 'City N/A')}`}
+          subtitle={`${inspectingCompany.industry || (isVi ? 'Chưa cập nhật lĩnh vực' : 'Industry N/A')} · ${inspectingCompany.city ? getCityLabel(inspectingCompany.city, language) : (isVi ? 'Chưa cập nhật thành phố' : 'City N/A')}`}
           icon={<CompanyAvatar name={inspectingCompany.name} logoUrl={inspectingCompany.logoUrl} size="sm" />}
           maxWidth="2xl"
           onClose={() => setInspectingCompany(null)}

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   TrendingUp,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   Cloud,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { CAREER_ROADMAPS } from '../../data/careerRoadmaps';
 
 const ROADMAP_TEXT = {
@@ -57,6 +59,7 @@ const ROADMAP_TEXT = {
 
 export const CareerRoadmapPreview: React.FC = () => {
   const { language } = useLanguage();
+  const toast = useToast();
   const isEn = language === 'en';
   const t = { roadmap: ROADMAP_TEXT[isEn ? 'en' : 'vi'] };
   const [selectedRoadmapIdx, setSelectedRoadmapIdx] = useState(0);
@@ -68,12 +71,17 @@ export const CareerRoadmapPreview: React.FC = () => {
   const [weeklyHours, setWeeklyHours] = useState<number>(8);
   const [isSynthesizingPlan, setIsSynthesizingPlan] = useState<boolean>(false);
   const [generatedCustomPlan, setGeneratedCustomPlan] = useState<any | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
+  useEffect(() => {
+    if (!isGeneratorModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsGeneratorModalOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isGeneratorModalOpen]);
+
+  const showToast = (msg: string) => toast(msg, 'success');
 
   const handleGenerateCustomPlan = () => {
     setIsSynthesizingPlan(true);
@@ -347,32 +355,29 @@ export const CareerRoadmapPreview: React.FC = () => {
         </div>
       </div>
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1C1B19] text-[#F2EFE9] text-xs font-medium shadow-soft-xl border border-slate-700 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 stroke-[1.5]" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* Custom Career Roadmap & Skill Gap Planner Modal */}
-      {isGeneratorModalOpen && (
+      {/* Custom Career Roadmap & Skill Gap Planner Modal (Portaled to document.body at z-[100]) */}
+      {isGeneratorModalOpen && createPortal(
         <div
           data-testid="roadmap-generator-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#151513]/60 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#151513]/65 backdrop-blur-[2px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setIsGeneratorModalOpen(false);
+          }}
         >
-          <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft-xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="relative w-full max-w-4xl bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
+            <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-[#FAF9F5] dark:bg-[#171614]">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   <Target className="w-4 h-4 stroke-[1.5]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span>{language === 'vi' ? 'Thiết kế lộ trình thăng tiến cá nhân hóa' : 'Personalized career roadmap planner'}</span>
+                  <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
+                    {language === 'vi' ? 'Thiết kế lộ trình thăng tiến cá nhân hóa' : 'Personalized career roadmap planner'}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {language === 'vi'
                       ? 'Lập kế hoạch từng giai đoạn học tập, bù đắp lỗ hổng kỹ năng và mục tiêu thu nhập.'
                       : 'Stage-by-stage learning plan to close skill gaps and progress toward your target role.'}
@@ -386,6 +391,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                 onClick={() => setIsGeneratorModalOpen(false)}
                 className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                 title={language === 'vi' ? 'Đóng' : 'Close'}
+                aria-label={language === 'vi' ? 'Đóng' : 'Close'}
               >
                 <X className="w-4 h-4 stroke-[1.5]" />
               </button>
@@ -393,11 +399,11 @@ export const CareerRoadmapPreview: React.FC = () => {
 
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* Parameters Selector Bar */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
+              {/* Flat Hairline Parameters Selector Bar */}
+              <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 space-y-4">
                 <div>
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-2">
-                    {language === 'vi' ? '1. Chọn mục tiêu thăng tiến & vai trò hướng tới:' : '1. Select target destination role:'}
+                    {language === 'vi' ? '1. Chọn mục tiêu thăng tiến & vai trò hướng tới' : '1. Select target destination role'}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
@@ -415,7 +421,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                           className={`p-2.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
                             targetCareerLevel === opt.id
                               ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                              : 'bg-[#FAF9F5] dark:bg-[#161513] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
                           }`}
                         >
                           <OptIcon className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
@@ -426,7 +432,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {language === 'vi' ? '2. Thời gian học mỗi tuần:' : '2. Weekly dedicated time:'}
@@ -440,7 +446,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                           className={`px-2.5 py-1 rounded-md text-xs font-mono tabular-nums font-medium transition-colors duration-150 cursor-pointer ${
                             weeklyHours === hrs
                               ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                              : 'bg-[#FAF9F5] dark:bg-[#161513] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800'
                           }`}
                         >
                           {hrs}h/{language === 'vi' ? 'tuần' : 'wk'}
@@ -474,18 +480,18 @@ export const CareerRoadmapPreview: React.FC = () => {
               {/* Generated Plan Content */}
               {generatedCustomPlan && (
                 <div data-testid="generated-roadmap-plan" className="space-y-5">
-                  {/* Trajectory Header Card */}
-                  <div className="p-5 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  {/* Flat Trajectory Summary Band */}
+                  <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 space-y-3.5">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300">
                           {language === 'vi' ? 'Vai trò mục tiêu' : 'Target role'}
                         </span>
-                        <span className="text-xs font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400">
+                        <span className="text-xs font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                           {generatedCustomPlan.growthPercent} {language === 'vi' ? 'tăng trưởng thu nhập' : 'income upside'}
                         </span>
                       </div>
-                      <h4 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                      <h4 className="font-editorial text-xl sm:text-2xl font-medium text-slate-900 dark:text-slate-50">
                         {generatedCustomPlan.roleTitle}
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -495,34 +501,34 @@ export const CareerRoadmapPreview: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4 bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 shrink-0">
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-5 pt-3 border-t border-slate-200/70 dark:border-slate-800">
                       <div>
-                        <span className="text-[11px] text-slate-500 block">{language === 'vi' ? 'Hiện tại' : 'Current'}</span>
+                        <span className="text-[11px] text-slate-500 block">{language === 'vi' ? 'Thu nhập hiện tại' : 'Current comp'}</span>
                         <strong className="text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300 font-medium">{generatedCustomPlan.currentIncome}</strong>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                      <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
                       <div>
-                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">{language === 'vi' ? 'Mục tiêu' : 'Projected'}</span>
+                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">{language === 'vi' ? 'Thu nhập mục tiêu' : 'Projected comp'}</span>
                         <strong className="text-xs font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{generatedCustomPlan.projectedIncome}</strong>
                       </div>
                     </div>
                   </div>
 
-                  {/* 3 Step Trajectory Cards */}
+                  {/* 3 Step Trajectory Ledger (Hairline-divided columns, zero nested cards) */}
                   <div className="space-y-3">
-                    <h5 className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <h5 className="text-xs font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                       <span>{language === 'vi' ? '3 giai đoạn hoàn thiện năng lực & dự án thực hành' : '3 execution phases & milestone projects'}</span>
                     </h5>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-slate-800 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden bg-[#FAF9F5]/60 dark:bg-[#161513]">
                       {generatedCustomPlan.phases.map((ph: any, i: number) => (
                         <div
                           key={i}
-                          className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 space-y-2.5 flex flex-col justify-between"
+                          className="p-4 space-y-2.5 flex flex-col justify-between"
                         >
                           <div className="space-y-1.5">
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-white dark:bg-[#1C1B19] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 inline-block">
                               {language === 'vi' ? ph.phase : ph.phaseEn}
                             </span>
                             <h6 className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
@@ -530,9 +536,9 @@ export const CareerRoadmapPreview: React.FC = () => {
                             </h6>
                           </div>
 
-                          <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                          <div className="space-y-1 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
                             {ph.topics.map((topic: string, j: number) => (
-                              <div key={j} className="flex items-start gap-1.5">
+                              <div key={j} className="flex items-start gap-1.5 leading-relaxed">
                                 <span className="text-emerald-600 dark:text-emerald-400">·</span>
                                 <span>{topic}</span>
                               </div>
@@ -547,7 +553,7 @@ export const CareerRoadmapPreview: React.FC = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
+            <div className="px-6 py-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-[#FAF9F5] dark:bg-[#171614]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -563,7 +569,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                   type="button"
                   data-testid="export-roadmap-pdf-btn"
                   onClick={() => showToast(language === 'vi' ? 'Đã tải xuống kế hoạch lộ trình (PDF).' : 'Downloaded career roadmap plan (PDF).')}
-                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-white dark:bg-[#1C1B19] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>{language === 'vi' ? 'Xuất PDF' : 'Export PDF'}</span>
@@ -573,13 +579,14 @@ export const CareerRoadmapPreview: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsGeneratorModalOpen(false)}
-                className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer"
+                className="px-4 py-2 bg-white dark:bg-[#1C1B19] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 font-medium text-xs rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 {language === 'vi' ? 'Đóng' : 'Close'}
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );
