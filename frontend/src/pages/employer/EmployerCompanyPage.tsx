@@ -3,7 +3,7 @@ import { Building2, CheckCircle2, AlertCircle, Save } from 'lucide-react';
 import { userApi, companyApi } from '../../lib/api';
 import type { Company, UserProfile } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { getCityLabel } from '../../lib/format';
+import { CITIES, getCityLabel } from '../../lib/format';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { CompanyAvatar, btnPrimary, inputCls, resolveCompanyBanner } from '../../components/ui/primitives';
 
@@ -277,15 +277,20 @@ export const EmployerCompanyPage: React.FC = () => {
             <label htmlFor="company-city" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Thành phố' : 'City'}
             </label>
-            <input
+            <select
               id="company-city"
-              type="text"
               disabled={!isAdmin}
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder={isVi ? 'TP. Hồ Chí Minh, Hà Nội...' : 'Ho Chi Minh City, Ha Noi...'}
               className={fieldCls}
-            />
+            >
+              <option value="">{isVi ? '-- Chọn thành phố --' : '-- Select city --'}</option>
+              {[...new Set([...CITIES, ...(city ? [city] : [])])].map((c) => (
+                <option key={c} value={c}>
+                  {getCityLabel(c, language)}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

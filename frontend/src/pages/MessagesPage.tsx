@@ -704,8 +704,8 @@ export const MessagesPage: React.FC = () => {
                   <MessageSquare className="w-4 h-4 stroke-[1.5]" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight flex items-center gap-1.5">
-                    <span>{isVi ? 'Tin nhắn tuyển dụng' : 'Messages'}</span>
+                  <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight flex items-center gap-1.5 whitespace-nowrap">
+                    <span>{isVi ? 'Tin nhắn' : 'Messages'}</span>
                     {totalUnreadMessages > 0 && (
                       <span
                         title={
