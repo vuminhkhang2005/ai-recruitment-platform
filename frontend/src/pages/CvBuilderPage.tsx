@@ -876,12 +876,12 @@ export const CvBuilderPage: React.FC = () => {
   const scale = zoom / 100;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-12 overflow-x-clip" data-testid="cv-builder-studio">
+    <div className="min-h-screen bg-[#F6F5F0] dark:bg-[#151513] pb-12 overflow-x-clip" data-testid="cv-builder-studio">
       <h1 className="sr-only">
         {isVi ? 'Tạo và chỉnh sửa CV trực tuyến' : 'Online CV Builder'}
       </h1>
       {/* Single Clean Studio Top Bar */}
-      <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-auto sm:h-14 py-2 sm:py-0 flex flex-wrap items-center gap-2 sm:gap-3 justify-between">
           {/* Left: Editable CV Title + Honest Status */}
           <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-md">
@@ -1142,7 +1142,7 @@ export const CvBuilderPage: React.FC = () => {
           >
             {/* 3 Clean Inspector Tabs */}
             <div
-              className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"
+              className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#ECEAE3] dark:bg-[#171614] border border-slate-200/80 dark:border-slate-800"
               role="tablist"
               aria-label={isVi ? 'Công cụ thiết kế CV' : 'CV Design Inspector'}
             >
@@ -1158,13 +1158,13 @@ export const CvBuilderPage: React.FC = () => {
                   aria-selected={leftTab === t.key}
                   data-testid={`studio-tab-${t.key}`}
                   onClick={() => setLeftTab(t.key)}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`py-2 px-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     leftTab === t.key
-                      ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
+                      ? 'bg-white dark:bg-[#262522] text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <t.icon className="w-3.5 h-3.5 shrink-0" />
+                  <t.icon className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />
                   <span className="truncate">{t.label}</span>
                 </button>
               ))}
@@ -1172,7 +1172,7 @@ export const CvBuilderPage: React.FC = () => {
 
             {/* TAB 1 (DEFAULT): DESIGN, FONT, SIZE, SPACING, COLOR & LAYOUT */}
             {leftTab === 'design' && (
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-soft-xs lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto custom-scrollbar">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto custom-scrollbar">
                 {/* Typography: Font Family + Font Size + Line Spacing */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -1264,10 +1264,10 @@ export const CvBuilderPage: React.FC = () => {
                         title={isVi ? c.nameVi : c.nameEn}
                         aria-label={isVi ? `Chọn màu ${c.nameVi}` : `Select ${c.nameEn} accent`}
                         aria-pressed={accentColor.toUpperCase() === c.hex.toUpperCase()}
-                        className={`w-7 h-7 rounded-full transition-transform cursor-pointer ${
+                        className={`w-7 h-7 rounded-full border border-black/15 dark:border-white/30 transition-transform cursor-pointer ${
                           accentColor.toUpperCase() === c.hex.toUpperCase()
-                            ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white'
-                            : 'hover:opacity-90'
+                            ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-[#F2EFE9] dark:ring-offset-[#1C1B19]'
+                            : 'hover:scale-105'
                         }`}
                         style={{ backgroundColor: c.hex }}
                       />
@@ -1399,7 +1399,7 @@ export const CvBuilderPage: React.FC = () => {
             {/* TAB 2: REORDER & TOGGLE CV SECTIONS + ATS CHECKLIST */}
             {leftTab === 'sections' && (
               <div className="space-y-3 lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto custom-scrollbar pr-0.5">
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 space-y-3 shadow-soft-xs">
+                <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 p-4 space-y-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -1512,7 +1512,7 @@ export const CvBuilderPage: React.FC = () => {
                 </div>
 
                 {/* ATS Readiness Breakdown */}
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 space-y-2.5 shadow-soft-xs">
+                <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 p-4 space-y-2.5 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 stroke-[1.5]" />
@@ -1547,7 +1547,7 @@ export const CvBuilderPage: React.FC = () => {
 
             {/* TAB 3: QUICK START, IMPORT PDF & EXPORT OPTIONS */}
             {leftTab === 'quickstart' && (
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-soft-xs">
+              <div className="rounded-2xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {isVi ? 'Bắt đầu tạo CV mới' : 'Start a new resume'}

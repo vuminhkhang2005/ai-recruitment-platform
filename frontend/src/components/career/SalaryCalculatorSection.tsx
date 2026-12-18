@@ -346,19 +346,22 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
     }
   }, [mode, rawNumber, rawCustomIns, dependents, insuranceType, tranBhtn]);
 
+  const netSharePct = result.gross > 0 ? Math.min(100, Math.round((result.net / result.gross) * 100)) : 0;
+  const insSharePct = result.gross > 0 ? Math.min(100 - netSharePct, Math.round((result.totalInsurance / result.gross) * 100)) : 0;
+  const taxSharePct = Math.max(0, 100 - netSharePct - insSharePct);
+
   return (
     <div className="space-y-6">
-      {/* Mode switcher */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
+      {/* Mode switcher & inputs */}
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-              <Calculator className="w-4 h-4 stroke-[1.5]" />
-            </span>
-            <h2 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">{t.heading}</h2>
+            <Calculator className="w-4 h-4 text-emerald-700 dark:text-emerald-400 stroke-[1.5]" />
+            <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">{t.heading}</h2>
           </div>
-          <div className="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div className="inline-flex p-1 rounded-lg bg-[#FAF9F5] dark:bg-[#151513] border border-slate-200 dark:border-slate-700">
             <button
+              type="button"
               onClick={() => setMode('gross-to-net')}
               className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
                 mode === 'gross-to-net'
@@ -369,6 +372,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
               Gross → Net
             </button>
             <button
+              type="button"
               onClick={() => setMode('net-to-gross')}
               className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
                 mode === 'net-to-gross'
@@ -463,34 +467,60 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         </div>
       </div>
 
-      {/* Main KPI cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6" data-testid="gross-card">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.grossCardLabel}</span>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-3xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums" data-testid="gross-amount">{fmt(result.gross)}</span>
-            <span className="text-sm text-slate-500 dark:text-slate-400">{t.currency}</span>
+      {/* Flush 2-Column Gross ⇄ Net Ledger + Composition Bar */}
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <div className="p-6" data-testid="gross-card">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.grossCardLabel}</span>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-3xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums" data-testid="gross-amount">{fmt(result.gross)}</span>
+              <span className="text-sm text-slate-500 dark:text-slate-400">{t.currency}</span>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              {t.grossCardDesc}
+            </p>
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            {t.grossCardDesc}
-          </p>
+
+          <div className="p-6 bg-[#F3FAF6]/80 dark:bg-emerald-950/25" data-testid="net-card">
+            <span className="text-xs font-medium text-emerald-800 dark:text-emerald-400">{t.netCardLabel}</span>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-3xl font-mono font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums" data-testid="net-amount">{fmt(result.net)}</span>
+              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.currency}</span>
+            </div>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              {t.netCardDesc}
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-xl p-6 bg-emerald-50/45 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/70" data-testid="net-card">
-          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{t.netCardLabel}</span>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-3xl font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums" data-testid="net-amount">{fmt(result.net)}</span>
-            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.currency}</span>
+        {result.gross > 0 && (
+          <div className="px-6 py-4 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/70 dark:bg-[#171614]/60 space-y-2">
+            <div className="h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden flex">
+              <div className="h-full bg-emerald-600 dark:bg-emerald-400" style={{ width: `${netSharePct}%` }} />
+              {insSharePct > 0 && <div className="h-full bg-amber-500" style={{ width: `${insSharePct}%` }} />}
+              {taxSharePct > 0 && <div className="h-full bg-rose-500/80" style={{ width: `${taxSharePct}%` }} />}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                {isEn ? 'Take-home Net' : 'Thực nhận Net'}: <strong className="font-mono text-slate-900 dark:text-slate-100">{netSharePct}%</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                {isEn ? 'Insurance (10.5%)' : 'Bảo hiểm bắt buộc'}: <strong className="font-mono text-slate-900 dark:text-slate-100">{insSharePct}%</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-rose-500/80" />
+                {isEn ? 'PIT Tax' : 'Thuế TNCN'}: <strong className="font-mono text-slate-900 dark:text-slate-100">{taxSharePct}%</strong>
+              </span>
+            </div>
           </div>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            {t.netCardDesc}
-          </p>
-        </div>
+        )}
       </div>
 
       {/* Detailed breakdown table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center justify-between">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/70 flex flex-wrap gap-2 items-center justify-between">
           <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{t.breakdownTitle}</h3>
           <span className="text-xs text-slate-500 dark:text-slate-400">{t.unit}</span>
         </div>
@@ -570,13 +600,13 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
 
       {/* Tax Brackets Breakdown */}
       {result.taxableIncome > 0 && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
+        <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
           <h4 className="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-3">
             {t.bracketsTitle}
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-medium">
+              <thead className="bg-[#FAF9F5] dark:bg-[#171614]/70 text-slate-500 dark:text-slate-400 font-medium">
                 <tr>
                   <th className="px-4 py-2.5 whitespace-nowrap">{t.thBracket}</th>
                   <th className="px-4 py-2.5 whitespace-nowrap">{t.thRange}</th>
@@ -602,7 +632,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
       )}
 
       {/* Employer Cost Info Box */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
             <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />

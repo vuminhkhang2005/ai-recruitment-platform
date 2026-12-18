@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { jobApi } from '../../lib/api';
 import type { Job, JobInput } from '../../lib/types';
-import { CITIES, getExpLevels, getJobTypes } from '../../lib/format';
+import { CITIES, getCityLabel, getExpLevels, getJobTypes } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { ErrorBox, PageLoader, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -99,12 +99,6 @@ const TEXT = {
   },
 };
 
-const CITY_EN: Record<string, string> = {
-  'TP. Hồ Chí Minh': 'Ho Chi Minh City',
-  'Hà Nội': 'Hanoi',
-  'Đà Nẵng': 'Da Nang',
-};
-
 interface FormState {
   title: string;
   jobType: string;
@@ -187,7 +181,7 @@ export const JobFormPage: React.FC = () => {
   const t = TEXT[language === 'en' ? 'en' : 'vi'];
   const expLevels = getExpLevels(language);
   const jobTypes = getJobTypes(language);
-  const cityLabel = (c: string) => (language === 'en' ? CITY_EN[c] ?? c : c);
+  const cityLabel = (c: string) => getCityLabel(c, language);
   usePageTitle(editing ? t.editTitle : t.createTitle);
   const [form, setForm] = useState<FormState | null>(editing ? null : EMPTY);
   const [notFound, setNotFound] = useState(false);
@@ -301,8 +295,11 @@ export const JobFormPage: React.FC = () => {
       <h1 className="mt-2 font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50">{editing ? t.editTitle : t.createTitle}</h1>
 
       <form onSubmit={submit} className="mt-6 space-y-6">
-        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
-          <h2 className="font-semibold text-slate-900 dark:text-white">{t.general}</h2>
+        <section className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+          <div className="flex items-baseline gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400">01</span>
+            <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">{t.general}</h2>
+          </div>
           <div>
             <Label htmlFor="title" required>
               {t.jobTitle}
@@ -417,9 +414,14 @@ export const JobFormPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="bg-white dark:bg-slate-900/95 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-sm">
-          <h2 className="font-semibold text-slate-900 dark:text-white">{t.content}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">{t.contentHint}</p>
+        <section className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+          <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400">02</span>
+              <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">{t.content}</h2>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.contentHint}</p>
+          </div>
           <div>
             <Label htmlFor="description" required>
               {t.description}

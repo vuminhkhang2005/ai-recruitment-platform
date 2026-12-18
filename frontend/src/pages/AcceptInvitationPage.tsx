@@ -94,73 +94,118 @@ export const AcceptInvitationPage: React.FC = () => {
 
   if (error && !preview) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/90 dark:border-slate-800 shadow-soft-md">
-          <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-6 h-6 stroke-[1.5]" />
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
+        <div className="max-w-3xl w-full bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-md dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div className="relative md:col-span-5 min-h-[210px] md:min-h-[340px] bg-[#171614] overflow-hidden">
+            <img
+              src="/images/auth-studio-light.webp"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover dark:hidden"
+            />
+            <img
+              src="/images/auth-studio-dark.webp"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover hidden dark:block"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#151513]/75 via-[#151513]/20 to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 flex items-center gap-2 text-[#F2EFE9]/90 text-xs font-medium">
+              <Building2 className="w-4 h-4 stroke-[1.5]" />
+              <span>TalentBridge Enterprise ATS</span>
+            </div>
           </div>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
-            {isVi ? 'Không thể mở lời mời' : 'Unable to open invitation'}
-          </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">{error}</p>
-          <Link to="/login" className={btnPrimary}>
-            {isVi ? 'Quay lại đăng nhập' : 'Back to sign in'}
-          </Link>
+          <div className="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+            <div className="w-11 h-11 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/60 rounded-xl flex items-center justify-center mb-5">
+              <AlertCircle className="w-5 h-5 stroke-[1.5]" />
+            </div>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
+              {isVi ? 'Không thể mở lời mời' : 'Unable to open invitation'}
+            </h1>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-2.5 leading-relaxed">{error}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <Link to="/login" className={btnPrimary}>
+                {isVi ? 'Quay lại đăng nhập' : 'Back to sign in'}
+              </Link>
+              <Link
+                to="/employers"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-4 h-10 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors"
+              >
+                {isVi ? 'Dành cho nhà tuyển dụng' : 'For employers'}
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 py-12">
-      <div className="max-w-lg w-full bg-white dark:bg-slate-900 rounded-2xl shadow-soft-md overflow-hidden border border-slate-200/90 dark:border-slate-800">
-        <div className="bg-emerald-600 dark:bg-slate-800 p-7 text-white text-center border-b border-emerald-700/30 dark:border-slate-700">
-          <div className="w-12 h-12 bg-white/15 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <Building2 className="w-6 h-6 text-white stroke-[1.5]" />
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
+      <div className="max-w-4xl w-full bg-white dark:bg-[#1C1B19] rounded-2xl shadow-soft-md dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden border border-slate-200/90 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12">
+        {/* Architectural Day/Night Editorial Left Panel */}
+        <div className="relative lg:col-span-5 min-h-[220px] lg:min-h-full bg-[#171614] overflow-hidden flex flex-col justify-between p-7 text-[#F2EFE9]">
+          <img
+            src="/images/employer-hero-boardroom.webp"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover opacity-50"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#151513]/95 via-[#151513]/65 to-[#151513]/35" />
+
+          <div className="relative z-10 flex items-center gap-2 text-xs font-medium text-[#F2EFE9]/90">
+            <Building2 className="w-4 h-4 stroke-[1.5] text-emerald-400" />
+            <span>{preview?.companyName || 'TalentBridge Enterprise'}</span>
           </div>
-          <h1 className="font-editorial text-2xl font-medium tracking-tight mb-1">
-            {isVi ? 'Gia nhập đội ngũ tuyển dụng' : 'Join the hiring team'}
-          </h1>
-          <p className="text-white/80 text-sm">
-            {preview?.companyName || 'TalentBridge Enterprise'}
-          </p>
+
+          <div className="relative z-10 space-y-3 mt-10">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight leading-tight text-[#F2EFE9]">
+              {isVi ? 'Gia nhập đội ngũ tuyển dụng' : 'Join the hiring team'}
+            </h1>
+            <p className="text-xs sm:text-sm text-[#D6D2C7] leading-relaxed">
+              {isVi
+                ? 'Kích hoạt tài khoản thành viên để đồng bộ quy trình phỏng vấn, đánh giá ứng viên và trao đổi trực tiếp cùng đội ngũ.'
+                : 'Activate your team account to collaborate on candidate screening, interviews, and hiring decisions.'}
+            </p>
+          </div>
         </div>
 
-        <div className="p-7 sm:p-8">
-          <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 mb-6 space-y-2 text-sm">
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Email công việc:' : 'Work Email:'}</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{preview?.email}</span>
+        {/* Right Form Panel */}
+        <div className="lg:col-span-7 p-7 sm:p-9">
+          <dl className="pb-5 mb-6 border-b border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs sm:text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Email công việc' : 'Work Email'}</dt>
+              <dd className="font-medium text-slate-900 dark:text-slate-100 truncate">{preview?.email}</dd>
             </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Vai trò phân công:' : 'Assigned Role:'}</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                <ShieldCheck className="w-4 h-4" />
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Vai trò phân công' : 'Assigned Role'}</dt>
+              <dd className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                <ShieldCheck className="w-4 h-4 stroke-[1.5]" />
                 {roleName(preview?.teamRole)}
-              </span>
+              </dd>
             </div>
             {preview?.invitedByName && (
-              <div className="flex justify-between gap-2">
-                <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Người mời:' : 'Invited by:'}</span>
-                <span className="text-slate-700 dark:text-slate-300">{preview.invitedByName}</span>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-slate-500 dark:text-slate-400">{isVi ? 'Người mời' : 'Invited by'}</dt>
+                <dd className="text-slate-700 dark:text-slate-300">{preview.invitedByName}</dd>
               </div>
             )}
-          </div>
+          </dl>
 
           {error && (
-            <div className="mb-6 p-3.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <div className="mb-5 p-3.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 stroke-[1.5]" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="accept-fullname" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="accept-fullname" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Họ và tên' : 'Full Name'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 stroke-[1.5]" />
                 <input
                   id="accept-fullname"
                   type="text"
@@ -174,11 +219,11 @@ export const AcceptInvitationPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="accept-password" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="accept-password" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Thiết lập mật khẩu' : 'Create Password'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 stroke-[1.5]" />
                 <input
                   id="accept-password"
                   type="password"
@@ -192,11 +237,11 @@ export const AcceptInvitationPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="accept-phone" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="accept-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Số điện thoại (tùy chọn)' : 'Phone Number (optional)'}
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 stroke-[1.5]" />
                 <input
                   id="accept-phone"
                   type="tel"
@@ -208,20 +253,20 @@ export const AcceptInvitationPage: React.FC = () => {
               </div>
             </div>
 
-            <button type="submit" disabled={submitting} className={`${btnPrimary} w-full py-3 mt-4`}>
+            <button type="submit" disabled={submitting} className={`${btnPrimary} w-full py-2.5 mt-3`}>
               {submitting ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <span>{isVi ? 'Kích hoạt tài khoản & Tham gia' : 'Activate Account & Join'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 stroke-[1.5]" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
             <span>{isVi ? 'Bảo mật bởi hệ thống TalentBridge Enterprise ATS' : 'Secured by TalentBridge Enterprise ATS'}</span>
           </div>
         </div>
