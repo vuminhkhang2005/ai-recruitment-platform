@@ -24,7 +24,7 @@ import type {
   RecommendedJob,
   SkillMatchMode,
 } from '../lib/types';
-import { getExpLevels, getJobTypes } from '../lib/format';
+import { getCityLabel, getExpLevels, getJobTypes } from '../lib/format';
 import { SearchBar } from '../components/jobs/SearchBar';
 import { JobCard } from '../components/jobs/JobCard';
 import { JobDetailPanel } from '../components/jobs/JobDetailPanel';
@@ -494,7 +494,7 @@ export const JobsPage: React.FC = () => {
   selectedCities.forEach((c) =>
     activeChips.push({
       key: `city-${c}`,
-      label: `${isVi ? 'Địa điểm' : 'City'}: ${c}`,
+      label: `${isVi ? 'Địa điểm' : 'City'}: ${getCityLabel(c, language)}`,
       onRemove: () => {
         const rest = selectedCities.filter((x) => x !== c);
         update({ cities: rest.join(','), city: '' });
@@ -864,8 +864,8 @@ export const JobsPage: React.FC = () => {
                     <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-slate-100">
                       {result
                         ? (isVi
-                            ? `${result.totalElements} việc làm${q ? ` cho "${q}"` : ''}${selectedCities.length > 0 ? ` tại ${selectedCities.join(', ')}` : ''}`
-                            : `${result.totalElements} jobs${q ? ` for "${q}"` : ''}${selectedCities.length > 0 ? ` in ${selectedCities.join(', ')}` : ''}`)
+                            ? `${result.totalElements} việc làm${q ? ` cho "${q}"` : ''}${selectedCities.length > 0 ? ` tại ${selectedCities.map((c) => getCityLabel(c, language)).join(', ')}` : ''}`
+                            : `${result.totalElements} jobs${q ? ` for "${q}"` : ''}${selectedCities.length > 0 ? ` in ${selectedCities.map((c) => getCityLabel(c, language)).join(', ')}` : ''}`)
                         : (isVi ? 'Đang tìm việc làm…' : 'Searching for jobs...')}
                     </span>
                   </h1>
@@ -897,8 +897,8 @@ export const JobsPage: React.FC = () => {
                                 ? 'Đang phân tích CV và hồ sơ của bạn...'
                                 : 'Analyzing your CV and profile...'
                               : isVi
-                                ? `${topRecommendedJobs.length} công việc khớp với CV & kỹ năng${recCandidateCity ? ` · ${recCandidateCity}` : ''}`
-                                : `${topRecommendedJobs.length} jobs matched with your CV & skills${recCandidateCity ? ` · ${recCandidateCity}` : ''}`}
+                                ? `${topRecommendedJobs.length} công việc khớp với CV & kỹ năng${recCandidateCity ? ` · ${getCityLabel(recCandidateCity, language)}` : ''}`
+                                : `${topRecommendedJobs.length} jobs matched with your CV & skills${recCandidateCity ? ` · ${getCityLabel(recCandidateCity, language)}` : ''}`}
                           </p>
                         </div>
                       </div>

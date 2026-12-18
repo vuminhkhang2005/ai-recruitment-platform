@@ -365,8 +365,8 @@ export const PricingPage: React.FC = () => {
             data-testid="active-subscription-banner"
             className={`rounded-2xl border p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
               activeTier === 'VIP'
-                ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-700/60'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                ? 'bg-amber-50/40 dark:bg-[#1C1B19] border-amber-300/80 dark:border-amber-700/60'
+                : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800'
             }`}
           >
             <div className="flex items-start gap-3.5 min-w-0">
@@ -755,11 +755,11 @@ export const PricingPage: React.FC = () => {
         {isAuthenticated && !isAdmin && myStatus && myStatus.history.length > 0 && (
           <section
             data-testid="billing-history-section"
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-soft-xs"
+            className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-soft-xs"
           >
             <div className="flex items-center gap-2 mb-4">
               <Receipt className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="font-editorial text-xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
                 {isVi ? 'Lịch sử giao dịch và gói dịch vụ' : 'Billing and subscription history'}
               </h2>
             </div>
@@ -868,7 +868,7 @@ export const PricingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm space-y-2">
+                  <div className="border-y border-slate-200/80 dark:border-slate-800 py-3.5 text-xs sm:text-sm space-y-2">
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Gói kích hoạt' : 'Activated plan'}</span>
                       <span className="font-medium text-slate-900 dark:text-slate-100">
@@ -959,7 +959,7 @@ export const PricingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-2 text-xs sm:text-sm">
+                  <div className="border-y border-slate-200/80 dark:border-slate-800 py-3.5 space-y-2 text-xs sm:text-sm">
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Gói lựa chọn' : 'Selected plan'}</span>
                       <span className="font-medium text-slate-900 dark:text-slate-100">
@@ -976,7 +976,7 @@ export const PricingPage: React.FC = () => {
                         </span>
                       </div>
                     )}
-                    <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700">
+                    <div className="flex justify-between pt-2.5 border-t border-slate-200/70 dark:border-slate-800">
                       <span className="font-medium text-slate-900 dark:text-slate-100">
                         {isVi ? 'Tổng thanh toán' : 'Total due'}
                       </span>

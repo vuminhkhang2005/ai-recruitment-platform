@@ -310,12 +310,20 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         {/* Explainable ATS Match Band */}
         {atsData ? (
           <div
-            className="px-5 sm:px-6 py-5 bg-[#F5F9F7] dark:bg-[#141E1A]/60 space-y-4"
+            className="px-5 sm:px-6 py-5 bg-[#FAF9F5]/80 dark:bg-[#161513] space-y-4"
             data-testid="ats-match-panel"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center font-mono font-medium text-base tabular-nums shrink-0">
+                <div
+                  className={`w-12 h-12 rounded-lg text-white flex items-center justify-center font-mono font-medium text-base tabular-nums shrink-0 ${
+                    atsData.matchScore >= 75
+                      ? 'bg-emerald-600 dark:bg-emerald-500'
+                      : atsData.matchScore >= 50
+                        ? 'bg-amber-600 dark:bg-amber-500'
+                        : 'bg-rose-600 dark:bg-rose-500'
+                  }`}
+                >
                   {atsData.matchScore}%
                 </div>
                 <div>
@@ -324,7 +332,16 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                     {isVi ? 'Mức đánh giá: ' : 'Rating: '}
-                    <span className="font-medium text-emerald-700 dark:text-emerald-400" data-testid="ats-match-rating-label">
+                    <span
+                      className={`font-medium ${
+                        atsData.matchScore >= 75
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : atsData.matchScore >= 50
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-rose-700 dark:text-rose-400'
+                      }`}
+                      data-testid="ats-match-rating-label"
+                    >
                       {atsData.matchRating === 'STRONG MATCH' || atsData.matchRating === 'HIGH'
                         ? (isVi ? 'Rất cao (Ưu tiên phỏng vấn)' : 'Strong match (Interview priority)')
                         : atsData.matchRating === 'GOOD MATCH'
@@ -336,12 +353,12 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   </p>
                 </div>
               </div>
-              <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
+              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-md border shrink-0 ${
                 atsData.matchScore >= 75
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60'
                   : atsData.matchScore >= 50
                   ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60'
-                  : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900/60'
+                  : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60'
               }`}>
                 {isVi
                   ? atsData.matchScore >= 75
@@ -364,29 +381,35 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               </p>
             )}
 
-            <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400 transition-[width] duration-300 ease-unslop"
+                className={`h-full rounded-full transition-[width] duration-300 ease-unslop ${
+                  atsData.matchScore >= 75
+                    ? 'bg-emerald-600 dark:bg-emerald-400'
+                    : atsData.matchScore >= 50
+                      ? 'bg-amber-500 dark:bg-amber-400'
+                      : 'bg-rose-500 dark:bg-rose-400'
+                }`}
                 style={{ width: `${atsData.matchScore}%` }}
               />
             </div>
 
             {atsData.jdCriteriaComparison && atsData.jdCriteriaComparison.length > 0 && (
-              <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/90 text-xs">
                 {atsData.jdCriteriaComparison.map((row) => {
                   const isMatch = row.status === 'MATCH';
                   const isPartial = row.status === 'PARTIAL';
                   return (
-                    <div key={row.criterion} className="p-3 flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
+                    <div key={row.criterion} className="py-3 flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isMatch ? 'bg-emerald-600' : isPartial ? 'bg-amber-500' : 'bg-red-500'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isMatch ? 'bg-emerald-600' : isPartial ? 'bg-amber-500' : 'bg-rose-500'}`} />
                           <span>{row.criterion}</span>
                         </p>
-                        <p className="mt-1 text-slate-500 dark:text-slate-400">
+                        <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                           {isVi ? 'Yêu cầu JD: ' : 'JD: '}{row.jdValue}
                         </p>
-                        <p className="text-slate-700 dark:text-slate-300">
+                        <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                           {isVi ? 'Hồ sơ của bạn: ' : 'Your CV: '}{row.cvValue}
                         </p>
                       </div>
@@ -395,7 +418,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                           ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : isPartial
                           ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
-                          : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'
+                          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
                       }`}>
                         {isMatch ? (isVi ? 'Đạt' : 'Match') : isPartial ? (isVi ? 'Một phần' : 'Partial') : (isVi ? 'Thiếu' : 'Gap')}
                       </span>
@@ -405,8 +428,8 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               </div>
             )}
 
-            <div className="grid sm:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+            <div className="grid sm:grid-cols-2 gap-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+              <div>
                 <p className="text-emerald-800 dark:text-emerald-400 font-medium mb-2 flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 stroke-[1.75]" />
                   {isVi ? `Kỹ năng đã khớp (${atsData.matchedSkills.length})` : `Matched skills (${atsData.matchedSkills.length})`}
@@ -414,17 +437,17 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                 <div className="flex flex-wrap gap-1.5">
                   {atsData.matchedSkills.length > 0 ? (
                     atsData.matchedSkills.map((s) => (
-                      <span key={s.name} className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px]">
+                      <span key={s.name} className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/50 text-[11px]">
                         {s.name}
                       </span>
                     ))
                   ) : (
-                    <span className="text-slate-400">{isVi ? 'Chưa khớp kỹ năng nào' : 'No matched skills'}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Chưa khớp kỹ năng nào' : 'No matched skills'}</span>
                   )}
                 </div>
               </div>
 
-              <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+              <div>
                 <p className="text-amber-800 dark:text-amber-400 font-medium mb-2 flex items-center gap-1.5">
                   <HelpCircle className="w-3.5 h-3.5 stroke-[1.5]" />
                   {isVi ? `Kỹ năng còn thiếu (${atsData.missingSkills.length})` : `Skill gap (${atsData.missingSkills.length})`}
@@ -432,7 +455,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                 <div className="flex flex-wrap gap-1.5">
                   {atsData.missingSkills.length > 0 ? (
                     atsData.missingSkills.map((s) => (
-                      <span key={s.name} className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 text-[11px]">
+                      <span key={s.name} className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/50 text-[11px]">
                         + {s.name}
                       </span>
                     ))
@@ -446,11 +469,11 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
             </div>
 
             {atsData.keyStrengths && atsData.keyStrengths.length > 0 && (
-              <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="pt-3.5 border-t border-slate-200/80 dark:border-slate-800">
                 <p className="text-xs font-medium text-slate-900 dark:text-slate-100 mb-1.5">
                   {isVi ? 'Điểm mạnh nổi bật với vị trí này' : 'Key strengths for this role'}
                 </p>
-                <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {atsData.keyStrengths.map((str: string, i: number) => (
                     <li key={i} className="flex items-start gap-2">
                       <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-600 shrink-0" />
@@ -462,12 +485,12 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
             )}
 
             {atsData.preparationTips && atsData.preparationTips.length > 0 && (
-              <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900">
+              <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowTips(!showTips)}
                   data-testid="btn-toggle-interview-tips"
-                  className="w-full px-3 py-2.5 flex items-center justify-between text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors duration-150 cursor-pointer"
+                  className="w-full py-1 flex items-center justify-between text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150 cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
                     <Lightbulb className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400" />
@@ -476,9 +499,9 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                   {showTips ? <ChevronUp className="w-4 h-4 stroke-[1.5]" /> : <ChevronDown className="w-4 h-4 stroke-[1.5]" />}
                 </button>
                 {showTips && (
-                  <div className="p-3 pt-2 space-y-2 text-xs border-t border-slate-100 dark:border-slate-800">
+                  <div className="mt-2.5 divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
                     {atsData.preparationTips.map((tip: string, idx: number) => (
-                      <div key={idx} className="flex items-start gap-2.5 p-2 rounded-md bg-[#F6F5F0] dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
+                      <div key={idx} className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0 text-slate-700 dark:text-slate-300">
                         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0 mt-0.5">
                           0{idx + 1}
                         </span>
@@ -490,15 +513,15 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-slate-800">
+              <span className="text-xs text-slate-500 dark:text-slate-400 truncate mr-2">
                 CV: <span className="font-medium text-slate-800 dark:text-slate-200">{atsData.analyzedCvName || (isVi ? 'CV mặc định' : 'Default CV')}</span>
               </span>
               {!applied && isOpen && (
                 <button
                   type="button"
                   onClick={() => onApplyClick(true)}
-                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
                 >
                   {isVi ? 'Đổi CV khác để so sánh →' : 'Compare another CV →'}
                 </button>

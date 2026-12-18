@@ -100,7 +100,7 @@ const ProfileForm: React.FC<{ profile: UserProfile; onSaved: (p: UserProfile) =>
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className={candidate ? 'grid sm:grid-cols-2 gap-4' : 'grid sm:grid-cols-3 gap-4'}>
         <Field label={isVi ? 'Họ và tên' : 'Full Name'} htmlFor="p-name">
           <input id="p-name" value={form.fullName} onChange={set('fullName')} className={inputCls} />
         </Field>

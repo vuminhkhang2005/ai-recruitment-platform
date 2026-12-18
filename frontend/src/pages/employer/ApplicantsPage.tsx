@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Mail,
@@ -580,7 +581,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
 
   const quickReasons = isVi ? QUICK_REJECTION_REASONS_VI : QUICK_REJECTION_REASONS_EN;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151513]/65 backdrop-blur-[2px] p-3 sm:p-5"
       role="dialog"
@@ -675,7 +676,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
           {/* Section 1: Target Stage or Rejection Reason */}
           {mode === 'ADVANCE' ? (
             <div>
-              <label className="block font-bold text-slate-800 dark:text-slate-200 mb-2">
+              <label className="block font-medium text-slate-800 dark:text-slate-200 mb-2">
                 {isVi ? '1. Chọn vòng tuyển dụng tiếp theo' : '1. Select Target Hiring Stage'}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -687,17 +688,17 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                       type="button"
                       data-testid={`select-stage-${item.stage}`}
                       onClick={() => handleStageSelect(item.stage)}
-                      className={`text-left p-3 rounded-2xl border transition-colors cursor-pointer ${
+                      className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                         active
-                          ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 bg-white dark:bg-slate-800/40'
+                          ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/35 ring-1 ring-emerald-500'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 bg-white dark:bg-[#161513]'
                       }`}
                     >
-                      <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center justify-between">
-                        <span>{isVi ? item.labelVi : item.labelEn}</span>
-                        {active && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                      <div className="font-medium text-slate-900 dark:text-slate-100 text-xs flex items-start justify-between gap-1.5">
+                        <span className="leading-snug">{isVi ? item.labelVi : item.labelEn}</span>
+                        {active && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />}
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                         {isVi ? item.descVi : item.descEn}
                       </p>
                     </button>
@@ -707,7 +708,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
             </div>
           ) : (
             <div className="space-y-2.5">
-              <label htmlFor="modal-reject-reason" className="block font-bold text-slate-800 dark:text-slate-200">
+              <label htmlFor="modal-reject-reason" className="block font-medium text-slate-800 dark:text-slate-200">
                 {isVi
                   ? '1. Lý do từ chối (dùng để lưu lịch sử & chèn vào biến {{rejection_reason}})'
                   : '1. Rejection Reason (saved to history & inserted into {{rejection_reason}})'}
@@ -718,10 +719,10 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                     key={r}
                     type="button"
                     onClick={() => setRejectionReason(r)}
-                    className={`px-2.5 py-1 rounded-xl text-xs border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs border transition-colors cursor-pointer ${
                       rejectionReason === r
-                        ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-semibold'
-                        : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:border-rose-300'
+                        ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-medium'
+                        : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#161513] text-slate-600 dark:text-slate-300 hover:border-rose-300'
                     }`}
                   >
                     {r}
@@ -745,36 +746,36 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
           )}
 
           {/* Section 2: Choose System Template vs Custom Compose */}
-          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="space-y-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="font-bold text-slate-800 dark:text-slate-200">
+              <label className="font-medium text-slate-800 dark:text-slate-200">
                 {isVi ? '2. Nội dung Email gửi ứng viên' : '2. Candidate Email Content'}
               </label>
-              <div className="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+              <div className="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-[#161513] border border-slate-200/80 dark:border-slate-800">
                 <button
                   type="button"
                   data-testid="mode-system-template"
                   onClick={() => setComposeMode('TEMPLATE')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     composeMode === 'TEMPLATE'
-                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      ? 'bg-white dark:bg-[#1C1B19] text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5" />
+                  <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
                   {isVi ? 'Văn mẫu hệ thống' : 'System Templates'}
                 </button>
                 <button
                   type="button"
                   data-testid="mode-custom-compose"
                   onClick={() => setComposeMode('CUSTOM')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     composeMode === 'CUSTOM'
-                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      ? 'bg-white dark:bg-[#1C1B19] text-emerald-700 dark:text-emerald-300 shadow-soft-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <Edit3 className="w-3.5 h-3.5 stroke-[1.5]" />
                   {isVi ? 'Tự viết / Chỉnh sửa' : 'Write Custom'}
                 </button>
               </div>
@@ -884,63 +885,65 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                 </div>
               </div>
 
-              {/* Live Rendered Email Preview */}
-              <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white/70 dark:bg-slate-900/50">
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              {/* Live Rendered Email Preview — flat architectural stationery pane */}
+              <div className="flex flex-col rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-white/80 dark:bg-[#1C1B19]">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                     {isVi ? 'Xem trước Email thực tế' : 'Live Email Preview'}
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowPreview((p) => !p)}
-                    className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 lg:hidden"
+                    className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 lg:hidden cursor-pointer"
                   >
                     {showPreview ? (isVi ? 'Ẩn' : 'Hide') : isVi ? 'Hiện' : 'Show'}
                   </button>
                 </div>
                 {showPreview && (
-                  <div className="p-4 space-y-3 flex-1 overflow-y-auto text-xs" data-testid="email-live-preview">
-                    <div className="space-y-1 pb-2.5 border-b border-slate-200/80 dark:border-slate-700/70">
-                      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold w-16 shrink-0">{isVi ? 'Người gửi:' : 'From:'}</span>
-                        <span className="font-bold text-emerald-700 dark:text-emerald-300 truncate">
+                  <div className="p-4 space-y-3.5 flex-1 overflow-y-auto text-xs" data-testid="email-live-preview">
+                    <div className="space-y-1.5 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                      <div className="flex items-start gap-2 text-slate-500 dark:text-slate-400">
+                        <span className="font-medium w-20 shrink-0 whitespace-nowrap">{isVi ? 'Người gửi:' : 'From:'}</span>
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400 truncate">
                           {user?.fullName ? `${user.fullName} — ` : ''}
                           {previewTarget?.companyName || (isVi ? 'Phòng Tuyển dụng' : 'Recruitment Team')}
                         </span>
                       </div>
                       {user?.email && (
-                        <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                          <span className="font-semibold w-16 shrink-0">{isVi ? 'Reply-To:' : 'Reply-To:'}</span>
+                        <div className="flex items-start gap-2 text-slate-500 dark:text-slate-400">
+                          <span className="font-medium w-20 shrink-0 whitespace-nowrap">Reply-To:</span>
                           <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 truncate">
                             {user.email}
                           </span>
                         </div>
                       )}
-                      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold w-16 shrink-0">{isVi ? 'Người nhận:' : 'To:'}</span>
+                      <div className="flex items-start gap-2 text-slate-500 dark:text-slate-400">
+                        <span className="font-medium w-20 shrink-0 whitespace-nowrap">{isVi ? 'Người nhận:' : 'To:'}</span>
                         <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                           {previewTarget?.candidateName} &lt;{previewTarget?.candidateEmail}&gt;
                         </span>
                       </div>
                       <div className="flex items-start gap-2 text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold w-16 shrink-0">{isVi ? 'Tiêu đề:' : 'Subject:'}</span>
-                        <span className="font-bold text-slate-900 dark:text-white">{previewSubject}</span>
+                        <span className="font-medium w-20 shrink-0 whitespace-nowrap">{isVi ? 'Tiêu đề:' : 'Subject:'}</span>
+                        <span className="font-semibold text-slate-900 dark:text-slate-50">{previewSubject}</span>
                       </div>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-soft-xs">
-                      <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                         {previewTarget?.companyName || 'TalentBridge'} · {isVi ? 'Bộ phận Tuyển dụng' : 'Recruitment'}
-                      </div>
+                      </p>
                       <div className="whitespace-pre-wrap text-slate-700 dark:text-slate-200 leading-relaxed">
                         {previewBody}
                       </div>
-                      <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                      <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
                         <span>
-                          {isVi ? 'Vị trí:' : 'Role:'} <strong>{previewTarget?.jobTitle}</strong>
+                          {isVi ? 'Vị trí:' : 'Role:'}{' '}
+                          <span className="font-medium text-slate-700 dark:text-slate-200">{previewTarget?.jobTitle}</span>
                         </span>
                         <span>
-                          {isVi ? 'Trạng thái mới:' : 'New Stage:'} <strong>{stageLabel}</strong>
+                          {isVi ? 'Trạng thái mới:' : 'New Stage:'}{' '}
+                          <span className="font-medium text-slate-700 dark:text-slate-200">{stageLabel}</span>
                         </span>
                       </div>
                     </div>
@@ -954,14 +957,14 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
           </div>
 
           {/* Sticky Footer: Delivery Options + Action Buttons */}
-          <div className="shrink-0 px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/95 flex flex-wrap items-center justify-between gap-3">
+          <div className="shrink-0 px-6 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
               <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={sendEmail}
                   onChange={(e) => setSendEmail(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  className="rounded border-slate-300 accent-emerald-600 cursor-pointer"
                 />
                 <span>
                   {isVi
@@ -974,7 +977,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                   type="checkbox"
                   checked={sendChatMessage}
                   onChange={(e) => setSendChatMessage(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  className="rounded border-slate-300 accent-emerald-600 cursor-pointer"
                 />
                 <span>
                   {isVi
@@ -994,11 +997,11 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                 data-testid="confirm-stage-email-submit"
                 className={
                   mode === 'REJECT'
-                    ? 'inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2.5 text-sm transition-colors cursor-pointer disabled:opacity-50'
+                    ? 'inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium px-4 py-2.5 text-sm transition-colors cursor-pointer disabled:opacity-50'
                     : btnPrimary
                 }
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 stroke-[1.5]" />
                 {submitting
                   ? isVi
                     ? 'Đang xử lý & gửi mail...'
@@ -1015,7 +1018,8 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
@@ -1608,14 +1612,16 @@ const CandidatePanel: React.FC<{
       {activeTab === 'interviews' && (
         <div className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+            <h3 className="font-medium text-slate-900 dark:text-slate-50 text-sm">
               {isVi ? 'Lịch phỏng vấn ứng viên' : 'Candidate Interview Schedule'}
             </h3>
             <button
+              type="button"
+              data-testid="btn-open-schedule-interview"
               onClick={() => setShowScheduleModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-colors shadow-soft-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white dark:text-[#151513] bg-emerald-600 dark:bg-[#F2EFE9] rounded-lg hover:bg-emerald-700 dark:hover:bg-white transition-colors shadow-soft-xs cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> {isVi ? 'Lên lịch phỏng vấn' : 'Schedule Interview'}
+              <Plus className="w-3.5 h-3.5 stroke-[1.5]" /> {isVi ? 'Lên lịch phỏng vấn' : 'Schedule Interview'}
             </button>
           </div>
 
@@ -1626,48 +1632,48 @@ const CandidatePanel: React.FC<{
               {isVi ? 'Đang tải lịch phỏng vấn...' : 'Loading interviews...'}
             </p>
           ) : interviews.length === 0 ? (
-            <div className="border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">
-              <Calendar className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-              <p className="font-medium">
+            <div className="border border-dashed border-slate-200 dark:border-slate-800 bg-[#FAF9F5]/60 dark:bg-[#161513] rounded-xl p-6 text-center text-xs text-slate-500">
+              <Calendar className="w-7 h-7 mx-auto mb-2 text-slate-400 dark:text-slate-600 stroke-[1.5]" />
+              <p className="font-medium text-slate-700 dark:text-slate-300">
                 {isVi ? 'Chưa có buổi phỏng vấn nào cho ứng viên này.' : 'No interviews scheduled for this candidate yet.'}
               </p>
-              <p className="mt-1 text-slate-400">
+              <p className="mt-1 text-slate-500 dark:text-slate-400">
                 {isVi
                   ? 'Nhấn "Lên lịch phỏng vấn" để gửi thư mời kèm file lịch (.ics) và phân công người phỏng vấn.'
                   : 'Click "Schedule Interview" to send a calendar invite (.ics) and assign panelists.'}
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden">
               {interviews.map((item) => (
                 <div
                   key={item.id}
-                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2.5"
+                  className="p-4 bg-[#FAF9F5]/50 dark:bg-[#161513] space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                      <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                         {isVi ? `Vòng ${item.roundNumber}` : `Round ${item.roundNumber}`}
                       </span>
-                      <h4 className="font-bold text-slate-900 dark:text-white text-sm">
+                      <h4 className="font-semibold text-slate-900 dark:text-slate-50 text-sm">
                         {item.title || (isVi ? 'Phỏng vấn' : 'Interview')}
                       </h4>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                       {item.status}
                     </span>
                   </div>
 
                   <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{formatDateTime(item.scheduledStart, lang)}</span>
+                      <Clock className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
+                      <span className="tabular-nums">{formatDateTime(item.scheduledStart, lang)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {item.format === 'ONLINE' ? (
-                        <Video className="w-3.5 h-3.5 text-emerald-500" />
+                        <Video className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                       ) : (
-                        <Building className="w-3.5 h-3.5 text-teal-500" />
+                        <Building className="w-3.5 h-3.5 text-slate-500 stroke-[1.5]" />
                       )}
                       <span>
                         {item.format === 'ONLINE'
@@ -1684,7 +1690,7 @@ const CandidatePanel: React.FC<{
                               href={item.location}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-emerald-600 dark:text-emerald-400 hover:underline"
+                              className="text-emerald-700 dark:text-emerald-400 hover:underline"
                             >
                               {item.location}
                             </a>
@@ -1701,17 +1707,17 @@ const CandidatePanel: React.FC<{
                   </div>
 
                   {item.panelists && item.panelists.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                      <p className="text-[11px] font-bold text-slate-500 mb-1">
+                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800">
+                      <p className="text-[11px] font-medium text-slate-500 mb-1">
                         {isVi ? 'Người phỏng vấn:' : 'Panelists:'}
                       </p>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {item.panelists.map((p) => (
                           <span
                             key={p.userId}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-700 text-[11px] border border-slate-200 dark:border-slate-600"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1B19] text-[11px] border border-slate-200 dark:border-slate-700"
                           >
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="font-medium text-slate-800 dark:text-slate-200">
                               {p.fullName}
                             </span>
                             {p.evaluated && (
@@ -1726,19 +1732,20 @@ const CandidatePanel: React.FC<{
                   )}
 
                   {/* Evaluation Actions */}
-                  <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
                     {item.myEvaluation ? (
-                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" />{' '}
+                      <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 stroke-[1.5]" />{' '}
                         {isVi ? 'Đã gửi đánh giá (Đề xuất: ' : 'Scorecard submitted (Recommendation: '}
                         {item.myEvaluation.recommendation})
                       </span>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => setEvaluatingInterview(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300/80 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
                       >
-                        <Star className="w-3.5 h-3.5 text-amber-500" />{' '}
+                        <Star className="w-3.5 h-3.5 text-amber-500 stroke-[1.5]" />{' '}
                         {isVi ? 'Đánh giá ứng viên (Scorecard)' : 'Evaluate Candidate (Scorecard)'}
                       </button>
                     )}
@@ -1749,20 +1756,31 @@ const CandidatePanel: React.FC<{
           )}
 
           {/* Schedule Form Modal */}
-          {showScheduleModal && (
+          {showScheduleModal && createPortal(
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151513]/65 backdrop-blur-[2px] p-4"
               role="dialog"
               aria-modal="true"
               aria-label={isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
+              data-testid="schedule-interview-modal"
               onMouseDown={(e) => {
                 if (e.target === e.currentTarget) setShowScheduleModal(false);
               }}
             >
-              <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
-                  {isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
-                </h3>
+              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200/90 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                  <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">
+                    {isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowScheduleModal(false)}
+                    aria-label={isVi ? 'Đóng' : 'Close'}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
                 <form onSubmit={handleScheduleSubmit} className="space-y-4 text-xs sm:text-sm">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -1931,13 +1949,14 @@ const CandidatePanel: React.FC<{
                   </div>
                 </form>
               </div>
-            </div>
+            </div>,
+            document.body,
           )}
 
           {/* Evaluation Form Modal */}
-          {evaluatingInterview && (
+          {evaluatingInterview && createPortal(
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151513]/65 backdrop-blur-[2px] p-4"
               role="dialog"
               aria-modal="true"
               aria-label={isVi ? 'Đánh giá phỏng vấn' : 'Interview Scorecard'}
@@ -1945,8 +1964,8 @@ const CandidatePanel: React.FC<{
                 if (e.target === e.currentTarget) setEvaluatingInterview(null);
               }}
             >
-              <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200 dark:border-slate-800">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200/90 dark:border-slate-800">
+                <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 mb-1.5">
                   {isVi
                     ? `Đánh giá phỏng vấn — Vòng ${evaluatingInterview.roundNumber}`
                     : `Interview Scorecard — Round ${evaluatingInterview.roundNumber}`}
@@ -2051,7 +2070,8 @@ const CandidatePanel: React.FC<{
                   </div>
                 </form>
               </div>
-            </div>
+            </div>,
+            document.body,
           )}
         </div>
       )}
@@ -2059,7 +2079,7 @@ const CandidatePanel: React.FC<{
       {/* TAB 3: NOTES */}
       {activeTab === 'notes' && (
         <div className="p-5 space-y-4">
-          <form onSubmit={handleAddNote} className="space-y-2">
+          <form onSubmit={handleAddNote} className="space-y-2.5">
             <textarea
               data-testid="new-note-textarea"
               rows={2}
@@ -2078,8 +2098,9 @@ const CandidatePanel: React.FC<{
                   type="checkbox"
                   checked={newNotePrivate}
                   onChange={(e) => setNewNotePrivate(e.target.checked)}
+                  className="accent-emerald-600 cursor-pointer"
                 />
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
+                <Lock className="w-3.5 h-3.5 text-amber-500 stroke-[1.5]" />
                 <span>
                   {isVi ? 'Chỉ mình tôi và Quản trị viên xem được (Private)' : 'Visible only to me and Admins (Private)'}
                 </span>
@@ -2087,7 +2108,7 @@ const CandidatePanel: React.FC<{
               <button
                 type="submit"
                 disabled={!newNoteContent.trim() || submittingNote}
-                className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-medium text-white dark:text-[#151513] bg-emerald-600 dark:bg-[#F2EFE9] rounded-lg hover:bg-emerald-700 dark:hover:bg-white disabled:opacity-45 transition-colors cursor-pointer"
               >
                 {submittingNote ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Thêm ghi chú' : 'Add Note'}
               </button>
@@ -2096,51 +2117,52 @@ const CandidatePanel: React.FC<{
 
           {tabLoadError && <ErrorBox message={tabLoadError} />}
 
-          <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
+          <div className="border-t border-slate-200/80 dark:border-slate-800 pt-3">
             {loadingNotes ? (
               <p className="text-xs text-slate-400 text-center py-4">
                 {isVi ? 'Đang tải ghi chú...' : 'Loading notes...'}
               </p>
             ) : notes.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">
                 {isVi ? 'Chưa có ghi chú nào.' : 'No internal notes yet.'}
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden">
                 {notes.map((n) => (
                   <div
                     key={n.id}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs space-y-1"
+                    className="p-3.5 bg-[#FAF9F5]/50 dark:bg-[#161513] text-xs space-y-1.5"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{n.authorName}</span>
-                        <span className="text-[10px] text-slate-400">({n.authorRole})</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-medium text-slate-900 dark:text-slate-100">{n.authorName}</span>
+                        <span className="text-[11px] text-slate-500">({n.authorRole})</span>
                         {n.isPrivate ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                            <Lock className="w-2.5 h-2.5" /> {isVi ? 'Riêng tư' : 'Private'}
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                            <Lock className="w-2.5 h-2.5 stroke-[1.5]" /> {isVi ? 'Riêng tư' : 'Private'}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
-                            <Globe className="w-2.5 h-2.5" /> {isVi ? 'Toàn đội ngũ' : 'Team'}
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            <Globe className="w-2.5 h-2.5 stroke-[1.5]" /> {isVi ? 'Toàn đội ngũ' : 'Team'}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400">{timeAgo(n.createdAt, lang)}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] text-slate-400">{timeAgo(n.createdAt, lang)}</span>
                         {n.mine && (
                           <button
+                            type="button"
                             onClick={() => handleDeleteNote(n.id)}
                             className="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
                             title={isVi ? 'Xóa ghi chú' : 'Delete note'}
                             aria-label={isVi ? 'Xóa ghi chú' : 'Delete note'}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5 stroke-[1.5]" />
                           </button>
                         )}
                       </div>
                     </div>
-                    <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{n.content}</p>
+                    <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">{n.content}</p>
                   </div>
                 ))}
               </div>
