@@ -326,7 +326,7 @@ export const AdminModal: React.FC<{
           <div className="flex items-center gap-3 min-w-0">
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
-              <h3 id={titleId} className="text-[15px] font-semibold text-slate-900 dark:text-[#F2EFE9] truncate">
+              <h3 id={titleId} className="font-editorial text-lg font-medium text-slate-900 dark:text-[#F2EFE9] truncate">
                 {title}
               </h3>
               {subtitle && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{subtitle}</div>}

@@ -730,26 +730,26 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
             </div>
 
             {/* Progressive Hints Accordion */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 data-testid="btn-toggle-ai-hints"
                 aria-expanded={revealedHints}
                 onClick={() => setRevealedHints(!revealedHints)}
-                className="w-full py-2.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-[#FAF9F5] dark:bg-[#161513] border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 stroke-[1.5]" />
                   <span>{isVi ? 'Gợi ý giải thuật & Cấu trúc dữ liệu' : 'Solution & Algorithm Hints'}</span>
                 </div>
-                <ChevronRight className={`w-4 h-4 transition-transform ${revealedHints ? 'rotate-90' : ''}`} />
+                <ChevronRight className={`w-4 h-4 stroke-[1.5] transition-transform ${revealedHints ? 'rotate-90' : ''}`} />
               </button>
 
               {revealedHints && (
-                <div className="mt-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-xs text-slate-700 dark:text-slate-300">
                   {(isVi ? activeProblem.aiHintsVi : activeProblem.aiHintsEn).map((hint, idx) => (
                     <div key={idx} className="flex items-start gap-2 leading-relaxed">
-                      <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 stroke-[1.5]" />
                       <span>{hint}</span>
                     </div>
                   ))}
@@ -827,7 +827,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
           </div>
 
           {/* Action Row: Run Test Cases & AI Evaluation Buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-sm">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Run Test Cases */}
               <button
@@ -835,7 +835,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 data-testid="btn-run-tests"
                 onClick={handleRunTests}
                 disabled={isRunningTests}
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-4 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/90 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 font-medium text-xs flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Play className={`w-3.5 h-3.5 fill-current ${isRunningTests ? 'animate-spin' : ''}`} />
                 <span>{isRunningTests ? (isVi ? 'Đang chạy kiểm thử...' : 'Running Tests...') : (isVi ? 'Chạy Test Cases' : 'Run Test Cases')}</span>
@@ -847,9 +847,9 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 data-testid="btn-ai-code-review"
                 onClick={handleRunAiEvaluation}
                 disabled={isAiEvaluating}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-4 py-2.5 rounded-lg bg-[#FAF9F5] hover:bg-slate-100 dark:bg-[#161513] dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
-                <BarChart3 className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isAiEvaluating ? 'animate-spin' : ''}`} />
+                <BarChart3 className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5] ${isAiEvaluating ? 'animate-spin' : ''}`} />
                 <span>{isAiEvaluating ? (isVi ? 'Đang phân tích...' : 'Analyzing Code...') : (isVi ? 'Phân tích độ phức tạp & Big-O' : 'Code & Complexity Analysis')}</span>
               </button>
             </div>
@@ -859,15 +859,15 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
               type="button"
               data-testid="btn-submit-assessment"
               onClick={handleSubmitAssessment}
-              className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-soft-xs"
             >
-              <Award className="w-4 h-4 text-amber-500" />
+              <Award className="w-4 h-4 text-amber-300 dark:text-amber-600 stroke-[1.6]" />
               <span>{isVi ? 'Nộp bài đánh giá' : 'Submit Final Solution'}</span>
             </button>
           </div>
 
           {/* Test Results & AI Code Analysis Terminal Tab Box */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm space-y-4">
+          <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm space-y-4">
             
             {/* Segmented Header */}
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">

@@ -121,14 +121,14 @@ export const InterviewsAgendaPage: React.FC = () => {
           {interviews.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 shadow-soft-sm border border-slate-200/85 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-emerald-400/70 hover:shadow-card-hover transition-colors"
+              className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 shadow-soft-sm border border-slate-200/90 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-emerald-500/60 transition-colors"
             >
               <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60 tabular-nums">
+                  <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60 tabular-nums">
                     {isVi ? `Vòng ${item.roundNumber}` : `Round ${item.roundNumber}`}
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-slate-900 dark:text-slate-50">
                     {item.format === 'ONLINE'
                       ? isVi ? 'Phỏng vấn Trực tuyến' : 'Online Interview'
                       : isVi ? 'Phỏng vấn Trực tiếp' : 'In-person Interview'}
@@ -136,23 +136,23 @@ export const InterviewsAgendaPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-y-1.5 gap-x-5 text-sm text-slate-600 dark:text-slate-300">
-                  <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
-                    <Clock className="w-4 h-4 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
+                    <Clock className="w-4 h-4 shrink-0 stroke-[1.5]" />
                     <span>{formatDateTime(item.scheduledStart, language)}</span>
                   </div>
 
                   {item.location && (
                     <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 min-w-0">
-                      {item.format === 'ONLINE' ? <Video className="w-4 h-4 text-sky-500 shrink-0" /> : <MapPin className="w-4 h-4 text-rose-500 shrink-0" />}
+                      {item.format === 'ONLINE' ? <Video className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" /> : <MapPin className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 stroke-[1.5]" />}
                       {isSafeUrl(item.location) ? (
                         <a
                           href={item.location}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline truncate max-w-xs font-medium"
+                          className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline truncate max-w-xs font-medium"
                         >
                           <span className="truncate">{item.location}</span>
-                          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />
                         </a>
                       ) : (
                         <span className="truncate max-w-xs">{item.location}</span>
@@ -162,7 +162,7 @@ export const InterviewsAgendaPage: React.FC = () => {
 
                   {item.panelists && item.panelists.length > 0 && (
                     <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                      <Users className="w-4 h-4 shrink-0" />
+                      <Users className="w-4 h-4 shrink-0 stroke-[1.5]" />
                       <span>{item.panelists.map((p) => p.fullName).join(', ')}</span>
                     </div>
                   )}
@@ -178,10 +178,10 @@ export const InterviewsAgendaPage: React.FC = () => {
               <div className="flex items-center gap-3 self-end md:self-center shrink-0">
                 <Link
                   to={`/employer/applicants?id=${item.applicationId}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft-xs transition-colors whitespace-nowrap"
+                  className={`${btnPrimary} whitespace-nowrap`}
                 >
                   <span>{isVi ? 'Xem hồ sơ & Chấm điểm' : 'View Profile & Scorecard'}</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 stroke-[1.5]" />
                 </Link>
               </div>
             </div>

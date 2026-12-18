@@ -3,6 +3,7 @@ import { Building2, CheckCircle2, AlertCircle, Save } from 'lucide-react';
 import { userApi, companyApi } from '../../lib/api';
 import type { Company, UserProfile } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { getCityLabel } from '../../lib/format';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { CompanyAvatar, btnPrimary, inputCls, resolveCompanyBanner } from '../../components/ui/primitives';
 
@@ -144,7 +145,13 @@ export const EmployerCompanyPage: React.FC = () => {
                 <p className="font-semibold text-base text-slate-900 dark:text-slate-50 truncate">{previewName}</p>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                {[industry || company?.industry, city || company?.city, companySize || company?.companySize].filter(Boolean).join(' · ')}
+                {[
+                  industry || company?.industry,
+                  (city || company?.city) ? getCityLabel(city || company?.city, language) : '',
+                  companySize || company?.companySize,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
           </div>
@@ -165,9 +172,9 @@ export const EmployerCompanyPage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900/95 rounded-2xl p-6 sm:p-8 shadow-soft-sm border border-slate-200/85 dark:border-slate-800 space-y-5">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 sm:p-8 shadow-soft-sm border border-slate-200/90 dark:border-slate-800 space-y-5">
         <div>
-          <label htmlFor="company-name" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label htmlFor="company-name" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
             {isVi ? 'Tên công ty' : 'Company Name'} <span className="text-rose-500">*</span>
           </label>
           <input
@@ -183,7 +190,7 @@ export const EmployerCompanyPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="company-logo" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-logo" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Link ảnh Logo' : 'Logo URL'}
             </label>
             <input
@@ -198,7 +205,7 @@ export const EmployerCompanyPage: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="company-banner" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-banner" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Link ảnh Banner' : 'Banner URL'}
             </label>
             <input
@@ -215,7 +222,7 @@ export const EmployerCompanyPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="company-website" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-website" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               Website
             </label>
             <input
@@ -230,7 +237,7 @@ export const EmployerCompanyPage: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="company-size" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-size" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Quy mô công ty' : 'Company Size'}
             </label>
             <select
@@ -241,18 +248,18 @@ export const EmployerCompanyPage: React.FC = () => {
               className={fieldCls}
             >
               <option value="">{isVi ? '-- Chọn quy mô --' : '-- Select size --'}</option>
-              <option value="1-50">1-50 {isVi ? 'nhân viên' : 'employees'}</option>
-              <option value="50-200">50-200 {isVi ? 'nhân viên' : 'employees'}</option>
-              <option value="200-500">200-500 {isVi ? 'nhân viên' : 'employees'}</option>
-              <option value="500-1000">500-1000 {isVi ? 'nhân viên' : 'employees'}</option>
-              <option value="1000+">1000+ {isVi ? 'nhân viên' : 'employees'}</option>
+              {[...new Set(['1-50', '50-200', '200-500', '500+', '500-1000', '1000+', ...(companySize ? [companySize] : [])])].map((sz) => (
+                <option key={sz} value={sz}>
+                  {sz} {isVi ? 'nhân viên' : 'employees'}
+                </option>
+              ))}
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="company-industry" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-industry" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Ngành nghề' : 'Industry'}
             </label>
             <input
@@ -267,7 +274,7 @@ export const EmployerCompanyPage: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="company-city" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="company-city" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
               {isVi ? 'Thành phố' : 'City'}
             </label>
             <input
@@ -283,7 +290,7 @@ export const EmployerCompanyPage: React.FC = () => {
         </div>
 
         <div>
-          <label htmlFor="company-address" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label htmlFor="company-address" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
             {isVi ? 'Địa chỉ trụ sở' : 'Office Address'}
           </label>
           <input
@@ -298,7 +305,7 @@ export const EmployerCompanyPage: React.FC = () => {
         </div>
 
         <div>
-          <label htmlFor="company-desc" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label htmlFor="company-desc" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
             {isVi ? 'Giới thiệu công ty' : 'About Company'}
           </label>
           <textarea
@@ -315,7 +322,7 @@ export const EmployerCompanyPage: React.FC = () => {
         {isAdmin ? (
           <div className="flex justify-end pt-3">
             <button type="submit" disabled={saving} className={btnPrimary}>
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 stroke-[1.5]" />
               <span>{saving ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu thông tin công ty' : 'Save Details'}</span>
             </button>
           </div>

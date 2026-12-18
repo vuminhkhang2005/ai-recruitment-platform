@@ -596,7 +596,7 @@ ${senderName}`;
           </label>
           <div
             data-testid="counter-script-preview"
-            className="p-5 rounded-xl bg-[#161513] text-[#F2EFE9] font-mono text-xs leading-relaxed border border-slate-800 whitespace-pre-wrap"
+            className="p-5 sm:p-6 rounded-xl bg-[#FAF9F5] dark:bg-[#161513] text-slate-800 dark:text-[#F2EFE9] font-sans text-sm leading-[1.7] border border-slate-200/80 dark:border-slate-800 whitespace-pre-wrap selectable-text"
           >
             {counterScript}
           </div>
