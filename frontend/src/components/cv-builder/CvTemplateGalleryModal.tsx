@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Globe2, LayoutTemplate, Wand2, X } from 'lucide-react';
 import type { CvTemplateItem } from '../../lib/types';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -38,11 +39,16 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
   const [catFilter, setCatFilter] = useState<string>('all');
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
   const filtered = useMemo(() => {
@@ -56,7 +62,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
   const viCount = templates.filter((t) => t.language.toLowerCase() === 'vi').length;
   const enCount = templates.filter((t) => t.language.toLowerCase() === 'en').length;
 
-  return (
+  const modalNode = (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
       role="dialog"
@@ -184,7 +190,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
 
                     {/* Metadata + Actions */}
                     <div className="p-4 flex-1 flex flex-col">
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F2EFE9] leading-snug min-h-[2.5rem] line-clamp-2">
                         {tpl.name}
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 flex-1">
@@ -204,12 +210,12 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                         </div>
                       )}
 
-                      <div className="mt-4 grid grid-cols-1 gap-2">
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 gap-2">
                         <button
                           type="button"
                           data-testid={`btn-use-template-sample-${tpl.slug}`}
                           onClick={() => onApplyWithSample(tpl)}
-                          className="w-full px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
                           <span>{isVi ? 'Dùng mẫu + nội dung gợi ý' : 'Use with Sample Content'}</span>
@@ -218,7 +224,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                           type="button"
                           data-testid={`btn-use-template-layout-${tpl.slug}`}
                           onClick={() => onApplyLayoutOnly(tpl)}
-                          className="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151513] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>{isVi ? 'Chỉ áp dụng bố cục & màu sắc' : 'Apply Layout & Color Only'}</span>
@@ -234,4 +240,6 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

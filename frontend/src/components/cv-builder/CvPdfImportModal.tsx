@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   CheckCircle2,
@@ -42,11 +43,16 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
   const [parsed, setParsed] = useState<ImportPdfCvResponse | null>(null);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
   const handleAnalyze = async () => {
@@ -79,7 +85,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
     }
   };
 
-  return (
+  const modalNode = (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
       role="dialog"
@@ -122,17 +128,17 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
           {!parsed ? (
             <>
               {/* Source mode tabs */}
-              <div className="flex flex-wrap gap-2">
+              <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#FAF9F5] dark:bg-[#151513] border border-slate-200/90 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => {
                     setMode('upload');
                     setError(null);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     mode === 'upload'
-                      ? 'bg-emerald-600 text-white shadow-soft-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <Upload className="w-3.5 h-3.5" />
@@ -145,10 +151,10 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                       setMode('existing');
                       setError(null);
                     }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                       mode === 'existing'
-                        ? 'bg-emerald-600 text-white shadow-soft-xs'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                        ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <FileText className="w-3.5 h-3.5" />
@@ -161,10 +167,10 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     setMode('text');
                     setError(null);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     mode === 'text'
-                      ? 'bg-emerald-600 text-white shadow-soft-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -319,43 +325,43 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                 </div>
               </div>
 
-              {/* Extracted summary card */}
-              <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1">
-                  <p className="font-semibold text-slate-900 dark:text-white text-sm">
+              {/* Extracted summary band */}
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#161513] grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800 text-xs overflow-hidden">
+                <div className="p-4 space-y-1">
+                  <p className="font-semibold text-slate-900 dark:text-[#F2EFE9] text-sm">
                     {parsed.content.personal.fullName || '—'}
                   </p>
-                  <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  <p className="font-medium text-emerald-700 dark:text-emerald-400">
                     {parsed.content.personal.headline || '—'}
                   </p>
-                  <p className="text-slate-500">
+                  <p className="text-slate-500 dark:text-slate-400">
                     {[parsed.content.personal.email, parsed.content.personal.phone, parsed.content.personal.location]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 grid grid-cols-2 gap-2">
+                <div className="p-4 grid grid-cols-2 gap-2.5 tabular-nums">
                   <div className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-emerald-600" />
+                    <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>
                       <strong>{parsed.content.experiences.length}</strong> {isVi ? 'Kinh nghiệm' : 'Experiences'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-teal-600" />
+                    <GraduationCap className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                     <span>
                       <strong>{parsed.content.educations.length}</strong> {isVi ? 'Học vấn' : 'Education'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span>
                       <strong>{parsed.content.skills.length}</strong> {isVi ? 'Kỹ năng' : 'Skills'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                    <FileText className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                     <span>
                       <strong>{parsed.content.projects.length}</strong> {isVi ? 'Dự án' : 'Projects'}
                     </span>
@@ -365,14 +371,14 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
 
               {parsed.content.skills.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                     {isVi ? 'Kỹ năng AI nhận diện:' : 'Detected skills:'}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {parsed.content.skills.slice(0, 14).map((s) => (
                       <span
                         key={s.name}
-                        className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                        className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70"
                       >
                         {s.name}
                       </span>
@@ -383,7 +389,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
 
               {/* Target Layout Selector */}
               <div>
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
                   {isVi ? 'Chọn bố cục mẫu CV muốn đổ dữ liệu vào:' : 'Choose a CV layout to populate:'}
                 </p>
                 <div className="grid sm:grid-cols-2 gap-2">
@@ -392,16 +398,16 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                       key={opt.key}
                       type="button"
                       onClick={() => setChosenLayout(opt.key)}
-                      className={`text-left p-3 rounded-xl border transition-colors ${
+                      className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                         chosenLayout === opt.key
                           ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500'
                           : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'
                       }`}
                     >
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-[#F2EFE9]">
                         {isVi ? opt.labelVi : opt.labelEn}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{isVi ? opt.descVi : opt.descEn}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{isVi ? opt.descVi : opt.descEn}</p>
                     </button>
                   ))}
                 </div>
@@ -431,4 +437,6 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

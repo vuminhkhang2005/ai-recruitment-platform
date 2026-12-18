@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Copy,
   Download,
@@ -14,6 +15,7 @@ import type { CvDocumentItem } from '../../lib/types';
 import { formatDate } from '../../lib/format';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { btnPrimary } from '../ui/primitives';
+import { LAYOUT_OPTIONS } from './cvBuilderDefaults';
 
 interface CvMyDocumentsModalProps {
   documents: CvDocumentItem[];
@@ -48,14 +50,19 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
   const isVi = lang === 'vi';
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
-  return (
+  const modalNode = (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
       role="dialog"
@@ -112,7 +119,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-200/80 dark:divide-slate-800 overflow-hidden">
               {documents.map((doc) => {
                 const isCurrent = doc.id === currentDocId;
                 const srcLabel = SOURCE_LABELS[lang][doc.sourceType] ?? doc.sourceType;
@@ -120,38 +127,42 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                   <div
                     key={doc.id}
                     data-testid={`saved-cv-doc-${doc.id}`}
-                    className={`p-4 rounded-2xl border transition-colors flex flex-wrap items-center gap-3 ${
+                    className={`p-4 transition-colors flex flex-wrap items-center gap-3 ${
                       isCurrent
-                        ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'
+                        ? 'bg-emerald-50/50 dark:bg-emerald-950/25'
+                        : 'hover:bg-[#FAF9F5] dark:hover:bg-[#23221F]'
                     }`}
                   >
                     <span
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-soft-xs"
-                      style={{ backgroundColor: doc.accentColor || '#059669' }}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0 shadow-soft-xs"
+                      style={{ backgroundColor: doc.accentColor || '#15614B' }}
                     >
                       <FileText className="w-5 h-5" />
                     </span>
 
                     <div className="flex-1 min-w-[200px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{doc.title}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-[#F2EFE9]">{doc.title}</p>
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                           {(doc.cvLanguage || 'vi').toUpperCase()}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
                           {srcLabel}
                         </span>
                         {doc.isDefaultCv && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                             <Star className="w-2.5 h-2.5 fill-current" />
                             {isVi ? 'CV mặc định' : 'Default CV'}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {doc.content?.personal?.fullName || '—'} · {doc.templateKey} ·{' '}
-                        {isVi ? 'Cập nhật ' : 'Updated '}
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {doc.content?.personal?.fullName || '—'} ·{' '}
+                        {(() => {
+                          const opt = LAYOUT_OPTIONS.find((o) => o.key === doc.templateKey);
+                          return opt ? (isVi ? opt.labelVi : opt.labelEn) : doc.templateKey;
+                        })()}{' '}
+                        · {isVi ? 'Cập nhật ' : 'Updated '}
                         {formatDate(doc.updatedAt, lang)}
                       </p>
                     </div>
@@ -162,7 +173,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                         data-testid={`btn-edit-doc-${doc.id}`}
                         disabled={busy}
                         onClick={() => onSelect(doc)}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <FileEdit className="w-3.5 h-3.5" />
                         {isVi ? 'Mở sửa' : 'Edit'}
@@ -173,7 +184,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                         disabled={busy}
                         onClick={() => onDuplicate(doc)}
                         title={isVi ? 'Nhân bản CV' : 'Duplicate CV'}
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -182,7 +193,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                         disabled={busy}
                         onClick={() => onDownloadPdf(doc)}
                         title={isVi ? 'Tải file PDF' : 'Download PDF'}
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                       </button>
@@ -192,7 +203,7 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                         disabled={busy}
                         onClick={() => onDelete(doc)}
                         title={isVi ? 'Xóa CV' : 'Delete CV'}
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                        className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -206,4 +217,6 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

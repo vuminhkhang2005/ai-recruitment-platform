@@ -663,7 +663,7 @@ const AuthShell: React.FC<{
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(16, 20, 18, 0.44) 0%, rgba(16, 20, 18, 0.16) 28%, rgba(15, 22, 19, 0.68) 50%, rgba(14, 18, 16, 0.90) 72%, rgba(14, 18, 16, 0.96) 100%)',
+                'linear-gradient(180deg, rgba(16, 20, 18, 0.44) 0%, rgba(16, 20, 18, 0.18) 22%, rgba(15, 22, 19, 0.68) 38%, rgba(14, 18, 16, 0.88) 60%, rgba(14, 18, 16, 0.96) 100%)',
             }}
             aria-hidden="true"
           />
