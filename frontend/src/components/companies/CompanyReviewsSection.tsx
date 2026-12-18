@@ -52,13 +52,13 @@ const StarInput: React.FC<{ value: number; onChange: (v: number) => void; labels
             data-testid={`review-star-${i}`}
             onMouseEnter={() => setHover(i)}
             onClick={() => onChange(i)}
-            className="p-0.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="p-0.5 rounded cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <Star className={`w-7 h-7 transition-colors ${i <= shown ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
           </button>
         ))}
       </div>
-      {shown > 0 && <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{labels[shown - 1]}</span>}
+      {shown > 0 && <span className="text-sm font-medium text-amber-600 dark:text-amber-400">{labels[shown - 1]}</span>}
     </div>
   );
 };
@@ -130,15 +130,15 @@ const ReviewForm: React.FC<{
         className={inputCls}
         data-testid="review-title"
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-3">
         <label className="block">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
-            <ThumbsUp className="w-3.5 h-3.5" /> {isVi ? 'Điều bạn thích' : 'Pros'}
+          <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-1.5">
+            <ThumbsUp className="w-3.5 h-3.5 stroke-[1.5]" /> {isVi ? 'Điều bạn thích' : 'Pros'}
           </span>
           <textarea
             value={input.pros}
             maxLength={2000}
-            rows={4}
+            rows={3}
             onChange={(e) => setInput((s) => ({ ...s, pros: e.target.value }))}
             placeholder={isVi ? 'Môi trường, quy trình, phản hồi của HR...' : 'Culture, process, HR responsiveness...'}
             className={inputCls}
@@ -146,13 +146,13 @@ const ReviewForm: React.FC<{
           />
         </label>
         <label className="block">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">
-            <ThumbsDown className="w-3.5 h-3.5" /> {isVi ? 'Điều cần cải thiện' : 'Cons'}
+          <span className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 mb-1.5">
+            <ThumbsDown className="w-3.5 h-3.5 stroke-[1.5]" /> {isVi ? 'Điều cần cải thiện' : 'Cons'}
           </span>
           <textarea
             value={input.cons}
             maxLength={2000}
-            rows={4}
+            rows={3}
             onChange={(e) => setInput((s) => ({ ...s, cons: e.target.value }))}
             placeholder={isVi ? 'Thời gian phản hồi, độ khó bài test...' : 'Response time, test difficulty...'}
             className={inputCls}
@@ -192,14 +192,14 @@ const ReviewItem: React.FC<{ review: CompanyReview; isVi: boolean }> = ({ review
   <article className="py-5 first:pt-0 border-b last:border-b-0 border-slate-100 dark:border-slate-800" data-testid="review-item">
     <div className="flex flex-wrap items-center gap-2">
       <StarRating value={review.rating} />
-      <h4 className="font-bold text-slate-900 dark:text-white">{review.title}</h4>
+      <h4 className="font-semibold text-slate-900 dark:text-slate-50">{review.title}</h4>
       {review.mine && (
-        <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">{isVi ? 'Của bạn' : 'Yours'}</span>
+        <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-medium">{isVi ? 'Của bạn' : 'Yours'}</span>
       )}
     </div>
     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-      <span className="inline-flex items-center gap-1 font-semibold">
-        <UserRound className="w-3.5 h-3.5" />
+      <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+        <UserRound className="w-3.5 h-3.5 stroke-[1.5]" />
         {review.anonymous || !review.authorName ? (isVi ? 'Ứng viên ẩn danh' : 'Anonymous candidate') : review.authorName}
       </span>
       <ExperienceBadge level={review.experienceLevel} isVi={isVi} />
@@ -207,18 +207,18 @@ const ReviewItem: React.FC<{ review: CompanyReview; isVi: boolean }> = ({ review
       <span>· {new Date(review.createdAt).toLocaleDateString(isVi ? 'vi-VN' : 'en-GB')}</span>
     </div>
     {review.pros && (
-      <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line selectable-text">
-        <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 mr-1">
-          <ThumbsUp className="w-3.5 h-3.5" />
+      <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line selectable-text leading-relaxed">
+        <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400 mr-1.5">
+          <ThumbsUp className="w-3.5 h-3.5 stroke-[1.5]" />
           {isVi ? 'Ưu điểm:' : 'Pros:'}
         </span>
         {review.pros}
       </p>
     )}
     {review.cons && (
-      <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line selectable-text">
-        <span className="inline-flex items-center gap-1 font-bold text-rose-700 dark:text-rose-400 mr-1">
-          <ThumbsDown className="w-3.5 h-3.5" />
+      <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line selectable-text leading-relaxed">
+        <span className="inline-flex items-center gap-1 font-medium text-rose-700 dark:text-rose-400 mr-1.5">
+          <ThumbsDown className="w-3.5 h-3.5 stroke-[1.5]" />
           {isVi ? 'Cần cải thiện:' : 'Cons:'}
         </span>
         {review.cons}
@@ -397,7 +397,7 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Summary */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
+          <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6">
             {summary && total > 0 ? (
               <>
                 <div className="flex items-end gap-3">
@@ -439,8 +439,8 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
           </div>
 
           {writePanel && (
-            <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-6">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            <div className="bg-white dark:bg-[#1C1B19] border border-emerald-200/90 dark:border-emerald-800/60 rounded-2xl p-6">
+              <h3 className="font-editorial text-lg font-medium tracking-tight text-slate-900 dark:text-slate-50 mb-3.5">
                 {myReview && !editing
                   ? isVi
                     ? 'Đánh giá của bạn'
@@ -455,7 +455,7 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
         </div>
 
         {/* List */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-6">
+        <div className="lg:col-span-2 bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {isVi ? 'Tất cả đánh giá' : 'All reviews'}

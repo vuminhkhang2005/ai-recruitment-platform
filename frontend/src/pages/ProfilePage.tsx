@@ -17,8 +17,8 @@ import { AiResumeParserModal } from '../components/career/AiResumeParserModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const Card: React.FC<{ id?: string; title: string; description?: string; children: React.ReactNode }> = ({ id, title, description, children }) => (
-  <section id={id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 shadow-soft-xs scroll-mt-24">
-    <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+  <section id={id} className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-7 shadow-soft-xs scroll-mt-24">
+    <h2 className="font-editorial text-xl sm:text-2xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
       {title}
     </h2>
     {description && <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{description}</p>}
@@ -28,11 +28,11 @@ const Card: React.FC<{ id?: string; title: string; description?: string; childre
 
 const Field: React.FC<{ label: string; htmlFor: string; children: React.ReactNode; hint?: string }> = ({ label, htmlFor, children, hint }) => (
   <div>
-    <label htmlFor={htmlFor} className="text-sm font-bold text-slate-700 dark:text-slate-200">
+    <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700 dark:text-slate-200">
       {label}
     </label>
     <div className="mt-1.5">{children}</div>
-    {hint && <p className="text-xs text-slate-400 mt-1">{hint}</p>}
+    {hint && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{hint}</p>}
   </div>
 );
 
@@ -123,7 +123,7 @@ const ProfileForm: React.FC<{ profile: UserProfile; onSaved: (p: UserProfile) =>
                 <option value="">{isVi ? '-- Chọn --' : '-- Select --'}</option>
                 {[...new Set([...CITIES, ...(form.city ? [form.city] : [])])].map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {getCityLabel(c, language)}
                   </option>
                 ))}
               </select>
@@ -160,8 +160,8 @@ const ProfileForm: React.FC<{ profile: UserProfile; onSaved: (p: UserProfile) =>
                 <input aria-label={isVi ? 'Lương tối đa' : 'Max salary'} type="number" min={0} value={form.expectedSalaryMax} onChange={set('expectedSalaryMax')} placeholder={isVi ? 'Đến' : 'Max'} className={inputCls} />
               </div>
             </Field>
-            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:mt-7">
-              <input type="checkbox" checked={form.isOpenToWork} onChange={(e) => setForm((f) => ({ ...f, isOpenToWork: e.target.checked }))} className="accent-emerald-600 w-4 h-4" />
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 sm:mt-7 cursor-pointer">
+              <input type="checkbox" checked={form.isOpenToWork} onChange={(e) => setForm((f) => ({ ...f, isOpenToWork: e.target.checked }))} className="accent-emerald-600 w-4 h-4 cursor-pointer" />
               {isVi ? 'Tôi đang tìm việc' : 'Open to work'}
             </label>
           </div>
@@ -277,19 +277,19 @@ const SkillsEditor: React.FC<{ refreshKey?: number }> = ({ refreshKey = 0 }) => 
 
       <form onSubmit={add} className="mt-4 flex flex-wrap items-end gap-2">
         <div className="flex-1 min-w-[180px]">
-          <label htmlFor="skill-name" className="text-xs font-bold text-slate-600 dark:text-slate-300">
+          <label htmlFor="skill-name" className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {isVi ? 'Kỹ năng' : 'Skill'}
           </label>
           <input id="skill-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={isVi ? 'VD: Java, React, Docker' : 'e.g. Java, React, Docker'} className={`${inputCls} mt-1`} />
         </div>
         <div className="w-24">
-          <label htmlFor="skill-years" className="text-xs font-bold text-slate-600 dark:text-slate-300">
+          <label htmlFor="skill-years" className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {isVi ? 'Số năm' : 'Years'}
           </label>
           <input id="skill-years" type="number" min={0} max={40} value={years} onChange={(e) => setYears(e.target.value)} className={`${inputCls} mt-1`} />
         </div>
         <div className="w-36">
-          <label htmlFor="skill-level" className="text-xs font-bold text-slate-600 dark:text-slate-300">
+          <label htmlFor="skill-level" className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {isVi ? 'Mức độ' : 'Proficiency'}
           </label>
           <select id="skill-level" value={level} onChange={(e) => setLevel(e.target.value)} className={`${inputCls} mt-1`}>
@@ -404,14 +404,14 @@ const CvManager: React.FC<{ onSkillsSynced?: () => void }> = ({ onSkillsSynced }
           {isVi ? 'Bạn chưa có CV nào. Tải CV lên để có thể ứng tuyển.' : 'You have no CVs uploaded yet. Upload a CV to apply for jobs.'}
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden" data-testid="cv-list">
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden" data-testid="cv-list">
           {cvs.map((cv) => (
-            <li key={cv.id} className="flex flex-wrap items-center gap-3 p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-              <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5" />
+            <li key={cv.id} className="flex flex-wrap items-center gap-3 p-4 hover:bg-[#FAF9F5]/80 dark:hover:bg-[#161513]/70 transition-colors">
+              <span className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5 stroke-[1.5]" />
               </span>
               <div className="flex-1 min-w-[160px]">
-                <p className="text-sm font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex flex-wrap items-center gap-1.5">
                   <span>{cv.title || cv.fileName}</span>
                   {cv.isDefault && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
@@ -587,44 +587,46 @@ const PasswordChangeForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 max-w-lg">
-      <Field label={isVi ? 'Mật khẩu hiện tại' : 'Current Password'} htmlFor="current-pw">
-        <input
-          id="current-pw"
-          type="password"
-          value={currentPassword}
-          onChange={(e) => setCurrentPassword(e.target.value)}
-          className={inputCls}
-          placeholder="••••••••"
-          required
-        />
-      </Field>
-      <Field label={isVi ? 'Mật khẩu mới' : 'New Password'} htmlFor="new-pw" hint={isVi ? 'Tối thiểu 6 ký tự' : 'Minimum 6 characters'}>
-        <input
-          id="new-pw"
-          type="password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          className={inputCls}
-          placeholder="••••••••"
-          required
-        />
-      </Field>
-      <Field label={isVi ? 'Xác nhận mật khẩu mới' : 'Confirm New Password'} htmlFor="confirm-pw">
-        <input
-          id="confirm-pw"
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className={inputCls}
-          placeholder="••••••••"
-          required
-        />
-      </Field>
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid sm:grid-cols-3 gap-4">
+        <Field label={isVi ? 'Mật khẩu hiện tại' : 'Current Password'} htmlFor="current-pw">
+          <input
+            id="current-pw"
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className={inputCls}
+            placeholder="••••••••"
+            required
+          />
+        </Field>
+        <Field label={isVi ? 'Mật khẩu mới' : 'New Password'} htmlFor="new-pw" hint={isVi ? 'Tối thiểu 6 ký tự' : 'Minimum 6 characters'}>
+          <input
+            id="new-pw"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className={inputCls}
+            placeholder="••••••••"
+            required
+          />
+        </Field>
+        <Field label={isVi ? 'Xác nhận mật khẩu mới' : 'Confirm New Password'} htmlFor="confirm-pw">
+          <input
+            id="confirm-pw"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className={inputCls}
+            placeholder="••••••••"
+            required
+          />
+        </Field>
+      </div>
 
       {error && <ErrorBox message={error} />}
 
-      <div className="flex justify-end pt-2">
+      <div className="flex justify-end pt-1">
         <button type="submit" disabled={saving} className={btnPrimary}>
           {saving ? (isVi ? 'Đang cập nhật…' : 'Updating…') : isVi ? 'Đổi mật khẩu' : 'Change Password'}
         </button>
@@ -827,25 +829,37 @@ export const ProfilePage: React.FC = () => {
       {isCandidate && subStatus && (
         <div
           data-testid="candidate-vip-card"
-          className={`rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+          className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
             (subStatus.activeTier ?? 'FREE').toUpperCase() === 'VIP'
-              ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-700/60'
-              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+              ? 'bg-amber-50/40 dark:bg-[#1C1B19] border-amber-300/80 dark:border-amber-700/60'
+              : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800'
           }`}
         >
-          <div className="flex items-start gap-3.5 min-w-0">
+          <img
+            src="/images/employer-vip-atelier.webp"
+            alt=""
+            aria-hidden="true"
+            width={1344}
+            height={756}
+            className="hidden sm:block absolute inset-y-0 right-0 w-64 h-full object-cover object-center opacity-[0.18] dark:opacity-[0.22] pointer-events-none select-none"
+            style={{
+              maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0) 100%)',
+            }}
+          />
+          <div className="relative z-[1] flex items-start gap-3.5 min-w-0">
             <span
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                 (subStatus.activeTier ?? 'FREE').toUpperCase() === 'VIP'
                   ? 'bg-amber-100 dark:bg-amber-950/70 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
-                  : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400'
+                  : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-400'
               }`}
             >
               <Crown className="w-5 h-5 stroke-[1.5]" />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50">
+                <h2 className="font-editorial text-lg sm:text-xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
                   {subStatus.isActivePaidPlan
                     ? isVi
                       ? subStatus.activePlanNameVi
@@ -856,7 +870,7 @@ export const ProfilePage: React.FC = () => {
                 </h2>
                 <TierBadge tier={subStatus.activeTier} kind="candidate" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed max-w-2xl">
                 {subStatus.isActivePaidPlan
                   ? isVi
                     ? `Hồ sơ của bạn đang gắn huy hiệu Ứng viên VIP và hiển thị ưu tiên trong Kho ứng viên (còn ${subStatus.daysRemaining} ngày).`
@@ -870,10 +884,10 @@ export const ProfilePage: React.FC = () => {
           <Link
             to="/pricing"
             data-testid="btn-profile-vip-plan"
-            className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+            className={`relative z-[1] shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
               subStatus.isActivePaidPlan
-                ? 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-400'
-                : 'bg-amber-600 hover:bg-amber-700 text-white'
+                ? 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1C1B19] text-slate-800 dark:text-slate-100 hover:border-slate-400'
+                : 'bg-amber-600 hover:bg-amber-700 text-white shadow-soft-xs'
             }`}
           >
             <Crown className="w-4 h-4 stroke-[1.5]" />
