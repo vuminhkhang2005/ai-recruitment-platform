@@ -30,6 +30,7 @@ import { messageApi, applicationApi } from '../lib/api';
 import type { MessageDto, ReadReceiptDto, ThreadSummary } from '../lib/types';
 import { formatDate, formatDateTime, getCityLabel, timeAgo } from '../lib/format';
 import { Avatar } from '../components/layout/Navbar';
+import { btnPrimary, resolveCompanyBanner } from '../components/ui/primitives';
 
 type ThreadFilter = 'all' | 'unread' | 'interview';
 
@@ -105,7 +106,7 @@ const CounterpartAvatar: React.FC<{
   if (url && !broken && isCompany) {
     return (
       <div
-        className={`${size} rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 p-1.5 flex items-center justify-center shrink-0 shadow-soft-xs`}
+        className={`${size} rounded-xl bg-[#FFFFFF] border border-slate-200/90 dark:border-slate-700 p-1.5 flex items-center justify-center shrink-0 shadow-soft-xs`}
       >
         <img
           src={url}
@@ -1334,72 +1335,94 @@ export const MessagesPage: React.FC = () => {
           )}
         </div>
 
-        {/* COLUMN 3: Right Context Drawer (Recruitment Dossier) */}
+        {/* COLUMN 3: Right Context Drawer (Unified Architectural Dossier — Zero Nested Cards) */}
         {activeThread && showContextDrawer && (
-          <aside className="hidden lg:flex w-[280px] xl:w-[300px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/50 flex-col h-full overflow-y-auto p-3.5 space-y-2.5">
-            {/* Counterpart Summary Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-center shadow-soft-xs">
-              <div className="inline-flex relative">
-                <CounterpartAvatar
-                  name={
-                    isRecruiter
-                      ? activeThread.candidateName || 'Candidate'
-                      : activeThread.companyName || 'Employer'
+          <aside className="hidden lg:flex w-[285px] xl:w-[305px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-[#FAF9F5]/75 dark:bg-[#181715] flex-col h-full overflow-y-auto divide-y divide-slate-200/80 dark:divide-slate-800">
+            {/* Architectural Banner + Counterpart Identity */}
+            <div>
+              <div className="relative h-20 bg-slate-800 overflow-hidden">
+                <img
+                  src={
+                    !isRecruiter
+                      ? resolveCompanyBanner(activeThread.companyName || '') || '/images/employer-hero-boardroom.webp'
+                      : '/images/profile-cover-studio.webp'
                   }
-                  url={
-                    isRecruiter
-                      ? activeThread.candidateAvatar ?? null
-                      : activeThread.companyLogo ?? null
-                  }
-                  isCompany={!isRecruiter}
-                  size="w-12 h-12 text-sm"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-full object-cover object-center dark:brightness-[0.72]"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(180deg, rgba(21,21,19,0.08) 0%, rgba(21,21,19,0.52) 100%)',
+                  }}
+                  aria-hidden="true"
                 />
               </div>
 
-              <h3 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
-                {isRecruiter ? activeThread.candidateName : activeThread.companyName}
-              </h3>
-
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                {isRecruiter
-                  ? activeThread.candidateHeadline ||
-                    (isVi ? 'Ứng viên Công nghệ thông tin' : 'IT Candidate')
-                  : isVi
-                  ? 'Đội ngũ Tuyển dụng & Nhân sự'
-                  : 'Verified Employer & HR Team'}
-              </p>
-
-              {isRecruiter && (
-                <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-left space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
-                  {activeThread.candidateEmail && (
-                    <a
-                      href={`mailto:${activeThread.candidateEmail}`}
-                      className="flex items-center gap-1.5 hover:text-emerald-600 truncate"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{activeThread.candidateEmail}</span>
-                    </a>
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    {activeThread.candidatePhone && (
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">{activeThread.candidatePhone}</span>
-                      </div>
-                    )}
-                    {activeThread.candidateCity && (
-                      <div className="flex items-center gap-1 shrink-0 text-slate-500">
-                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{getCityLabel(activeThread.candidateCity, language)}</span>
-                      </div>
-                    )}
-                  </div>
+              <div className="px-4 pb-4 text-center -mt-6 relative z-10">
+                <div className="inline-flex rounded-xl ring-4 ring-[#FAF9F5] dark:ring-[#181715]">
+                  <CounterpartAvatar
+                    name={
+                      isRecruiter
+                        ? activeThread.candidateName || 'Candidate'
+                        : activeThread.companyName || 'Employer'
+                    }
+                    url={
+                      isRecruiter
+                        ? activeThread.candidateAvatar ?? null
+                        : activeThread.companyLogo ?? null
+                    }
+                    isCompany={!isRecruiter}
+                    size="w-12 h-12 text-sm"
+                  />
                 </div>
-              )}
+
+                <h3 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
+                  {isRecruiter ? activeThread.candidateName : activeThread.companyName}
+                </h3>
+
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  {isRecruiter
+                    ? activeThread.candidateHeadline ||
+                      (isVi ? 'Ứng viên Công nghệ thông tin' : 'IT Candidate')
+                    : isVi
+                    ? 'Đội ngũ Tuyển dụng & Nhân sự'
+                    : 'Verified Employer & HR Team'}
+                </p>
+
+                {isRecruiter && (
+                  <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-left space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                    {activeThread.candidateEmail && (
+                      <a
+                        href={`mailto:${activeThread.candidateEmail}`}
+                        className="flex items-center gap-1.5 hover:text-emerald-700 dark:hover:text-emerald-400 truncate"
+                      >
+                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0 stroke-[1.5]" />
+                        <span className="truncate">{activeThread.candidateEmail}</span>
+                      </a>
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      {activeThread.candidatePhone && (
+                        <div className="flex items-center gap-1.5 truncate">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0 stroke-[1.5]" />
+                          <span className="truncate font-mono">{activeThread.candidatePhone}</span>
+                        </div>
+                      )}
+                      {activeThread.candidateCity && (
+                        <div className="flex items-center gap-1 shrink-0 text-slate-500 dark:text-slate-400">
+                          <MapPin className="w-3 h-3 text-slate-400 shrink-0 stroke-[1.5]" />
+                          <span>{getCityLabel(activeThread.candidateCity, language)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Recruitment Pipeline Progress */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-soft-xs space-y-2.5">
+            <div className="p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {isVi ? 'Tiến độ tuyển dụng' : 'Pipeline stage'}
@@ -1412,25 +1435,25 @@ export const MessagesPage: React.FC = () => {
               </div>
 
               {activeThread.currentStage === 'REJECTED' ? (
-                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-medium">
+                <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
                   {isVi
                     ? 'Hồ sơ hiện ở trạng thái dừng quy trình tuyển dụng.'
                     : 'This application is currently marked as not selected.'}
-                </div>
+                </p>
               ) : (
-                <div className="space-y-1.5 pt-0.5">
+                <div className="space-y-2 pt-0.5">
                   {PIPELINE_STEPS.map((st, idx) => {
                     const currentStepNum = activeStageMeta.step;
                     const stepNum = idx + 1;
                     const done = stepNum <= currentStepNum;
                     const isCurrent = stepNum === currentStepNum;
                     return (
-                      <div key={st.key} className="flex items-center gap-2 text-xs">
+                      <div key={st.key} className="flex items-center gap-2.5 text-xs">
                         <div
-                          className={`w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                          className={`w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] font-mono font-medium shrink-0 ${
                             done
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700'
+                              : 'bg-white dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700'
                           }`}
                         >
                           {done ? <CheckCircle2 className="w-3 h-3" /> : stepNum}
@@ -1440,8 +1463,8 @@ export const MessagesPage: React.FC = () => {
                             isCurrent
                               ? 'font-semibold text-emerald-700 dark:text-emerald-400'
                               : done
-                              ? 'font-semibold text-slate-700 dark:text-slate-200'
-                              : 'text-slate-400'
+                              ? 'font-medium text-slate-700 dark:text-slate-200'
+                              : 'text-slate-400 dark:text-slate-500'
                           }
                         >
                           {isVi ? st.vi : st.en}
@@ -1453,62 +1476,56 @@ export const MessagesPage: React.FC = () => {
               )}
             </div>
 
-            {/* Job Context Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-soft-xs space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
-                {isVi ? 'Vị trí Ứng tuyển' : 'Target Position'}
+            {/* Job Context Section */}
+            <div className="p-4 space-y-3">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.6]" />
+                <span>{isVi ? 'Vị trí ứng tuyển' : 'Target position'}</span>
               </div>
 
               <div>
                 <Link
                   to={`/jobs/${activeThread.jobId}`}
-                  className="text-xs font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 leading-snug block truncate"
+                  className="text-sm font-semibold text-slate-900 dark:text-slate-50 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug block"
                 >
                   {activeThread.jobTitle}
                 </Link>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1 truncate">
-                  <Building2 className="w-3 h-3 shrink-0" />
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 truncate">
+                  <Building2 className="w-3.5 h-3.5 shrink-0 stroke-[1.5]" />
                   <span className="truncate">{activeThread.companyName}</span>
                 </p>
               </div>
 
-              <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+              <div className="space-y-1.5 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
                 {activeThread.jobLocation && (
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 stroke-[1.5]" />
                     <span className="truncate">{getCityLabel(activeThread.jobLocation, language)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
                   {activeThread.appliedAt && (
                     <div className="flex items-center gap-1.5 truncate">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0 stroke-[1.5]" />
+                      <span className="truncate tabular-nums">
                         {isVi ? 'Nộp: ' : 'Applied: '}
                         {formatDate(activeThread.appliedAt, language)}
                       </span>
                     </div>
                   )}
-                  <span className="text-[10px] font-bold text-slate-400 shrink-0">
+                  <span className="font-mono text-[11px] text-slate-400 shrink-0 tabular-nums">
                     #{activeThread.applicationId}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-0.5 flex flex-col">
+              <div className="pt-1 flex flex-col">
                 {isRecruiter ? (
-                  <Link
-                    to="/employer/applicants"
-                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition"
-                  >
+                  <Link to="/employer/applicants" className={`${btnPrimary} w-full py-2 text-xs`}>
                     {isVi ? 'Đánh giá & Chuyển vòng CV' : 'Review & Move Stage'}
                   </Link>
                 ) : (
-                  <Link
-                    to={`/jobs/${activeThread.jobId}`}
-                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition"
-                  >
+                  <Link to={`/jobs/${activeThread.jobId}`} className={`${btnPrimary} w-full py-2 text-xs`}>
                     {isVi ? 'Xem chi tiết Tin tuyển dụng' : 'View Job Posting'}
                   </Link>
                 )}
