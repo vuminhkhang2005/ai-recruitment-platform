@@ -58,7 +58,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       data-testid="cv-template-gallery-modal"

@@ -93,9 +93,11 @@ export const TierBadge: React.FC<TierBadgeProps> = ({
   return null;
 };
 
-/** Helper to format VND amounts cleanly (e.g. 1.990.000 đ). */
+/** Helper to format VND amounts cleanly (e.g. 1.990.000 đ in VI, 1,990,000 VND in EN). */
 export function formatVnd(amount: number | null | undefined, lang: 'vi' | 'en' = 'vi'): string {
   const n = Number(amount ?? 0);
   if (!n || n <= 0) return lang === 'vi' ? 'Miễn phí' : 'Free';
-  return `${new Intl.NumberFormat('vi-VN').format(Math.round(n))} đ`;
+  return lang === 'en'
+    ? `${new Intl.NumberFormat('en-US').format(Math.round(n))} VND`
+    : `${new Intl.NumberFormat('vi-VN').format(Math.round(n))} đ`;
 }

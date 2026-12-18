@@ -264,11 +264,11 @@ export const ApplyModal: React.FC<{
           {cvs === null ? (
             <Spinner />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[210px] overflow-y-auto pr-1">
               {cvs.map((cv) => (
                 <label
                   key={cv.id}
-                  className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
                     selected === cv.id
                       ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30'
                       : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -296,7 +296,7 @@ export const ApplyModal: React.FC<{
                 </label>
               ))}
               <label
-                className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
                   selected === 'new'
                     ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30'
                     : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -645,7 +645,7 @@ export const ApplyModal: React.FC<{
           )}
           <textarea
             id="cover"
-            rows={4}
+            rows={3}
             maxLength={2000}
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
@@ -657,7 +657,7 @@ export const ApplyModal: React.FC<{
 
         {error && <ErrorBox message={error} />}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="sticky -bottom-6 -mx-6 px-6 py-4 bg-white dark:bg-[#1C1B19] border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-sm font-medium">
             <Link to="/profile" className="text-emerald-700 dark:text-emerald-400 hover:underline">
               {t.manageCvs}

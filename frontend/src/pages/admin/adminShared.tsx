@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -309,9 +310,9 @@ export const AdminModal: React.FC<{
     '2xl': 'max-w-2xl',
   }[maxWidth];
 
-  return (
+  const modalNode = (
     <div
-      className="fixed inset-0 z-50 bg-[#151513]/55 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-[100] bg-[#151513]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
       onMouseDown={onClose}
     >
       <div
@@ -351,6 +352,8 @@ export const AdminModal: React.FC<{
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };
 
 /* ============================================================================

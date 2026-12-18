@@ -582,7 +582,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151513]/65 backdrop-blur-[2px] p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'REJECT' ? (isVi ? 'Từ chối hồ sơ' : 'Reject application') : isVi ? 'Chuyển vòng ứng viên' : 'Advance candidate'}
@@ -591,21 +591,21 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-soft-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-soft-xl overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 bg-slate-50/70 dark:bg-slate-900/80">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-4 bg-[#FAF9F5] dark:bg-[#171614]/80">
           <div className="flex items-start gap-3">
             <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 mode === 'REJECT'
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                  : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60'
+                  : 'bg-[#EDF6F2] text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60'
               }`}
             >
-              {mode === 'REJECT' ? <XCircle className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
+              {mode === 'REJECT' ? <XCircle className="w-5 h-5 stroke-[1.5]" /> : <Mail className="w-5 h-5 stroke-[1.5]" />}
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
                 {mode === 'REJECT'
                   ? isVi
                     ? 'Từ chối hồ sơ & Gửi Email phản hồi ứng viên'

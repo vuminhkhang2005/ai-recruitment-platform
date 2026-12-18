@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -266,9 +267,9 @@ export const Modal: React.FC<{
     };
   }, []);
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#151513]/60 backdrop-blur-[2px] p-4 overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151513]/65 backdrop-blur-[2px] p-4"
       onMouseDown={onClose}
       data-testid={testId}
     >
@@ -278,11 +279,11 @@ export const Modal: React.FC<{
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xl dark:shadow-[0_24px_54px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(242,239,233,0.05)] my-8 focus:outline-none animate-dialog-in`}
+        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-soft-xl dark:shadow-[0_24px_54px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(242,239,233,0.05)] focus:outline-none animate-dialog-in`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 id={titleId} className="font-editorial text-xl font-medium tracking-tight text-slate-900 dark:text-slate-50">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#1C1B19]">
+          <h2 id={titleId} className="font-editorial text-xl font-medium tracking-tight text-slate-900 dark:text-slate-50 truncate">
             {title}
           </h2>
           <button
@@ -294,10 +295,12 @@ export const Modal: React.FC<{
             <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-6 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };
 
 export const ConfirmDialog: React.FC<{
