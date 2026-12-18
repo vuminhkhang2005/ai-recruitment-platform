@@ -204,19 +204,27 @@ export const TalentPoolPage: React.FC = () => {
     [candidates]
   );
 
-  const renderCandidateCard = (cand: TalentPoolCandidate) => {
+  const renderCandidateCard = (cand: TalentPoolCandidate, featuredWide = false) => {
     const isInvited = invitedCandidateIds.has(cand.userId);
     const score = cand.matchScore ?? 0;
     const candTier = (cand.planTier ?? 'FREE').toUpperCase();
     const isVipCand = isVipCandidate(cand);
-    const ratingColor =
+    const matchTextTone =
       score >= 80
-        ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+        ? 'text-emerald-700 dark:text-emerald-400'
         : score >= 60
-        ? 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+        ? 'text-sky-700 dark:text-sky-400'
         : score >= 40
-        ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        ? 'text-amber-700 dark:text-amber-400'
+        : 'text-slate-600 dark:text-slate-400';
+    const matchBarTone =
+      score >= 80
+        ? 'bg-emerald-600 dark:bg-emerald-400'
+        : score >= 60
+        ? 'bg-sky-600 dark:bg-sky-400'
+        : score >= 40
+        ? 'bg-amber-500'
+        : 'bg-slate-400 dark:bg-slate-600';
 
     return (
       <div
@@ -225,122 +233,133 @@ export const TalentPoolPage: React.FC = () => {
         data-candidate-tier={candTier}
         className={`rounded-2xl p-5 transition-[border-color,box-shadow] duration-150 flex flex-col justify-between group ${
           isVipCand
-            ? 'bg-white dark:bg-[#1C1B19] border border-amber-300/90 dark:border-amber-600/60 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-amber-500 hover:shadow-card-hover'
+            ? 'bg-white dark:bg-[#1C1B19] border border-amber-300/90 dark:border-amber-600/50 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-amber-500 hover:shadow-card-hover'
             : 'bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-card-hover'
-        }`}
+        } ${featuredWide ? 'lg:flex-row lg:items-center lg:gap-8' : ''}`}
       >
-        <div className="space-y-3.5">
-          {/* Header info — uses Avatar primitive to safely handle broken LinkedIn images */}
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className={isVipCand ? 'rounded-lg ring-2 ring-amber-400/90 ring-offset-2 dark:ring-offset-slate-900 shrink-0' : 'shrink-0'}>
-                <Avatar name={cand.fullName} url={cand.avatarUrl} size="w-11 h-11 text-sm" />
+        <div className={featuredWide ? 'flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center' : 'space-y-3.5'}>
+          {/* Header info + contact */}
+          <div className={featuredWide ? 'lg:col-span-5 space-y-3' : 'space-y-3'}>
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={isVipCand ? 'rounded-lg ring-2 ring-amber-400/90 ring-offset-2 dark:ring-offset-[#1C1B19] shrink-0' : 'shrink-0'}>
+                  <Avatar name={cand.fullName} url={cand.avatarUrl} size="w-11 h-11 text-sm" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-50 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors truncate">
+                    {cand.fullName}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
+                    {cand.headline || (isEn ? 'Software professional' : 'Chuyên viên công nghệ')}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="font-semibold text-slate-900 dark:text-slate-50 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors truncate">
-                  {cand.fullName}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
-                  {cand.headline || (isEn ? 'Software professional' : 'Chuyên viên công nghệ')}
-                </p>
+
+              <div className="shrink-0 flex flex-col items-end gap-1">
+                {isVipCand && <TierBadge tier={candTier === 'FREE' ? 'VIP' : candTier} kind="candidate" />}
+                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  {isEn ? 'Open' : 'Mở tìm việc'}
+                </span>
               </div>
             </div>
 
-            <div className="shrink-0 flex flex-col items-end gap-1">
-              {isVipCand && <TierBadge tier={candTier === 'FREE' ? 'VIP' : candTier} kind="candidate" />}
-              <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                {isEn ? 'Open' : 'Mở tìm việc'}
-              </span>
-            </div>
-          </div>
-
-          {/* Honest Match Score Badge */}
-          {cand.matchScore !== undefined && cand.matchScore !== null && (
-            <div
-              className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium ${ratingColor}`}
-            >
-              <div className="flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 stroke-[1.5]" />
-                <span>{honestMatchLabel(score, cand.matchRating, isEn)}</span>
+            {/* Location & Contact */}
+            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1 shrink-0">
+                <MapPin className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
+                <span>{cand.city ? getCityLabel(cand.city, language) : isEn ? 'Vietnam' : 'Việt Nam'}</span>
               </div>
-              <span className="font-mono font-semibold tabular-nums text-xs">
-                {isEn ? `${score}% match` : `Khớp ${score}%`}
-              </span>
+              <div className="flex items-center gap-1 min-w-0">
+                <Mail className="w-3.5 h-3.5 stroke-[1.5] text-slate-400 shrink-0" />
+                <span className="truncate">{cand.email}</span>
+              </div>
             </div>
-          )}
 
-          {/* Location & Contact */}
-          <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div className="flex items-center gap-1 shrink-0">
-              <MapPin className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
-              <span>{cand.city ? getCityLabel(cand.city, language) : isEn ? 'Vietnam' : 'Việt Nam'}</span>
-            </div>
-            <div className="flex items-center gap-1 min-w-0">
-              <Mail className="w-3.5 h-3.5 stroke-[1.5] text-slate-400 shrink-0" />
-              <span className="truncate">{cand.email}</span>
-            </div>
-          </div>
-
-          {cand.bio && (
-            <div className="bg-slate-50 dark:bg-slate-800/40 px-3 py-2 rounded-lg">
+            {cand.bio && (
               <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                "{cand.bio}"
+                “{cand.bio}”
               </p>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Skills list */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {isEn ? 'Key skills' : 'Kỹ năng nổi bật'}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {cand.skills && cand.skills.length > 0 ? (
-                cand.skills.slice(0, 6).map((sk) => {
-                  const isJobMatched =
-                    cand.matchedSkills &&
-                    cand.matchedSkills.some(
-                      (m) => m.toLowerCase() === sk.name.toLowerCase()
+          <div className={featuredWide ? 'lg:col-span-7 space-y-3.5 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6' : 'space-y-3.5'}>
+            {/* Honest Match Score Meter — flat hairline meter, zero nested box */}
+            {cand.matchScore !== undefined && cand.matchScore !== null && (
+              <div className={featuredWide ? 'space-y-1.5' : 'pt-2.5 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5'}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className={`inline-flex items-center gap-1.5 font-medium ${matchTextTone}`}>
+                    <Target className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <span>{honestMatchLabel(score, cand.matchRating, isEn)}</span>
+                  </span>
+                  <span className={`font-mono font-semibold tabular-nums ${matchTextTone}`}>
+                    {isEn ? `${score}% match` : `Khớp ${score}%`}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className={`h-full rounded-full ${matchBarTone}`} style={{ width: `${Math.max(score, 4)}%` }} />
+                </div>
+              </div>
+            )}
+
+            {/* Skills list */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {isEn ? 'Key skills' : 'Kỹ năng nổi bật'}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {cand.skills && cand.skills.length > 0 ? (
+                  cand.skills.slice(0, featuredWide ? 10 : 6).map((sk) => {
+                    const isJobMatched =
+                      cand.matchedSkills &&
+                      cand.matchedSkills.some(
+                        (m) => m.toLowerCase() === sk.name.toLowerCase()
+                      );
+                    const isFilterMatched = selectedSkills.some(
+                      (s) =>
+                        sk.name.toLowerCase() === s.toLowerCase() ||
+                        (s.length >= 4 && s.toLowerCase() !== 'java' && sk.name.toLowerCase().includes(s.toLowerCase()))
                     );
-                  const isFilterMatched = selectedSkills.some(
-                    (s) =>
-                      sk.name.toLowerCase() === s.toLowerCase() ||
-                      (s.length >= 4 && s.toLowerCase() !== 'java' && sk.name.toLowerCase().includes(s.toLowerCase()))
-                  );
-                  const isMatched = isJobMatched || isFilterMatched;
-                  return (
-                    <span
-                      key={sk.name}
-                      className={`text-xs px-2 py-0.5 rounded-md border ${
-                        isFilterMatched
-                          ? 'bg-emerald-600 text-white border-emerald-600 font-medium'
-                          : isMatched
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 font-medium'
-                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {sk.name}
-                      {sk.yearsExperience ? ` · ${sk.yearsExperience}${isEn ? 'y' : 'n'}` : ''}
-                    </span>
-                  );
-                })
-              ) : (
-                <span className="text-xs text-slate-500 dark:text-slate-400 italic">
-                  {isEn ? 'No skills listed yet' : 'Chưa cập nhật kỹ năng'}
-                </span>
-              )}
-              {cand.skills && cand.skills.length > 6 && (
-                <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">
-                  +{cand.skills.length - 6}
-                </span>
-              )}
+                    const isMatched = isJobMatched || isFilterMatched;
+                    return (
+                      <span
+                        key={sk.name}
+                        className={`text-xs px-2 py-0.5 rounded-md border ${
+                          isFilterMatched
+                            ? 'bg-emerald-600 text-white border-emerald-600 font-medium'
+                            : isMatched
+                              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 font-medium'
+                              : 'bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700'
+                        }`}
+                      >
+                        {sk.name}
+                        {sk.yearsExperience ? ` · ${sk.yearsExperience}${isEn ? 'y' : 'n'}` : ''}
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span className="text-xs text-slate-500 dark:text-slate-400 italic">
+                    {isEn ? 'No skills listed yet' : 'Chưa cập nhật kỹ năng'}
+                  </span>
+                )}
+                {cand.skills && cand.skills.length > (featuredWide ? 10 : 6) && (
+                  <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">
+                    +{cand.skills.length - (featuredWide ? 10 : 6)}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Actions footer */}
-        <div className="pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div
+          className={
+            featuredWide
+              ? 'pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 lg:pt-0 lg:mt-0 lg:border-t-0 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6 flex items-center lg:flex-col lg:items-end justify-between gap-2.5 shrink-0'
+              : 'pt-3.5 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between'
+          }
+        >
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {cand.skills?.length || 0} {isEn ? 'skills' : 'kỹ năng'}
           </span>
@@ -348,7 +367,7 @@ export const TalentPoolPage: React.FC = () => {
             type="button"
             onClick={() => openInviteModal(cand)}
             disabled={isInvited}
-            className={`text-xs font-medium py-2 px-3.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`text-xs font-medium py-2 px-3.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               isInvited
                 ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-200 dark:border-slate-700'
                 : 'bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513]'
@@ -478,7 +497,7 @@ export const TalentPoolPage: React.FC = () => {
         />
 
         {selectedJobId && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
+          <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5 min-w-0">
               <Target className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
               <span className="truncate">
@@ -488,11 +507,11 @@ export const TalentPoolPage: React.FC = () => {
                 </strong>
               </span>
             </span>
-            <div className="inline-flex items-center gap-1 bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0">
+            <div className="inline-flex items-center gap-1 bg-[#FAF9F5] dark:bg-[#151513] p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0">
               <button
                 type="button"
                 onClick={() => setSortMode('vip_then_match')}
-                className={`px-2 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
                   sortMode === 'vip_then_match'
                     ? 'bg-emerald-600 text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -503,7 +522,7 @@ export const TalentPoolPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSortMode('match_only')}
-                className={`px-2 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
                   sortMode === 'match_only'
                     ? 'bg-emerald-600 text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -554,9 +573,13 @@ export const TalentPoolPage: React.FC = () => {
                       : 'Hiển thị ưu tiên gói VIP · Điểm độ khớp kỹ năng giữ nguyên trung thực'}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {vipCandidates.map(renderCandidateCard)}
-                </div>
+                {vipCandidates.length === 1 ? (
+                  <div>{renderCandidateCard(vipCandidates[0], true)}</div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {vipCandidates.map((cand) => renderCandidateCard(cand, false))}
+                  </div>
+                )}
               </section>
 
               {regularCandidates.length > 0 && (
@@ -567,14 +590,14 @@ export const TalentPoolPage: React.FC = () => {
                       : `Ứng viên xếp theo độ khớp kỹ năng (${regularCandidates.length})`}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {regularCandidates.map(renderCandidateCard)}
+                    {regularCandidates.map((cand) => renderCandidateCard(cand, false))}
                   </div>
                 </section>
               )}
             </>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {sortedAllByMatch.map(renderCandidateCard)}
+              {sortedAllByMatch.map((cand) => renderCandidateCard(cand, false))}
             </div>
           )}
         </div>

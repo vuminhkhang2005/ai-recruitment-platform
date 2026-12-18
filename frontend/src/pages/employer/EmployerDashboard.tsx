@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Compass, Crown, MoreHorizontal, Star } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Compass, Crown, MoreHorizontal, Plus, Star } from 'lucide-react';
 import { applicationApi, jobApi, subscriptionApi, userApi } from '../../lib/api';
 import type { Application, Job, MySubscriptionStatus, UserProfile } from '../../lib/types';
 import { getCityLabel, getJobStatus, daysLeft, formatDate, formatSalary, label } from '../../lib/format';
@@ -16,43 +16,51 @@ const STATUS_STYLE: Record<string, string> = {
   CLOSED: 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
 };
 
-const Stat: React.FC<{ label: string; value: number; to?: string; emphasis?: boolean }> = ({
-  label: text,
-  value,
-  to,
-  emphasis = false,
-}) => {
-  const body = (
-    <>
-      <p
-        className={`font-mono text-2xl font-semibold tabular-nums ${
-          emphasis ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900 dark:text-slate-50'
-        }`}
-      >
-        {value}
-      </p>
-      <p className="text-sm font-normal text-slate-600 dark:text-slate-400 mt-1">{text}</p>
-    </>
+const LedgerCell: React.FC<{
+  label: string;
+  value: number;
+  sub?: string;
+  to?: string;
+  emphasis?: boolean;
+}> = ({ label: text, value, sub, to, emphasis = false }) => {
+  const inner = (
+    <div className="flex flex-col justify-between h-full">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{text}</span>
+        {to && (
+          <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors shrink-0 stroke-[1.5]" />
+        )}
+      </div>
+      <div className="mt-2.5 flex items-baseline gap-2">
+        <p
+          className={`font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight ${
+            emphasis ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900 dark:text-slate-50'
+          }`}
+        >
+          {value}
+        </p>
+        {sub && <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{sub}</span>}
+      </div>
+    </div>
   );
+
   if (to) {
     return (
       <Link
         to={to}
-        className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] hover:border-slate-400/80 dark:hover:border-slate-600 hover:shadow-soft-sm transition-[border-color,box-shadow] duration-150"
+        className="group block px-5 py-4 sm:py-5 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/40 transition-colors"
       >
-        {body}
+        {inner}
       </Link>
     );
   }
   return (
     <div
-      className={`rounded-xl p-5 border shadow-soft-xs ${
-        emphasis
-          ? 'bg-[#F3FAF6] dark:bg-emerald-950/30 border-emerald-200/90 dark:border-emerald-800/70'
-          : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800 dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]'
+      className={`px-5 py-4 sm:py-5 ${
+        emphasis ? 'bg-[#F3FAF6]/70 dark:bg-emerald-950/20' : ''
       }`}
     >
-      {body}
+      {inner}
     </div>
   );
 };
@@ -211,73 +219,133 @@ export const EmployerDashboard: React.FC = () => {
           <Link to="/employer/analytics" className={`${btnSecondary} text-xs sm:text-sm py-2 px-3.5`} data-testid="btn-employer-analytics">
             <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" /> {isVi ? 'Thống kê tuyển dụng' : 'Analytics'}
           </Link>
+          <Link to="/employer/jobs/new" className={`${btnPrimary} text-xs sm:text-sm py-2 px-3.5`}>
+            <Plus className="w-4 h-4 stroke-[1.75]" /> {isVi ? 'Đăng tin mới' : 'Post job'}
+          </Link>
         </div>
       </div>
 
-      {/* Company Plan & Spotlight Quota Strip */}
-      {subStatus && (
-        <div
-          data-testid="employer-plan-strip"
-          className={`mt-5 rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 transition-colors ${
-            (subStatus.activeTier ?? 'FREE').toUpperCase() === 'VIP'
-              ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-700/60'
-              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-soft-xs'
-          }`}
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <span
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                (subStatus.activeTier ?? 'FREE').toUpperCase() === 'VIP'
-                  ? 'bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
-                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Crown className="w-5 h-5 stroke-[1.5]" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                  {isVi ? subStatus.activePlanNameVi : subStatus.activePlanNameEn}
-                </span>
-                <TierBadge tier={subStatus.activeTier} kind="company" />
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
-                {subStatus.isActivePaidPlan
-                  ? isVi
-                    ? `Hạn mức tin nổi bật Trang chủ: ${subStatus.featuredJobsUsed} / ${subStatus.maxFeaturedJobs} tin đang bật · Còn ${subStatus.daysRemaining} ngày`
-                    : `Homepage Spotlight quota: ${subStatus.featuredJobsUsed} / ${subStatus.maxFeaturedJobs} active · ${subStatus.daysRemaining}d left`
-                  : isVi
-                    ? 'Nâng cấp gói VIP Partner để đưa công ty và tin tuyển dụng lên vị trí ưu tiên trên Trang chủ.'
-                    : 'Upgrade to VIP Partner to showcase your company and jobs at the top of the Homepage.'}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/pricing?role=employer"
-            data-testid="btn-employer-manage-plan"
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-colors shrink-0 ${
-              subStatus.isActivePaidPlan
-                ? 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-400'
-                : 'bg-amber-600 hover:bg-amber-700 text-white'
+      {/* Company Plan & Spotlight Quota Strip — Architectural Twilight VIP framing */}
+      {subStatus && (() => {
+        const isVipPlan = (subStatus.activeTier ?? 'FREE').toUpperCase() === 'VIP' || subStatus.isActivePaidPlan;
+        const quotaPct =
+          subStatus.maxFeaturedJobs > 0
+            ? Math.min(100, Math.round((subStatus.featuredJobsUsed / subStatus.maxFeaturedJobs) * 100))
+            : 0;
+        return (
+          <div
+            data-testid="employer-plan-strip"
+            className={`relative mt-5 rounded-2xl border overflow-hidden ${
+              isVipPlan
+                ? 'bg-[#171614] border-amber-500/35 text-[#F2EFE9]'
+                : 'bg-white dark:bg-[#1C1B19] border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]'
             }`}
           >
-            <Crown className="w-3.5 h-3.5 stroke-[1.5]" />
-            {subStatus.isActivePaidPlan
-              ? isVi
-                ? 'Quản lý gói VIP'
-                : 'Manage VIP plan'
-              : isVi
-                ? 'Nâng cấp VIP'
-                : 'Upgrade to VIP'}
-          </Link>
-        </div>
-      )}
+            {/* Feathered architectural studio accent on right edge */}
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-72 hidden md:block">
+              <img
+                src="/images/employer-vip-atelier.webp"
+                alt=""
+                aria-hidden="true"
+                className={`w-full h-full object-cover object-center ${isVipPlan ? 'opacity-40' : 'opacity-20 dark:opacity-25'}`}
+              />
+              <div
+                className={`absolute inset-0 bg-gradient-to-r ${
+                  isVipPlan
+                    ? 'from-[#171614] via-[#171614]/80 to-transparent'
+                    : 'from-white via-white/90 to-transparent dark:from-[#1C1B19] dark:via-[#1C1B19]/90'
+                }`}
+              />
+            </div>
 
-      <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat label={isVi ? 'Tin đang tuyển' : 'Active jobs'} value={open} emphasis />
-        <Stat label={isVi ? 'Tổng hồ sơ' : 'Total applications'} value={apps.length} to="/employer/applicants" />
-        <Stat label={isVi ? 'Hồ sơ mới chưa xem' : 'New applications'} value={fresh} to="/employer/applicants?stage=APPLIED" />
-        <Stat label={isVi ? 'Đang phỏng vấn' : 'In interview'} value={interviewing} to="/employer/applicants?stage=INTERVIEW" />
+            <div className="relative z-10 px-5 py-4 sm:px-6 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                <span
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                    isVipPlan
+                      ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                      : 'bg-[#FAF9F5] dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  <Crown className="w-5 h-5 stroke-[1.5]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`text-sm font-semibold ${isVipPlan ? 'text-[#F2EFE9]' : 'text-slate-900 dark:text-slate-50'}`}>
+                      {isVi ? subStatus.activePlanNameVi : subStatus.activePlanNameEn}
+                    </span>
+                    <TierBadge tier={subStatus.activeTier} kind="company" />
+                  </div>
+                  <p className={`text-xs mt-1 tabular-nums ${isVipPlan ? 'text-[#C8C3B8]' : 'text-slate-600 dark:text-slate-400'}`}>
+                    {subStatus.isActivePaidPlan
+                      ? isVi
+                        ? `Hạn mức tin nổi bật Trang chủ: ${subStatus.featuredJobsUsed} / ${subStatus.maxFeaturedJobs} tin đang bật · Còn ${subStatus.daysRemaining} ngày`
+                        : `Homepage Spotlight quota: ${subStatus.featuredJobsUsed} / ${subStatus.maxFeaturedJobs} active · ${subStatus.daysRemaining}d left`
+                      : isVi
+                        ? 'Nâng cấp gói VIP Partner để đưa công ty và tin tuyển dụng lên vị trí ưu tiên trên Trang chủ.'
+                        : 'Upgrade to VIP Partner to showcase your company and jobs at the top of the Homepage.'}
+                  </p>
+                  {subStatus.isActivePaidPlan && subStatus.maxFeaturedJobs > 0 && (
+                    <div className="mt-2.5 flex items-center gap-2.5 max-w-xs">
+                      <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-full rounded-full bg-amber-400" style={{ width: `${quotaPct}%` }} />
+                      </div>
+                      <span className="font-mono text-[11px] tabular-nums text-amber-300">
+                        {subStatus.featuredJobsUsed}/{subStatus.maxFeaturedJobs}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <Link
+                to="/pricing?role=employer"
+                data-testid="btn-employer-manage-plan"
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-colors shrink-0 ${
+                  isVipPlan
+                    ? 'border border-amber-400/40 bg-white/10 hover:bg-white/15 text-[#F2EFE9]'
+                    : 'bg-[#B47B2B] hover:bg-[#9C6821] text-white'
+                }`}
+              >
+                <Crown className="w-3.5 h-3.5 stroke-[1.5]" />
+                {subStatus.isActivePaidPlan
+                  ? isVi
+                    ? 'Quản lý gói VIP'
+                    : 'Manage VIP plan'
+                  : isVi
+                    ? 'Nâng cấp VIP'
+                    : 'Upgrade to VIP'}
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Flush 4-Column Enterprise KPI Ledger */}
+      <div className="mt-6 bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <LedgerCell
+            label={isVi ? 'Tin đang tuyển' : 'Active jobs'}
+            value={open}
+            sub={isVi ? `/ ${jobs.length} tổng tin` : `/ ${jobs.length} total`}
+            emphasis
+          />
+          <LedgerCell
+            label={isVi ? 'Tổng hồ sơ' : 'Total applications'}
+            value={apps.length}
+            to="/employer/applicants"
+          />
+          <LedgerCell
+            label={isVi ? 'Hồ sơ mới chưa xem' : 'New applications'}
+            value={fresh}
+            to="/employer/applicants?stage=APPLIED"
+          />
+          <LedgerCell
+            label={isVi ? 'Đang phỏng vấn' : 'In interview'}
+            value={interviewing}
+            to="/employer/applicants?stage=INTERVIEW"
+          />
+        </div>
       </div>
 
       <div className="mt-6">

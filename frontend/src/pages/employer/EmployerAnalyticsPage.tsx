@@ -174,92 +174,86 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
       {data && (
         <>
-          {/* Top 4 KPI Cards — True end-to-end metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
-                <span className="text-xs font-medium">
-                  {isEn ? 'Total applications' : 'Tổng hồ sơ ứng tuyển'}
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                  <Users className="w-4 h-4 stroke-[1.5]" />
-                </span>
+          {/* Flush 4-Column Enterprise KPI Ledger — True end-to-end metrics */}
+          <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800">
+              <div className="px-5 py-5">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium">
+                    {isEn ? 'Total applications' : 'Tổng hồ sơ ứng tuyển'}
+                  </span>
+                  <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400 stroke-[1.5]" />
+                </div>
+                <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 mt-2.5" data-testid="kpi-total-apps">
+                  {data.kpis.totalApplications}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                  <span className="font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">{data.kpis.activeJobs}</span>{' '}
+                  {isEn ? 'active job openings' : 'tin đang mở nhận hồ sơ'}
+                </p>
               </div>
-              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-total-apps">
-                {data.kpis.totalApplications}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                <span className="font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">{data.kpis.activeJobs}</span>{' '}
-                {isEn ? 'active job openings' : 'tin đang mở nhận hồ sơ'}
-              </p>
-            </div>
 
-            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
-                <span className="text-xs font-medium">
-                  {isEn ? 'Overall hire rate' : 'Tỷ lệ tuyển thành công'}
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                  <TrendingUp className="w-4 h-4 stroke-[1.5]" />
-                </span>
+              <div className="px-5 py-5 bg-[#F3FAF6]/65 dark:bg-emerald-950/20">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium">
+                    {isEn ? 'Overall hire rate' : 'Tỷ lệ tuyển thành công'}
+                  </span>
+                  <TrendingUp className="w-4 h-4 text-emerald-700 dark:text-emerald-400 stroke-[1.5]" />
+                </div>
+                <p className="font-mono text-3xl font-semibold tabular-nums text-emerald-800 dark:text-emerald-300 mt-2.5" data-testid="kpi-hire-rate">
+                  {overallHirePct}%
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+                  {isEn
+                    ? `${hired} of ${applied} applicants hired`
+                    : `${hired}/${applied} hồ sơ được tiếp nhận`}
+                </p>
               </div>
-              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-hire-rate">
-                {overallHirePct}%
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
-                {isEn
-                  ? `${hired} of ${applied} applicants hired`
-                  : `${hired}/${applied} hồ sơ được tiếp nhận`}
-              </p>
-            </div>
 
-            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
-                <span className="text-xs font-medium">
-                  {isEn ? 'Interview reach rate' : 'Tỷ lệ vào phỏng vấn'}
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-[#FAF9F5] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
-                  <UserCheck className="w-4 h-4 stroke-[1.5]" />
-                </span>
+              <div className="px-5 py-5">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium">
+                    {isEn ? 'Interview reach rate' : 'Tỷ lệ vào phỏng vấn'}
+                  </span>
+                  <UserCheck className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
+                </div>
+                <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 mt-2.5" data-testid="kpi-interview-rate">
+                  {overallInterviewPct}%
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+                  {isEn
+                    ? `${interview} of ${applied} reached interview`
+                    : `${interview}/${applied} hồ sơ vào vòng phỏng vấn`}
+                </p>
               </div>
-              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50" data-testid="kpi-interview-rate">
-                {overallInterviewPct}%
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
-                {isEn
-                  ? `${interview} of ${applied} reached interview`
-                  : `${interview}/${applied} hồ sơ vào vòng phỏng vấn`}
-              </p>
-            </div>
 
-            <div className="bg-white dark:bg-[#1C1B19] p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)]">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 mb-2.5">
-                <span className="text-xs font-medium">
-                  {isEn ? 'Avg time to hire' : 'Thời gian nhận việc TB'}
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-[#FAF9F5] dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
-                  <Clock className="w-4 h-4 stroke-[1.5]" />
-                </span>
+              <div className="px-5 py-5">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium">
+                    {isEn ? 'Avg time to hire' : 'Thời gian nhận việc TB'}
+                  </span>
+                  <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.5]" />
+                </div>
+                <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 mt-2.5">
+                  {data.kpis.avgDaysToHire}{' '}
+                  <span className="font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
+                    {isEn ? 'days' : 'ngày'}
+                  </span>
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                  {isEn
+                    ? `All reviewed apps avg: ${data.kpis.avgDaysToReview}d`
+                    : `Trung bình mọi hồ sơ đã duyệt: ${data.kpis.avgDaysToReview} ngày`}
+                </p>
               </div>
-              <p className="font-mono text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                {data.kpis.avgDaysToHire}{' '}
-                <span className="font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
-                  {isEn ? 'days' : 'ngày'}
-                </span>
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                {isEn
-                  ? `All reviewed apps avg: ${data.kpis.avgDaysToReview}d`
-                  : `Trung bình mọi hồ sơ đã duyệt: ${data.kpis.avgDaysToReview} ngày`}
-              </p>
             </div>
           </div>
 
-          {/* 5-Stage Hiring Funnel Visual — Monochrome warm slate + forest emerald emphasis */}
-          <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          {/* 5-Stage Hiring Funnel Visual — Flush hairline-divided architectural ledger */}
+          <div className="bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden">
+            <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                   {isEn ? '5-Stage Hiring Funnel' : 'Phễu tuyển dụng 5 vòng'}
                 </h2>
@@ -269,23 +263,26 @@ export const EmployerAnalyticsPage: React.FC = () => {
                     : 'Hiển thị tỷ lệ trên tổng hồ sơ ở mỗi vòng kèm tỷ lệ chuyển tiếp so với vòng liền trước.'}
                 </p>
               </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {isEn ? `Base: ${applied} applicants` : `Cơ sở tính: ${applied} hồ sơ đã nộp`}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" data-testid="funnel-container">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-y border-slate-200/80 dark:border-slate-800 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800"
+              data-testid="funnel-container"
+            >
               {funnelStages.map((s) => (
                 <div
                   key={s.step}
-                  className={`p-4 rounded-xl border flex flex-col justify-between ${
+                  className={`p-5 flex flex-col justify-between ${
                     s.emphasis
-                      ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70'
-                      : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800'
+                      ? 'bg-[#F3FAF6]/80 dark:bg-emerald-950/25'
+                      : 'bg-white dark:bg-[#1C1B19]'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span
                         className={`font-medium ${
                           s.emphasis
@@ -293,30 +290,42 @@ export const EmployerAnalyticsPage: React.FC = () => {
                             : 'text-slate-700 dark:text-slate-200'
                         }`}
                       >
-                        {s.step}. {s.label}
+                        <span className="font-mono text-slate-400 dark:text-slate-500 mr-1">0{s.step}</span>
+                        {s.label}
                       </span>
                       <span
                         className={`font-mono text-xs tabular-nums ${
                           s.emphasis
                             ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
-                            : 'text-slate-600 dark:text-slate-300'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}
                         title={isEn ? 'Share of total applicants' : 'Tỷ lệ trên tổng hồ sơ đã nộp'}
                       >
                         {s.overallPct}%
                       </span>
                     </div>
+
                     <p
-                      className={`text-2xl font-semibold tabular-nums ${
+                      className={`font-mono text-3xl font-semibold tabular-nums mt-3 ${
                         s.emphasis
-                          ? 'text-emerald-900 dark:text-emerald-200'
+                          ? 'text-emerald-800 dark:text-emerald-300'
                           : 'text-slate-900 dark:text-slate-50'
                       }`}
                     >
                       {s.count}
                     </p>
+
+                    <div className="mt-3 h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          s.emphasis ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-slate-500'
+                        }`}
+                        style={{ width: `${Math.max(s.overallPct, s.count > 0 ? 4 : 0)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-700/70 space-y-1">
+
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
                     <p
                       className={`text-xs flex items-center gap-1 ${
                         s.emphasis
@@ -338,7 +347,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Monotonic End-to-End Funnel Progress Bar */}
-            <div className="space-y-2">
+            <div className="px-6 py-4 bg-[#FAF9F5]/70 dark:bg-[#171614]/60 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                 <span className="font-medium">
                   {isEn ? 'End-to-end funnel progression' : 'Tiến trình chuyển đổi trên tổng hồ sơ'}
@@ -397,77 +406,79 @@ export const EmployerAnalyticsPage: React.FC = () => {
           {/* Quality Distribution & Top Jobs Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Skill Match Quality Breakdown */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-5">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                  <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-                  {isEn ? 'Applicant skill match quality' : 'Phân bổ độ khớp kỹ năng'}
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {isEn
-                    ? 'Distribution of applicants by CV–JD skill match score.'
-                    : 'Tỷ lệ ứng viên theo mức độ khớp giữa hồ sơ CV và yêu cầu vị trí.'}
-                </p>
+            <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] flex flex-col justify-between gap-5">
+              <div className="space-y-5">
+                <div>
+                  <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                    <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
+                    {isEn ? 'Applicant skill match quality' : 'Phân bổ độ khớp kỹ năng'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {isEn
+                      ? 'Distribution of applicants by CV–JD skill match score.'
+                      : 'Tỷ lệ ứng viên theo mức độ khớp giữa hồ sơ CV và yêu cầu vị trí.'}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                        {isEn ? 'High match (≥ 75%)' : 'Rất phù hợp (≥ 75%)'}
+                      </span>
+                      <span className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                        {data.quality.highMatchCount} ({data.quality.highMatchPct}%)
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full"
+                        style={{ width: `${data.quality.highMatchPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-amber-600" />
+                        {isEn ? 'Moderate match (50%–74%)' : 'Phù hợp khá (50%–74%)'}
+                      </span>
+                      <span className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                        {data.quality.mediumMatchCount} ({data.quality.mediumMatchPct}%)
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-amber-500 rounded-full"
+                        style={{ width: `${data.quality.mediumMatchPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-slate-400" />
+                        {isEn ? 'Skill gap (< 50%)' : 'Thiếu kỹ năng chính (< 50%)'}
+                      </span>
+                      <span className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                        {data.quality.lowMatchCount} ({data.quality.lowMatchPct}%)
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-slate-400 rounded-full"
+                        style={{ width: `${data.quality.lowMatchPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                      {isEn ? 'High match (≥ 75%)' : 'Rất phù hợp (≥ 75%)'}
-                    </span>
-                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
-                      {data.quality.highMatchCount} ({data.quality.highMatchPct}%)
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full"
-                      style={{ width: `${data.quality.highMatchPct}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-amber-600" />
-                      {isEn ? 'Moderate match (50%–74%)' : 'Phù hợp khá (50%–74%)'}
-                    </span>
-                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
-                      {data.quality.mediumMatchCount} ({data.quality.mediumMatchPct}%)
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-amber-500 rounded-full"
-                      style={{ width: `${data.quality.mediumMatchPct}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-slate-400" />
-                      {isEn ? 'Skill gap (< 50%)' : 'Thiếu kỹ năng chính (< 50%)'}
-                    </span>
-                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
-                      {data.quality.lowMatchCount} ({data.quality.lowMatchPct}%)
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-slate-400 rounded-full"
-                      style={{ width: `${data.quality.lowMatchPct}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
-                <p className="font-medium text-slate-900 dark:text-slate-100 mb-1">
+              <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                <p className="font-semibold text-slate-900 dark:text-slate-100 mb-1">
                   {isEn ? 'Suggested next step' : 'Gợi ý tối ưu tuyển dụng'}
                 </p>
                 <p className="leading-relaxed">
@@ -483,9 +494,9 @@ export const EmployerAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Top Performing Jobs Table */}
-            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft-xs space-y-4">
+            <div className="lg:col-span-2 bg-white dark:bg-[#1C1B19] rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 flex items-center gap-2">
                   <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                   {isEn ? 'Performance by job opening' : 'Hiệu quả theo từng tin tuyển dụng'}
                 </h2>
