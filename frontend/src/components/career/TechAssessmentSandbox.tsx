@@ -681,7 +681,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
         <div className="lg:col-span-5 space-y-4">
           
           {/* Problem Statement Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm space-y-5">
+          <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs space-y-5">
             <div>
               <h3 className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-2">
                 {isVi ? 'Yêu cầu kỹ thuật thực tế' : 'Enterprise Scenario'}
@@ -692,12 +692,12 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
             </div>
 
             {/* Constraints */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+              <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.6]" />
                 <span>{isVi ? 'Ràng buộc hệ thống & Độ phức tạp' : 'Constraints & Complexity'}</span>
               </h4>
-              <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400 font-mono">
+              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono">
                 {activeProblem.constraints.map((c, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">•</span>
@@ -763,62 +763,55 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
         {/* Right Column: Code Editor + Runner & AI Review (7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
           
-          {/* Editor Header Toolbar */}
-          <div className="bg-slate-900 rounded-2xl p-3.5 border border-slate-800 shadow-soft-sm flex flex-wrap items-center justify-between gap-3 text-slate-200">
-            {/* Language Selector */}
-            <div className="flex items-center gap-2">
-              <FileCode className="w-4 h-4 text-emerald-400" />
-              <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700 text-xs font-medium">
-                {(['typescript', 'javascript', 'python', 'go'] as const).map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    data-testid={`btn-lang-${lang}`}
-                    onClick={() => setSelectedLanguage(lang)}
-                    className={`px-2.5 py-1 rounded-lg capitalize transition-colors cursor-pointer ${
-                      selectedLanguage === lang
-                        ? 'bg-emerald-600 text-white font-semibold'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {lang === 'typescript' ? 'TS' : lang === 'javascript' ? 'JS' : lang}
-                  </button>
-                ))}
+          {/* Unified Code Editor Workbench (Merged Language Bar + Code Surface) */}
+          <div className="rounded-2xl bg-[#151513] border border-slate-800 overflow-hidden shadow-soft-sm">
+            <div className="px-4 py-3 bg-[#1C1B19] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-slate-200">
+              <div className="flex items-center gap-2.5">
+                <FileCode className="w-4 h-4 text-emerald-400 shrink-0 stroke-[1.6]" />
+                <div className="flex items-center gap-1 bg-[#262522] p-0.5 rounded-lg border border-slate-700/80 text-xs font-medium">
+                  {(['typescript', 'javascript', 'python', 'go'] as const).map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      data-testid={`btn-lang-${lang}`}
+                      onClick={() => setSelectedLanguage(lang)}
+                      className={`px-2.5 py-1 rounded-md capitalize transition-colors cursor-pointer ${
+                        selectedLanguage === lang
+                          ? 'bg-emerald-600 text-white font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {lang === 'typescript' ? 'TS' : lang === 'javascript' ? 'JS' : lang}
+                    </button>
+                  ))}
+                </div>
+                <span className="hidden sm:inline font-mono text-xs text-slate-400">
+                  Solution.{selectedLanguage === 'typescript' ? 'ts' : selectedLanguage === 'javascript' ? 'js' : selectedLanguage === 'python' ? 'py' : 'go'}
+                </span>
               </div>
-            </div>
 
-            {/* Secondary Toolbar Actions */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                data-testid="btn-reset-code"
-                onClick={handleResetCode}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-                title={isVi ? 'Khôi phục mẫu ban đầu' : 'Reset to starter boilerplate'}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isVi ? 'Đặt lại' : 'Reset'}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="btn-reset-code"
+                  onClick={handleResetCode}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#262522] hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title={isVi ? 'Khôi phục mẫu ban đầu' : 'Reset to starter boilerplate'}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{isVi ? 'Đặt lại' : 'Reset'}</span>
+                </button>
 
-              <button
-                type="button"
-                data-testid="btn-copy-code"
-                onClick={handleCopyCode}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span className="hidden sm:inline">{copiedCode ? (isVi ? 'Đã sao chép' : 'Copied') : (isVi ? 'Sao chép' : 'Copy')}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive Code Editor Box */}
-          <div className="relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden font-mono text-xs">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 text-xs text-slate-400">
-              <span className="text-slate-200 font-medium">
-                Solution.{selectedLanguage === 'typescript' ? 'ts' : selectedLanguage === 'javascript' ? 'js' : selectedLanguage === 'python' ? 'py' : 'go'}
-              </span>
-              <span className="text-slate-400 font-sans">UTF-8 · Tab Size: 2</span>
+                <button
+                  type="button"
+                  data-testid="btn-copy-code"
+                  onClick={handleCopyCode}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#262522] hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span className="hidden sm:inline">{copiedCode ? (isVi ? 'Đã sao chép' : 'Copied') : (isVi ? 'Sao chép' : 'Copy')}</span>
+                </button>
+              </div>
             </div>
 
             <textarea
@@ -828,7 +821,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
               onChange={(e) => setUserCode(e.target.value)}
               rows={16}
               spellCheck={false}
-              className="w-full bg-slate-950 text-emerald-300 p-5 font-mono text-sm sm:text-xs leading-relaxed focus:outline-none resize-y border-none"
+              className="w-full bg-[#151513] text-emerald-300 p-5 font-mono text-sm sm:text-xs leading-relaxed focus:outline-none resize-y border-none block"
               placeholder="// Write your algorithm implementation here..."
             />
           </div>

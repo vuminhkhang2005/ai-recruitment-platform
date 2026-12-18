@@ -205,170 +205,145 @@ export const CareerRoadmapPreview: React.FC = () => {
   ];
 
   return (
-    <section id="roadmap" className="scroll-mt-24 py-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            <TrendingUp className="w-3.5 h-3.5 stroke-[1.5]" />
-            <span>{t.roadmap.badge}</span>
-          </div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-slate-900 dark:text-slate-50 tracking-tight">
-            {t.roadmap.headline}
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-            {t.roadmap.subtitle}
-          </p>
-        </div>
-
-        {/* Interactive Track Selector */}
-        <div className="flex flex-wrap lg:flex-nowrap justify-center items-center gap-2 max-w-5xl mx-auto">
-          {tracks.map((track, i) => (
-            <button
-              key={track.title}
-              type="button"
-              onClick={() => setSelectedRoadmapIdx(i)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+    <section id="roadmap" className="scroll-mt-24 space-y-6">
+      {/* Interactive Track Selector (Clean Top Bar — Zero Triple-Nested Wrappers) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {tracks.map((track, i) => (
+          <button
+            key={track.title}
+            type="button"
+            onClick={() => setSelectedRoadmapIdx(i)}
+            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition-colors duration-150 cursor-pointer flex items-center gap-2.5 whitespace-nowrap ${
+              selectedRoadmapIdx === i
+                ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9] shadow-soft-xs'
+                : 'bg-white dark:bg-[#1C1B19] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+            }`}
+          >
+            <span>{track.title}</span>
+            <span
+              className={`px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums ${
                 selectedRoadmapIdx === i
-                  ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
-                  : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
+                  ? 'bg-white/20 dark:bg-black/15 text-white dark:text-[#151513]'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}
             >
-              <span>{track.title}</span>
-              <span
-                className={`px-2 py-0.5 rounded text-[11px] font-mono tabular-nums ${
-                  selectedRoadmapIdx === i
-                    ? 'bg-white/20 dark:bg-black/15 text-white dark:text-[#151513]'
-                    : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                {track.duration}
+              {track.duration}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Unified Architectural Roadmap Canvas (Single Surface, Hairline-Divided Milestones) */}
+      <div className="bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs overflow-hidden">
+        {/* Header Info + Readiness Ledger */}
+        <div className="p-6 sm:p-8 bg-[#FAF9F5]/80 dark:bg-[#181715] border-b border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 stroke-[1.6]" />
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.roadmap.targetTitle.replace(/:+$/, '')}</span>
+              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono tabular-nums">
+                {isEn ? '+65% income growth' : '+65% thu nhập'}
               </span>
-            </button>
-          ))}
+            </div>
+            <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-slate-900 dark:text-slate-50 tracking-tight">
+              {isEn && (currentRoadmap as any).targetRoleEn ? (currentRoadmap as any).targetRoleEn : currentRoadmap.targetRole}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              {isEn
+                ? 'Expected range: $2,800 – $3,800/mo · Market demand: High'
+                : 'Mức lương dự kiến: 65 – 90 triệu/tháng ($2,800 – $3,800) · Nhu cầu: Rất cao'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4 lg:pl-6 lg:border-l border-slate-200/80 dark:border-slate-800 shrink-0">
+            <div className="lg:text-right">
+              <div className="text-xs text-slate-500 dark:text-slate-400">{t.roadmap.readinessLabel.replace(/:+$/, '')}</div>
+              <div className="text-xl font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                {currentRoadmap.matchCurrent}% → {currentRoadmap.matchTarget}%
+              </div>
+              <div className="w-36 bg-slate-200/80 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-2 lg:ml-auto">
+                <div className="bg-emerald-600 dark:bg-emerald-400 h-full rounded-full" style={{ width: `${currentRoadmap.matchTarget}%` }} />
+              </div>
+            </div>
+            <GraduationCap className="w-6 h-6 text-emerald-700 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
+          </div>
         </div>
 
-        {/* Roadmap Display Card */}
-        <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 max-w-5xl mx-auto">
-          {/* Header Info with Salary Trajectory */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-6 border-b border-slate-200/90 dark:border-slate-800 gap-5">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.roadmap.targetTitle.replace(/:+$/, '')}:</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono tabular-nums">
-                  {isEn ? '+65% income growth' : '+65% thu nhập'}
-                </span>
+        {/* Hairline-Divided Milestone Rows (Zero Nested Cards) */}
+        <ol className="divide-y divide-slate-200/80 dark:divide-slate-800 px-6 sm:px-8">
+          {currentRoadmap.milestones.map((m) => (
+            <li key={m.step} className="py-6 flex items-start gap-4 sm:gap-6">
+              <div
+                className={`w-10 h-10 rounded-lg flex items-center justify-center font-mono tabular-nums text-xs font-medium shrink-0 mt-0.5 ${
+                  m.status === 'completed'
+                    ? 'bg-emerald-600 text-white'
+                    : m.status === 'in-progress'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                {m.status === 'completed' ? <CheckCircle2 className="w-4 h-4 text-white stroke-[1.75]" /> : `0${m.step}`}
               </div>
-              <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50">
-                {isEn && (currentRoadmap as any).targetRoleEn ? (currentRoadmap as any).targetRoleEn : currentRoadmap.targetRole}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                {isEn
-                  ? 'Expected range: $2,800 – $3,800/mo · Market demand: High'
-                  : 'Mức lương dự kiến: 65 – 90 triệu/tháng ($2,800 – $3,800) · Nhu cầu: Rất cao'}
-              </p>
-            </div>
 
-            <div className="flex items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/90 dark:border-slate-700">
-              <div className="text-right">
-                <div className="text-xs text-slate-500 dark:text-slate-400">{t.roadmap.readinessLabel.replace(/:+$/, '')}</div>
-                <div className="text-lg font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
-                  {currentRoadmap.matchCurrent}% → {currentRoadmap.matchTarget}%
-                </div>
-                <div className="w-28 bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1.5 ml-auto">
-                  <div className="bg-emerald-600 dark:bg-emerald-400 h-full rounded-full" style={{ width: `${currentRoadmap.matchTarget}%` }} />
-                </div>
-              </div>
-              <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                <GraduationCap className="w-5 h-5 stroke-[1.5]" />
-              </div>
-            </div>
-          </div>
-
-          {/* Stepper Timeline */}
-          <div className="py-6 space-y-5">
-            {currentRoadmap.milestones.map((m, idx) => (
-              <div key={m.step} className="flex items-start gap-4 sm:gap-5">
-                {/* Step Indicator Column */}
-                <div className="flex flex-col items-center shrink-0">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center font-mono tabular-nums text-xs font-medium ${
-                      m.status === 'completed'
-                        ? 'bg-emerald-600 text-white'
-                        : m.status === 'in-progress'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600 dark:border-emerald-400 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {m.status === 'completed' ? <CheckCircle2 className="w-4 h-4 text-white stroke-[1.5]" /> : `0${m.step}`}
-                  </div>
-                  {idx < currentRoadmap.milestones.length - 1 && (
-                    <div className="w-px h-14 bg-slate-200 dark:bg-slate-700 my-1.5" />
-                  )}
-                </div>
-
-                {/* Milestone Details */}
-                <div className="flex-1 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
-                        {isEn && (m as any).titleEn ? (m as any).titleEn : m.title}
-                      </h4>
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
-                          m.status === 'completed'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
-                            : m.status === 'in-progress'
+              <div className="flex-1 min-w-0 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                      {isEn && (m as any).titleEn ? (m as any).titleEn : m.title}
+                    </h3>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                        m.status === 'completed'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
+                          : m.status === 'in-progress'
                             ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                        }`}
-                      >
-                        {m.status === 'completed' ? (isEn ? 'Completed' : 'Đã hoàn thành') : m.status === 'in-progress' ? (isEn ? 'In progress' : 'Đang thực hiện') : (isEn ? 'Next up' : 'Mục tiêu tới')}
-                      </span>
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-slate-500 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
-                      {isEn ? ((m as any).estimatedHoursEn || m.estimatedHours.replace(/Giờ/gi, 'Hours')) : m.estimatedHours}
+                      }`}
+                    >
+                      {m.status === 'completed' ? (isEn ? 'Completed' : 'Đã hoàn thành') : m.status === 'in-progress' ? (isEn ? 'In progress' : 'Đang thực hiện') : (isEn ? 'Next up' : 'Mục tiêu tới')}
                     </span>
                   </div>
+                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
+                    <Clock className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
+                    {isEn ? ((m as any).estimatedHoursEn || m.estimatedHours.replace(/Giờ/gi, 'Hours')) : m.estimatedHours}
+                  </span>
+                </div>
 
-                  {/* Skills tags in this step */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span className="text-xs text-slate-500 mr-0.5">{t.roadmap.skillsGoalLabel.replace(/:+$/, '')}:</span>
-                    {m.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2.5 py-0.5 rounded-md text-xs font-medium border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">{t.roadmap.skillsGoalLabel.replace(/:+$/, '')}:</span>
+                  {m.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="px-2.5 py-0.5 rounded-md text-xs font-medium border bg-[#FAF9F5] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-slate-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            </li>
+          ))}
+        </ol>
 
-          {/* Roadmap Bottom Action */}
-          <div className="pt-5 border-t border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
-              {t.roadmap.disclaimer}
-            </p>
-            <button
-              type="button"
-              data-testid="open-roadmap-generator-btn"
-              onClick={() => {
-                setIsGeneratorModalOpen(true);
-                if (!generatedCustomPlan) {
-                  handleGenerateCustomPlan();
-                }
-              }}
+        {/* Roadmap Bottom Action */}
+        <div className="px-6 sm:px-8 py-5 bg-[#FAF9F5]/80 dark:bg-[#181715] border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
+            {t.roadmap.disclaimer}
+          </p>
+          <button
+            type="button"
+            data-testid="open-roadmap-generator-btn"
+            onClick={() => {
+              setIsGeneratorModalOpen(true);
+              if (!generatedCustomPlan) {
+                handleGenerateCustomPlan();
+              }
+            }}
               className="px-5 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center gap-2 cursor-pointer shrink-0 transition-colors duration-150"
             >
-              <Compass className="w-4 h-4 stroke-[1.5]" />
-              <span>{t.roadmap.btnCreateRoadmap}</span>
-            </button>
-          </div>
+            <Compass className="w-4 h-4 stroke-[1.5]" />
+            <span>{t.roadmap.btnCreateRoadmap}</span>
+          </button>
         </div>
       </div>
 
