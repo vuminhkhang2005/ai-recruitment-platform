@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { ExternalLink, MapPin, Users, Building2, BadgeCheck } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ExternalLink, MapPin, Users, Building2, BadgeCheck } from 'lucide-react';
 import { ApiError, companyApi } from '../lib/api';
 import type { Company, Job } from '../lib/types';
 import { CompanyAvatar, EmptyState, ErrorBox, PageLoader, resolveCompanyBanner } from '../components/ui/primitives';
@@ -52,8 +52,18 @@ export const CompanyDetailPage: React.FC = () => {
   return (
     <>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <div className="mb-4">
+          <Link
+            to="/companies"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
+          >
+            <ArrowLeft className="w-4 h-4 stroke-[1.6]" />
+            <span>{isVi ? 'Danh sách doanh nghiệp' : 'All companies'}</span>
+          </Link>
+        </div>
+
         <div
-          className={`relative bg-white dark:bg-slate-900 border rounded-2xl overflow-hidden ${
+          className={`relative bg-white dark:bg-[#1C1B19] border rounded-2xl overflow-hidden shadow-soft-sm ${
             isVip
               ? 'border-amber-300/80 dark:border-amber-600/45 border-t-2 border-t-amber-600 dark:border-t-amber-500'
               : 'border-slate-200/90 dark:border-slate-800'
@@ -174,12 +184,53 @@ export const CompanyDetailPage: React.FC = () => {
               )}
             </div>
           </div>
+          {/* Flush Company Snapshot Strip */}
+          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+            <div className="px-5 sm:px-7 py-4">
+              <p className="font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                {jobs ? jobs.length : company.openJobsCount}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                {isVi ? 'Vị trí đang mở' : 'Open roles'}
+              </p>
+            </div>
+            <a href="#reviews" className="px-5 sm:px-7 py-4 hover:bg-white/70 dark:hover:bg-[#1C1B19] transition-colors duration-150">
+              <p className="font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                {company.reviewCount ? `${company.ratingAverage?.toFixed(1)} / 5` : '—'}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                {company.reviewCount
+                  ? isVi
+                    ? `Từ ${company.reviewCount} đánh giá`
+                    : `From ${company.reviewCount} reviews`
+                  : isVi
+                    ? 'Chưa có đánh giá'
+                    : 'No reviews yet'}
+              </p>
+            </a>
+            <div className="px-5 sm:px-7 py-4">
+              <p className="font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 truncate">
+                {company.companySize || '—'}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                {isVi ? 'Quy mô nhân sự' : 'Team size'}
+              </p>
+            </div>
+            <div className="px-5 sm:px-7 py-4">
+              <p className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 truncate pt-0.5">
+                {company.city ? getCityLabel(company.city, language) : '—'}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                {isVi ? 'Trụ sở chính' : 'Headquarters'}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Full-width 3-Column Open Jobs Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-5 tabular-nums">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-9">
+        <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-slate-900 dark:text-slate-50 mb-5 tabular-nums">
           {jobs
             ? isVi
               ? `${jobs.length} việc làm đang tuyển`

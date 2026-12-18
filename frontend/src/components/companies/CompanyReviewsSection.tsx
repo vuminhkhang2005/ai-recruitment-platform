@@ -388,10 +388,10 @@ export const CompanyReviewsSection: React.FC<{ companyId: number; companyName: s
 
   return (
     <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12 scroll-mt-24" data-testid="company-reviews">
-      <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-slate-100 mb-5 tabular-nums">
-        <MessageSquareText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-        {isVi ? 'Đánh giá từ ứng viên' : 'Candidate reviews'}
-        {total > 0 && <span className="text-base font-mono text-slate-400">({total})</span>}
+      <h2 className="flex items-center gap-2.5 font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-slate-900 dark:text-slate-50 mb-5 tabular-nums">
+        <MessageSquareText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
+        <span>{isVi ? 'Đánh giá từ ứng viên' : 'Candidate reviews'}</span>
+        {total > 0 && <span className="text-lg font-mono text-slate-400">({total})</span>}
       </h2>
 
       <div className="grid gap-6 lg:grid-cols-3">
