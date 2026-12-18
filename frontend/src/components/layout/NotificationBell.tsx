@@ -106,28 +106,28 @@ export const NotificationBell: React.FC = () => {
     <div className="relative" ref={ref}>
       <button
         onClick={toggle}
-        className="relative p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        className="relative p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         aria-label={isVi ? `Thông báo${count ? ` (${count} chưa đọc)` : ''}` : `Notifications${count ? ` (${count} unread)` : ''}`}
         data-testid="notification-bell"
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-5 h-5 stroke-[1.5]" />
         {count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-mono font-semibold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-[#1C1B19]">
             {count > 99 ? '99+' : count}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl shadow-soft-xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-            <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{isVi ? 'Thông báo' : 'Notifications'}</span>
+        <div className="absolute right-0 mt-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#1C1B19] text-slate-900 dark:text-slate-100 rounded-2xl shadow-soft-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden z-50">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80">
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{isVi ? 'Thông báo' : 'Notifications'}</span>
             {count > 0 && (
-              <button onClick={markAll} className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              <button onClick={markAll} className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer">
                 {isVi ? 'Đánh dấu đã đọc tất cả' : 'Mark all as read'}
               </button>
             )}
           </div>
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {items === null ? (
               <p className="p-4 text-sm text-slate-500">{isVi ? 'Đang tải…' : 'Loading...'}</p>
             ) : items.length === 0 ? (
@@ -137,16 +137,16 @@ export const NotificationBell: React.FC = () => {
                 <button
                   key={n.id}
                   onClick={() => openItem(n)}
-                  className={`w-full text-left px-4 py-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors ${
-                    n.isRead ? '' : 'bg-emerald-50/60 dark:bg-emerald-950/30'
+                  className={`w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer ${
+                    n.isRead ? '' : 'bg-[#F3FAF6] dark:bg-emerald-950/25'
                   }`}
                 >
                   <div className="flex gap-2.5">
-                    {!n.isRead && <span className="mt-1.5 w-2 h-2 rounded-full bg-emerald-500 shrink-0" />}
+                    {!n.isRead && <span className="mt-1.5 w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />}
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold leading-snug">{n.title}</p>
+                      <p className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">{n.title}</p>
                       {n.content && <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2">{n.content}</p>}
-                      <p className="text-[11px] text-slate-400 mt-1">{timeAgo(n.createdAt, language)}</p>
+                      <p className="text-[11px] text-slate-400 mt-1 tabular-nums">{timeAgo(n.createdAt, language)}</p>
                     </div>
                   </div>
                 </button>
@@ -156,7 +156,7 @@ export const NotificationBell: React.FC = () => {
           <Link
             to={isRecruiter ? '/employer/applicants' : '/applications'}
             onClick={() => setOpen(false)}
-            className="block text-center text-sm font-bold text-emerald-600 dark:text-emerald-400 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+            className="block text-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 py-3 border-t border-slate-100 dark:border-slate-800 hover:bg-[#FAF9F5] dark:hover:bg-slate-800/50 transition-colors"
           >
             {isRecruiter ? (isVi ? 'Xem tất cả ứng viên' : 'View all applicants') : (isVi ? 'Xem việc đã ứng tuyển' : 'View my applications')}
           </Link>

@@ -185,15 +185,15 @@ export const TeamPage: React.FC = () => {
     }
     if (role === 'INTERVIEWER') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/70">
-          <Shield className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/70">
+          <Shield className="w-3 h-3 stroke-[1.5]" />
           {isVi ? 'Người phỏng vấn' : 'Interviewer'}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
-        <ShieldCheck className="w-3 h-3" />
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
+        <ShieldCheck className="w-3 h-3 stroke-[1.5]" />
         {isVi ? 'Chuyên viên tuyển dụng' : 'Recruiter'}
       </span>
     );
@@ -385,6 +385,44 @@ export const TeamPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Role Permissions Architectural Reference Ledger */}
+      <div className="bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden mt-8">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+          <h2 className="font-editorial text-lg font-medium text-slate-900 dark:text-slate-50">
+            {isVi ? 'Phân quyền vai trò trong không gian tuyển dụng' : 'Workspace Role Permissions'}
+          </h2>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            {isVi ? '3 cấp phân quyền chuẩn doanh nghiệp' : '3 enterprise access tiers'}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <div className="p-5 space-y-2">
+            {roleBadge('ADMIN')}
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
+              {isVi
+                ? 'Toàn quyền quản lý hồ sơ công ty, nâng cấp gói VIP, mời hoặc thu hồi thành viên, đăng tin và phê duyệt Offer.'
+                : 'Full control over company branding, VIP subscription, member invitations, job postings, and final offers.'}
+            </p>
+          </div>
+          <div className="p-5 space-y-2">
+            {roleBadge('RECRUITER')}
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
+              {isVi
+                ? 'Đăng và chỉnh sửa tin tuyển dụng, lọc ứng viên, tìm kiếm chủ động trong Kho ứng viên, đặt lịch phỏng vấn và trao đổi.'
+                : 'Create and edit job postings, screen applicants, source from Talent Pool, schedule interviews, and message candidates.'}
+            </p>
+          </div>
+          <div className="p-5 space-y-2">
+            {roleBadge('INTERVIEWER')}
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
+              {isVi
+                ? 'Xem lịch phỏng vấn được phân công, đọc CV ứng viên, chấm bảng điểm đánh giá chuyên môn và để lại ghi chú hội đồng.'
+                : 'View assigned interview sessions, review candidate CVs, submit technical scorecards, and add hiring notes.'}
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Invite Member Modal */}
       {isInviteOpen && (

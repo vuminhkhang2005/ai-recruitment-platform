@@ -28,18 +28,18 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
   const isVi = language === 'vi';
   const candidateStages = isVi
     ? [
-        { key: 'APPLIED', label: '1. Đã nộp' },
-        { key: 'SCREENING', label: '2. Sàng lọc' },
-        { key: 'INTERVIEW', label: '3. Phỏng vấn' },
-        { key: 'OFFERED', label: '4. Đề nghị' },
-        { key: 'HIRED', label: '5. Đã tuyển' },
+        { key: 'APPLIED', label: '1. Đã nộp', short: 'Đã nộp' },
+        { key: 'SCREENING', label: '2. Sàng lọc', short: 'Sàng lọc' },
+        { key: 'INTERVIEW', label: '3. Phỏng vấn', short: 'PV' },
+        { key: 'OFFERED', label: '4. Đề nghị', short: 'Offer' },
+        { key: 'HIRED', label: '5. Đã tuyển', short: 'Tuyển' },
       ]
     : [
-        { key: 'APPLIED', label: '1. Applied' },
-        { key: 'SCREENING', label: '2. Screening' },
-        { key: 'INTERVIEW', label: '3. Interview' },
-        { key: 'OFFERED', label: '4. Offered' },
-        { key: 'HIRED', label: '5. Hired' },
+        { key: 'APPLIED', label: '1. Applied', short: 'Applied' },
+        { key: 'SCREENING', label: '2. Screening', short: 'Screen' },
+        { key: 'INTERVIEW', label: '3. Interview', short: 'Interview' },
+        { key: 'OFFERED', label: '4. Offered', short: 'Offer' },
+        { key: 'HIRED', label: '5. Hired', short: 'Hired' },
       ];
   const isRejected = stage === 'REJECTED';
   const isWithdrawn = stage === 'WITHDRAWN';
@@ -47,10 +47,10 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
   const activeIndex = currentIndex >= 0 ? currentIndex : 0;
 
   return (
-    <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 overflow-x-auto pb-1" aria-label={isVi ? 'Tiến độ hồ sơ' : 'Application progress'}>
-      <div className="relative min-w-[330px]">
-        {/* Track Line */}
-        <div className="absolute top-3 left-3 right-3 h-1 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 rounded-full overflow-hidden">
+    <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800" aria-label={isVi ? 'Tiến độ hồ sơ' : 'Application progress'}>
+      <div className="relative">
+        {/* Track Line aligned between first and last column centers */}
+        <div className="absolute top-3 left-[10%] right-[10%] h-1 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 rounded-full overflow-hidden">
           <div
             className={`h-full transition-[width] duration-300 rounded-full ${
               isRejected ? 'bg-rose-600' : 'bg-emerald-600'
@@ -65,13 +65,13 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
           />
         </div>
 
-        {/* Nodes */}
-        <div className="relative flex justify-between items-start">
+        {/* 5-Column Responsive Nodes — zero horizontal clipping on 390px phones */}
+        <div className="relative grid grid-cols-5 gap-1">
           {candidateStages.map((s, idx) => {
             const isCompleted = !isRejected && !isWithdrawn && idx < activeIndex;
             const isCurrent = !isRejected && !isWithdrawn && idx === activeIndex;
             return (
-              <div key={s.key} className="flex flex-col items-center">
+              <div key={s.key} className="flex flex-col items-center text-center min-w-0">
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium z-10 ${
                     isCompleted
@@ -80,13 +80,13 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
                         ? 'bg-emerald-600 text-white ring-4 ring-emerald-600/20'
                         : isRejected && idx === activeIndex
                           ? 'bg-rose-600 text-white ring-4 ring-rose-600/20'
-                          : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-500'
+                          : 'bg-white dark:bg-[#1C1B19] border border-slate-300 dark:border-slate-700 text-slate-500'
                   }`}
                 >
                   {isCompleted ? '✓' : isRejected && idx === activeIndex ? '✕' : idx + 1}
                 </div>
                 <span
-                  className={`mt-1.5 text-xs whitespace-nowrap ${
+                  className={`mt-1.5 text-[11px] sm:text-xs leading-tight truncate max-w-full ${
                     isCurrent
                       ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
                       : isCompleted
@@ -96,7 +96,8 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
                           : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  {s.label}
+                  <span className="sm:hidden">{s.short}</span>
+                  <span className="hidden sm:inline">{s.label}</span>
                 </span>
               </div>
             );
