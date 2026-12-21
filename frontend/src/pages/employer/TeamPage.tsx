@@ -304,7 +304,7 @@ export const TeamPage: React.FC = () => {
                     <span>{m.email}</span>
                     {m.jobTitle && (
                       <>
-                        <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                        <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
                         <span className="text-slate-700 dark:text-slate-300 font-medium">{m.jobTitle}</span>
                       </>
                     )}
@@ -402,11 +402,11 @@ export const TeamPage: React.FC = () => {
 
       {/* Role Permissions Architectural Reference Ledger */}
       <div className="bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden mt-8">
-        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
           <h2 className="font-editorial text-lg font-medium text-slate-900 dark:text-slate-50">
             {isVi ? 'Phân quyền vai trò trong không gian tuyển dụng' : 'Workspace Role Permissions'}
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
             {isVi ? '3 cấp phân quyền chuẩn doanh nghiệp' : '3 enterprise access tiers'}
           </span>
         </div>

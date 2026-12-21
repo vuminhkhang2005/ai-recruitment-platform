@@ -406,19 +406,20 @@ export const AdminAuditLogsPage: React.FC = () => {
 
       {/* Unified Panel: Attached Underline Sub-Tabs + Filter Toolbar + Dense Table */}
       <div className={`${adminSurfaceCls} overflow-hidden`}>
-        <div className="px-4 border-b border-slate-200/85 dark:border-slate-800 flex items-center gap-6 overflow-x-auto">
+        <div className="px-4 border-b border-slate-200/85 dark:border-slate-800 flex items-center gap-4 sm:gap-6 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('audit')}
             data-testid="subtab-audit-logs"
-            className={`relative py-3 text-[13.5px] inline-flex items-center gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+            className={`relative py-3 text-xs sm:text-[13.5px] inline-flex items-center gap-1.5 sm:gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
               activeTab === 'audit'
                 ? 'border-emerald-600 dark:border-emerald-400 text-slate-950 dark:text-[#F2EFE9] font-semibold'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
             }`}
           >
-            <FileSearch className="w-4 h-4 stroke-[1.6]" />
-            <span>{isVi ? 'Nhật ký Thao tác' : 'System Audit Logs'}</span>
+            <FileSearch className="w-4 h-4 stroke-[1.6] shrink-0" />
+            <span className="sm:hidden">{isVi ? 'Thao tác' : 'Audit logs'}</span>
+            <span className="hidden sm:inline">{isVi ? 'Nhật ký Thao tác' : 'System Audit Logs'}</span>
             <span className="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
               {filteredAuditLogs.length}
             </span>
@@ -428,14 +429,15 @@ export const AdminAuditLogsPage: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('email')}
             data-testid="subtab-email-logs"
-            className={`relative py-3 text-[13.5px] inline-flex items-center gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+            className={`relative py-3 text-xs sm:text-[13.5px] inline-flex items-center gap-1.5 sm:gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
               activeTab === 'email'
                 ? 'border-emerald-600 dark:border-emerald-400 text-slate-950 dark:text-[#F2EFE9] font-semibold'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
             }`}
           >
-            <Mail className="w-4 h-4 stroke-[1.6]" />
-            <span>{isVi ? 'Nhật ký Email Giao dịch' : 'Transactional Emails'}</span>
+            <Mail className="w-4 h-4 stroke-[1.6] shrink-0" />
+            <span className="sm:hidden">{isVi ? 'Email giao dịch' : 'Emails'}</span>
+            <span className="hidden sm:inline">{isVi ? 'Nhật ký Email Giao dịch' : 'Transactional Emails'}</span>
             <span className="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
               {filteredEmailLogs.length}
             </span>

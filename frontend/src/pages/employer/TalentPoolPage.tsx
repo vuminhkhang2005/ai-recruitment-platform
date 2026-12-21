@@ -406,7 +406,7 @@ export const TalentPoolPage: React.FC = () => {
               <Compass className="w-3.5 h-3.5 stroke-[1.5]" />
               {isEn ? 'Proactive sourcing' : 'Tìm kiếm ứng viên chủ động'}
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
             <span>
               {isEn
                 ? 'Compare skills directly against your job openings and send direct invitations.'

@@ -400,19 +400,20 @@ export const AdminModerationPage: React.FC = () => {
       {/* Unified Panel: Attached Underline Tabs + Filter Bar + High-Density Enterprise Table */}
       <div className={`${adminSurfaceCls} overflow-hidden`}>
         {/* Clean Underline Tab Bar */}
-        <div className="px-4 border-b border-slate-200/85 dark:border-slate-800 flex items-center gap-6 overflow-x-auto">
+        <div className="px-4 border-b border-slate-200/85 dark:border-slate-800 flex items-center gap-4 sm:gap-6 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('companies')}
             data-testid="moderation-subtab-companies"
-            className={`relative py-3 text-[13.5px] inline-flex items-center gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+            className={`relative py-3 text-xs sm:text-[13.5px] inline-flex items-center gap-1.5 sm:gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
               activeTab === 'companies'
                 ? 'border-emerald-600 dark:border-emerald-400 text-slate-950 dark:text-[#F2EFE9] font-semibold'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
             }`}
           >
-            <Building2 className="w-4 h-4 stroke-[1.6]" />
-            <span>{isVi ? 'Xác minh Doanh nghiệp' : 'Company verification'}</span>
+            <Building2 className="w-4 h-4 stroke-[1.6] shrink-0" />
+            <span className="sm:hidden">{isVi ? 'Doanh nghiệp' : 'Companies'}</span>
+            <span className="hidden sm:inline">{isVi ? 'Xác minh Doanh nghiệp' : 'Company verification'}</span>
             <span className="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
               {filteredCompanies.length}
             </span>
@@ -422,14 +423,15 @@ export const AdminModerationPage: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('jobs')}
             data-testid="moderation-subtab-jobs"
-            className={`relative py-3 text-[13.5px] inline-flex items-center gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+            className={`relative py-3 text-xs sm:text-[13.5px] inline-flex items-center gap-1.5 sm:gap-2 border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
               activeTab === 'jobs'
                 ? 'border-emerald-600 dark:border-emerald-400 text-slate-950 dark:text-[#F2EFE9] font-semibold'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
             }`}
           >
-            <Briefcase className="w-4 h-4 stroke-[1.6]" />
-            <span>{isVi ? 'Kiểm duyệt Tin tuyển dụng' : 'Job moderation'}</span>
+            <Briefcase className="w-4 h-4 stroke-[1.6] shrink-0" />
+            <span className="sm:hidden">{isVi ? 'Tin tuyển dụng' : 'Jobs'}</span>
+            <span className="hidden sm:inline">{isVi ? 'Kiểm duyệt Tin tuyển dụng' : 'Job moderation'}</span>
             <span className="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
               {filteredJobs.length}
             </span>

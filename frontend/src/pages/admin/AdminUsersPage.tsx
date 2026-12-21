@@ -612,6 +612,22 @@ export const AdminUsersPage: React.FC = () => {
                                   </span>
                                 )}
                               </div>
+                              <div className="mt-1.5 flex items-center gap-1.5 sm:hidden">
+                                <button
+                                  type="button"
+                                  onClick={() => openInspectModal(u)}
+                                  className="px-2 py-0.5 rounded text-[11px] font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                >
+                                  {isVi ? 'Chi tiết' : 'Inspect'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openRoleModal(u)}
+                                  className="px-2 py-0.5 rounded text-[11px] font-medium border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                                >
+                                  {isVi ? 'Phân quyền' : 'Roles'}
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </td>

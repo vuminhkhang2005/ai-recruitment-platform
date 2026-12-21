@@ -152,19 +152,19 @@ export const EmployerAnalyticsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 no-print">
           <ExportMenu testId="export-analytics" disabled={!data} onExportCsv={(l) => exportApi.analytics(l)} />
           <button
             type="button"
             onClick={fetchAnalytics}
             disabled={loading}
-            className={`${btnSecondary} text-xs py-2 px-3 whitespace-nowrap shrink-0`}
+            className={`${btnSecondary} text-xs py-2 px-2.5 sm:px-3 whitespace-nowrap shrink-0`}
             title={isEn ? 'Refresh data' : 'Làm mới dữ liệu'}
           >
             <RefreshCw className={`w-3.5 h-3.5 stroke-[1.5] shrink-0 ${loading ? 'animate-spin' : ''}`} />
             {isEn ? 'Refresh' : 'Làm mới'}
           </button>
-          <Link to="/employer" className={`${btnSecondary} text-xs py-2 px-3 whitespace-nowrap shrink-0`}>
+          <Link to="/employer" className={`${btnSecondary} text-xs py-2 px-2.5 sm:px-3 whitespace-nowrap shrink-0`}>
             {isEn ? 'Manage jobs' : 'Quản lý tin'}
           </Link>
         </div>
