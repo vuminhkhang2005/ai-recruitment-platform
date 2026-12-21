@@ -149,7 +149,7 @@ export const AdminDashboardPage: React.FC = () => {
             label: isVi ? 'Tài khoản người dùng' : 'Platform users',
             value: data.totalUsers,
             valueTestId: 'kpi-total-users',
-            tone: data.suspendedOrBannedUsers > 0 ? 'amber' : 'neutral',
+            tone: data.suspendedOrBannedUsers > 0 ? 'rose' : 'neutral',
             to: data.suspendedOrBannedUsers > 0 ? '/admin/users?status=RESTRICTED' : '/admin/users',
             meta:
               data.suspendedOrBannedUsers > 0
@@ -165,7 +165,7 @@ export const AdminDashboardPage: React.FC = () => {
             label: isVi ? 'Doanh nghiệp đối tác' : 'Partner enterprises',
             value: data.totalCompanies,
             valueTestId: 'kpi-total-companies',
-            tone: data.pendingCompanies > 0 ? 'amber' : 'neutral',
+            tone: data.pendingCompanies > 0 ? 'rose' : 'neutral',
             to: data.pendingCompanies > 0 ? '/admin/moderation?tab=companies&status=PENDING' : '/admin/moderation?tab=companies',
             meta: isVi
               ? `${data.verifiedCompanies}/${data.totalCompanies} xác minh · ${data.pendingCompanies} chờ duyệt`
@@ -176,7 +176,7 @@ export const AdminDashboardPage: React.FC = () => {
             label: isVi ? 'Tin tuyển dụng' : 'Job postings',
             value: data.totalJobs,
             valueTestId: 'kpi-total-jobs',
-            tone: data.pendingOrDraftJobs > 0 ? 'amber' : 'neutral',
+            tone: data.pendingOrDraftJobs > 0 ? 'rose' : 'neutral',
             to: data.pendingOrDraftJobs > 0 ? '/admin/moderation?tab=jobs&status=PENDING_APPROVAL' : '/admin/moderation?tab=jobs',
             meta: isVi
               ? `${data.publishedJobs} đang mở · ${data.pendingOrDraftJobs} chờ duyệt / nháp`
@@ -347,7 +347,7 @@ export const AdminDashboardPage: React.FC = () => {
             <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  pendingTotal > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-400'
+                  pendingTotal > 0 ? 'bg-rose-500' : 'bg-emerald-600 dark:bg-emerald-400'
                 }`}
               />
               {pendingTotal > 0
@@ -428,7 +428,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   </span>
                                 ) : comp.verificationStatus === 'PENDING' ? (
                                   <span title={isVi ? 'Chờ duyệt' : 'Pending'}>
-                                    <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                    <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                                   </span>
                                 ) : (
                                   <span title={isVi ? 'Từ chối' : 'Rejected'}>

@@ -225,7 +225,7 @@ export const AdminReviewsPage: React.FC = () => {
             label: isVi ? 'Điểm thấp (≤ 2★)' : 'Low ratings (≤ 2★)',
             value: counts.low,
             meta: isVi ? 'Ưu tiên rà soát vi phạm' : 'Prioritize policy review',
-            tone: counts.low > 0 ? 'amber' : 'neutral',
+            tone: counts.low > 0 ? 'rose' : 'neutral',
             active: ratingFilter === 'LOW',
             onClick: () => {
               setRatingFilter((prev) => (prev === 'LOW' ? 'ALL' : 'LOW'));

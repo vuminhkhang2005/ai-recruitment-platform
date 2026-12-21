@@ -886,7 +886,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
               onClick={handleSubmitAssessment}
               className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#151513] font-medium text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-soft-xs"
             >
-              <Award className="w-4 h-4 text-amber-300 dark:text-amber-600 stroke-[1.6]" />
+              <Award className="w-4 h-4 stroke-[1.6]" />
               <span>{isVi ? 'Nộp bài đánh giá' : 'Submit Final Solution'}</span>
             </button>
           </div>
@@ -941,29 +941,35 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50/85 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300">
                       <div className="flex items-center gap-2 font-semibold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{isVi ? 'Đã vượt qua toàn bộ 3/3 test cases (100%)' : 'All 3/3 test cases passed (100%)'}</span>
                       </div>
-                      <div className="flex items-center gap-3 font-mono text-xs text-slate-600 dark:text-slate-400">
-                        <span>{isVi ? 'Thời gian:' : 'Runtime:'} {testResults.durationMs}ms</span>
-                        <span>{isVi ? 'Bộ nhớ:' : 'Memory:'} {testResults.memoryMb}MB</span>
+                      <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                        <span>
+                          {isVi ? 'Thời gian:' : 'Runtime:'}{' '}
+                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{testResults.durationMs}ms</span>
+                        </span>
+                        <span>
+                          {isVi ? 'Bộ nhớ:' : 'Memory:'}{' '}
+                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{testResults.memoryMb}MB</span>
+                        </span>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/75 dark:divide-slate-800 overflow-hidden bg-[#FAF9F5]/60 dark:bg-[#171614]">
                       {testResults.cases.map((c) => (
-                        <div key={c.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-semibold text-xs">
+                        <div key={c.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-semibold text-xs shrink-0">
                               ✓
                             </span>
                             <span className="font-medium text-slate-800 dark:text-slate-200">
                               {c.message}
                             </span>
                           </div>
-                          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{c.duration}</span>
+                          <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{c.duration}</span>
                         </div>
                       ))}
                     </div>
@@ -982,41 +988,41 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {/* Score Bar */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-center">
+                    {/* Hairline-divided 3-cell Technical Evaluation Ledger */}
+                    <div className="rounded-xl border border-slate-200/85 dark:border-slate-800 overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800 bg-[#FAF9F5]/70 dark:bg-[#171614]">
+                      <div className="p-3.5 text-center">
                         <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                           {isVi ? 'Điểm đánh giá kỹ thuật' : 'Technical Quality'}
                         </span>
-                        <div className="text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-300 mt-0.5">
+                        <div className="text-2xl font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-300 mt-0.5">
                           {aiAnalysis.score}/100
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
+                      <div className="p-3.5 text-center">
                         <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                           {isVi ? 'Độ phức tạp thời gian' : 'Time Complexity'}
                         </span>
-                        <div className="text-sm font-semibold text-slate-900 dark:text-white mt-1 font-mono">
+                        <div className="text-sm font-semibold text-slate-900 dark:text-white mt-1.5 font-mono">
                           {aiAnalysis.timeComplexity}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-center">
+                      <div className="p-3.5 text-center">
                         <span className="text-xs font-medium text-teal-700 dark:text-teal-400">
                           {isVi ? 'Độ phức tạp không gian' : 'Space Complexity'}
                         </span>
-                        <div className="text-sm font-semibold text-teal-800 dark:text-teal-300 mt-1 font-mono">
+                        <div className="text-sm font-semibold text-teal-800 dark:text-teal-300 mt-1.5 font-mono">
                           {aiAnalysis.spaceComplexity}
                         </div>
                       </div>
                     </div>
 
-                    {/* Detailed Feedbacks */}
-                    <div className="space-y-3 text-xs">
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+                    {/* Hairline-divided Feedback Sections (Zero Nested Cards) */}
+                    <div className="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs">
+                      <div className="pb-3.5 space-y-2">
                         <h4 className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4" />
+                          <CheckCircle2 className="w-4 h-4 stroke-[1.6]" />
                           <span>{isVi ? 'Điểm mạnh kiến trúc thuật toán' : 'Algorithmic Architectural Strengths'}</span>
                         </h4>
                         <ul className="space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -1029,15 +1035,15 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                         </ul>
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+                      <div className="pt-3.5 space-y-2">
                         <h4 className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                          <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                          <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400 stroke-[1.6]" />
                           <span>{isVi ? 'Khuyến nghị tối ưu hệ thống thực tế' : 'Production Scalability Recommendations'}</span>
                         </h4>
                         <ul className="space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
                           {(isVi ? aiAnalysis.improvementsVi : aiAnalysis.improvementsEn).map((imp, idx) => (
                             <li key={idx} className="flex items-start gap-2">
-                              <span className="text-amber-600 dark:text-amber-400 font-semibold">•</span>
+                              <span className="text-teal-600 dark:text-teal-400 font-semibold">•</span>
                               <span>{imp}</span>
                             </li>
                           ))}
@@ -1073,9 +1079,12 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
             </div>
 
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-                <span>{isVi ? 'Mã báo cáo' : 'Report ID'}: EVAL-2026-ALG-889</span>
+                <span>
+                  {isVi ? 'Mã báo cáo:' : 'Report ID:'}{' '}
+                  <span className="font-mono font-medium">EVAL-2026-ALG-889</span>
+                </span>
               </span>
               <h3 className="text-xl sm:text-2xl font-editorial font-medium text-slate-900 dark:text-slate-50">
                 {isVi ? 'Bài đánh giá kỹ thuật đã được ghi nhận' : 'Technical Assessment Completed'}

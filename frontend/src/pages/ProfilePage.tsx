@@ -684,7 +684,7 @@ export const ProfilePage: React.FC = () => {
         {
           icon: FileCheck2,
           value: applications.length,
-          label: isVi ? 'Việc đã ứng tuyển' : 'Applied Jobs',
+          label: isVi ? 'Việc đã ứng tuyển' : 'Applied jobs',
           sub: isVi ? 'Theo dõi trạng thái' : 'Track application status',
           to: '/applications',
           tone: 'bg-emerald-600 text-white',
