@@ -40,8 +40,8 @@ export const SavedJobsPage: React.FC = () => {
           <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50">
             {vi ? 'Việc đã lưu' : 'Saved jobs'}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-mono tabular-nums">
-            {saved.length}
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+            <span className="font-mono font-medium text-slate-700 dark:text-slate-200">{saved.length}</span>
             {vi ? ' vị trí trong danh sách theo dõi' : saved.length === 1 ? ' saved role' : ' saved roles'}
           </p>
         </div>
@@ -79,12 +79,12 @@ export const SavedJobsPage: React.FC = () => {
                     ? 'Nhấn biểu tượng lưu trên bất kỳ tin tuyển dụng nào để so sánh mức lương, đối chiếu điểm khớp CV–JD và theo dõi hạn nộp hồ sơ tại đây.'
                     : 'Bookmark roles while browsing to compare salary bands, check CV–JD compatibility, and keep track of upcoming application deadlines here.'}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link to="/jobs" className={btnPrimary}>
+                <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                  <Link to="/jobs" className={`${btnPrimary} w-full sm:w-auto justify-center`}>
                     <span>{vi ? 'Tìm việc làm phù hợp' : 'Explore open roles'}</span>
                     <ArrowRight className="w-4 h-4 stroke-[1.6]" />
                   </Link>
-                  <Link to="/companies" className={btnSecondary}>
+                  <Link to="/companies" className={`${btnSecondary} w-full sm:w-auto justify-center`}>
                     {vi ? 'Xem doanh nghiệp' : 'Browse employers'}
                   </Link>
                 </div>

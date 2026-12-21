@@ -71,7 +71,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({ onExportCsv, allowPrint 
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#1C1B19] text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-slate-200/95 dark:border-slate-700/90 bg-white dark:bg-[#1C1B19] text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
         <span>{isVi ? 'Xuất báo cáo' : 'Export'}</span>

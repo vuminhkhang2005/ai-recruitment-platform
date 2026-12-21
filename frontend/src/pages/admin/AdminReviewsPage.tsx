@@ -405,30 +405,24 @@ export const AdminReviewsPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                         <Link
                           to={`/companies/${r.companyId}#reviews`}
                           className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
                         >
                           {r.companyName || `#${r.companyId}`}
                         </Link>
-                        <span>·</span>
                         <span className="text-slate-700 dark:text-slate-300 font-medium">
                           {r.authorName || (isVi ? 'Ứng viên' : 'Candidate')}
                         </span>
                         {r.authorEmail && <span className="font-mono text-[11px] text-slate-400">{r.authorEmail}</span>}
-                        <span>·</span>
                         <span>{formatExpLevel(r.experienceLevel)}</span>
                         {r.jobTitle && (
-                          <>
-                            <span>·</span>
-                            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-                              <Briefcase className="w-3 h-3 text-slate-400" />
-                              {r.jobTitle}
-                            </span>
-                          </>
+                          <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                            <Briefcase className="w-3 h-3 text-slate-400 shrink-0" />
+                            {r.jobTitle}
+                          </span>
                         )}
-                        <span>·</span>
                         <span className="tabular-nums font-mono text-[11px] text-slate-400">
                           {formatAdminDateTime(r.createdAt, isVi)}
                         </span>

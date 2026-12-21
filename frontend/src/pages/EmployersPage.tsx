@@ -26,7 +26,7 @@ const STEPS_VI = [
   {
     index: '03',
     title: 'Sàng lọc ATS & Phỏng vấn hội đồng',
-    text: 'Xếp hạng ứng viên theo điểm khớp CV–JD giải thích được, chủ động mời ứng viên từ Talent Pool và tổng hợp phiếu chấm điểm phỏng vấn đa vòng.',
+    text: 'Xếp hạng ứng viên theo điểm khớp CV–JD giải thích được, chủ động mời ứng viên từ Kho ứng viên và tổng hợp phiếu chấm điểm phỏng vấn đa vòng.',
     outcome: 'Quy trình 5 vòng kèm lịch .ics',
   },
 ];
@@ -69,7 +69,7 @@ const TEXT = {
     pageTitle: 'Dành cho nhà tuyển dụng',
     headline: 'Tuyển đúng người, minh bạch từ hồ sơ đến offer',
     subtitle:
-      'Không gian tuyển dụng gọn gàng dành cho doanh nghiệp — kết hợp đối chiếu CV–JD giải thích được, tìm nguồn chủ động trong Talent Pool và vận hành hội đồng phỏng vấn 5 vòng.',
+      'Không gian tuyển dụng gọn gàng dành cho doanh nghiệp — kết hợp đối chiếu CV–JD giải thích được, tìm nguồn chủ động trong Kho ứng viên và vận hành hội đồng phỏng vấn 5 vòng.',
     dashboard: 'Vào bảng điều khiển HR',
     register: 'Tạo tài khoản nhà tuyển dụng',
     login: 'Đăng nhập nhà tuyển dụng',
@@ -198,12 +198,12 @@ export const EmployersPage: React.FC = () => {
                 {t.subtitle}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                 {isRecruiter ? (
                   <Link
                     to="/employer"
                     data-testid="employer-hero-dashboard-cta"
-                    className={`${btnPrimary} px-6 py-3`}
+                    className={`${btnPrimary} w-full sm:w-auto justify-center px-6 py-3`}
                   >
                     <span>{t.dashboard}</span>
                     <ArrowRight className="w-4 h-4 stroke-[1.75]" />
@@ -213,7 +213,7 @@ export const EmployersPage: React.FC = () => {
                     <Link
                       to="/register?role=recruiter"
                       data-testid="employer-hero-register-cta"
-                      className={`${btnPrimary} px-6 py-3`}
+                      className={`${btnPrimary} w-full sm:w-auto justify-center px-6 py-3`}
                     >
                       <span>{t.register}</span>
                       <ArrowRight className="w-4 h-4 stroke-[1.75]" />
@@ -221,7 +221,7 @@ export const EmployersPage: React.FC = () => {
                     <Link
                       to="/login?next=/employer"
                       data-testid="employer-hero-login-cta"
-                      className={`${btnSecondary} px-5 py-3`}
+                      className={`${btnSecondary} w-full sm:w-auto justify-center px-5 py-3`}
                     >
                       {t.login}
                     </Link>
