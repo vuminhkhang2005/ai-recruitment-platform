@@ -334,7 +334,10 @@ export const AdminUsersPage: React.FC = () => {
   const renderUserOrg = (u: AdminUser) => {
     if (u.companyName) {
       return (
-        <div className="flex items-center gap-1.5 text-[13px] text-slate-700 dark:text-slate-200 max-w-[220px]">
+        <div
+          className="flex items-center gap-1.5 text-[13px] text-slate-700 dark:text-slate-200 max-w-[140px] 2xl:max-w-[220px]"
+          title={u.companyName}
+        >
           <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span className="truncate">{u.companyName}</span>
         </div>
@@ -342,14 +345,17 @@ export const AdminUsersPage: React.FC = () => {
     }
     if (u.candidateHeadline) {
       return (
-        <span className="text-[13px] text-slate-600 dark:text-slate-300 line-clamp-1 max-w-[230px]" title={u.candidateHeadline}>
+        <span
+          className="text-[13px] text-slate-600 dark:text-slate-300 truncate block max-w-[140px] 2xl:max-w-[230px]"
+          title={u.candidateHeadline}
+        >
           {u.candidateHeadline}
         </span>
       );
     }
     if (u.roles.includes('ROLE_ADMIN')) {
       return (
-        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+        <span className="text-[13px] text-slate-600 dark:text-slate-300 truncate block max-w-[140px] 2xl:max-w-[220px]">
           {isVi ? 'Quản trị hệ thống' : 'System Administrator'}
         </span>
       );
@@ -565,13 +571,15 @@ export const AdminUsersPage: React.FC = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className={adminTableHeadCls}>
-                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Tài khoản' : 'Account'}</th>
-                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                    <th className="py-2.5 pl-3.5 pr-2 2xl:px-4 font-medium whitespace-nowrap">
+                      {isVi ? 'Tài khoản' : 'Account'}
+                    </th>
+                    <th className="py-2.5 px-2 2xl:px-4 font-medium whitespace-nowrap">
                       {isVi ? 'Đơn vị / Chức danh' : 'Organization / Title'}
                     </th>
-                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Vai trò' : 'Roles'}</th>
-                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
-                    <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                    <th className="py-2.5 px-2 2xl:px-4 font-medium whitespace-nowrap">{isVi ? 'Vai trò' : 'Roles'}</th>
+                    <th className="py-2.5 px-2 2xl:px-4 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
+                    <th className="py-2.5 pl-2 pr-3.5 2xl:px-4 text-right font-medium whitespace-nowrap">
                       {isVi ? 'Thao tác' : 'Actions'}
                     </th>
                   </tr>
@@ -585,15 +593,16 @@ export const AdminUsersPage: React.FC = () => {
                         className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
                         data-testid={`admin-user-row-${u.id}`}
                       >
-                        <td className="py-2.5 px-4">
-                          <div className="flex items-center gap-2.5 min-w-[215px]">
+                        <td className="py-2.5 pl-3.5 pr-2 2xl:px-4">
+                          <div className="flex items-center gap-2 min-w-[175px]">
                             <Avatar name={u.fullName || 'U'} url={u.avatarUrl} size="w-8 h-8 text-[11px]" />
                             <div className="min-w-0">
                               <div className="font-medium text-slate-900 dark:text-[#F2EFE9] flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => openInspectModal(u)}
-                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 truncate cursor-pointer text-left max-w-[175px]"
+                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 truncate cursor-pointer text-left max-w-[125px] 2xl:max-w-[175px]"
+                                  title={u.fullName}
                                 >
                                   {u.fullName}
                                 </button>
@@ -604,8 +613,10 @@ export const AdminUsersPage: React.FC = () => {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[230px] flex items-center gap-1">
-                                <span className="truncate">{u.email}</span>
+                              <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[160px] 2xl:max-w-[230px] flex items-center gap-1">
+                                <span className="truncate" title={u.email}>
+                                  {u.email}
+                                </span>
                                 {u.isEmailVerified && (
                                   <span title={isVi ? 'Email đã xác thực' : 'Verified email'}>
                                     <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -632,18 +643,18 @@ export const AdminUsersPage: React.FC = () => {
                           </div>
                         </td>
 
-                        <td className="py-2.5 px-4">{renderUserOrg(u)}</td>
+                        <td className="py-2.5 px-2 2xl:px-4">{renderUserOrg(u)}</td>
 
-                        <td className="py-2.5 px-4">
+                        <td className="py-2.5 px-2 2xl:px-4">
                           <div className="flex flex-wrap gap-1">{u.roles.map(roleChip)}</div>
                         </td>
 
-                        <td className="py-2.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2 2xl:px-4 whitespace-nowrap">
                           <AdminStatusBadge tone={statusTone(u.status)}>{statusText(u.status)}</AdminStatusBadge>
                         </td>
 
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
+                        <td className="py-2.5 pl-2 pr-3.5 2xl:px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1 2xl:gap-1.5">
                             <button
                               type="button"
                               onClick={() => openInspectModal(u)}

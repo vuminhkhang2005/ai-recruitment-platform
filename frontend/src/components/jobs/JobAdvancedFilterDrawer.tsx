@@ -493,15 +493,18 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
       </div>
 
       <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80 text-xs">
-        <span className="text-slate-600 dark:text-slate-300 font-mono tabular-nums">
-          {totalMatching !== undefined
-            ? isVi
-              ? `Đang khớp ${totalMatching} việc làm`
-              : `Matching ${totalMatching} open jobs`
-            : ''}
+        <span className="text-slate-600 dark:text-slate-300 tabular-nums">
+          {totalMatching !== undefined && (
+            <>
+              {isVi ? 'Đang khớp ' : 'Matching '}
+              <span className="font-mono font-semibold text-slate-900 dark:text-[#F2EFE9]">{totalMatching}</span>
+              {isVi ? ' việc làm' : ' open jobs'}
+            </>
+          )}
           {activeAdvancedCount > 0 && (
             <span className="ml-2 text-emerald-700 dark:text-emerald-400 font-medium">
-              · {isVi ? `${activeAdvancedCount} bộ lọc nâng cao` : `${activeAdvancedCount} active filters`}
+              · <span className="font-mono font-semibold">{activeAdvancedCount}</span>{' '}
+              {isVi ? 'bộ lọc nâng cao' : 'active filters'}
             </span>
           )}
         </span>

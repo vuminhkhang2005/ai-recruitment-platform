@@ -38,19 +38,19 @@ export const adminBtnSecondary =
 
 /** Low-chrome inline table row actions (28px height). */
 export const adminRowBtn =
-  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1 h-7 px-2 2xl:px-2.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
 
 export const adminRowBtnAccent =
-  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1 h-7 px-2 2xl:px-2.5 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
 
 export const adminRowBtnWarn =
-  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1 h-7 px-2 2xl:px-2.5 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 bg-[#FAF9F5] dark:bg-[#23221F] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300/85 dark:border-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
 
 export const adminRowBtnDanger =
-  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1 h-7 px-2 2xl:px-2.5 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/70 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
 
 export const adminRowBtnSolid =
-  'inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#151513] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-1 h-7 px-2 2xl:px-2.5 rounded-md text-xs font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#151513] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed';
 
 /** Table header row styling consistent across all enterprise tables. */
 export const adminTableHeadCls =

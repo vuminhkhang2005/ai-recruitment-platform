@@ -274,7 +274,7 @@ export const AdminAuditLogsPage: React.FC = () => {
     if (oldObj || newObj) {
       const keys = Array.from(new Set([...Object.keys(oldObj || {}), ...Object.keys(newObj || {})]));
       return (
-        <div className="space-y-1 max-w-[230px]">
+        <div className="space-y-1 max-w-[175px] 2xl:max-w-[235px]">
           {keys.slice(0, 2).map((k) => {
             const oldVal = oldObj && k in oldObj ? JSON.stringify(oldObj[k]).replace(/^"|"$/g, '') : undefined;
             const newVal = newObj && k in newObj ? JSON.stringify(newObj[k]).replace(/^"|"$/g, '') : undefined;
@@ -283,14 +283,14 @@ export const AdminAuditLogsPage: React.FC = () => {
                 <span className="text-slate-500 dark:text-slate-400 shrink-0">{k}:</span>
                 {oldVal !== undefined && (
                   <>
-                    <span className="text-rose-700 dark:text-rose-400 line-through truncate max-w-[78px]">
+                    <span className="text-rose-700 dark:text-rose-400 line-through truncate max-w-[58px] 2xl:max-w-[78px]">
                       {oldVal}
                     </span>
                     <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
                   </>
                 )}
                 {newVal !== undefined && (
-                  <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate max-w-[105px]">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate max-w-[76px] 2xl:max-w-[105px]">
                     {newVal}
                   </span>
                 )}
@@ -305,7 +305,7 @@ export const AdminAuditLogsPage: React.FC = () => {
     }
 
     return (
-      <div className="space-y-0.5 max-w-[220px] font-mono text-[11px]">
+      <div className="space-y-0.5 max-w-[175px] 2xl:max-w-[225px] font-mono text-[11px]">
         {log.oldValues && <div className="text-rose-600 dark:text-rose-400 truncate">- {log.oldValues}</div>}
         {log.newValues && <div className="text-emerald-700 dark:text-emerald-400 truncate">+ {log.newValues}</div>}
       </div>
@@ -568,18 +568,18 @@ export const AdminAuditLogsPage: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className={adminTableHeadCls}>
-                        <th className="py-2.5 pl-4 pr-2.5 font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-3.5 pr-2 2xl:pl-4 2xl:pr-2.5 font-medium whitespace-nowrap">
                           {isVi ? 'Thời gian / IP' : 'Timestamp / IP'}
                         </th>
-                        <th className="py-2.5 px-2.5 font-medium whitespace-nowrap">
+                        <th className="py-2.5 px-2 2xl:px-2.5 font-medium whitespace-nowrap">
                           {isVi ? 'Người thực hiện' : 'Actor'}
                         </th>
-                        <th className="py-2.5 px-2.5 font-medium whitespace-nowrap">{isVi ? 'Sự kiện' : 'Action'}</th>
-                        <th className="py-2.5 px-2.5 font-medium whitespace-nowrap">{isVi ? 'Đối tượng' : 'Target'}</th>
-                        <th className="py-2.5 px-2.5 font-medium whitespace-nowrap">
-                          {isVi ? 'Thay đổi (Cũ → Mới)' : 'Diff (Old → New)'}
+                        <th className="py-2.5 px-2 2xl:px-2.5 font-medium whitespace-nowrap">{isVi ? 'Sự kiện' : 'Action'}</th>
+                        <th className="py-2.5 px-2 2xl:px-2.5 font-medium whitespace-nowrap">{isVi ? 'Đối tượng' : 'Target'}</th>
+                        <th className="py-2.5 px-2 2xl:px-2.5 font-medium whitespace-nowrap">
+                          {isVi ? 'Thay đổi' : 'Changes'}
                         </th>
-                        <th className="py-2.5 pl-2.5 pr-4 text-right font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-2 pr-3.5 2xl:pl-2.5 2xl:pr-4 text-right font-medium whitespace-nowrap">
                           {isVi ? 'Chi tiết' : 'Inspect'}
                         </th>
                       </tr>
@@ -591,7 +591,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                           data-testid={`audit-log-row-${log.id}`}
                           className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
                         >
-                          <td className="py-2.5 pl-4 pr-2.5 whitespace-nowrap tabular-nums">
+                          <td className="py-2.5 pl-3.5 pr-2 2xl:pl-4 2xl:pr-2.5 whitespace-nowrap tabular-nums">
                             <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
                               {formatAdminDateTime(log.createdAt, isVi)}
                             </div>
@@ -600,35 +600,38 @@ export const AdminAuditLogsPage: React.FC = () => {
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-2.5">
-                            <div className="flex items-center gap-2 min-w-[136px]">
+                          <td className="py-2.5 px-2 2xl:px-2.5">
+                            <div className="flex items-center gap-2 min-w-[116px]">
                               <Avatar name={log.actorName || 'S'} size="w-7 h-7 text-[10px]" />
                               <div className="min-w-0">
-                                <div className="font-medium text-slate-900 dark:text-[#F2EFE9] truncate text-xs">
+                                <div className="font-medium text-slate-900 dark:text-[#F2EFE9] truncate text-xs max-w-[114px] 2xl:max-w-[148px]">
                                   {log.actorName}
                                 </div>
-                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[138px]">
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[114px] 2xl:max-w-[148px]">
                                   {log.actorEmail}
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-2.5 whitespace-nowrap">
+                          <td className="py-2.5 px-2 2xl:px-2.5 whitespace-nowrap">
                             <AdminStatusBadge tone={getActionTone(log.action)}>
                               <span className="font-mono text-[10.5px]">{log.action}</span>
                             </AdminStatusBadge>
                           </td>
 
-                          <td className="py-2.5 px-2.5 whitespace-nowrap">
-                            <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                          <td className="py-2.5 px-2 2xl:px-2.5 whitespace-nowrap">
+                            <span
+                              className="font-mono text-xs text-slate-600 dark:text-slate-300 inline-block align-bottom truncate max-w-[118px] 2xl:max-w-[155px]"
+                              title={`${log.entityName} #${log.entityId}`}
+                            >
                               {log.entityName} #{log.entityId}
                             </span>
                           </td>
 
-                          <td className="py-2.5 px-2.5">{renderDiffSummary(log)}</td>
+                          <td className="py-2.5 px-2 2xl:px-2.5">{renderDiffSummary(log)}</td>
 
-                          <td className="py-2.5 pl-2.5 pr-4 text-right whitespace-nowrap">
+                          <td className="py-2.5 pl-2 pr-3.5 2xl:pl-2.5 2xl:pr-4 text-right whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => setInspectingAudit(log)}

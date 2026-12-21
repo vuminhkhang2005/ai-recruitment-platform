@@ -554,19 +554,19 @@ export const AdminModerationPage: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className={adminTableHeadCls}>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-3.5 pr-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Doanh nghiệp' : 'Enterprise'}
                         </th>
-                        <th className="hidden lg:table-cell py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="hidden lg:table-cell py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Mã số thuế' : 'Tax code'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
-                          {isVi ? 'Quy mô & Hoạt động' : 'Size & activity'}
+                        <th className="py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
+                          {isVi ? 'Quy mô & Tin' : 'Size & jobs'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Trạng thái' : 'Status'}
                         </th>
-                        <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-2.5 pr-3.5 2xl:px-4 text-right font-medium whitespace-nowrap">
                           {isVi ? 'Thao tác' : 'Actions'}
                         </th>
                       </tr>
@@ -578,8 +578,8 @@ export const AdminModerationPage: React.FC = () => {
                           data-testid={`admin-company-card-${comp.id}`}
                           className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
                         >
-                          <td className="py-2.5 px-4">
-                            <div className="flex items-center gap-3 min-w-[200px] lg:min-w-[240px]">
+                          <td className="py-2.5 pl-3.5 pr-2.5 2xl:px-4">
+                            <div className="flex items-center gap-2.5 min-w-[185px]">
                               <CompanyAvatar name={comp.name} logoUrl={comp.logoUrl} size="sm" />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
@@ -589,7 +589,7 @@ export const AdminModerationPage: React.FC = () => {
                                       setInspectingCompany(comp);
                                       setCompanyNote('');
                                     }}
-                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[240px] lg:max-w-[280px]"
+                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[180px] xl:max-w-[215px] 2xl:max-w-[280px]"
                                   >
                                     {comp.name}
                                   </button>
@@ -602,8 +602,8 @@ export const AdminModerationPage: React.FC = () => {
                                     <ExternalLink className="w-3.5 h-3.5" />
                                   </Link>
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-                                  <span className="truncate max-w-[155px]">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                  <span className="truncate max-w-[125px] 2xl:max-w-[165px]">
                                     {comp.industry || (isVi ? 'Chưa cập nhật' : 'N/A')}
                                   </span>
                                   <span className="whitespace-nowrap">
@@ -630,7 +630,7 @@ export const AdminModerationPage: React.FC = () => {
                             </div>
                           </td>
 
-                          <td className="hidden lg:table-cell py-2.5 px-4 whitespace-nowrap">
+                          <td className="hidden lg:table-cell py-2.5 px-2.5 2xl:px-4 whitespace-nowrap">
                             {comp.taxCode ? (
                               <span className="font-mono text-xs text-slate-800 dark:text-slate-200 tabular-nums">
                                 {comp.taxCode}
@@ -640,7 +640,7 @@ export const AdminModerationPage: React.FC = () => {
                             )}
                           </td>
 
-                          <td className="py-2.5 px-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                          <td className="py-2.5 px-2.5 2xl:px-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                             <div>
                               <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">
                                 {comp.jobCount}
@@ -656,14 +656,14 @@ export const AdminModerationPage: React.FC = () => {
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-2.5 2xl:px-4 whitespace-nowrap">
                             <AdminStatusBadge tone={verifyStatusTone(comp.verificationStatus)}>
                               {verifyStatusText(comp.verificationStatus)}
                             </AdminStatusBadge>
                           </td>
 
-                          <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center justify-end gap-1.5">
+                          <td className="py-2.5 pl-2.5 pr-3.5 2xl:px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-1 2xl:gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -688,7 +688,7 @@ export const AdminModerationPage: React.FC = () => {
                                   <span>{isVi ? 'Xác minh' : 'Verify'}</span>
                                 </button>
                               )}
-                              <span className="hidden lg:inline-flex items-center gap-1.5">
+                              <span className="hidden lg:inline-flex items-center gap-1 2xl:gap-1.5">
                                 {comp.verificationStatus !== 'PENDING' && (
                                   <button
                                     type="button"
@@ -851,19 +851,19 @@ export const AdminModerationPage: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className={adminTableHeadCls}>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
-                          {isVi ? 'Tin tuyển dụng & Mức lương' : 'Job posting & salary'}
+                        <th className="py-2.5 pl-3.5 pr-2.5 2xl:px-4 font-medium whitespace-nowrap">
+                          {isVi ? 'Tin tuyển dụng' : 'Job posting'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Doanh nghiệp' : 'Company'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Hiệu suất / Hạn' : 'Stats / Deadline'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="py-2.5 px-2.5 2xl:px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Trạng thái' : 'Status'}
                         </th>
-                        <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-2.5 pr-3.5 2xl:px-4 text-right font-medium whitespace-nowrap">
                           {isVi ? 'Thao tác' : 'Actions'}
                         </th>
                       </tr>
@@ -877,15 +877,16 @@ export const AdminModerationPage: React.FC = () => {
                             data-testid={`admin-job-row-${job.id}`}
                             className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
                           >
-                            <td className="py-2.5 px-4">
-                              <div className="font-medium text-slate-900 dark:text-[#F2EFE9] flex items-center gap-1.5">
+                            <td className="py-2.5 pl-3.5 pr-2.5 2xl:px-4">
+                              <div className="font-medium text-slate-900 dark:text-[#F2EFE9] flex items-center gap-1.5 min-w-[165px]">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setInspectingJob(job);
                                     setJobReason('');
                                   }}
-                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 text-left cursor-pointer line-clamp-1 max-w-[340px]"
+                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 text-left cursor-pointer truncate max-w-[180px] xl:max-w-[190px] 2xl:max-w-[330px]"
+                                  title={job.title}
                                 >
                                   {job.title}
                                 </button>
@@ -898,7 +899,7 @@ export const AdminModerationPage: React.FC = () => {
                                   <ExternalLink className="w-3.5 h-3.5" />
                                 </Link>
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                 <span className="font-mono text-[11px] text-slate-400">#{job.id}</span>
                                 <span className="font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                   {formatAdminJobSalary(
@@ -917,19 +918,20 @@ export const AdminModerationPage: React.FC = () => {
                               </div>
                             </td>
 
-                            <td className="py-2.5 px-4">
-                              <div className="flex items-center gap-2 min-w-[140px]">
+                            <td className="py-2.5 px-2.5 2xl:px-4">
+                              <div className="flex items-center gap-2 min-w-[110px]">
                                 <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="sm" />
                                 <Link
                                   to={job.companyId ? `/companies/${job.companyId}` : '/companies'}
-                                  className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 truncate max-w-[205px]"
+                                  className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 truncate max-w-[110px] xl:max-w-[116px] 2xl:max-w-[205px]"
+                                  title={job.companyName}
                                 >
                                   {job.companyName}
                                 </Link>
                               </div>
                             </td>
 
-                            <td className="py-2.5 px-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                            <td className="py-2.5 px-2.5 2xl:px-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">
                               <div>
                                 {job.viewsCount ?? 0} {isVi ? 'xem' : 'views'} ·{' '}
                                 <strong className="font-semibold text-slate-900 dark:text-[#F2EFE9]">
@@ -952,14 +954,14 @@ export const AdminModerationPage: React.FC = () => {
                               )}
                             </td>
 
-                            <td className="py-2.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-2.5 2xl:px-4 whitespace-nowrap">
                               <AdminStatusBadge tone={jobStatusTone(job.status)}>
                                 {jobStatusText(job.status)}
                               </AdminStatusBadge>
                             </td>
 
-                            <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center justify-end gap-1.5">
+                            <td className="py-2.5 pl-2.5 pr-3.5 2xl:px-4 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1 2xl:gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => {
