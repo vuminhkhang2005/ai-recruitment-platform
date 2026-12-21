@@ -69,13 +69,32 @@ export const OfferNegotiationStudio: React.FC<{ onFindMatchingJobs?: () => void 
   const proposedBase = Math.round(newOffer.monthlyBase * (1 + counterTargetPercent / 100));
   const proposedTC = Math.round(newTC + (proposedBase - newOffer.monthlyBase) * newOffer.monthsPerYear);
 
-  // Formatter (respects active language)
-  const formatVnd = (num: number) => {
+  // Split formatted currency into numeric part + localized unit so Vietnamese letters stay in clean sans
+  const splitVnd = (num: number): { value: string; unit: string } => {
     const abs = Math.abs(num);
     if (abs >= 1_000_000_000) {
-      return (num / 1_000_000_000).toFixed(2) + (isVi ? ' Tỷ VNĐ' : 'B VND');
+      return { value: (num / 1_000_000_000).toFixed(2), unit: isVi ? 'Tỷ VNĐ' : 'B VND' };
     }
-    return (num / 1_000_000).toFixed(0) + (isVi ? ' Triệu VNĐ' : 'M VND');
+    return { value: (num / 1_000_000).toFixed(0), unit: isVi ? 'Triệu VNĐ' : 'M VND' };
+  };
+
+  // Plain-text formatter (for email scripts & prose)
+  const formatVnd = (num: number) => {
+    const { value, unit } = splitVnd(num);
+    return isVi ? `${value} ${unit}` : `${value}${unit}`;
+  };
+
+  const renderVnd = (num: number, suffix?: string) => {
+    const { value, unit } = splitVnd(num);
+    return (
+      <>
+        <span className="font-mono tabular-nums">{value}</span>
+        <span className="font-sans">
+          {isVi ? ` ${unit}` : unit}
+          {suffix ?? ''}
+        </span>
+      </>
+    );
   };
 
   // Positive, sensible sign-on bonus proposal (6 months of monthly delta, min 15M VND)
@@ -223,18 +242,22 @@ ${senderName}`;
           {/* Visual A vs B Total Comp Bars */}
           <div className="space-y-2.5 pt-2">
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs gap-2">
                 <span className="font-medium text-slate-600 dark:text-slate-400 truncate">A · {currentOffer.company}</span>
-                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">{formatVnd(currentTC)}/{isVi ? 'năm' : 'yr'}</span>
+                <span className="text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0">
+                  {renderVnd(currentTC, `/${isVi ? 'năm' : 'yr'}`)}
+                </span>
               </div>
               <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div className="h-full rounded-full bg-slate-400 dark:bg-slate-500 transition-[width] duration-300" style={{ width: `${currentBarPct}%` }} />
               </div>
             </div>
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs gap-2">
                 <span className="font-medium text-emerald-800 dark:text-emerald-300 truncate">B · {newOffer.company}</span>
-                <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">{formatVnd(newTC)}/{isVi ? 'năm' : 'yr'}</span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
+                  {renderVnd(newTC, `/${isVi ? 'năm' : 'yr'}`)}
+                </span>
               </div>
               <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400 transition-[width] duration-300" style={{ width: `${newBarPct}%` }} />
@@ -249,12 +272,12 @@ ${senderName}`;
             <Scale className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.6]" />
             <span>{isVi ? 'Chênh lệch tổng đãi ngộ năm' : 'Annual total comp uplift'}</span>
           </span>
-          <div className="flex items-baseline gap-2.5 mt-2 font-mono tabular-nums flex-wrap">
-            <span className={`text-4xl font-semibold ${tcPercentIncrease >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+          <div className="flex items-baseline gap-2.5 mt-2 flex-wrap">
+            <span className={`font-mono tabular-nums text-4xl font-semibold ${tcPercentIncrease >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {tcPercentIncrease >= 0 ? `+${tcPercentIncrease}` : tcPercentIncrease}%
             </span>
             <span className="text-sm text-slate-700 dark:text-slate-300 font-medium">
-              ({tcDiff >= 0 ? '+' : ''}{formatVnd(tcDiff)}/{isVi ? 'năm' : 'yr'})
+              ({tcDiff >= 0 ? '+' : ''}{renderVnd(tcDiff, `/${isVi ? 'năm' : 'yr'}`)})
             </span>
           </div>
           <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -281,8 +304,8 @@ ${senderName}`;
                 <p className="text-xs text-slate-500">{currentOffer.company}</p>
               </div>
             </div>
-            <span className="text-xs font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
-              {formatVnd(currentTC)}/{isVi ? 'năm' : 'yr'}
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0">
+              {renderVnd(currentTC, `/${isVi ? 'năm' : 'yr'}`)}
             </span>
           </div>
 
@@ -326,8 +349,8 @@ ${senderName}`;
                   onChange={(e) => setCurrentOffer({ ...currentOffer, monthsPerYear: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-colors cursor-pointer"
                 >
-                  <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
-                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
+                  <option value={12}>{isVi ? '12 tháng' : '12 months'}</option>
+                  <option value={13}>{isVi ? '13 tháng (+T13)' : '13 mos (+13th)'}</option>
                   <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
                   <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
@@ -383,8 +406,8 @@ ${senderName}`;
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">{isVi ? 'Offer đang cân nhắc' : 'Target offer'}</p>
               </div>
             </div>
-            <span className="text-sm font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
-              {formatVnd(newTC)}/{isVi ? 'năm' : 'yr'}
+            <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
+              {renderVnd(newTC, `/${isVi ? 'năm' : 'yr'}`)}
             </span>
           </div>
 
@@ -428,18 +451,18 @@ ${senderName}`;
                   onChange={(e) => setNewOffer({ ...newOffer, monthsPerYear: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-colors cursor-pointer"
                 >
-                  <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
-                  <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
+                  <option value={12}>{isVi ? '12 tháng' : '12 months'}</option>
+                  <option value={13}>{isVi ? '13 tháng (+T13)' : '13 mos (+13th)'}</option>
                   <option value={14}>{isVi ? '14 tháng' : '14 months'}</option>
                   <option value={15}>{isVi ? '15 tháng' : '15 months'}</option>
                 </select>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
                 <div className="flex items-center justify-between mb-1 gap-1">
-                  <label className="font-medium text-slate-600 dark:text-slate-400 truncate">
+                  <label className="font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
                     {isVi ? 'Thưởng KPI' : 'Bonus'}
                   </label>
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualBonus)}</span>
@@ -449,13 +472,13 @@ ${senderName}`;
                   inputMode="numeric"
                   value={formatNumericInput(newOffer.annualBonus)}
                   onChange={(e) => setNewOffer({ ...newOffer, annualBonus: parseNumericInput(e.target.value) })}
-                  className={`${offerFieldCls} !px-2.5 text-xs`}
+                  className={`${offerFieldCls} text-xs`}
                 />
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1 gap-1">
-                  <label className="font-medium text-slate-600 dark:text-slate-400 truncate">
-                    {isVi ? 'RSU' : 'Equity'}
+                  <label className="font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    {isVi ? 'RSU / Cổ phiếu' : 'Equity / RSU'}
                   </label>
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualRsu)}</span>
                 </div>
@@ -464,13 +487,13 @@ ${senderName}`;
                   inputMode="numeric"
                   value={formatNumericInput(newOffer.annualRsu)}
                   onChange={(e) => setNewOffer({ ...newOffer, annualRsu: parseNumericInput(e.target.value) })}
-                  className={`${offerFieldCls} !px-2.5 text-xs`}
+                  className={`${offerFieldCls} text-xs`}
                 />
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <div className="flex items-center justify-between mb-1 gap-1">
-                  <label className="font-medium text-slate-600 dark:text-slate-400 truncate">
-                    {isVi ? 'Phúc lợi' : 'Perks'}
+                  <label className="font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    {isVi ? 'Phúc lợi/năm' : 'Annual perks'}
                   </label>
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualBenefits)}</span>
                 </div>
@@ -479,7 +502,7 @@ ${senderName}`;
                   inputMode="numeric"
                   value={formatNumericInput(newOffer.annualBenefits)}
                   onChange={(e) => setNewOffer({ ...newOffer, annualBenefits: parseNumericInput(e.target.value) })}
-                  className={`${offerFieldCls} !px-2.5 text-xs`}
+                  className={`${offerFieldCls} text-xs`}
                 />
               </div>
             </div>
@@ -577,10 +600,11 @@ ${senderName}`;
 
           {/* Counter Target % */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <span>{isVi ? 'Mức đề xuất tăng thêm:' : 'Counter target uplift:'}</span>
-              <span className="text-emerald-700 dark:text-emerald-400 text-sm font-mono tabular-nums font-semibold">
-                +{counterTargetPercent}% ({formatVnd(proposedBase)}/{isVi ? 'tháng' : 'mo'})
+              <span className="text-emerald-700 dark:text-emerald-400 text-sm font-semibold whitespace-nowrap">
+                <span className="font-mono tabular-nums">+{counterTargetPercent}%</span>{' '}
+                <span className="text-xs font-medium">({renderVnd(proposedBase, `/${isVi ? 'tháng' : 'mo'}`)})</span>
               </span>
             </div>
             <input
@@ -592,10 +616,10 @@ ${senderName}`;
               onChange={(e) => setCounterTargetPercent(Number(e.target.value))}
               className="w-full accent-emerald-600 cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] font-mono tabular-nums text-slate-500">
-              <span>{isVi ? '+5% (An toàn)' : '+5% (Conservative)'}</span>
-              <span>{isVi ? '+12% (Khuyến nghị)' : '+12% (Recommended)'}</span>
-              <span>{isVi ? '+25% (Cao)' : '+25% (Ambitious)'}</span>
+            <div className="flex justify-between text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+              <span><span className="font-mono">+5%</span> {isVi ? '(An toàn)' : '(Safe)'}</span>
+              <span><span className="font-mono">+12%</span> {isVi ? '(Khuyến nghị)' : '(Recommended)'}</span>
+              <span><span className="font-mono">+25%</span> {isVi ? '(Cao)' : '(High)'}</span>
             </div>
           </div>
         </div>

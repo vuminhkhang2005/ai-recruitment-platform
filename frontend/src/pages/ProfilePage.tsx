@@ -429,7 +429,7 @@ const CvManager: React.FC<{ onSkillsSynced?: () => void }> = ({ onSkillsSynced }
                   {cv.fileSizeBytes ? ` · ${formatFileSize(cv.fileSizeBytes)}` : ''} · {formatDate(cv.createdAt, lang)}
                 </p>
                 {!cv.downloadable && cv.isDefault && (
-                  <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+                  <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
                     {isVi
                       ? 'CV mặc định này chưa có tệp PDF đính kèm — hãy tải tệp mới hoặc chọn CV khác làm mặc định.'
                       : 'This default CV has no attached PDF file — upload a real file or pick another CV as default.'}
@@ -496,22 +496,22 @@ const CvManager: React.FC<{ onSkillsSynced?: () => void }> = ({ onSkillsSynced }
           <Link
             to="/cv-builder"
             data-testid="btn-profile-open-cv-builder"
-            className="px-3.5 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium flex items-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors"
+            className="h-9 px-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium inline-flex items-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors"
           >
-            <FilePlus2 className="w-4 h-4 stroke-[1.5]" />
+            <FilePlus2 className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>{isVi ? 'Tạo CV Online' : 'Create Online CV'}</span>
           </Link>
           <button
             type="button"
             data-testid="btn-open-ai-parser-cv"
             onClick={() => setAiParserOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:bg-emerald-700 dark:hover:bg-white transition-colors"
+            className="h-9 px-3.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-emerald-700 dark:hover:bg-white transition-colors"
           >
-            <Wand2 className="w-4 h-4 stroke-[1.5]" />
+            <Wand2 className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>{isVi ? 'Trích xuất CV bằng AI' : 'Parse CV with AI'}</span>
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className={btnSecondary}>
-            <Upload className="w-4 h-4 stroke-[1.5]" /> {busy ? (isVi ? 'Đang xử lý…' : 'Uploading…') : isVi ? 'Tải CV lên' : 'Upload CV'}
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className={`${btnSecondary} !h-9 !py-0 !px-3.5 !text-xs`}>
+            <Upload className="w-3.5 h-3.5 stroke-[1.5]" /> {busy ? (isVi ? 'Đang xử lý…' : 'Uploading…') : isVi ? 'Tải CV lên' : 'Upload CV'}
           </button>
         </div>
         <input ref={fileRef} type="file" accept=".pdf,.doc,.docx" className="hidden" data-testid="cv-upload-input" onChange={(e) => onFile(e.target.files?.[0])} />
@@ -803,22 +803,22 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Flush Hairline-Divided KPI Ledger Strip (Zero Nested Cards) */}
+        {/* Flush Hairline-Divided KPI Ledger Strip (2x2 on mobile, 4x1 on desktop) */}
         {stats.length > 0 && (
-          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 divide-y min-[480px]:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-slate-200/80 dark:bg-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-px">
             {stats.map((s) => (
               <Link
                 key={s.label}
                 to={s.to}
-                className="group px-5 py-4 hover:bg-white/80 dark:hover:bg-[#1C1B19] flex items-center gap-3.5 transition-colors duration-150"
+                className="group px-3.5 py-3.5 sm:px-5 sm:py-4 bg-[#FAF9F5] dark:bg-[#161513] hover:bg-white dark:hover:bg-[#1C1B19] flex items-center gap-3 sm:gap-3.5 transition-colors duration-150"
               >
-                <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
+                <span className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
                   <s.icon className="w-4 h-4 stroke-[1.5]" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">{s.value}</span>
-                  <span className="block text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug mt-0.5">{s.label}</span>
-                  <span className="block text-xs text-slate-500 dark:text-slate-400 leading-snug">{s.sub}</span>
+                  <span className="block font-mono text-base sm:text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">{s.value}</span>
+                  <span className="block text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug mt-0.5 truncate">{s.label}</span>
+                  <span className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-snug truncate">{s.sub}</span>
                 </span>
               </Link>
             ))}

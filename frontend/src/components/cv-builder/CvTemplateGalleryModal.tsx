@@ -74,16 +74,16 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
     >
       <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-soft-xl overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-4 bg-white dark:bg-[#1C1B19]">
-          <div className="flex items-center gap-3">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-[#1C1B19]">
+          <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <LayoutTemplate className="w-4 h-4 stroke-[1.5]" />
             </span>
-            <div>
-              <h2 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
-                {isVi ? 'Kho mẫu CV chuẩn ATS (Tiếng Việt & Tiếng Anh)' : 'ATS CV Templates (VI & EN)'}
+            <div className="min-w-0">
+              <h2 className="font-editorial text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight truncate">
+                {isVi ? 'Kho mẫu CV chuẩn ATS (VI & EN)' : 'ATS CV Templates (VI & EN)'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isVi
                   ? 'Chọn mẫu kèm nội dung mẫu điền sẵn để sửa nhanh, hoặc chỉ đổi giao diện giữ nguyên nội dung của bạn.'
                   : 'Use a template with ready-to-edit sample content, or switch layout while preserving your current data.'}
@@ -94,15 +94,15 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isVi ? 'Đóng' : 'Close'}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5 stroke-[1.5]" />
           </button>
         </div>
 
         {/* Filters */}
-        <div className="px-6 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F5] dark:bg-[#171614]/80">
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-700">
+        <div className="px-4 py-2.5 sm:px-6 sm:py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 bg-[#FAF9F5] dark:bg-[#171614]/80">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-700 w-fit max-w-full overflow-x-auto">
             {[
               { key: 'all' as const, label: isVi ? `Tất cả (${templates.length})` : `All (${templates.length})` },
               { key: 'vi' as const, label: `Tiếng Việt (${viCount})` },
@@ -113,7 +113,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                 type="button"
                 data-testid={`tpl-filter-lang-${tab.key}`}
                 onClick={() => setLangFilter(tab.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   langFilter === tab.key
                     ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -124,13 +124,13 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
             {CATEGORIES.map((c) => (
               <button
                 key={c.key}
                 type="button"
                 onClick={() => setCatFilter(c.key)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors border cursor-pointer ${
                   catFilter === c.key
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-300'
                     : 'bg-white dark:bg-[#1C1B19] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400'
@@ -143,7 +143,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
         </div>
 
         {/* Grid */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="py-16 text-center text-sm text-slate-500">
               {isVi ? 'Đang tải kho mẫu CV...' : 'Loading CV templates...'}
@@ -161,10 +161,10 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                   <div
                     key={tpl.slug}
                     data-testid={`cv-template-card-${tpl.slug}`}
-                    className="group bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs hover:shadow-soft-lg hover:border-emerald-400/80 transition-colors flex flex-col"
+                    className="group bg-white dark:bg-[#171614] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs hover:shadow-soft-lg hover:border-emerald-500/70 transition-colors flex flex-col"
                   >
                     {/* Live Miniature A4 Preview */}
-                    <div className="relative h-56 bg-slate-100 dark:bg-slate-950 overflow-hidden border-b border-slate-200 dark:border-slate-800 p-3">
+                    <div className="relative h-56 bg-[#F4F2EC] dark:bg-[#12110F] overflow-hidden border-b border-slate-200/90 dark:border-slate-800 p-3">
                       <div className="origin-top-left w-[720px] scale-[0.41] sm:scale-[0.44] pointer-events-none select-none shadow-md">
                         <CvA4Preview
                           content={sample}

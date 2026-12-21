@@ -265,7 +265,7 @@ export const AdminAuditLogsPage: React.FC = () => {
   const renderEmailStatusBadge = (status: string) => {
     if (status === 'SENT') return <AdminStatusBadge tone="emerald">{isVi ? 'Đã gửi' : 'SENT'}</AdminStatusBadge>;
     if (status === 'FAILED') return <AdminStatusBadge tone="rose">{isVi ? 'Lỗi gửi' : 'FAILED'}</AdminStatusBadge>;
-    return <AdminStatusBadge tone="amber">{status}</AdminStatusBadge>;
+    return <AdminStatusBadge tone="slate">{status}</AdminStatusBadge>;
   };
 
   const renderDiffSummary = (log: AuditLogEntry) => {
@@ -387,7 +387,7 @@ export const AdminAuditLogsPage: React.FC = () => {
             key: 'emails',
             label: isVi ? 'Email đã gửi' : 'Emails sent',
             value: stats.sentEmails,
-            tone: stats.failedEmails > 0 ? 'amber' : 'emerald',
+            tone: stats.failedEmails > 0 ? 'rose' : 'emerald',
             meta:
               stats.failedEmails > 0
                 ? isVi

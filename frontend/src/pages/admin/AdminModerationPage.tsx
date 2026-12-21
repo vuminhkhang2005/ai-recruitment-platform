@@ -602,12 +602,12 @@ export const AdminModerationPage: React.FC = () => {
                                     <ExternalLink className="w-3.5 h-3.5" />
                                   </Link>
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                                   <span className="truncate max-w-[155px]">
                                     {comp.industry || (isVi ? 'Chưa cập nhật' : 'N/A')}
                                   </span>
                                   <span className="whitespace-nowrap">
-                                    · {comp.city ? getCityLabel(comp.city, language) : '—'}
+                                    {comp.city ? getCityLabel(comp.city, language) : '—'}
                                   </span>
                                   {comp.website && (
                                     <a
@@ -898,9 +898,9 @@ export const AdminModerationPage: React.FC = () => {
                                   <ExternalLink className="w-3.5 h-3.5" />
                                 </Link>
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                 <span className="font-mono text-[11px] text-slate-400">#{job.id}</span>
-                                <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                <span className="font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                   {formatAdminJobSalary(
                                     job.minSalary,
                                     job.maxSalary,
@@ -909,15 +909,10 @@ export const AdminModerationPage: React.FC = () => {
                                     isVi
                                   )}
                                 </span>
-                                <span>·</span>
-                                <span>{label(jobTypesMap, job.jobType)}</span>
-                                <span>·</span>
-                                <span>{label(expLevelsMap, job.expLevel)}</span>
+                                <span className="whitespace-nowrap">{label(jobTypesMap, job.jobType)}</span>
+                                <span className="whitespace-nowrap">{label(expLevelsMap, job.expLevel)}</span>
                                 {job.locationCity && (
-                                  <>
-                                    <span>·</span>
-                                    <span>{getCityLabel(job.locationCity, language)}</span>
-                                  </>
+                                  <span className="whitespace-nowrap">{getCityLabel(job.locationCity, language)}</span>
                                 )}
                               </div>
                             </td>
@@ -1225,7 +1220,7 @@ export const AdminModerationPage: React.FC = () => {
         >
           <div className="space-y-4">
             {isJobExpired(inspectingJob) && (
-              <div className="flex items-center gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-medium text-amber-800 dark:text-amber-300">
+              <div className="flex items-center gap-2.5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-xs font-medium text-rose-800 dark:text-rose-300">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>
                   {isVi

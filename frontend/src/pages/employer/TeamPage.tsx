@@ -263,10 +263,11 @@ export const TeamPage: React.FC = () => {
       )}
 
       {/* Members list */}
-      <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden mb-8">
+      <div className="bg-white dark:bg-[#1C1B19] rounded-2xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] border border-slate-200/90 dark:border-slate-800 overflow-hidden mb-8">
         <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex justify-between items-center">
-          <h2 className="font-semibold text-slate-900 dark:text-white">
-            {isVi ? 'Thành viên hiện tại' : 'Active Members'} ({overview?.members.length || 0})
+          <h2 className="font-editorial text-lg font-medium text-slate-900 dark:text-slate-50">
+            {isVi ? 'Thành viên hiện tại' : 'Active Members'}{' '}
+            <span className="font-mono text-sm text-slate-500 dark:text-slate-400 tabular-nums">({overview?.members.length || 0})</span>
           </h2>
         </div>
 
@@ -275,8 +276,8 @@ export const TeamPage: React.FC = () => {
             <div
               key={m.recruiterProfileId}
               data-testid="team-member-row"
-              className={`p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40 ${
-                m.status === 'SUSPENDED' ? 'opacity-65 bg-slate-50/80 dark:bg-slate-950/50' : ''
+              className={`p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition hover:bg-[#FAF9F5]/80 dark:hover:bg-[#23221F] ${
+                m.status === 'SUSPENDED' ? 'opacity-65 bg-slate-50/80 dark:bg-[#171614]' : ''
               }`}
             >
               <div className="flex items-center gap-4 min-w-0">
@@ -285,18 +286,18 @@ export const TeamPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                    <span className="font-semibold text-slate-900 dark:text-slate-50">
                       {m.fullName || m.email}
                     </span>
                     {m.me && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {isVi ? 'Bạn' : 'You'}
                       </span>
                     )}
                     {roleBadge(m.teamRole)}
                     {m.status === 'SUSPENDED' && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                        {isVi ? 'Đã vô hiệu hoá' : 'Suspended'}
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                        {isVi ? 'Đã vô hiệu hóa' : 'Suspended'}
                       </span>
                     )}
                   </div>
@@ -320,13 +321,13 @@ export const TeamPage: React.FC = () => {
                       setEditRole(m.teamRole);
                       setEditTitle(m.jobTitle || '');
                     }}
-                    className="px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                   >
                     {isVi ? 'Chỉnh sửa' : 'Edit'}
                   </button>
                   <button
                     onClick={() => handleToggleDeactivate(m)}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl border transition cursor-pointer ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition cursor-pointer ${
                       m.status === 'SUSPENDED'
                         ? 'border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
                         : 'border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
@@ -334,7 +335,7 @@ export const TeamPage: React.FC = () => {
                   >
                     {m.status === 'SUSPENDED'
                       ? isVi ? 'Kích hoạt lại' : 'Reactivate'
-                      : isVi ? 'Vô hiệu hoá' : 'Deactivate'}
+                      : isVi ? 'Vô hiệu hóa' : 'Deactivate'}
                   </button>
                 </div>
               )}
@@ -345,11 +346,14 @@ export const TeamPage: React.FC = () => {
 
       {/* Pending invitations */}
       {isAdmin && overview?.pendingInvitations && overview.pendingInvitations.length > 0 && (
-        <div className="bg-white dark:bg-slate-900/95 rounded-2xl shadow-soft-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+        <div className="bg-white dark:bg-[#1C1B19] rounded-2xl shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] border border-slate-200/90 dark:border-slate-800 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800">
-            <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-500" />
-              <span>{isVi ? 'Lời mời đang chờ kích hoạt' : 'Pending Invitations'} ({overview.pendingInvitations.length})</span>
+            <h2 className="font-editorial text-lg font-medium text-slate-900 dark:text-slate-50 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[1.6]" />
+              <span>
+                {isVi ? 'Lời mời đang chờ kích hoạt' : 'Pending Invitations'}{' '}
+                <span className="font-mono text-sm text-slate-500 dark:text-slate-400 tabular-nums">({overview.pendingInvitations.length})</span>
+              </span>
             </h2>
           </div>
 
@@ -357,21 +361,21 @@ export const TeamPage: React.FC = () => {
             {overview.pendingInvitations.map((inv) => (
               <div
                 key={inv.id}
-                className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition"
+                className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-[#FAF9F5]/80 dark:hover:bg-[#23221F] transition"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-white">{inv.email}</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-50">{inv.email}</span>
                     {roleBadge(inv.teamRole)}
                     {inv.expired && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70">
                         {isVi ? 'Đã hết hạn' : 'Expired'}
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    {inv.fullName && <span className="mr-3">{inv.fullName}</span>}
-                    {inv.jobTitle && <span className="mr-3 text-slate-600 dark:text-slate-300 font-medium">{inv.jobTitle}</span>}
+                  <div className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    {inv.fullName && <span>{inv.fullName}</span>}
+                    {inv.jobTitle && <span className="text-slate-700 dark:text-slate-300 font-medium">{inv.jobTitle}</span>}
                     {inv.invitedByName && (
                       <span>{isVi ? `Được mời bởi ${inv.invitedByName}` : `Invited by ${inv.invitedByName}`}</span>
                     )}
@@ -381,14 +385,14 @@ export const TeamPage: React.FC = () => {
                 <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                   <button
                     onClick={() => handleResend(inv)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>{isVi ? 'Gửi lại' : 'Resend'}</span>
                   </button>
                   <button
                     onClick={() => handleRevoke(inv)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{isVi ? 'Thu hồi' : 'Revoke'}</span>
@@ -446,7 +450,7 @@ export const TeamPage: React.FC = () => {
         >
           <form onSubmit={handleSendInvite} className="space-y-4">
             <div>
-              <label htmlFor="invite-email" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="invite-email" className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Email công việc' : 'Work Email'} <span className="text-rose-500">*</span>
               </label>
               <input
@@ -461,7 +465,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="invite-fullname" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="invite-fullname" className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Họ và tên' : 'Full Name'}
               </label>
               <input
@@ -475,7 +479,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="invite-title" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="invite-title" className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Chức danh công việc' : 'Job Title'}
               </label>
               <input
@@ -489,7 +493,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="invite-role" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label htmlFor="invite-role" className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Phân quyền vai trò' : 'Assigned Role'} <span className="text-rose-500">*</span>
               </label>
               <select
@@ -536,17 +540,15 @@ export const TeamPage: React.FC = () => {
           onClose={() => setEditingMember(null)}
         >
           <form onSubmit={handleSaveMember} className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {isVi ? 'Họ tên & Email' : 'Name & Email'}
-              </label>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
-                {editingMember.fullName || editingMember.email} ({editingMember.email})
+            <div className="pb-3 border-b border-slate-200/80 dark:border-slate-800">
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                {editingMember.fullName || editingMember.email}
               </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{editingMember.email}</p>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Chức danh' : 'Job Title'}
               </label>
               <input
@@ -558,7 +560,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {isVi ? 'Vai trò phân quyền' : 'Role'}
               </label>
               <select
