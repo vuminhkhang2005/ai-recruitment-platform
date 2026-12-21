@@ -1249,12 +1249,12 @@ export const CvBuilderPage: React.FC = () => {
                 {/* Color Palette + Custom Picker */}
                 <div className="space-y-2.5 pt-3.5 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                    <span className="font-medium text-slate-800 dark:text-slate-100">
                       {isVi ? 'Màu chủ đạo' : 'Accent Color'}
                     </span>
-                    <span className="text-[11px] font-medium text-slate-400">{activeAccentName}</span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{activeAccentName}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-2 justify-items-center">
                     {ACCENT_COLORS.map((c) => (
                       <button
                         key={c.hex}
@@ -1324,7 +1324,7 @@ export const CvBuilderPage: React.FC = () => {
                 {/* CV Language + Avatar toggle */}
                 <div className="space-y-3 pt-3.5 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
                       {isVi ? 'Ngôn ngữ CV' : 'CV Language'}
                     </span>
                     <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200/80 dark:border-slate-700">
@@ -1334,10 +1334,10 @@ export const CvBuilderPage: React.FC = () => {
                           type="button"
                           data-testid={`cv-lang-${l}`}
                           onClick={() => commitChange((prev) => ({ ...prev, cvLanguage: l }))}
-                          className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                             cvLanguage === l
-                              ? 'bg-emerald-600 text-white'
-                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                              ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
+                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                           }`}
                         >
                           {l === 'vi' ? 'Tiếng Việt' : 'English'}
@@ -1346,7 +1346,7 @@ export const CvBuilderPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <label className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                  <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
                     <span>{isVi ? 'Hiển thị ảnh đại diện trên CV' : 'Show profile photo on CV'}</span>
                     <input
                       type="checkbox"

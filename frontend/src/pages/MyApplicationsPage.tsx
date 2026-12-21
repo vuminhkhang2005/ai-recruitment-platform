@@ -58,9 +58,7 @@ export const ApplicationProgressTracker: React.FC<{ stage: string }> = ({ stage 
             style={{
               width: isWithdrawn
                 ? '0%'
-                : isRejected
-                  ? `${Math.max(10, (activeIndex / (candidateStages.length - 1)) * 100)}%`
-                  : `${(activeIndex / (candidateStages.length - 1)) * 100}%`,
+                : `${(activeIndex / (candidateStages.length - 1)) * 100}%`,
             }}
           />
         </div>
@@ -173,25 +171,18 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
             </div>
             <StageBadge stage={app.currentStage} />
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{isVi ? `Nộp ngày ${formatDate(app.appliedAt, 'vi')}` : `Applied on ${formatDate(app.appliedAt, 'en')}`}</span>
             {app.jobSalary && (
-              <>
-                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
-                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>
-              </>
+              <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>
             )}
             {app.cvTitle && (
-              <>
-                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
-                <span>CV: {app.cvTitle}</span>
-              </>
+              <span className="truncate max-w-full">CV: {app.cvTitle}</span>
             )}
             {jobClosed && (
-              <>
-                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
-                <span className="text-slate-400 dark:text-slate-500">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>
-              </>
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px]">
+                {isVi ? 'Tin đã đóng' : 'Position closed'}
+              </span>
             )}
           </div>
           <ApplicationProgressTracker stage={app.currentStage} />

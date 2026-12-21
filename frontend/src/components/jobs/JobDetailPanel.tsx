@@ -374,12 +374,15 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               </span>
             </div>
 
-            {atsData.analyzedCvName && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isVi ? 'CV đối chiếu: ' : 'Analyzed CV: '}
-                <span className="font-medium text-slate-800 dark:text-slate-200">{atsData.analyzedCvName}</span>
-              </p>
-            )}
+            {atsData.analyzedCvName && (() => {
+              const cleanCvTitle = atsData.analyzedCvName.replace(/\s*\([^()]*\.(pdf|docx?)\)\s*$/i, '').trim();
+              return (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {isVi ? 'CV đối chiếu: ' : 'Analyzed CV: '}
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{cleanCvTitle || atsData.analyzedCvName}</span>
+                </p>
+              );
+            })()}
 
             <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
               <div
@@ -399,12 +402,24 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                 {atsData.jdCriteriaComparison.map((row) => {
                   const isMatch = row.status === 'MATCH';
                   const isPartial = row.status === 'PARTIAL';
+                  const criterionViMap: Record<string, string> = {
+                    'Technical Skills': 'Kỹ năng chuyên môn',
+                    'Experience & Seniority': 'Kinh nghiệm & Cấp bậc',
+                    'Location & Work Mode': 'Địa điểm & Hình thức làm việc',
+                    'Location & Flexibility': 'Địa điểm & Hình thức làm việc',
+                    'Role & Domain Fit': 'Mức độ phù hợp vị trí',
+                    'Domain & Role Fit': 'Mức độ phù hợp vị trí',
+                    'Education & Qualifications': 'Học vấn & Chứng chỉ',
+                    'Salary Alignment': 'Mức lương kỳ vọng',
+                    'Language & Communication': 'Ngoại ngữ & Giao tiếp',
+                  };
+                  const displayCriterion = isVi ? (criterionViMap[row.criterion] ?? row.criterion) : row.criterion;
                   return (
                     <div key={row.criterion} className="py-3 flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-2">
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isMatch ? 'bg-emerald-600' : isPartial ? 'bg-amber-500' : 'bg-rose-500'}`} />
-                          <span>{row.criterion}</span>
+                          <span>{displayCriterion}</span>
                         </p>
                         <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                           {isVi ? 'Yêu cầu JD: ' : 'JD: '}{row.jdValue}

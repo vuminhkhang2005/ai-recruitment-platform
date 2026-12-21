@@ -772,7 +772,7 @@ export const MessagesPage: React.FC = () => {
                     type="button"
                     onClick={() => setActiveFilter(tab.id)}
                     data-testid={`thread-filter-${tab.id}`}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-bold text-center transition-colors cursor-pointer truncate ${
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-medium text-center transition-colors cursor-pointer truncate tabular-nums ${
                       active
                         ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-soft-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1018,7 +1018,7 @@ export const MessagesPage: React.FC = () => {
               {/* Message Stream */}
               <div
                 ref={messagesContainerRef}
-                className="flex-1 overflow-y-auto px-5 py-4 bg-slate-50/50 dark:bg-slate-950/30"
+                className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 bg-slate-50/50 dark:bg-slate-950/30"
               >
                 {loadingMessages ? (
                   <div className="flex items-center justify-center h-full text-xs text-slate-500">
@@ -1112,7 +1112,7 @@ export const MessagesPage: React.FC = () => {
                             )}
 
                             <div
-                              className={`flex flex-col max-w-[78%] sm:max-w-[70%] ${
+                              className={`flex flex-col max-w-[88%] sm:max-w-[74%] ${
                                 isMe ? 'items-end' : 'items-start'
                               }`}
                             >
@@ -1526,7 +1526,7 @@ export const MessagesPage: React.FC = () => {
                   </Link>
                 ) : (
                   <Link to={`/jobs/${activeThread.jobId}`} className={`${btnPrimary} w-full py-2 text-xs`}>
-                    {isVi ? 'Xem chi tiết Tin tuyển dụng' : 'View Job Posting'}
+                    {isVi ? 'Xem chi tiết tin tuyển dụng' : 'View job posting'}
                   </Link>
                 )}
               </div>

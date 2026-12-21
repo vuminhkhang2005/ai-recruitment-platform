@@ -608,7 +608,7 @@ export const HomePage: React.FC = () => {
             className="hero-scrim-layer hidden lg:block absolute inset-0 opacity-100 dark:opacity-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(246,245,240,0.90) 0%, rgba(246,245,240,0.78) 36%, rgba(246,245,240,0.26) 53%, rgba(246,245,240,0) 68%)',
+                'linear-gradient(90deg, rgba(246,245,240,0.92) 0%, rgba(246,245,240,0.84) 40%, rgba(246,245,240,0.42) 56%, rgba(246,245,240,0) 72%)',
             }}
           />
           <div
@@ -664,7 +664,7 @@ export const HomePage: React.FC = () => {
         {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
         <div className="relative z-10 flex-1 flex items-center">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-1 pb-5 md:py-12 lg:py-14">
-            <div className="max-w-[560px] lg:max-w-[580px] xl:max-w-[635px] animate-fade-rise">
+            <div className="max-w-[560px] lg:max-w-[615px] xl:max-w-[645px] animate-fade-rise">
               <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em] transition-colors duration-700 ease-in-out">
                 {isVi ? (
                   <>

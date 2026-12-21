@@ -614,11 +614,15 @@ export const TalentPoolPage: React.FC = () => {
           testId="talent-invite-modal"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isEn
-                ? `Sending a direct invitation to ${invitingCandidate.fullName}`
-                : `Gửi thông báo và lời mời trực tiếp tới ${invitingCandidate.fullName}`}
-            </p>
+            <div className="pb-3 border-b border-slate-200/80 dark:border-slate-800">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isEn ? 'Recipient:' : 'Ứng viên nhận lời mời:'}{' '}
+                <strong className="font-medium text-slate-900 dark:text-[#F2EFE9]">{invitingCandidate.fullName}</strong>
+                {invitingCandidate.headline ? (
+                  <span className="text-slate-500 dark:text-slate-400"> · {invitingCandidate.headline}</span>
+                ) : null}
+              </p>
+            </div>
 
             <div className="space-y-1.5">
               <label htmlFor="invite-job-select" className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -633,7 +637,7 @@ export const TalentPoolPage: React.FC = () => {
                   const jTitle = myJobs.find((j) => j.id === newJobId)?.title || (isEn ? 'our open position' : 'vị trí tại công ty');
                   setCustomMessage(buildInviteTemplate(invitingCandidate.fullName, jTitle));
                 }}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 font-medium"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#151513] border border-slate-200 dark:border-slate-700 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 font-medium cursor-pointer"
               >
                 {myJobs.map((j) => (
                   <option key={j.id} value={j.id}>
@@ -652,7 +656,7 @@ export const TalentPoolPage: React.FC = () => {
                 rows={5}
                 value={customMessage}
                 onChange={(e) => setCustomMessage(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-base sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 resize-none"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-[#151513] border border-slate-200 dark:border-slate-700 rounded-lg text-base sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100 resize-none"
               />
             </div>
 
@@ -665,7 +669,7 @@ export const TalentPoolPage: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-3.5 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setInviteModalOpen(false)}

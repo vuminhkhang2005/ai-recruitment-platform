@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, ChevronRight, Clock, Flame, MapPin, Users } from 'lucide-react';
+import { BadgeCheck, Bookmark, BookmarkCheck, Briefcase, CheckCircle2, ChevronRight, Clock, Flame, MapPin, Users } from 'lucide-react';
 import type { Job, MatchScore } from '../../lib/types';
 import { daysLeft, formatSalary, getCityLabel, getExpLevels, getJobTypes, label, timeAgo } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
@@ -167,8 +167,9 @@ export const JobCard: React.FC<JobCardProps> = ({
                 </span>
               )}
               {job.jobType && (
-                <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                  · {label(jobTypes, job.jobType)}
+                <span className="text-slate-500 dark:text-slate-400 hidden sm:inline-flex items-center gap-1 whitespace-nowrap">
+                  <Briefcase className="w-3 h-3 stroke-[1.5] shrink-0" />
+                  {label(jobTypes, job.jobType)}
                 </span>
               )}
             </div>

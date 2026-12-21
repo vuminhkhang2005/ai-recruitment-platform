@@ -175,7 +175,7 @@ export const SearchBar: React.FC<{
             )}
           </div>
           <span className={`hidden sm:block w-px ${compact ? 'h-5' : 'h-6'} bg-slate-200 dark:bg-slate-800 mx-1`} />
-          <div className={`relative ${compact ? 'sm:w-48' : 'sm:w-48 lg:w-52'}`}>
+          <div className={`relative ${compact ? 'sm:w-48' : 'sm:w-[190px]'}`}>
             <MapPin
               className="w-4 h-4 stroke-[1.5] left-3 text-slate-400 absolute top-1/2 -translate-y-1/2 pointer-events-none"
             />
