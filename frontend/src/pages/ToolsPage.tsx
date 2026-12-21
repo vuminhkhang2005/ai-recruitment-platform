@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Calculator, Code2, Compass, FileText, Scale } from 'lucide-react';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -73,7 +73,18 @@ export const ToolsPage: React.FC = () => {
   const isVi = language === 'vi';
   const tools = getTools(language);
   const current = tools.find((t) => t.slug === tool);
+  const navRef = useRef<HTMLElement>(null);
+  const activeLinkRef = useRef<HTMLAnchorElement>(null);
   usePageTitle(current ? current.label : isVi ? 'Công cụ' : 'Tools');
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = activeLinkRef.current;
+    if (!nav || !active) return;
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    const targetLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+  }, [current?.slug]);
 
   if (!current) return <Navigate to="/tools/salary" replace />;
   if (current.slug === 'cv-builder') return <Navigate to="/cv-builder" replace />;
@@ -95,14 +106,17 @@ export const ToolsPage: React.FC = () => {
           </div>
 
           <nav
-            className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0"
+            ref={navRef}
+            className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0 relative"
             aria-label={isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
           >
             {tools.map((t) => {
               const Icon = t.icon;
+              const isCurrent = t.slug === current.slug;
               return (
                 <NavLink
                   key={t.slug}
+                  ref={isCurrent ? activeLinkRef : undefined}
                   to={`/tools/${t.slug}`}
                   className={({ isActive }) =>
                     `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${

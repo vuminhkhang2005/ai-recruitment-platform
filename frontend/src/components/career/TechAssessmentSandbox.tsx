@@ -722,7 +722,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 <Cpu className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.6]" />
                 <span>{isVi ? 'Ràng buộc hệ thống & Độ phức tạp' : 'Constraints & Complexity'}</span>
               </h4>
-              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono">
+              <ul className="space-y-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400 tabular-nums">
                 {(isVi ? activeProblem.constraintsVi : activeProblem.constraintsEn).map((c, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">•</span>
@@ -764,7 +764,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 className="w-full py-2 px-3 rounded-xl bg-[#FAF9F5] dark:bg-[#161513] border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 stroke-[1.5]" />
+                  <Lightbulb className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
                   <span>{isVi ? 'Gợi ý giải thuật & Cấu trúc dữ liệu' : 'Solution & Algorithm Hints'}</span>
                 </div>
                 <ChevronRight className={`w-4 h-4 stroke-[1.5] transition-transform ${revealedHints ? 'rotate-90' : ''}`} />

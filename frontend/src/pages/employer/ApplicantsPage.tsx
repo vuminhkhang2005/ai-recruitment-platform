@@ -1486,7 +1486,7 @@ const CandidatePanel: React.FC<{
                 {isVi ? 'Tiến trình tuyển dụng (chọn vòng để chuyển trạng thái & gửi mail)' : 'Hiring pipeline (click a stage to advance & email)'}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800">
+            <div className="grid grid-cols-2 sm:flex sm:items-stretch rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800">
               {(['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED', 'HIRED'] as Stage[]).map((st, idx) => {
                 const currentIdx = ['APPLIED', 'SCREENING', 'INTERVIEW', 'OFFERED', 'HIRED'].indexOf(app.currentStage);
                 const isCurrent = app.currentStage === st;
@@ -1499,7 +1499,7 @@ const CandidatePanel: React.FC<{
                     type="button"
                     disabled={finished || st === 'APPLIED' || isCurrent}
                     onClick={() => onOpenComposer('ADVANCE', st)}
-                    className={`px-2 py-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap truncate ${
+                    className={`sm:flex-auto px-1.5 xl:px-2.5 py-2.5 text-[11.5px] xl:text-xs font-medium text-center transition-colors whitespace-nowrap truncate ${
                       idx === 4 ? 'col-span-2 sm:col-span-1' : idx % 2 === 1 ? 'border-l sm:border-l-0 border-slate-200/80 dark:border-slate-800' : ''
                     } ${
                       isCurrent
@@ -1590,7 +1590,7 @@ const CandidatePanel: React.FC<{
                     : h.toStage === 'INTERVIEW'
                       ? 'bg-sky-500 dark:bg-sky-400'
                       : h.toStage === 'SCREENING'
-                        ? 'bg-amber-500 dark:bg-amber-400'
+                        ? 'bg-slate-400 dark:bg-slate-500'
                         : 'bg-emerald-600 dark:bg-emerald-400';
                 return (
                   <li key={i} className={`relative pl-5 ${isLast ? '' : 'pb-3'}`}>
@@ -2704,8 +2704,16 @@ export const ApplicantsPage: React.FC = () => {
                         <span className="flex flex-col items-end gap-1 shrink-0">
                           <StageBadge stage={a.currentStage} />
                           {a.matchScore !== null && a.matchScore !== undefined && (
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                              {isVi ? `Khớp ${Math.round(a.matchScore)}%` : `${Math.round(a.matchScore)}% Match`}
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                              {isVi ? (
+                                <>
+                                  Khớp <span className="font-mono font-medium">{Math.round(a.matchScore)}%</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span className="font-mono font-medium">{Math.round(a.matchScore)}%</span> Match
+                                </>
+                              )}
                             </span>
                           )}
                         </span>

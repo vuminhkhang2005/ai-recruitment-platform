@@ -263,8 +263,16 @@ export const EmployerAnalyticsPage: React.FC = () => {
                     : 'Hiển thị tỷ lệ trên tổng hồ sơ ở mỗi vòng kèm tỷ lệ chuyển tiếp so với vòng liền trước.'}
                 </p>
               </div>
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-                {isEn ? `Base: ${applied} applicants` : `Cơ sở tính: ${applied} hồ sơ đã nộp`}
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                {isEn ? (
+                  <>
+                    Base: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{applied}</span> applicants
+                  </>
+                ) : (
+                  <>
+                    Cơ sở tính: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{applied}</span> hồ sơ đã nộp
+                  </>
+                )}
               </span>
             </div>
 
@@ -441,8 +449,8 @@ export const EmployerAnalyticsPage: React.FC = () => {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-amber-600" />
+                      <span className="font-medium text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
                         {isEn ? 'Moderate match (50%–74%)' : 'Phù hợp khá (50%–74%)'}
                       </span>
                       <span className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
@@ -451,7 +459,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full bg-amber-500 rounded-full"
+                        className="h-full bg-teal-500/85 dark:bg-teal-400/80 rounded-full"
                         style={{ width: `${data.quality.mediumMatchPct}%` }}
                       />
                     </div>

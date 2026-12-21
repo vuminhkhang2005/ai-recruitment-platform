@@ -234,7 +234,7 @@ export const CareerRoadmapPreview: React.FC = () => {
           >
             <span className="truncate">{track.title}</span>
             <span
-              className={`px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums shrink-0 ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-medium tabular-nums shrink-0 ${
                 selectedRoadmapIdx === i
                   ? 'bg-white/20 dark:bg-black/15 text-white dark:text-[#151513]'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -254,17 +254,27 @@ export const CareerRoadmapPreview: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 stroke-[1.6] shrink-0" />
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.roadmap.targetTitle.replace(/:+$/, '')}</span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono tabular-nums whitespace-nowrap shrink-0">
-                {isEn ? '+65% income growth' : '+65% thu nhập'}
+              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium tabular-nums whitespace-nowrap shrink-0">
+                <span className="font-mono font-semibold">+65%</span>{' '}
+                {isEn ? 'income growth' : 'thu nhập'}
               </span>
             </div>
             <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-slate-900 dark:text-slate-50 tracking-tight">
               {isEn && (currentRoadmap as any).targetRoleEn ? (currentRoadmap as any).targetRoleEn : currentRoadmap.targetRole}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-              {isEn
-                ? 'Expected range: $2,800 – $3,800/mo · Market demand: High'
-                : 'Mức lương dự kiến: 65 – 90 triệu/tháng ($2,800 – $3,800) · Nhu cầu: Rất cao'}
+            <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums leading-relaxed">
+              {isEn ? (
+                <>
+                  Expected range:{' '}
+                  <span className="font-mono font-medium text-slate-800 dark:text-slate-200">$2,800 – $3,800</span>/mo · Market demand: High
+                </>
+              ) : (
+                <>
+                  Mức lương dự kiến:{' '}
+                  <span className="font-mono font-medium text-slate-800 dark:text-slate-200">65 – 90</span> triệu/tháng (
+                  <span className="font-mono">$2,800 – $3,800</span>) · Nhu cầu: Rất cao
+                </>
+              )}
             </p>
           </div>
 
@@ -316,7 +326,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                       {m.status === 'completed' ? (isEn ? 'Completed' : 'Đã hoàn thành') : m.status === 'in-progress' ? (isEn ? 'In progress' : 'Đang thực hiện') : (isEn ? 'Next up' : 'Mục tiêu tới')}
                     </span>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
+                  <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
                     <Clock className="w-3.5 h-3.5 text-slate-400 stroke-[1.5]" />
                     {isEn ? ((m as any).estimatedHoursEn || m.estimatedHours.replace(/Giờ/gi, 'Hours')) : m.estimatedHours}
                   </span>
