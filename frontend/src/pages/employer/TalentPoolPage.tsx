@@ -297,7 +297,10 @@ export const TalentPoolPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div className={`h-full rounded-full ${matchBarTone}`} style={{ width: `${Math.max(score, 4)}%` }} />
+                  <div
+                    className={`h-full rounded-full ${matchBarTone}`}
+                    style={{ width: score > 0 ? `${Math.max(score, 4)}%` : '0%' }}
+                  />
                 </div>
               </div>
             )}

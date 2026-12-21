@@ -133,14 +133,14 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
       data-testid="advanced-filter-panel"
       className="mt-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-sm dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] overflow-hidden"
     >
-      <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80">
-        <div className="flex items-center gap-2.5">
-          <SlidersHorizontal className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400 shrink-0" />
-          <div>
+      <div className="px-4 sm:px-5 py-3.5 flex items-start justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <SlidersHorizontal className="w-4 h-4 stroke-[1.5] text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="min-w-0">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 leading-tight">
               {isVi ? 'Bộ lọc tìm kiếm nâng cao' : 'Advanced search filters'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isVi
                 ? 'Chọn nhiều tiêu chí cùng lúc, kết quả cập nhật trực tiếp'
                 : 'Combine multiple criteria at once, results update live'}
@@ -148,7 +148,7 @@ export const JobAdvancedFilterDrawer: React.FC<JobAdvancedFilterDrawerProps> = (
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {activeAdvancedCount > 0 && (
             <button
               type="button"

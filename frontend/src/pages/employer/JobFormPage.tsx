@@ -344,7 +344,7 @@ export const JobFormPage: React.FC = () => {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 min-h-[26px]">
                 <Label htmlFor="minSalary">
                   {form.currency === 'USD'
                     ? language === 'en' ? 'Salary (USD / month)' : 'Mức lương (USD / tháng)'
@@ -354,13 +354,13 @@ export const JobFormPage: React.FC = () => {
                   aria-label={language === 'en' ? 'Currency' : 'Đơn vị tiền tệ'}
                   value={form.currency}
                   onChange={(e) => setForm({ ...form, currency: e.target.value === 'USD' ? 'USD' : 'VND' })}
-                  className="text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-[#151513] text-slate-700 dark:text-slate-200 px-2 py-0.5 cursor-pointer"
+                  className="text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-[#151513] text-slate-700 dark:text-slate-200 px-2 py-0.5 cursor-pointer shrink-0"
                 >
                   <option value="VND">{language === 'en' ? 'VND (M)' : 'VND (tr)'}</option>
                   <option value="USD">USD ($)</option>
                 </select>
               </div>
-              <div className="mt-1 flex items-center gap-2">
+              <div className="mt-1.5 flex items-center gap-2">
                 <input id="minSalary" type="number" min={0} disabled={form.negotiable} value={form.minSalary} onChange={set('minSalary')} placeholder={t.salaryFrom} className={`${inputCls} font-mono tabular-nums`} />
                 <span className="text-slate-400">–</span>
                 <input aria-label={t.salaryMaxAria} type="number" min={0} disabled={form.negotiable} value={form.maxSalary} onChange={set('maxSalary')} placeholder={t.salaryTo} className={`${inputCls} font-mono tabular-nums`} />
@@ -371,10 +371,12 @@ export const JobFormPage: React.FC = () => {
               </label>
             </div>
             <div>
-              <Label htmlFor="deadline" required>
-                {t.deadline}
-              </Label>
-              <input id="deadline" type="date" value={form.deadline} onChange={set('deadline')} className={`${inputCls} mt-1`} />
+              <div className="flex items-center min-h-[26px]">
+                <Label htmlFor="deadline" required>
+                  {t.deadline}
+                </Label>
+              </div>
+              <input id="deadline" type="date" value={form.deadline} onChange={set('deadline')} className={`${inputCls} mt-1.5`} />
             </div>
           </div>
           <div>
