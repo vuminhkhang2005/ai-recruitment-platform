@@ -447,7 +447,7 @@ export const MyApplicationsPage: React.FC = () => {
 
       {/* Flush Hairline Pipeline Ledger Strip */}
       {applications.length > 0 && (
-        <div className="mt-6 bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+        <div className="mt-6 bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-soft-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-slate-200/80 [&>*:nth-child(even)]:dark:border-slate-800">
           {kpiLedger.map((item) => {
             const active = filter === item.key;
             return (

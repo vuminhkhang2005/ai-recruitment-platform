@@ -1417,57 +1417,57 @@ const CandidatePanel: React.FC<{
       </div>
 
       {/* Tabs Header */}
-      <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80 px-3 sm:px-5 pt-2 gap-1 text-xs font-medium">
+      <div className="flex overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80 px-2.5 sm:px-5 pt-2 gap-0.5 sm:gap-1 text-xs font-medium">
         <button
           type="button"
           data-testid="tab-profile"
           onClick={() => setActiveTab('profile')}
-          className={`pb-2.5 px-2.5 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'profile'
               ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
+          <FileText className="w-3.5 h-3.5 stroke-[1.5] hidden sm:block" />
           {isVi ? 'Hồ sơ' : 'Profile'}
         </button>
         <button
           type="button"
           data-testid="tab-interviews"
           onClick={() => setActiveTab('interviews')}
-          className={`pb-2.5 px-2.5 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'interviews'
               ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <Calendar className="w-3.5 h-3.5 stroke-[1.5]" />
+          <Calendar className="w-3.5 h-3.5 stroke-[1.5] hidden sm:block" />
           {isVi ? 'Phỏng vấn' : 'Interviews'} {interviews.length > 0 && `(${interviews.length})`}
         </button>
         <button
           type="button"
           data-testid="tab-notes"
           onClick={() => setActiveTab('notes')}
-          className={`pb-2.5 px-2.5 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'notes'
               ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <StickyNote className="w-3.5 h-3.5 stroke-[1.5]" />
+          <StickyNote className="w-3.5 h-3.5 stroke-[1.5] hidden sm:block" />
           {isVi ? 'Ghi chú' : 'Notes'} {notes.length > 0 && `(${notes.length})`}
         </button>
         <button
           type="button"
           data-testid="tab-messages"
           onClick={() => setActiveTab('messages')}
-          className={`pb-2.5 px-2.5 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+          className={`pb-2.5 px-2 sm:px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'messages'
               ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <MessageSquare className="w-3.5 h-3.5 stroke-[1.5]" />
+          <MessageSquare className="w-3.5 h-3.5 stroke-[1.5] hidden sm:block" />
           {isVi ? 'Tin nhắn' : 'Messages'}
         </button>
       </div>
@@ -1475,7 +1475,7 @@ const CandidatePanel: React.FC<{
       {/* TAB 1: PROFILE */}
       {activeTab === 'profile' && (
         <div className="p-5 space-y-5 text-sm">
-          {/* Flush 5-Step Pipeline Bar — zero nested card chrome, single-line aligned stages */}
+          {/* Flush 5-Step Pipeline Bar — zero nested card chrome, balanced 2-col mobile + 5-col desktop */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -1496,6 +1496,8 @@ const CandidatePanel: React.FC<{
                     disabled={finished || st === 'APPLIED' || isCurrent}
                     onClick={() => onOpenComposer('ADVANCE', st)}
                     className={`px-2 py-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap truncate ${
+                      idx === 4 ? 'col-span-2 sm:col-span-1' : idx % 2 === 1 ? 'border-l sm:border-l-0 border-slate-200/80 dark:border-slate-800' : ''
+                    } ${
                       isCurrent
                         ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] font-semibold'
                         : isPassed

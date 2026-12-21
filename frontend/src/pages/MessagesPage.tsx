@@ -956,7 +956,7 @@ export const MessagesPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
                         {isRecruiter
@@ -964,7 +964,7 @@ export const MessagesPage: React.FC = () => {
                           : activeThread.companyName || (isVi ? 'Nhà tuyển dụng' : 'Employer')}
                       </p>
                       <span
-                        className={`shrink-0 text-xs px-2 py-0.5 rounded-md border font-medium ${activeStageMeta.cls}`}
+                        className={`hidden sm:inline-flex shrink-0 text-xs px-2 py-0.5 rounded-md border font-medium ${activeStageMeta.cls}`}
                       >
                         {isVi ? activeStageMeta.vi : activeStageMeta.en}
                       </span>

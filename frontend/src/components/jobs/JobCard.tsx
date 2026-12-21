@@ -198,18 +198,18 @@ export const JobCard: React.FC<JobCardProps> = ({
             )}
 
             <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2 truncate">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
                 {job.urgent && (
-                  <span className="text-red-700 dark:text-red-400 font-medium inline-flex items-center gap-0.5">
+                  <span className="text-red-700 dark:text-red-400 font-medium inline-flex items-center gap-0.5 shrink-0">
                     <Flame className="w-3 h-3 stroke-[1.5]" />
                     {language === 'vi' ? 'Gấp' : 'Urgent'}
                   </span>
                 )}
-                {applied && <span className="text-emerald-700 dark:text-emerald-400 font-medium">{language === 'vi' ? 'Đã nộp' : 'Applied'}</span>}
+                {applied && <span className="text-emerald-700 dark:text-emerald-400 font-medium shrink-0">{language === 'vi' ? 'Đã nộp' : 'Applied'}</span>}
                 <MatchBadge match={match} />
-                <span className="tabular-nums">{postedText}</span>
+                <span className="tabular-nums truncate">{postedText}</span>
                 {left !== null && left >= 0 && (
-                  <span className="tabular-nums">
+                  <span className={`tabular-nums shrink-0 ${job.urgent || applied ? 'hidden sm:inline' : ''}`}>
                     · {language === 'vi' ? `Còn ${left} ngày` : `${left}d left`}
                   </span>
                 )}

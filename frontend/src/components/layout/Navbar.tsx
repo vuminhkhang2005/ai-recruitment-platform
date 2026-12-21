@@ -71,7 +71,7 @@ export const Logo: React.FC<{ to?: string; iconOnly?: boolean; darkSurface?: boo
           <path d="M8.5 18v-4.5a3.5 3.5 0 0 1 7 0V18" />
         </svg>
       </span>
-      <span className={`${iconOnly ? 'hidden sm:inline-flex lg:hidden xl:inline-flex' : 'inline-flex'} items-center`}>
+      <span className={`${iconOnly ? 'inline-flex lg:hidden xl:inline-flex' : 'inline-flex'} items-center`}>
         <span
           className={`text-[16px] font-semibold tracking-[-0.015em] whitespace-nowrap ${
             darkSurface ? 'text-[#F2EFE9]' : 'text-slate-900 dark:text-slate-50'

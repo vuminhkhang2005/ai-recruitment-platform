@@ -156,12 +156,12 @@ export const CompanyDetailPage: React.FC = () => {
               {(company.address || company.website) && (
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
                   {company.address && (
-                    <p className="inline-flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-slate-400 shrink-0 stroke-[1.5]" />
-                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                    <p className="inline-flex items-start gap-1.5">
+                      <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5 stroke-[1.5]" />
+                      <span className="font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0">
                         {isVi ? 'Địa chỉ:' : 'Address:'}
                       </span>
-                      <span>
+                      <span className="min-w-0">
                         {company.address}
                         {company.city && !company.address.includes(company.city)
                           ? `, ${getCityLabel(company.city, language)}`
@@ -185,7 +185,7 @@ export const CompanyDetailPage: React.FC = () => {
             </div>
           </div>
           {/* Flush Company Snapshot Strip */}
-          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <div className="border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/80 dark:bg-[#161513] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-slate-200/80 [&>*:nth-child(even)]:dark:border-slate-800">
             <div className="px-5 sm:px-7 py-4">
               <p className="font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                 {jobs ? jobs.length : company.openJobsCount}
