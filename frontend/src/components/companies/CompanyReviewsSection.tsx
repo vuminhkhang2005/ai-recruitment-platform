@@ -125,7 +125,7 @@ const ReviewForm: React.FC<{
         value={input.title}
         maxLength={150}
         onChange={(e) => setInput((s) => ({ ...s, title: e.target.value }))}
-        placeholder={isVi ? 'Tiêu đề (vd: Quy trình phỏng vấn chuyên nghiệp)' : 'Title (e.g. Professional interview process)'}
+        placeholder={isVi ? 'VD: Quy trình phỏng vấn chuyên nghiệp' : 'e.g. Professional interview process'}
         aria-label={isVi ? 'Tiêu đề đánh giá' : 'Review title'}
         className={inputCls}
         data-testid="review-title"
@@ -171,14 +171,14 @@ const ReviewForm: React.FC<{
         {isVi ? 'Đăng ẩn danh (không hiển thị tên của bạn)' : 'Post anonymously (your name is not shown)'}
       </label>
       {error && <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">{error}</p>}
-      <div className="flex items-center gap-2">
-        <button type="submit" disabled={submitting} className={btnPrimary} data-testid="review-submit">
+      <div className="flex items-center gap-2 pt-1">
+        <button type="submit" disabled={submitting} className={`${btnPrimary} flex-1`} data-testid="review-submit">
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
           {initial ? (isVi ? 'Lưu thay đổi' : 'Save changes') : isVi ? 'Gửi đánh giá' : 'Submit review'}
         </button>
         {onCancel && (
           <button type="button" onClick={onCancel} className={btnSecondary}>
-            {isVi ? 'Huỷ' : 'Cancel'}
+            {isVi ? 'Hủy' : 'Cancel'}
           </button>
         )}
       </div>

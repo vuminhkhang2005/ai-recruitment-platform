@@ -259,16 +259,16 @@ export const ApplyModal: React.FC<{
         </p>
 
         {/* STEP 1: SELECT CV */}
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">{t.cvLegend}</legend>
           {cvs === null ? (
             <Spinner />
           ) : (
-            <div className="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[210px] overflow-y-auto pr-0.5">
               {cvs.map((cv) => (
                 <label
                   key={cv.id}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 min-w-0 ${
                     selected === cv.id
                       ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30'
                       : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -279,14 +279,14 @@ export const ApplyModal: React.FC<{
                     name="cv"
                     checked={selected === cv.id}
                     onChange={() => setSelected(cv.id)}
-                    className="accent-emerald-600"
+                    className="accent-emerald-600 shrink-0"
                   />
                   <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
-                  <span className="flex-1 min-w-0">
+                  <span className="flex-1 min-w-0 overflow-hidden">
                     <span className="block text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                       {cv.title || cv.fileName}
                     </span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 tabular-nums truncate">
                       {cv.fileName} {cv.fileSizeBytes ? `· ${formatFileSize(cv.fileSizeBytes)}` : ''}
                       {t.uploaded}
                       {formatDate(cv.createdAt, lang)}
@@ -296,7 +296,7 @@ export const ApplyModal: React.FC<{
                 </label>
               ))}
               <label
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors duration-150 min-w-0 ${
                   selected === 'new'
                     ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30'
                     : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -307,10 +307,10 @@ export const ApplyModal: React.FC<{
                   name="cv"
                   checked={selected === 'new'}
                   onChange={() => setSelected('new')}
-                  className="accent-emerald-600"
+                  className="accent-emerald-600 shrink-0"
                 />
                 <Upload className="w-5 h-5 text-slate-400 shrink-0 stroke-[1.5]" />
-                <span className="flex-1 text-sm">
+                <span className="flex-1 min-w-0 text-sm truncate">
                   {file ? (
                     <>
                       <span className="font-medium text-slate-900 dark:text-slate-100">{file.name}</span>
@@ -440,7 +440,11 @@ export const ApplyModal: React.FC<{
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400 min-w-0">
                     <span className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200 truncate max-w-[260px]">
                       <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
-                      <span className="truncate">{atsAnalysis.analyzedCvName || selectedCvLabel}</span>
+                      <span className="truncate">
+                        {(atsAnalysis.analyzedCvName || selectedCvLabel).replace(/\s*\([^()]*\.(pdf|docx?)\)\s*$/i, '').trim() ||
+                          atsAnalysis.analyzedCvName ||
+                          selectedCvLabel}
+                      </span>
                     </span>
                     <span className="text-slate-400" aria-hidden="true">↔</span>
                     <span className="text-slate-700 dark:text-slate-300 truncate max-w-[260px]">{job.title}</span>
@@ -522,9 +526,22 @@ export const ApplyModal: React.FC<{
                         <div className="col-span-1 text-right">{lang === 'en' ? 'Fit' : 'Khớp'}</div>
                       </div>
                       <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {atsAnalysis.jdCriteriaComparison.map((row, idx) => (
+                        {atsAnalysis.jdCriteriaComparison.map((row, idx) => {
+                          const criterionViMap: Record<string, string> = {
+                            'Technical Skills': 'Kỹ năng chuyên môn',
+                            'Experience & Seniority': 'Kinh nghiệm & Cấp bậc',
+                            'Location & Work Mode': 'Địa điểm & Hình thức làm việc',
+                            'Location & Flexibility': 'Địa điểm & Hình thức làm việc',
+                            'Role & Domain Fit': 'Mức độ phù hợp vị trí',
+                            'Domain & Role Fit': 'Mức độ phù hợp vị trí',
+                            'Education & Qualifications': 'Học vấn & Chứng chỉ',
+                            'Salary Alignment': 'Mức lương kỳ vọng',
+                            'Language & Communication': 'Ngoại ngữ & Giao tiếp',
+                          };
+                          const criterionLabel = lang === 'en' ? row.criterion : (criterionViMap[row.criterion] ?? row.criterion);
+                          return (
                           <div key={idx} className="grid grid-cols-12 px-3 py-2.5 items-center gap-2">
-                            <div className="col-span-3 font-medium text-slate-800 dark:text-slate-200">{row.criterion}</div>
+                            <div className="col-span-3 font-medium text-slate-800 dark:text-slate-200">{criterionLabel}</div>
                             <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.cvValue}</div>
                             <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.jdValue}</div>
                             <div className="col-span-1 flex justify-end">
@@ -539,7 +556,8 @@ export const ApplyModal: React.FC<{
                               )}
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -680,21 +698,21 @@ export const ApplyModal: React.FC<{
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky -bottom-6 -mx-6 px-6 py-4 bg-white dark:bg-[#1C1B19] border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-sm font-medium">
-            <Link to="/profile" className="text-emerald-700 dark:text-emerald-400 hover:underline">
+        <div className="sticky -bottom-6 -mx-6 px-5 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-[#1C1B19] border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <Link to="/profile" className="text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap">
               {t.manageCvs}
             </Link>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
-            <Link to="/cv-builder" onClick={onClose} className="text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline">
+            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+            <Link to="/cv-builder" onClick={onClose} className="text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline whitespace-nowrap">
               {lang === 'en' ? 'Create online CV' : 'Tạo CV trực tuyến'}
             </Link>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
             <button type="button" onClick={onClose} className={btnSecondary}>
               {t.cancel}
             </button>
-            <button type="submit" disabled={submitting || cvs === null} className={btnPrimary}>
+            <button type="submit" disabled={submitting || cvs === null} className={`${btnPrimary} flex-1 sm:flex-initial`}>
               {submitting ? t.submitting : t.submit}
             </button>
           </div>
