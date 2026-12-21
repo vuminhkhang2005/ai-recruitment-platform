@@ -587,13 +587,17 @@ html[data-vt-beam="1"][data-vt-dir="to-day"] .hero-atmosphere-beam {
    Print / "Save as PDF" stylesheet
 --------------------------------------------------------------------------- */
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 10mm; }
 
-  html, body { background: #fff !important; color: #1c1917 !important; }
+  html, body, html.dark, html.dark body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+  }
   html.dark { color-scheme: light; }
 
   header, footer, nav, aside,
-  button, [role="menu"], .no-print,
+  button:not(.cv-print-keep), [role="menu"], .no-print,
   [data-testid="notification-bell"] { display: none !important; }
 
   .cv-paper-light,
@@ -604,6 +608,11 @@ html[data-vt-beam="1"][data-vt-dir="to-day"] .hero-atmosphere-beam {
   .cv-paper-light aside {
     display: flex !important;
   }
+  .cv-paper-light .cv-print-keep {
+    display: block !important;
+  }
+  .cv-paper-light .bg-slate-50 { background-color: #f6f5f0 !important; }
+  .cv-paper-light .bg-slate-200 { background-color: #e3dfd6 !important; }
 
   .print-only { display: block !important; }
 
@@ -614,7 +623,11 @@ html[data-vt-beam="1"][data-vt-dir="to-day"] .hero-atmosphere-beam {
     transition: none !important;
   }
 
-  .dark *, .dark { background-color: transparent !important; color: #1c1917 !important; border-color: #d6d1c7 !important; }
+  .dark *:not(.cv-paper-light):not(.cv-paper-light *) {
+    background-color: transparent !important;
+    color: #1c1917 !important;
+    border-color: #d6d1c7 !important;
+  }
 
   .sticky, .fixed { position: static !important; }
   .overflow-auto, .overflow-y-auto, .overflow-x-auto, .overflow-hidden { overflow: visible !important; max-height: none !important; }

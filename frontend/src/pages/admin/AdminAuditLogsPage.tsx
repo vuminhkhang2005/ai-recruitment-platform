@@ -458,6 +458,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                       setKeyword(e.target.value);
                       auditPagination.resetPage();
                     }}
+                    aria-label={isVi ? 'Tìm kiếm nhật ký kiểm toán' : 'Search audit logs'}
                     placeholder={
                       isVi
                         ? 'Tìm theo hành động, người thực hiện, email, IP hoặc JSON...'
@@ -666,6 +667,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                     setEmailKeyword(e.target.value);
                     emailPagination.resetPage();
                   }}
+                  aria-label={isVi ? 'Tìm kiếm nhật ký email' : 'Search email logs'}
                   placeholder={
                     isVi
                       ? 'Tìm theo email người nhận, tiêu đề, template hoặc thông báo lỗi...'

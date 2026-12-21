@@ -10,7 +10,7 @@ import { CompanyAvatar, btnPrimary, inputCls, resolveCompanyBanner } from '../..
 export const EmployerCompanyPage: React.FC = () => {
   const { language } = useLanguage();
   const isVi = language === 'vi';
-  usePageTitle(isVi ? 'Hồ sơ Công ty Tuyển dụng' : 'Company Profile');
+  usePageTitle(isVi ? 'Hồ sơ công ty tuyển dụng' : 'Company profile');
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
@@ -109,7 +109,7 @@ export const EmployerCompanyPage: React.FC = () => {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
         <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-slate-900 dark:text-slate-50">
-          {isVi ? 'Hồ sơ Công ty Tuyển dụng' : 'Company Profile'}
+          {isVi ? 'Hồ sơ công ty tuyển dụng' : 'Company profile'}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5">
           {isVi
@@ -191,7 +191,7 @@ export const EmployerCompanyPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="company-logo" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
-              {isVi ? 'Link ảnh Logo' : 'Logo URL'}
+              {isVi ? 'Đường dẫn ảnh Logo' : 'Logo URL'}
             </label>
             <input
               id="company-logo"
@@ -206,7 +206,7 @@ export const EmployerCompanyPage: React.FC = () => {
 
           <div>
             <label htmlFor="company-banner" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
-              {isVi ? 'Link ảnh Banner' : 'Banner URL'}
+              {isVi ? 'Đường dẫn ảnh bìa' : 'Banner URL'}
             </label>
             <input
               id="company-banner"

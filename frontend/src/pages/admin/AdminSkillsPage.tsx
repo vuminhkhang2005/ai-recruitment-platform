@@ -350,6 +350,7 @@ export const AdminSkillsPage: React.FC = () => {
                   setKeyword(e.target.value);
                   pagination.resetPage();
                 }}
+                aria-label={isVi ? 'Tìm kiếm kỹ năng' : 'Search skills'}
                 placeholder={isVi ? 'Tìm theo tên kỹ năng, slug hoặc mô tả...' : 'Search by skill name, slug, or description...'}
                 className={`${adminInputCls} pl-9 pr-8`}
                 data-testid="admin-skill-search-input"

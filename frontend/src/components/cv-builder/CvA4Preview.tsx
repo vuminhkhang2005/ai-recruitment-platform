@@ -864,7 +864,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                           skills: prev.skills.map((old, i) => (i === idx ? { ...old, level: next } : old)),
                         }));
                       }}
-                      className={`block w-full h-1.5 bg-slate-200 rounded-full overflow-hidden ${
+                      className={`cv-print-keep block w-full h-1.5 bg-slate-200 rounded-full overflow-hidden ${
                         canEdit ? 'cursor-pointer hover:h-2 transition-colors' : ''
                       }`}
                     >
@@ -882,6 +882,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                   <input
                     data-testid="cv-input-new-skill"
                     type="text"
+                    aria-label={uiIsVi ? 'Thêm kỹ năng mới' : 'Add new skill'}
                     value={newSkillText}
                     onChange={(e) => setNewSkillText(e.target.value)}
                     onKeyDown={(e) => {
@@ -942,6 +943,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                   <input
                     data-testid="cv-input-new-skill"
                     type="text"
+                    aria-label={uiIsVi ? 'Thêm kỹ năng mới' : 'Add new skill'}
                     value={newSkillText}
                     onChange={(e) => setNewSkillText(e.target.value)}
                     onKeyDown={(e) => {

@@ -18,6 +18,15 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { ConfirmDialog, Modal, btnPrimary, btnSecondary, inputCls } from '../../components/ui/primitives';
 
+const memberInitials = (name?: string | null, email?: string | null) => {
+  const src = (name || email || 'TB').trim();
+  const parts = src.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  return src.slice(0, 2).toUpperCase();
+};
+
 export const TeamPage: React.FC = () => {
   const { language } = useLanguage();
   const isVi = language === 'vi';
@@ -177,7 +186,7 @@ export const TeamPage: React.FC = () => {
   const roleBadge = (role: string) => {
     if (role === 'ADMIN') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-[#F2EFE9] border border-slate-300/90 dark:border-slate-600/80">
           <ShieldAlert className="w-3 h-3 stroke-[1.5]" />
           {isVi ? 'Quản trị viên' : 'Admin'}
         </span>
@@ -271,29 +280,34 @@ export const TeamPage: React.FC = () => {
               }`}
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center text-base shrink-0">
-                  {m.fullName ? m.fullName.charAt(0).toUpperCase() : m.email?.charAt(0).toUpperCase()}
+                <div className="w-11 h-11 rounded-xl bg-emerald-700 dark:bg-emerald-900/70 border border-emerald-700/20 dark:border-emerald-700/60 text-white dark:text-emerald-200 font-semibold flex items-center justify-center text-sm tracking-tight shrink-0 select-none">
+                  {memberInitials(m.fullName, m.email)}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="font-semibold text-slate-900 dark:text-white">
                       {m.fullName || m.email}
                     </span>
                     {m.me && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {isVi ? 'Bạn' : 'You'}
                       </span>
                     )}
                     {roleBadge(m.teamRole)}
                     {m.status === 'SUSPENDED' && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                         {isVi ? 'Đã vô hiệu hoá' : 'Suspended'}
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap gap-x-4">
+                  <div className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>{m.email}</span>
-                    {m.jobTitle && <span className="text-slate-600 dark:text-slate-300 font-medium">{m.jobTitle}</span>}
+                    {m.jobTitle && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                        <span className="text-slate-700 dark:text-slate-300 font-medium">{m.jobTitle}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

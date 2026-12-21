@@ -1073,7 +1073,7 @@ export const CvBuilderPage: React.FC = () => {
       </div>
 
       {/* Main Studio Workspace */}
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 space-y-3">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 space-y-3 print:max-w-none print:p-0 print:m-0 print:space-y-0">
         {error && (
           <div className="print:hidden">
             <ErrorBox message={error} />
@@ -1133,7 +1133,7 @@ export const CvBuilderPage: React.FC = () => {
         </div>
 
         {/* Left: Compact Design & Section Order Sidebar | Right: Expansive WYSIWYG A4 CV Canvas */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
           {/* LEFT SIDEBAR: Design, Typography, Colors, Spacing & Section Ordering */}
           <aside
             className={`print:hidden lg:col-span-4 xl:col-span-4 lg:sticky lg:top-[132px] space-y-3 ${
@@ -1680,7 +1680,7 @@ export const CvBuilderPage: React.FC = () => {
           {/* RIGHT MAIN CANVAS: DIRECT INLINE-EDITABLE WYSIWYG A4 CV */}
           <section
             aria-label={isVi ? 'Khung soạn thảo CV trực tiếp' : 'Live CV Editor Canvas'}
-            className={`lg:col-span-8 xl:col-span-8 space-y-2.5 ${
+            className={`lg:col-span-8 xl:col-span-8 space-y-2.5 print:!block print:w-full print:space-y-0 ${
               mobileView === 'tools' ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -1774,7 +1774,7 @@ export const CvBuilderPage: React.FC = () => {
               ) : (
                 <div
                   ref={sheetMeasureRef}
-                  className="mx-auto transition-transform origin-top print:!transform-none print:!w-full"
+                  className="mx-auto transition-transform origin-top print:!transform-none print:!w-full print:!max-w-none print:!mx-0"
                   style={{
                     maxWidth: '816px',
                     transform: zoom === 100 ? undefined : `scale(${scale})`,
