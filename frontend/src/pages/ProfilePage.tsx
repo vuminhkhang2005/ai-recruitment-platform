@@ -810,14 +810,14 @@ export const ProfilePage: React.FC = () => {
               <Link
                 key={s.label}
                 to={s.to}
-                className="group px-3.5 py-3.5 sm:px-5 sm:py-4 bg-[#FAF9F5] dark:bg-[#161513] hover:bg-white dark:hover:bg-[#1C1B19] flex items-center gap-3 sm:gap-3.5 transition-colors duration-150"
+                className="group px-3 py-3 sm:px-5 sm:py-4 bg-[#FAF9F5] dark:bg-[#161513] hover:bg-white dark:hover:bg-[#1C1B19] flex items-center gap-2.5 sm:gap-3.5 transition-colors duration-150"
               >
-                <span className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
+                <span className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 ${s.tone}`}>
                   <s.icon className="w-4 h-4 stroke-[1.5]" />
                 </span>
                 <span className="min-w-0">
                   <span className="block font-mono text-base sm:text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">{s.value}</span>
-                  <span className="block text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug mt-0.5 truncate">{s.label}</span>
+                  <span className="block text-[11.5px] sm:text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug mt-0.5 truncate">{s.label}</span>
                   <span className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-snug truncate">{s.sub}</span>
                 </span>
               </Link>

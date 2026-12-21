@@ -155,9 +155,9 @@ export const JobCard: React.FC<JobCardProps> = ({
               </Link>
             </h2>
 
-            {/* Quiet mono salary + location */}
+            {/* Crisp salary + location */}
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              <span className="font-mono font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
                 {salaryDisplay}
               </span>
               {job.locationCity && (
@@ -253,8 +253,8 @@ export const JobCard: React.FC<JobCardProps> = ({
               {postedText}
             </span>
             {left !== null && left >= 0 && (
-              <span>
-                · {language === 'vi' ? `Còn ${left} ngày` : `${left}d left`}
+              <span className="whitespace-nowrap">
+                {language === 'vi' ? `Còn ${left} ngày` : `${left}d left`}
               </span>
             )}
           </p>
@@ -285,7 +285,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       </h3>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-sm font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+        <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
           {salaryDisplay}
         </span>
         {job.jobType && <span className={chip}>{label(jobTypes, job.jobType)}</span>}

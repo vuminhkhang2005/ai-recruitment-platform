@@ -497,7 +497,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
           <div className="px-6 py-4 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5]/70 dark:bg-[#171614]/60 space-y-2">
             <div className="h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden flex">
               <div className="h-full bg-emerald-600 dark:bg-emerald-400" style={{ width: `${netSharePct}%` }} />
-              {insSharePct > 0 && <div className="h-full bg-amber-500" style={{ width: `${insSharePct}%` }} />}
+              {insSharePct > 0 && <div className="h-full bg-slate-400 dark:bg-slate-500" style={{ width: `${insSharePct}%` }} />}
               {taxSharePct > 0 && <div className="h-full bg-rose-500/80" style={{ width: `${taxSharePct}%` }} />}
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
@@ -506,7 +506,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
                 {isEn ? 'Take-home Net' : 'Thực nhận Net'}: <strong className="font-mono text-slate-900 dark:text-slate-100">{netSharePct}%</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500" />
                 {isEn ? 'Insurance (10.5%)' : 'Bảo hiểm bắt buộc'}: <strong className="font-mono text-slate-900 dark:text-slate-100">{insSharePct}%</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -591,7 +591,10 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
 
             <tr className="bg-emerald-50/60 dark:bg-emerald-950/30 font-semibold text-base">
               <td className="px-6 py-4 text-slate-900 dark:text-slate-100">{t.rowNet}</td>
-              <td className="px-6 py-4 text-right font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">{fmt(result.net)} {t.currency}</td>
+              <td className="px-6 py-4 text-right text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                <span className="font-mono tabular-nums">{fmt(result.net)}</span>{' '}
+                <span className="text-xs font-medium">{t.currency}</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -621,8 +624,12 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
                     <td className="px-4 py-2 whitespace-nowrap">{t.bracket} {b.bracket}</td>
                     <td className="px-4 py-2 whitespace-nowrap">{isEn ? BRACKET_RANGE_EN[b.bracket] ?? b.range : b.range}</td>
                     <td className="px-4 py-2 font-mono tabular-nums">{b.rate}%</td>
-                    <td className="px-4 py-2 text-right font-mono tabular-nums whitespace-nowrap">{fmt(b.taxableAmount)} {t.dong}</td>
-                    <td className="px-4 py-2 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">{fmt(b.taxAmount)} {t.dong}</td>
+                    <td className="px-4 py-2 text-right whitespace-nowrap">
+                      <span className="font-mono tabular-nums">{fmt(b.taxableAmount)}</span> <span className="font-sans">{t.dong}</span>
+                    </td>
+                    <td className="px-4 py-2 text-right font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      <span className="font-mono tabular-nums">{fmt(b.taxAmount)}</span> <span className="font-sans">{t.dong}</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -644,7 +651,10 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
         </div>
         <div className="sm:text-right shrink-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">{t.employerTotal}</p>
-          <p className="text-xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">{fmt(result.employerTotalCost)} {t.currency}</p>
+          <p className="text-xl font-semibold text-slate-900 dark:text-slate-50 whitespace-nowrap">
+            <span className="font-mono tabular-nums">{fmt(result.employerTotalCost)}</span>{' '}
+            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{t.currency}</span>
+          </p>
         </div>
       </div>
 

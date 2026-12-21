@@ -157,7 +157,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
 
   return (
     <Modal
-      title={isVi ? 'Bóc tách CV bằng AI (AI Resume Parser)' : 'AI Resume Parser & Skill Extractor'}
+      title={isVi ? 'Trích xuất hồ sơ CV bằng AI' : 'AI Resume Parser & Skill Extractor'}
       onClose={onClose}
       wide
     >
@@ -184,42 +184,42 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
         {/* Input Mode Selector */}
         {!result && !parsing && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
+            <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#FAF9F5] dark:bg-[#151513] border border-slate-200/90 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setInputMode('upload')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   inputMode === 'upload'
                     ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
-                    : 'bg-slate-100 dark:bg-[#161513] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5 stroke-[1.5]" />
-                {isVi ? 'Tải tệp CV lên (PDF / DOCX)' : 'Upload CV File'}
+                {isVi ? 'Tải tệp CV (PDF / DOCX)' : 'Upload CV File'}
               </button>
 
               {existingCvs.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setInputMode('existing')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     inputMode === 'existing'
                       ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
-                      : 'bg-slate-100 dark:bg-[#161513] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
-                  {isVi ? `Chọn từ CV đã có (${existingCvs.length})` : `From My CVs (${existingCvs.length})`}
+                  {isVi ? `CV đã có (${existingCvs.length})` : `From My CVs (${existingCvs.length})`}
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => setInputMode('text')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   inputMode === 'text'
                     ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
-                    : 'bg-slate-100 dark:bg-[#161513] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -334,7 +334,10 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
               </div>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+              <button type="button" onClick={onClose} className={btnSecondary}>
+                {isVi ? 'Hủy' : 'Cancel'}
+              </button>
               <button
                 type="button"
                 data-testid="btn-run-ai-parser"
@@ -343,7 +346,7 @@ export const AiResumeParserModal: React.FC<AiResumeParserModalProps> = ({
                 className={btnPrimary}
               >
                 <Cpu className="w-4 h-4 stroke-[1.5]" />
-                <span>{isVi ? 'Bắt đầu bóc tách bằng AI' : 'Start AI Extraction'}</span>
+                <span>{isVi ? 'Bắt đầu trích xuất bằng AI' : 'Start AI Extraction'}</span>
               </button>
             </div>
           </div>

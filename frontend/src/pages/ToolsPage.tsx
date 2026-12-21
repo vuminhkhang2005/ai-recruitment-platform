@@ -95,7 +95,7 @@ export const ToolsPage: React.FC = () => {
           </div>
 
           <nav
-            className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-1.5"
+            className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0"
             aria-label={isVi ? 'Công cụ nghề nghiệp' : 'Career tools'}
           >
             {tools.map((t) => {
@@ -105,7 +105,7 @@ export const ToolsPage: React.FC = () => {
                   key={t.slug}
                   to={`/tools/${t.slug}`}
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 ${
+                    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${
                       isActive
                         ? 'bg-emerald-600 dark:bg-[#F2EFE9] border-emerald-600 dark:border-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
                         : 'bg-[#FAF9F5] dark:bg-[#23221F] border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-900 dark:hover:text-white'

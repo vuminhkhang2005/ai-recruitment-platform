@@ -197,7 +197,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     setFile(dropped);
                     setError(null);
                   }}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center hover:border-emerald-500 transition-colors bg-slate-50/50 dark:bg-slate-950/30"
+                  className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-7 text-center hover:border-emerald-500 dark:hover:border-emerald-500/70 transition-colors bg-[#FAF9F5]/80 dark:bg-[#161513]"
                 >
                   <input
                     id="cv-builder-import-file"
@@ -217,17 +217,17 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     }}
                   />
                   <label htmlFor="cv-builder-import-file" className="cursor-pointer block space-y-2">
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                      <Upload className="w-7 h-7" />
+                    <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                      <Upload className="w-5 h-5 stroke-[1.5]" />
                     </div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                       {file
                         ? file.name
                         : isVi
                         ? 'Nhấn để chọn tệp CV (PDF / DOCX) hoặc kéo thả vào đây'
                         : 'Click to choose your CV file (PDF / DOCX) or drop here'}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {isVi
                         ? 'Hỗ trợ đầy đủ CV tiếng Việt (Unicode/2 cột) và tiếng Anh · Tối đa 5MB'
                         : 'Supports Vietnamese (2-column/Unicode) & English resumes · Max 5MB'}
@@ -255,7 +255,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                       />
                       <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {cv.title || cv.fileName}
                         </p>
                         <p className="text-[11px] text-slate-400 truncate">{cv.fileName}</p>
@@ -276,14 +276,14 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                         ? 'Dán toàn bộ nội dung CV của bạn (Họ tên, liên hệ, kinh nghiệm làm việc, học vấn, kỹ năng, dự án)...'
                         : 'Paste your full resume text (Name, contact, work experience, education, skills, projects)...'
                     }
-                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9F5]/80 dark:bg-[#161513] px-4 py-3 text-xs text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               )}
 
               {error && <ErrorBox message={error} />}
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200/80 dark:border-slate-800">
                 <button type="button" onClick={onClose} className={btnSecondary}>
                   {isVi ? 'Hủy' : 'Cancel'}
                 </button>
@@ -355,7 +355,7 @@ export const CvPdfImportModal: React.FC<CvPdfImportModalProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <Tag className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>
                       <strong>{parsed.content.skills.length}</strong> {isVi ? 'Kỹ năng' : 'Skills'}
                     </span>

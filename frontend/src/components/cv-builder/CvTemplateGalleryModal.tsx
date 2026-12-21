@@ -81,7 +81,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
             </span>
             <div className="min-w-0">
               <h2 className="font-editorial text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight truncate">
-                {isVi ? 'Kho mẫu CV chuẩn ATS (VI & EN)' : 'ATS CV Templates (VI & EN)'}
+                {isVi ? 'Kho mẫu CV chuẩn ATS' : 'ATS CV Templates'}
               </h2>
               <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isVi

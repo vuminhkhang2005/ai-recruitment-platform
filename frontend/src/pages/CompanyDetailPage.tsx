@@ -92,7 +92,7 @@ export const CompanyDetailPage: React.FC = () => {
           {/* Company Header + Integrated About Company Section */}
           <div className="relative px-5 sm:px-8 pb-7">
             <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
-              <div className="-mt-12 sm:-mt-14 p-1.5 bg-white dark:bg-slate-900 rounded-2xl ring-4 ring-white dark:ring-slate-900 w-fit shrink-0">
+              <div className="-mt-12 sm:-mt-14 p-1.5 bg-white dark:bg-[#1C1B19] rounded-2xl ring-4 ring-white dark:ring-[#1C1B19] w-fit shrink-0">
                 <CompanyAvatar name={company.name} logoUrl={company.logoUrl} size="xl" />
               </div>
               <div className="min-w-0 flex-1 pt-1 sm:pt-4">
@@ -119,12 +119,13 @@ export const CompanyDetailPage: React.FC = () => {
                     </span>
                   )}
                   {company.companySize && (
-                    <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1.5">
                       <Users className="w-4 h-4 text-slate-400 stroke-[1.5]" />
-                      {company.companySize} {isVi ? 'nhân viên' : 'employees'}
+                      <span className="font-mono tabular-nums">{company.companySize}</span>{' '}
+                      <span>{isVi ? 'nhân viên' : 'employees'}</span>
                     </span>
                   )}
-                  <a href="#reviews" className="inline-flex items-center gap-1.5 hover:text-amber-700 dark:hover:text-amber-400 transition-colors" data-testid="company-rating-chip">
+                  <a href="#reviews" className="inline-flex items-center gap-1.5 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" data-testid="company-rating-chip">
                     {company.reviewCount ? (
                       <>
                         <StarRating value={company.ratingAverage ?? 0} />
