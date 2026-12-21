@@ -552,14 +552,13 @@ export const AdminAuditLogsPage: React.FC = () => {
             </div>
 
             {filteredAuditLogs.length === 0 ? (
-              <div className="p-6">
-                <EmptyState
-                  title={isVi ? 'Không tìm thấy bản ghi Audit phù hợp' : 'No matching audit log entries'}
-                  description={
-                    isVi ? 'Thử đổi bộ lọc phân hệ hoặc từ khóa tìm kiếm.' : 'Try changing the entity filter or search keyword.'
-                  }
-                />
-              </div>
+              <EmptyState
+                flat
+                title={isVi ? 'Không tìm thấy bản ghi Audit phù hợp' : 'No matching audit log entries'}
+                description={
+                  isVi ? 'Thử đổi bộ lọc phân hệ hoặc từ khóa tìm kiếm.' : 'Try changing the entity filter or search keyword.'
+                }
+              />
             ) : (
               <>
                 <div className="overflow-x-auto">
@@ -727,24 +726,23 @@ export const AdminAuditLogsPage: React.FC = () => {
             </div>
 
             {filteredEmailLogs.length === 0 ? (
-              <div className="p-6">
-                <EmptyState
-                  title={isVi ? 'Không có bản ghi email giao dịch nào khớp bộ lọc' : 'No matching email logs'}
-                  description={isVi ? 'Thử đổi trạng thái hoặc từ khóa tìm kiếm.' : 'Try changing the status filter or search query.'}
-                />
-              </div>
+              <EmptyState
+                flat
+                title={isVi ? 'Không có bản ghi email giao dịch nào khớp bộ lọc' : 'No matching email logs'}
+                description={isVi ? 'Thử đổi trạng thái hoặc từ khóa tìm kiếm.' : 'Try changing the status filter or search query.'}
+              />
             ) : (
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className={adminTableHeadCls}>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Thời gian' : 'Timestamp'}</th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Người nhận' : 'Recipient'}</th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Tiêu đề' : 'Subject'}</th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">Template / Ref</th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
-                        <th className="py-2.5 px-4 text-right font-medium whitespace-nowrap">
+                        <th className="py-2.5 pl-4 pr-3 font-medium whitespace-nowrap">{isVi ? 'Thời gian' : 'Timestamp'}</th>
+                        <th className="py-2.5 px-3 font-medium whitespace-nowrap">{isVi ? 'Người nhận' : 'Recipient'}</th>
+                        <th className="py-2.5 px-3 font-medium whitespace-nowrap">{isVi ? 'Tiêu đề' : 'Subject'}</th>
+                        <th className="py-2.5 px-3 font-medium whitespace-nowrap">Template / Ref</th>
+                        <th className="py-2.5 px-3 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
+                        <th className="py-2.5 pl-3 pr-4 text-right font-medium whitespace-nowrap">
                           {isVi ? 'Chi tiết' : 'Inspect'}
                         </th>
                       </tr>
@@ -752,21 +750,21 @@ export const AdminAuditLogsPage: React.FC = () => {
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
                       {emailPagination.pageItems.map((em) => (
                         <tr key={em.id} className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors">
-                          <td className="py-2.5 px-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          <td className="py-2.5 pl-4 pr-3 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                             {formatAdminDateTime(em.createdAt, isVi)}
                           </td>
-                          <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-[#F2EFE9] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-[#F2EFE9] whitespace-nowrap">
                             {em.toEmail}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-700 dark:text-slate-200 max-w-xs">
-                            <div className="line-clamp-1">{em.subject}</div>
+                          <td className="py-2.5 px-3 text-slate-700 dark:text-slate-200 max-w-md xl:max-w-lg">
+                            <div className="line-clamp-1" title={em.subject}>{em.subject}</div>
                             {em.errorMessage && (
                               <div className="mt-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400 truncate">
                                 {em.errorMessage}
                               </div>
                             )}
                           </td>
-                          <td className="py-2.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-mono text-xs text-slate-700 dark:text-slate-300 block">
                               {em.template}
                             </span>
@@ -776,8 +774,8 @@ export const AdminAuditLogsPage: React.FC = () => {
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-4 whitespace-nowrap">{renderEmailStatusBadge(em.status)}</td>
-                          <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">{renderEmailStatusBadge(em.status)}</td>
+                          <td className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => setInspectingEmail(em)}

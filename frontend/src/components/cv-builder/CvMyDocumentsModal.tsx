@@ -143,14 +143,14 @@ export const CvMyDocumentsModal: React.FC<CvMyDocumentsModalProps> = ({
                     <div className="flex-1 min-w-[200px]">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-sm font-semibold text-slate-900 dark:text-[#F2EFE9]">{doc.title}</p>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                           {(doc.cvLanguage || 'vi').toUpperCase()}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
                           {srcLabel}
                         </span>
                         {doc.isDefaultCv && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                             <Star className="w-2.5 h-2.5 fill-current" />
                             {isVi ? 'CV mặc định' : 'Default CV'}
                           </span>

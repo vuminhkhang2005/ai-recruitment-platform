@@ -393,9 +393,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {data.topCompanies.length === 0 ? (
-              <div className="p-4">
-                <EmptyState title={isVi ? 'Chưa có dữ liệu doanh nghiệp' : 'No company data yet'} />
-              </div>
+              <EmptyState flat title={isVi ? 'Chưa có dữ liệu doanh nghiệp' : 'No company data yet'} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">

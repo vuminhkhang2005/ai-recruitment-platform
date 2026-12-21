@@ -542,24 +542,23 @@ export const AdminUsersPage: React.FC = () => {
         {loading && allUsers.length === 0 ? (
           <PageLoader />
         ) : filteredUsers.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              title={isVi ? 'Không tìm thấy tài khoản phù hợp' : 'No matching user accounts found'}
-              description={
-                isVi
-                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc vai trò / trạng thái.'
-                  : 'Try adjusting your search query or resetting the role/status filters.'
-              }
-              action={
-                hasFilters ? (
-                  <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
-                  </button>
-                ) : undefined
-              }
-            />
-          </div>
+          <EmptyState
+            flat
+            title={isVi ? 'Không tìm thấy tài khoản phù hợp' : 'No matching user accounts found'}
+            description={
+              isVi
+                ? 'Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc vai trò / trạng thái.'
+                : 'Try adjusting your search query or resetting the role/status filters.'
+            }
+            action={
+              hasFilters ? (
+                <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

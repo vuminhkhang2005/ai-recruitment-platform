@@ -696,7 +696,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
                           {formatSalary(sj.salaryFormatted, language)}
                         </span>
                         <span className="text-slate-500 dark:text-slate-400 truncate">
-                          {rec.matchedSkills.slice(0, 2).join(', ') || sj.locationCity}
+                          {rec.matchedSkills.slice(0, 2).join(', ') || getCityLabel(sj.locationCity, language)}
                         </span>
                       </div>
                     </div>

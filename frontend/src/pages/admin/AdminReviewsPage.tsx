@@ -345,24 +345,23 @@ export const AdminReviewsPage: React.FC = () => {
         {loading && !loadedOnce ? (
           <PageLoader />
         ) : visible.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              title={isVi ? 'Không có đánh giá phù hợp' : 'No matching reviews'}
-              description={
-                isVi
-                  ? 'Thử thay đổi từ khóa tìm kiếm, trạng thái hoặc mức đánh giá.'
-                  : 'Try adjusting your search query, status, or rating filter.'
-              }
-              action={
-                hasFilters ? (
-                  <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
-                  </button>
-                ) : undefined
-              }
-            />
-          </div>
+          <EmptyState
+            flat
+            title={isVi ? 'Không có đánh giá phù hợp' : 'No matching reviews'}
+            description={
+              isVi
+                ? 'Thử thay đổi từ khóa tìm kiếm, trạng thái hoặc mức đánh giá.'
+                : 'Try adjusting your search query, status, or rating filter.'
+            }
+            action={
+              hasFilters ? (
+                <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <div className="divide-y divide-slate-200/80 dark:divide-slate-800">

@@ -173,11 +173,26 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
             </div>
             <StageBadge stage={app.currentStage} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{isVi ? `Nộp ngày ${formatDate(app.appliedAt, 'vi')}` : `Applied on ${formatDate(app.appliedAt, 'en')}`}</span>
-            {app.jobSalary && <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>}
-            {app.cvTitle && <span>CV: {app.cvTitle}</span>}
-            {jobClosed && <span className="text-slate-400 dark:text-slate-500">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>}
+            {app.jobSalary && (
+              <>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>
+              </>
+            )}
+            {app.cvTitle && (
+              <>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                <span>CV: {app.cvTitle}</span>
+              </>
+            )}
+            {jobClosed && (
+              <>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                <span className="text-slate-400 dark:text-slate-500">{isVi ? 'Tin đã đóng' : 'Position closed'}</span>
+              </>
+            )}
           </div>
           <ApplicationProgressTracker stage={app.currentStage} />
           {interviews.length > 0 && (
@@ -271,31 +286,56 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
             )}
           </div>
           {open && (
-            <ol className="mt-4 border-l-2 border-emerald-200 dark:border-emerald-900 pl-4 space-y-3" data-testid="application-timeline">
+            <ol className="mt-4 space-y-0" data-testid="application-timeline">
               {timeline.length === 0 ? (
-                <li className="text-sm text-slate-500">
+                <li className="text-sm text-slate-500 dark:text-slate-400">
                   {isVi ? 'Đã nộp hồ sơ' : 'Application submitted'} · {formatDateTime(app.appliedAt, lang)}
                 </li>
               ) : (
-                timeline.map((h, i) => (
-                  <li key={i} className="relative">
-                    <span className="absolute -left-[22px] top-1 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-900" />
-                    <p className="text-sm text-slate-800 dark:text-slate-200">
-                      {h.fromStage ? (
-                        <>
-                          {isVi ? 'Chuyển sang ' : 'Moved to '}
-                          <span className="font-semibold">{stageLabels[h.toStage] ?? h.toStage}</span>
-                        </>
-                      ) : isVi ? (
-                        'Đã nộp hồ sơ'
-                      ) : (
-                        'Application submitted'
+                timeline.map((h, i) => {
+                  const isLast = i === timeline.length - 1;
+                  const stageDot =
+                    h.toStage === 'REJECTED'
+                      ? 'bg-rose-500 dark:bg-rose-400'
+                      : h.toStage === 'WITHDRAWN'
+                        ? 'bg-slate-400 dark:bg-slate-500'
+                        : h.toStage === 'INTERVIEW'
+                          ? 'bg-sky-500 dark:bg-sky-400'
+                          : h.toStage === 'SCREENING'
+                            ? 'bg-amber-500 dark:bg-amber-400'
+                            : 'bg-emerald-600 dark:bg-emerald-400';
+                  return (
+                    <li key={i} className={`relative pl-6 ${isLast ? '' : 'pb-4'}`}>
+                      {!isLast && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[5px] top-3.5 bottom-0 w-px bg-slate-200 dark:bg-slate-700/80"
+                        />
                       )}
-                    </p>
-                    {h.note && h.fromStage && <p className="text-xs text-slate-600 dark:text-slate-400">{h.note}</p>}
-                    <p className="text-xs text-slate-400">{formatDateTime(h.createdAt, lang)}</p>
-                  </li>
-                ))
+                      <span
+                        className={`absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full ring-4 ring-white dark:ring-[#1C1B19] ${stageDot}`}
+                      />
+                      <p className="text-sm text-slate-800 dark:text-slate-200 leading-snug">
+                        {h.fromStage ? (
+                          <>
+                            {isVi ? 'Chuyển sang ' : 'Moved to '}
+                            <span className="font-semibold">{stageLabels[h.toStage] ?? h.toStage}</span>
+                          </>
+                        ) : isVi ? (
+                          'Đã nộp hồ sơ'
+                        ) : (
+                          'Application submitted'
+                        )}
+                      </p>
+                      {h.note && h.fromStage && (
+                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{h.note}</p>
+                      )}
+                      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                        {formatDateTime(h.createdAt, lang)}
+                      </p>
+                    </li>
+                  );
+                })
               )}
             </ol>
           )}

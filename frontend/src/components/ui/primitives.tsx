@@ -123,12 +123,19 @@ export const PageLoader: React.FC = () => (
   </div>
 );
 
-export const EmptyState: React.FC<{ title: string; description?: string; action?: React.ReactNode }> = ({
+export const EmptyState: React.FC<{ title: string; description?: string; action?: React.ReactNode; flat?: boolean }> = ({
   title,
   description,
   action,
+  flat = false,
 }) => (
-  <div className="text-center py-16 px-6 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
+  <div
+    className={
+      flat
+        ? 'text-center py-14 px-6'
+        : 'text-center py-16 px-6 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900'
+    }
+  >
     <p className="text-base font-medium text-slate-900 dark:text-slate-100">{title}</p>
     {description && <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">{description}</p>}
     {action && <div className="mt-6">{action}</div>}

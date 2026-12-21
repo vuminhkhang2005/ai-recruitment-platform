@@ -476,24 +476,23 @@ export const AdminSkillsPage: React.FC = () => {
         {loading && allSkills.length === 0 ? (
           <PageLoader />
         ) : filteredAndSortedSkills.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              title={isVi ? 'Không tìm thấy kỹ năng nào phù hợp' : 'No matching skills found'}
-              description={
-                isVi
-                  ? 'Thử đổi từ khóa tìm kiếm, danh mục hoặc nhấn Thêm kỹ năng.'
-                  : 'Try changing your search query, category filter, or add a new skill.'
-              }
-              action={
-                hasFilters ? (
-                  <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
-                  </button>
-                ) : undefined
-              }
-            />
-          </div>
+          <EmptyState
+            flat
+            title={isVi ? 'Không tìm thấy kỹ năng nào phù hợp' : 'No matching skills found'}
+            description={
+              isVi
+                ? 'Thử đổi từ khóa tìm kiếm, danh mục hoặc nhấn Thêm kỹ năng.'
+                : 'Try changing your search query, category filter, or add a new skill.'
+            }
+            action={
+              hasFilters ? (
+                <button type="button" onClick={resetFilters} className={adminBtnSecondary}>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <div className="overflow-x-auto">

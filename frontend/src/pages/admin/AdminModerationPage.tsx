@@ -521,32 +521,31 @@ export const AdminModerationPage: React.FC = () => {
             </form>
 
             {filteredCompanies.length === 0 ? (
-              <div className="p-6">
-                <EmptyState
-                  title={isVi ? 'Không tìm thấy doanh nghiệp phù hợp' : 'No matching companies found'}
-                  description={
-                    isVi
-                      ? 'Thử đổi từ khóa tìm kiếm hoặc chọn trạng thái xác minh khác.'
-                      : 'Try changing your search keyword or verification status filter.'
-                  }
-                  action={
-                    hasCompanyFilters ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCompanyKeyword('');
-                          setVerificationFilter('ALL');
-                          companyPagination.resetPage();
-                        }}
-                        className={adminBtnSecondary}
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
-                      </button>
-                    ) : undefined
-                  }
-                />
-              </div>
+              <EmptyState
+                flat
+                title={isVi ? 'Không tìm thấy doanh nghiệp phù hợp' : 'No matching companies found'}
+                description={
+                  isVi
+                    ? 'Thử đổi từ khóa tìm kiếm hoặc chọn trạng thái xác minh khác.'
+                    : 'Try changing your search keyword or verification status filter.'
+                }
+                action={
+                  hasCompanyFilters ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCompanyKeyword('');
+                        setVerificationFilter('ALL');
+                        companyPagination.resetPage();
+                      }}
+                      className={adminBtnSecondary}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
+                    </button>
+                  ) : undefined
+                }
+              />
             ) : (
               <>
                 <div className="overflow-x-auto">
@@ -814,32 +813,31 @@ export const AdminModerationPage: React.FC = () => {
             </form>
 
             {filteredJobs.length === 0 ? (
-              <div className="p-6">
-                <EmptyState
-                  title={isVi ? 'Không tìm thấy tin tuyển dụng phù hợp' : 'No matching job postings found'}
-                  description={
-                    isVi
-                      ? 'Thử thay đổi từ khóa hoặc chọn trạng thái tin tuyển dụng khác.'
-                      : 'Try changing your search keyword or job status filter.'
-                  }
-                  action={
-                    hasJobFilters ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setJobKeyword('');
-                          setJobStatusFilter('ALL');
-                          jobPagination.resetPage();
-                        }}
-                        className={adminBtnSecondary}
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
-                      </button>
-                    ) : undefined
-                  }
-                />
-              </div>
+              <EmptyState
+                flat
+                title={isVi ? 'Không tìm thấy tin tuyển dụng phù hợp' : 'No matching job postings found'}
+                description={
+                  isVi
+                    ? 'Thử thay đổi từ khóa hoặc chọn trạng thái tin tuyển dụng khác.'
+                    : 'Try changing your search keyword or job status filter.'
+                }
+                action={
+                  hasJobFilters ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setJobKeyword('');
+                        setJobStatusFilter('ALL');
+                        jobPagination.resetPage();
+                      }}
+                      className={adminBtnSecondary}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {isVi ? 'Xóa bộ lọc' : 'Clear filters'}
+                    </button>
+                  ) : undefined
+                }
+              />
             ) : (
               <>
                 <div className="overflow-x-auto">
@@ -880,7 +878,7 @@ export const AdminModerationPage: React.FC = () => {
                                     setInspectingJob(job);
                                     setJobReason('');
                                   }}
-                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 text-left cursor-pointer line-clamp-1 max-w-[300px]"
+                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 text-left cursor-pointer line-clamp-1 max-w-[340px]"
                                 >
                                   {job.title}
                                 </button>
@@ -911,7 +909,7 @@ export const AdminModerationPage: React.FC = () => {
                                 {job.locationCity && (
                                   <>
                                     <span>·</span>
-                                    <span>{job.locationCity}</span>
+                                    <span>{getCityLabel(job.locationCity, language)}</span>
                                   </>
                                 )}
                               </div>
@@ -922,7 +920,7 @@ export const AdminModerationPage: React.FC = () => {
                                 <CompanyAvatar name={job.companyName} logoUrl={job.companyLogo} size="sm" />
                                 <Link
                                   to={job.companyId ? `/companies/${job.companyId}` : '/companies'}
-                                  className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 truncate max-w-[155px]"
+                                  className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 truncate max-w-[205px]"
                                 >
                                   {job.companyName}
                                 </Link>
@@ -1163,7 +1161,7 @@ export const AdminModerationPage: React.FC = () => {
       {inspectingJob && (
         <AdminModal
           title={inspectingJob.title}
-          subtitle={`${inspectingJob.companyName} · ${inspectingJob.locationCity || '—'} · ${formatAdminJobSalary(
+          subtitle={`${inspectingJob.companyName} · ${inspectingJob.locationCity ? getCityLabel(inspectingJob.locationCity, language) : '—'} · ${formatAdminJobSalary(
             inspectingJob.minSalary,
             inspectingJob.maxSalary,
             inspectingJob.currency,

@@ -176,7 +176,7 @@ export const CvTemplateGalleryModal: React.FC<CvTemplateGalleryModalProps> = ({
                         />
                       </div>
                       <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-slate-900/80 text-white backdrop-blur-sm">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase bg-slate-900/80 text-white backdrop-blur-sm">
                           <Globe2 className="w-3 h-3" />
                           {tplLang.toUpperCase()}
                         </span>

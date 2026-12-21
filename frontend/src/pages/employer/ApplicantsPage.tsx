@@ -666,7 +666,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                     }`}
                   >
                     <span>{t.candidateName}</span>
-                    <span className="text-[10px] opacity-70">({t.jobTitle})</span>
+                    <span className="text-[11px] opacity-75">({t.jobTitle})</span>
                   </button>
                 ))}
               </div>
@@ -2209,7 +2209,7 @@ const CandidatePanel: React.FC<{
                         : 'mr-auto bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    <p className="font-bold text-[10px] opacity-75 mb-0.5">
+                    <p className="font-semibold text-[11px] opacity-80 mb-0.5">
                       {isMe ? (isVi ? 'Bạn' : 'You') : m.senderName} · {formatDateTime(m.createdAt, lang)}
                     </p>
                     <p className="whitespace-pre-wrap">{m.content}</p>
