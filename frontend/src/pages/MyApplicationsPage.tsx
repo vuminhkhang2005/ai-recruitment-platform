@@ -293,7 +293,7 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
                         : h.toStage === 'INTERVIEW'
                           ? 'bg-sky-500 dark:bg-sky-400'
                           : h.toStage === 'SCREENING'
-                            ? 'bg-amber-500 dark:bg-amber-400'
+                            ? 'bg-slate-500 dark:bg-slate-400'
                             : 'bg-emerald-600 dark:bg-emerald-400';
                   return (
                     <li key={i} className={`relative pl-6 ${isLast ? '' : 'pb-4'}`}>

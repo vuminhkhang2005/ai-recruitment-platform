@@ -362,8 +362,8 @@ export const ApplyModal: React.FC<{
 
           {/* If checked but user chose 'new' without picking a file yet */}
           {allowAiMatch && selected === 'new' && !file && (
-            <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 stroke-[1.5]" />
+            <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 stroke-[1.5]" />
               <span>{t.errNoFileForAi}</span>
             </div>
           )}
@@ -404,9 +404,9 @@ export const ApplyModal: React.FC<{
                   }
                 : score >= 50
                   ? {
-                      box: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700',
+                      box: 'bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border-teal-300 dark:border-teal-700',
                       badge:
-                        'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60',
+                        'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300 border-teal-200/80 dark:border-teal-800/60',
                     }
                   : {
                       box: 'bg-rose-50 dark:bg-rose-950/45 text-rose-700 dark:text-rose-200 border-rose-300/90 dark:border-rose-800/80',
@@ -427,7 +427,7 @@ export const ApplyModal: React.FC<{
               val >= 75
                 ? { text: 'text-emerald-700 dark:text-emerald-400', fill: 'bg-emerald-600 dark:bg-emerald-400' }
                 : val >= 50
-                  ? { text: 'text-amber-700 dark:text-amber-300', fill: 'bg-amber-500 dark:bg-amber-400' }
+                  ? { text: 'text-teal-700 dark:text-teal-300', fill: 'bg-teal-500 dark:bg-teal-400' }
                   : { text: 'text-rose-700 dark:text-rose-400', fill: 'bg-rose-500 dark:bg-rose-400' };
 
             return (
@@ -550,7 +550,7 @@ export const ApplyModal: React.FC<{
                                   <Check className="w-3.5 h-3.5 stroke-[1.5]" />
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] font-mono bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                   ~
                                 </span>
                               )}
@@ -592,8 +592,8 @@ export const ApplyModal: React.FC<{
                   </div>
 
                   <div className="sm:border-l sm:border-slate-200/70 sm:dark:border-slate-800 sm:pl-4">
-                    <p className="text-amber-800 dark:text-amber-300 font-medium mb-2 flex items-center gap-1.5">
-                      <HelpCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
+                    <p className="text-slate-800 dark:text-slate-200 font-medium mb-2 flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 stroke-[1.5]" />
                       {lang === 'en'
                         ? `Missing JD skills (${atsAnalysis.missingSkills.length})`
                         : `Kỹ năng JD yêu cầu còn thiếu (${atsAnalysis.missingSkills.length})`}
@@ -603,7 +603,7 @@ export const ApplyModal: React.FC<{
                         atsAnalysis.missingSkills.map((sk) => (
                           <span
                             key={sk.name}
-                            className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1B19] text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60"
+                            className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1B19] text-slate-700 dark:text-slate-300 border border-slate-300/80 dark:border-slate-700"
                           >
                             + {sk.name}
                           </span>
@@ -622,7 +622,7 @@ export const ApplyModal: React.FC<{
                 {atsAnalysis.preparationTips && atsAnalysis.preparationTips.length > 0 && (
                   <div className="pt-3.5 border-t border-slate-200/70 dark:border-slate-800 text-xs">
                     <p className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1.5">
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
+                      <Lightbulb className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
                       {lang === 'en' ? 'Suggestions before submitting:' : 'Gợi ý tối ưu trước khi nộp hồ sơ:'}
                     </p>
                     <ul className="space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">

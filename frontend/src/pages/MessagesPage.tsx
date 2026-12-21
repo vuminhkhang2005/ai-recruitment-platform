@@ -47,7 +47,7 @@ const STAGE_META: Record<
   SCREENING: {
     vi: 'Sàng lọc',
     en: 'Screening',
-    cls: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    cls: 'bg-[#EFECE5] text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700',
     step: 2,
   },
   INTERVIEW: {

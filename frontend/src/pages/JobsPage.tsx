@@ -1074,7 +1074,7 @@ export const JobsPage: React.FC = () => {
                                       ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
                                       : rec.matchScore >= 65
                                         ? 'bg-white dark:bg-[#1C1B19] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
-                                        : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
+                                        : 'bg-[#FAF9F5] dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                                   }`}
                                 >
                                   <span className="font-mono tabular-nums font-semibold">{rec.matchScore}%</span>

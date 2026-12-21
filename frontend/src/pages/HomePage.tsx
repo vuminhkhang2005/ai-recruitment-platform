@@ -264,8 +264,9 @@ const RecruitmentProgressTracker: React.FC = () => {
         <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
           {isVi ? 'Quy trình tuyển dụng 5 vòng' : '5-stage recruitment workflow'}
         </p>
-        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-          {isVi ? `Giai đoạn ${activeStage.step}/5` : `Stage ${activeStage.step}/5`}
+        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          {isVi ? 'Giai đoạn ' : 'Stage '}
+          <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{activeStage.step}/5</span>
         </span>
       </div>
 
@@ -340,7 +341,7 @@ const RecruitmentProgressTracker: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
               <Clock className="w-3.5 h-3.5 stroke-[1.5] text-slate-400" />
               SLA {activeStage.sla}
             </span>
@@ -1249,7 +1250,7 @@ export const HomePage: React.FC = () => {
                       <p className="font-semibold text-[#1C1917]">{isVi ? 'Kinh nghiệm làm việc' : 'Experience'}</p>
                       <div className="mt-1 flex items-center justify-between gap-2">
                         <span className="font-medium text-[#292524]">Senior Backend Engineer · VNG</span>
-                        <span className="font-mono text-xs text-[#6E6861] tabular-nums shrink-0">2023 – Nay</span>
+                        <span className="text-xs text-[#6E6861] tabular-nums shrink-0">2023 – Nay</span>
                       </div>
                       <p className="mt-1 text-xs leading-relaxed">
                         {isVi

@@ -897,9 +897,9 @@ export const CvBuilderPage: React.FC = () => {
             {dirty ? (
               <span
                 data-testid="cv-status-badge"
-                className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500" />
                 {isGuestMode && hasGuestDraft
                   ? isVi
                     ? 'Lưu nháp máy'
@@ -1389,7 +1389,7 @@ export const CvBuilderPage: React.FC = () => {
                         readiness.score >= 80
                           ? 'text-emerald-700 dark:text-emerald-400'
                           : readiness.score >= 55
-                          ? 'text-amber-700 dark:text-amber-400'
+                          ? 'text-teal-700 dark:text-teal-400'
                           : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >

@@ -634,7 +634,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 activeProblem.difficulty === 'Hard'
                   ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                  : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800'
               }`}>
                 {isVi
                   ? activeProblem.difficulty === 'Hard'

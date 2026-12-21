@@ -164,7 +164,7 @@ export const AdminLayout: React.FC = () => {
               <span className="truncate">{isVi ? item.labelVi : item.labelEn}</span>
             </span>
             {item.badgeCount !== undefined && (
-              <span className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 text-[11px] font-mono font-medium tabular-nums shrink-0">
+              <span className="px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 text-[11px] font-mono font-medium tabular-nums shrink-0">
                 {item.badgeCount}
               </span>
             )}
