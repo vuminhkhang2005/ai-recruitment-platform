@@ -52,13 +52,13 @@ const StarInput: React.FC<{ value: number; onChange: (v: number) => void; labels
             data-testid={`review-star-${i}`}
             onMouseEnter={() => setHover(i)}
             onClick={() => onChange(i)}
-            className="p-0.5 rounded cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="p-0.5 rounded cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
           >
             <Star className={`w-7 h-7 transition-colors ${i <= shown ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
           </button>
         ))}
       </div>
-      {shown > 0 && <span className="text-sm font-medium text-amber-600 dark:text-amber-400">{labels[shown - 1]}</span>}
+      {shown > 0 && <span className="text-sm font-medium text-amber-800 dark:text-amber-300">{labels[shown - 1]}</span>}
     </div>
   );
 };
@@ -197,14 +197,20 @@ const ReviewItem: React.FC<{ review: CompanyReview; isVi: boolean }> = ({ review
         <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-medium">{isVi ? 'Của bạn' : 'Yours'}</span>
       )}
     </div>
-    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
       <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
         <UserRound className="w-3.5 h-3.5 stroke-[1.5]" />
         {review.anonymous || !review.authorName ? (isVi ? 'Ứng viên ẩn danh' : 'Anonymous candidate') : review.authorName}
       </span>
       <ExperienceBadge level={review.experienceLevel} isVi={isVi} />
-      {review.jobTitle && <span>· {review.jobTitle}</span>}
-      <span>· {new Date(review.createdAt).toLocaleDateString(isVi ? 'vi-VN' : 'en-GB')}</span>
+      {review.jobTitle && (
+        <>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+          <span>{review.jobTitle}</span>
+        </>
+      )}
+      <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+      <span className="tabular-nums">{new Date(review.createdAt).toLocaleDateString(isVi ? 'vi-VN' : 'en-GB')}</span>
     </div>
     {review.pros && (
       <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line selectable-text leading-relaxed">

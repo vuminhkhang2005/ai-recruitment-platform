@@ -132,51 +132,76 @@ export const SavedJobsPage: React.FC = () => {
               return (
                 <li
                   key={s.id}
-                  className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 flex gap-4 shadow-soft-xs hover:border-emerald-600/50 dark:hover:border-emerald-400/50 hover:shadow-card-hover transition-colors duration-150"
+                  className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-start gap-4 shadow-soft-xs hover:border-emerald-600/50 dark:hover:border-emerald-400/50 hover:shadow-card-hover transition-colors duration-150"
                   data-testid="saved-job"
                 >
-                  <CompanyAvatar name={s.companyName} logoUrl={s.companyLogo} />
-                  <div className="flex-1 min-w-0">
-                    <Link
-                      to={`/jobs/${s.id}`}
-                      className="font-semibold text-base text-slate-900 dark:text-slate-50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
-                    >
-                      {s.title}
-                    </Link>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{s.companyName}</p>
-                    <p className="mt-2 inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono font-medium text-xs border border-emerald-200/80 dark:border-emerald-800/60 tabular-nums">
-                      {formatSalary(s.salaryFormatted, language)}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                      {s.locationCity && <span>{getCityLabel(s.locationCity, language)}</span>}
-                      <span>
-                        {vi ? 'Đã lưu ' : 'Saved '}
-                        {formatDate(s.savedAt, language)}
-                      </span>
-                      {expired ? (
-                        <span className="text-slate-400">{vi ? 'Đã hết hạn nộp' : 'Applications closed'}</span>
-                      ) : (
-                        left !== null && (
-                          <span className="tabular-nums">
-                            {vi ? <>Còn {left} ngày</> : <>{left} {left === 1 ? 'day' : 'days'} left</>}
-                          </span>
-                        )
-                      )}
-                      {appliedJobIds.has(s.id) && (
-                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                          {vi ? 'Đã ứng tuyển' : 'Applied'}
+                  <div className="flex gap-4 flex-1 min-w-0">
+                    <CompanyAvatar name={s.companyName} logoUrl={s.companyLogo} />
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        to={`/jobs/${s.id}`}
+                        className="font-semibold text-base text-slate-900 dark:text-slate-50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+                      >
+                        {s.title}
+                      </Link>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{s.companyName}</p>
+                      <p className="mt-2 inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono font-medium text-xs border border-emerald-200/80 dark:border-emerald-800/60 tabular-nums">
+                        {formatSalary(s.salaryFormatted, language)}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        {s.locationCity && (
+                          <>
+                            <span>{getCityLabel(s.locationCity, language)}</span>
+                            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                          </>
+                        )}
+                        <span className="tabular-nums">
+                          {vi ? 'Đã lưu ' : 'Saved '}
+                          {formatDate(s.savedAt, language)}
                         </span>
-                      )}
+                        {expired ? (
+                          <>
+                            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                            <span className="text-slate-400">{vi ? 'Đã hết hạn nộp' : 'Applications closed'}</span>
+                          </>
+                        ) : (
+                          left !== null && (
+                            <>
+                              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                              <span className="tabular-nums">
+                                {vi ? <>Còn {left} ngày</> : <>{left} {left === 1 ? 'day' : 'days'} left</>}
+                              </span>
+                            </>
+                          )
+                        )}
+                        {appliedJobIds.has(s.id) && (
+                          <>
+                            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                              {vi ? 'Đã ứng tuyển' : 'Applied'}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(s.id)}
-                    aria-label={vi ? `Bỏ lưu ${s.title}` : `Unsave ${s.title}`}
-                    className="self-start p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4 stroke-[1.6]" />
-                  </button>
+                  <div className="flex items-center justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                    <Link
+                      to={`/jobs/${s.id}`}
+                      className={`${btnSecondary} text-xs py-1.5 px-3`}
+                    >
+                      <span>{vi ? 'Xem chi tiết' : 'View job'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 stroke-[1.6]" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => remove(s.id)}
+                      aria-label={vi ? `Bỏ lưu ${s.title}` : `Unsave ${s.title}`}
+                      className="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4 stroke-[1.6]" />
+                    </button>
+                  </div>
                 </li>
               );
             })}

@@ -149,15 +149,15 @@ const ProfileForm: React.FC<{ profile: UserProfile; onSaved: (p: UserProfile) =>
               <input id="p-gh" value={form.githubUrl} onChange={set('githubUrl')} placeholder="https://github.com/…" className={inputCls} />
             </Field>
             <Field label="Portfolio" htmlFor="p-pf">
-              <input id="p-pf" value={form.portfolioUrl} onChange={set('portfolioUrl')} className={inputCls} />
+              <input id="p-pf" value={form.portfolioUrl} onChange={set('portfolioUrl')} placeholder="https://…" className={inputCls} />
             </Field>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label={isVi ? 'Lương mong muốn (triệu VND)' : 'Expected Salary (M VND)'} htmlFor="p-smin">
               <div className="flex items-center gap-2">
-                <input id="p-smin" type="number" min={0} value={form.expectedSalaryMin} onChange={set('expectedSalaryMin')} placeholder={isVi ? 'Từ' : 'Min'} className={inputCls} />
+                <input id="p-smin" type="number" min={0} value={form.expectedSalaryMin} onChange={set('expectedSalaryMin')} placeholder={isVi ? 'Từ' : 'Min'} className={`${inputCls} font-mono tabular-nums`} />
                 <span className="text-slate-400">–</span>
-                <input aria-label={isVi ? 'Lương tối đa' : 'Max salary'} type="number" min={0} value={form.expectedSalaryMax} onChange={set('expectedSalaryMax')} placeholder={isVi ? 'Đến' : 'Max'} className={inputCls} />
+                <input aria-label={isVi ? 'Lương tối đa' : 'Max salary'} type="number" min={0} value={form.expectedSalaryMax} onChange={set('expectedSalaryMax')} placeholder={isVi ? 'Đến' : 'Max'} className={`${inputCls} font-mono tabular-nums`} />
               </div>
             </Field>
             <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 sm:mt-7 cursor-pointer">
