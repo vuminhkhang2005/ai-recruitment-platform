@@ -175,7 +175,7 @@ export const JobDetailPage: React.FC = () => {
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
               </Link>
               <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono tabular-nums font-medium text-sm border border-emerald-200/80 dark:border-emerald-800/60">
+                <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 tabular-nums font-semibold text-sm border border-emerald-200/80 dark:border-emerald-800/60 whitespace-nowrap">
                   {formatSalary(job.salaryFormatted, language)}
                 </span>
                 <TierBadge tier={job.companyPlanTier} featured={job.featured} kind="job" size="sm" />
@@ -232,7 +232,7 @@ export const JobDetailPage: React.FC = () => {
             {job.deadline && (
               <div className={metaItem}>
                 <CalendarClock className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 stroke-[1.6]" />
-                <span className={`tabular-nums ${isOpen && left !== null && left <= 7 ? 'text-amber-700 dark:text-amber-400 font-medium' : ''}`}>
+                <span className={`tabular-nums ${isOpen && left !== null && left <= 7 ? 'text-rose-700 dark:text-rose-400 font-medium' : ''}`}>
                   {language === 'vi'
                     ? `Hạn nộp ${formatDate(job.deadline, 'vi')}${isOpen && left !== null ? ` (còn ${left} ngày)` : ''}`
                     : `Deadline ${formatDate(job.deadline, 'en')}${isOpen && left !== null ? ` (${left}d left)` : ''}`}

@@ -174,7 +174,7 @@ const ApplicationRow: React.FC<{ app: Application; onWithdrawn: () => void }> = 
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{isVi ? `Nộp ngày ${formatDate(app.appliedAt, 'vi')}` : `Applied on ${formatDate(app.appliedAt, 'en')}`}</span>
             {app.jobSalary && (
-              <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{formatSalary(app.jobSalary, lang)}</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums whitespace-nowrap">{formatSalary(app.jobSalary, lang)}</span>
             )}
             {app.cvTitle && (
               <span className="truncate max-w-full">CV: {app.cvTitle}</span>

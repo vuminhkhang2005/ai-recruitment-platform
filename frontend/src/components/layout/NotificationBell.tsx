@@ -106,13 +106,13 @@ export const NotificationBell: React.FC = () => {
     <div className="relative" ref={ref}>
       <button
         onClick={toggle}
-        className="relative p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        className="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer"
         aria-label={isVi ? `Thông báo${count ? ` (${count} chưa đọc)` : ''}` : `Notifications${count ? ` (${count} unread)` : ''}`}
         data-testid="notification-bell"
       >
-        <Bell className="w-5 h-5 stroke-[1.5]" />
+        <Bell className="w-[18px] h-[18px] stroke-[1.5]" />
         {count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-mono font-semibold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-[#1C1B19]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-mono font-medium tabular-nums flex items-center justify-center ring-2 ring-[#F6F5F0] dark:ring-[#151513]">
             {count > 99 ? '99+' : count}
           </span>
         )}

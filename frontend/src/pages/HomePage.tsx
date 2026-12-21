@@ -664,7 +664,7 @@ export const HomePage: React.FC = () => {
         {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
         <div className="relative z-10 flex-1 flex items-center">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-1 pb-5 md:py-12 lg:py-14">
-            <div className="max-w-[560px] lg:max-w-[615px] xl:max-w-[645px] animate-fade-rise">
+            <div className="max-w-[560px] md:max-w-[625px] xl:max-w-[645px] animate-fade-rise">
               <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em] transition-colors duration-700 ease-in-out">
                 {isVi ? (
                   <>

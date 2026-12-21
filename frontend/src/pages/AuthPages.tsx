@@ -968,34 +968,43 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('nguyenvanan.it@gmail.com')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="flex flex-col justify-between px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer min-w-0"
               data-testid="demo-login-candidate"
               title="nguyenvanan.it@gmail.com / Password@123"
             >
-              <div className="text-xs font-medium">{isVi ? 'Ứng viên' : 'Candidate'}</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">nguyenvanan.it</div>
+              <div className="text-xs font-medium truncate">{isVi ? 'Ứng viên' : 'Candidate'}</div>
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-1">nguyenvanan.it</div>
             </button>
             <button
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('recruiter.fpt@fpt.com')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="flex flex-col justify-between px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer min-w-0"
               data-testid="demo-login-recruiter"
               title="recruiter.fpt@fpt.com / Password@123"
             >
-              <div className="text-xs font-medium">{isVi ? 'Nhà tuyển dụng' : 'Recruiter'}</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">recruiter.fpt</div>
+              <div className="text-xs font-medium truncate">
+                {isVi ? (
+                  <>
+                    <span className="sm:hidden">Tuyển dụng</span>
+                    <span className="hidden sm:inline">Nhà tuyển dụng</span>
+                  </>
+                ) : (
+                  'Recruiter'
+                )}
+              </div>
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-1">recruiter.fpt</div>
             </button>
             <button
               type="button"
               disabled={loading}
               onClick={() => quickDemoLogin('admin@talentbridge.vn')}
-              className="px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer"
+              className="flex flex-col justify-between px-2.5 py-2.5 rounded-lg text-left border border-slate-200/90 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:border-emerald-600/60 dark:hover:border-emerald-500/60 transition-colors duration-150 cursor-pointer min-w-0"
               data-testid="demo-login-admin"
               title="admin@talentbridge.vn / Password@123"
             >
-              <div className="text-xs font-medium">{isVi ? 'Quản trị' : 'Admin'}</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">admin</div>
+              <div className="text-xs font-medium truncate">{isVi ? 'Quản trị' : 'Admin'}</div>
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-1">admin</div>
             </button>
           </div>
         </div>

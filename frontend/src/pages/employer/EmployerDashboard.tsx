@@ -286,8 +286,8 @@ export const EmployerDashboard: React.FC = () => {
               />
             </div>
 
-            <div className="relative z-10 px-5 py-4 sm:px-6 sm:py-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="relative z-10 px-5 py-4 sm:px-6 sm:py-5 flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
                 <span
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                     isVipPlan

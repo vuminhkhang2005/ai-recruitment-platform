@@ -882,7 +882,7 @@ export const CvBuilderPage: React.FC = () => {
       </h1>
       {/* Single Clean Studio Top Bar */}
       <div className="print:hidden sticky top-16 z-30 bg-white/95 dark:bg-[#1C1B19]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-auto sm:h-14 py-2 sm:py-0 flex flex-wrap items-center gap-2 sm:gap-3 justify-between">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 min-h-[3.5rem] py-2 xl:py-0 flex flex-wrap items-center gap-2 sm:gap-3 justify-between">
           {/* Left: Editable CV Title + Honest Status */}
           <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 max-w-xl">
             <PenLine className="w-4 h-4 text-slate-400 shrink-0 stroke-[1.5]" />
@@ -1108,26 +1108,30 @@ export const CvBuilderPage: React.FC = () => {
           </div>
         )}
 
-        {/* Mobile View Switcher (CV Canvas default!) */}
-        <div className="print:hidden lg:hidden flex rounded-2xl bg-white dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800">
+        {/* Mobile & Tablet View Switcher (CV Canvas default!) */}
+        <div className="print:hidden lg:hidden flex gap-1 rounded-xl bg-white dark:bg-[#1C1B19] p-1 border border-slate-200/90 dark:border-slate-800 shadow-soft-xs">
           <button
             type="button"
             onClick={() => setMobileView('cv')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 ${
-              mobileView === 'cv' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'
+            className={`flex-1 py-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              mobileView === 'cv'
+                ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <PenLine className="w-3.5 h-3.5" />
+            <PenLine className="w-3.5 h-3.5 stroke-[1.6]" />
             {isVi ? 'Chỉnh sửa trên CV' : 'Edit CV Directly'}
           </button>
           <button
             type="button"
             onClick={() => setMobileView('tools')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 ${
-              mobileView === 'tools' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'
+            className={`flex-1 py-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              mobileView === 'tools'
+                ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Palette className="w-3.5 h-3.5" />
+            <Palette className="w-3.5 h-3.5 stroke-[1.6]" />
             {isVi ? 'Thiết kế & Sắp xếp' : 'Design & Order'}
           </button>
         </div>

@@ -123,13 +123,13 @@ export const AcceptInvitationPage: React.FC = () => {
               {isVi ? 'Không thể mở lời mời' : 'Unable to open invitation'}
             </h1>
             <p className="text-slate-600 dark:text-slate-400 text-sm mt-2.5 leading-relaxed">{error}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <Link to="/login" className={`${btnPrimary} whitespace-nowrap`}>
+            <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+              <Link to="/login" className={`${btnPrimary} w-full sm:w-auto justify-center whitespace-nowrap`}>
                 {isVi ? 'Quay lại đăng nhập' : 'Back to sign in'}
               </Link>
               <Link
                 to="/employers"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 h-10 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors whitespace-nowrap"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 h-10 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors whitespace-nowrap"
               >
                 {isVi ? 'Dành cho nhà tuyển dụng' : 'For employers'}
               </Link>

@@ -226,7 +226,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+          <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
             {salaryDisplay}
           </span>
           {job.urgent && (
@@ -293,7 +293,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
           {job.deadline && (
             <div className="flex items-start gap-2.5">
               <CalendarClock className="w-4 h-4 stroke-[1.5] text-slate-400 shrink-0 mt-0.5" />
-              <span className={`tabular-nums ${isOpen && left !== null && left <= 7 ? 'text-amber-700 dark:text-amber-400 font-medium' : ''}`}>
+              <span className={`tabular-nums ${isOpen && left !== null && left <= 7 ? 'text-rose-700 dark:text-rose-400 font-medium' : ''}`}>
                 {isVi ? `Hạn nộp ${formatDate(job.deadline, 'vi')}` : `Deadline ${formatDate(job.deadline, 'en')}`}
                 {isOpen && left !== null ? (isVi ? ` (còn ${left} ngày)` : ` (${left}d left)`) : ''}
               </span>
