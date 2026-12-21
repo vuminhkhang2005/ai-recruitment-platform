@@ -23,8 +23,13 @@ export function translateMatchRating(rating?: string | null, lang: 'vi' | 'en' =
     'EXCELLENT MATCH': ['Xuất sắc', 'Excellent Match'],
     'STRONG MATCH': ['Rất phù hợp', 'Strong Match'],
     'GOOD MATCH': ['Phù hợp tốt', 'Good Match'],
+    'MODERATE MATCH': ['Phù hợp trung bình', 'Moderate Match'],
+    'FAIR MATCH': ['Tương đối phù hợp', 'Fair Match'],
     'POTENTIAL FIT': ['Tiềm năng', 'Potential Fit'],
     'LOW MATCH': ['Cần bổ sung', 'Low Match'],
+    'WEAK MATCH': ['Chưa khớp nhiều', 'Weak Match'],
+    'NEEDS OPTIMIZATION': ['Cần tối ưu', 'Needs Optimization'],
+    'NEEDS IMPROVEMENT': ['Cần cải thiện', 'Needs Improvement'],
   };
   const pair = map[key];
   return pair ? (lang === 'en' ? pair[1] : pair[0]) : rating;

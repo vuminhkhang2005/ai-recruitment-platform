@@ -337,7 +337,7 @@ export const ApplyModal: React.FC<{
         </fieldset>
 
         {/* STEP 2: OPT-IN AI CV vs JD MATCHING */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#FAF9F5] dark:bg-slate-800/35 p-4">
           <label className="flex items-start gap-3 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -362,8 +362,8 @@ export const ApplyModal: React.FC<{
 
           {/* If checked but user chose 'new' without picking a file yet */}
           {allowAiMatch && selected === 'new' && !file && (
-            <div className="mt-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 stroke-[1.5]" />
+            <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 stroke-[1.5]" />
               <span>{t.errNoFileForAi}</span>
             </div>
           )}
@@ -371,11 +371,11 @@ export const ApplyModal: React.FC<{
           {/* Loading state while AI compares CV & JD */}
           {allowAiMatch && analyzingAi && (
             <div
-              className="mt-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-3"
+              className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-3"
               data-testid="ai-cv-jd-loading"
             >
               <Spinner />
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <p className="font-medium text-slate-900 dark:text-slate-100">{t.aiAnalyzing}</p>
                 <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
                   <span className="inline-flex items-center gap-1">
@@ -393,210 +393,233 @@ export const ApplyModal: React.FC<{
           )}
 
           {/* Detailed CV vs JD Analysis Report returned to the user */}
-          {allowAiMatch && !analyzingAi && atsAnalysis && (
-            <div
-              className="mt-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-4"
-              data-testid="ai-cv-jd-report"
-            >
-              {/* Source comparison banner */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 font-medium text-slate-800 dark:text-slate-200">
-                    <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
-                    CV: {atsAnalysis.analyzedCvName || selectedCvLabel}
-                  </span>
-                  <span className="text-slate-400">↔</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 font-medium text-emerald-800 dark:text-emerald-300">
-                    {lang === 'en' ? 'Role:' : 'Vị trí:'} {job.title}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => runCvJdAnalysis(selected, file)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3 stroke-[1.5]" />
-                  {t.aiReanalyze}
-                </button>
-              </div>
+          {allowAiMatch && !analyzingAi && atsAnalysis && (() => {
+            const score = atsAnalysis.matchScore;
+            const scoreTone =
+              score >= 75
+                ? {
+                    box: 'bg-emerald-600 text-white border-emerald-600',
+                    badge:
+                      'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60',
+                  }
+                : score >= 50
+                  ? {
+                      box: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700',
+                      badge:
+                        'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60',
+                    }
+                  : {
+                      box: 'bg-rose-50 dark:bg-rose-950/45 text-rose-700 dark:text-rose-200 border-rose-300/90 dark:border-rose-800/80',
+                      badge:
+                        'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
+                    };
 
-              {/* Overall Score + 3 Pillar Sub-scores */}
-              <div className="grid sm:grid-cols-[auto_1fr] gap-4 items-center">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center font-mono tabular-nums shrink-0 border ${
-                      atsAnalysis.matchScore >= 80
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : atsAnalysis.matchScore >= 60
-                        ? 'bg-slate-900 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-slate-900 dark:border-[#F2EFE9]'
-                        : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700'
-                    }`}
+            const ratingLabel = translateMatchRating(atsAnalysis.matchRating, lang);
+            const rawSummary = (atsAnalysis.summaryComment || '').trim();
+            const isBoilerplateSummary = /^AI CV vs JD Analysis\s*\[/i.test(rawSummary);
+            const displaySummary = isBoilerplateSummary
+              ? lang === 'en'
+                ? `Your selected CV matches ${score}% of key requirements for ${job.title} at ${job.companyName}.`
+                : `CV đã chọn đạt ${score}% mức độ tương thích với yêu cầu vị trí ${job.title} tại ${job.companyName}.`
+              : rawSummary;
+
+            const barTone = (val: number) =>
+              val >= 75
+                ? { text: 'text-emerald-700 dark:text-emerald-400', fill: 'bg-emerald-600 dark:bg-emerald-400' }
+                : val >= 50
+                  ? { text: 'text-amber-700 dark:text-amber-300', fill: 'bg-amber-500 dark:bg-amber-400' }
+                  : { text: 'text-rose-700 dark:text-rose-400', fill: 'bg-rose-500 dark:bg-rose-400' };
+
+            return (
+              <div
+                className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-4"
+                data-testid="ai-cv-jd-report"
+              >
+                {/* Clean comparison metadata bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600 dark:text-slate-400 min-w-0">
+                    <span className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200 truncate max-w-[260px]">
+                      <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
+                      <span className="truncate">{atsAnalysis.analyzedCvName || selectedCvLabel}</span>
+                    </span>
+                    <span className="text-slate-400" aria-hidden="true">↔</span>
+                    <span className="text-slate-700 dark:text-slate-300 truncate max-w-[260px]">{job.title}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => runCvJdAnalysis(selected, file)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
                   >
-                    <span className="text-xl font-semibold leading-none">{atsAnalysis.matchScore}%</span>
-                    <span className="text-[10px] opacity-85 mt-1 font-sans">
+                    <RefreshCw className="w-3 h-3 stroke-[1.5]" />
+                    {t.aiReanalyze}
+                  </button>
+                </div>
+
+                {/* Overall Score + Summary Header */}
+                <div className="flex items-start gap-3.5">
+                  <div
+                    className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center font-mono tabular-nums shrink-0 border ${scoreTone.box}`}
+                  >
+                    <span className="text-xl font-semibold leading-none">{score}%</span>
+                    <span className="text-[11px] opacity-90 mt-1 font-sans">
                       {lang === 'en' ? 'Match' : 'Phù hợp'}
                     </span>
                   </div>
-                  <div className="sm:hidden">
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      {translateMatchRating(atsAnalysis.matchRating, lang)}
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{atsAnalysis.summaryComment}</p>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-medium border ${scoreTone.badge}`}>
+                        {ratingLabel}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{displaySummary}</p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="hidden sm:flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{atsAnalysis.summaryComment}</p>
-                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shrink-0">
-                      {translateMatchRating(atsAnalysis.matchRating, lang)}
-                    </span>
-                  </div>
-
-                  {/* 3 Sub-score progress bars */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                    {[
-                      {
-                        label: lang === 'en' ? 'Skills vs JD' : 'Kỹ năng chuyên môn',
-                        val: atsAnalysis.skillMatchScore ?? atsAnalysis.matchScore,
-                      },
-                      {
-                        label: lang === 'en' ? 'Experience & level' : 'Kinh nghiệm & cấp bậc',
-                        val: atsAnalysis.experienceMatchScore ?? atsAnalysis.matchScore,
-                      },
-                      {
-                        label: lang === 'en' ? 'JD keywords' : 'Từ khóa trong JD',
-                        val: atsAnalysis.keywordMatchScore ?? atsAnalysis.matchScore,
-                      },
-                    ].map((bar) => (
-                      <div
-                        key={bar.label}
-                        className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-600 dark:text-slate-400 truncate">{bar.label}</span>
-                          <span className="font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400">{bar.val}%</span>
+                {/* Full-width 3-Pillar Sub-scores (unclipped, zero nested boxes) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-3 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                  {[
+                    {
+                      label: lang === 'en' ? 'Skills vs JD' : 'Kỹ năng chuyên môn',
+                      val: atsAnalysis.skillMatchScore ?? score,
+                    },
+                    {
+                      label: lang === 'en' ? 'Experience & level' : 'Kinh nghiệm & cấp bậc',
+                      val: atsAnalysis.experienceMatchScore ?? score,
+                    },
+                    {
+                      label: lang === 'en' ? 'JD keywords' : 'Từ khóa trong JD',
+                      val: atsAnalysis.keywordMatchScore ?? score,
+                    },
+                  ].map((bar) => {
+                    const tone = barTone(bar.val);
+                    return (
+                      <div key={bar.label} className="min-w-0">
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <span className="text-slate-600 dark:text-slate-400 leading-snug">{bar.label}</span>
+                          <span className={`font-mono tabular-nums font-medium shrink-0 ${tone.text}`}>
+                            {bar.val}%
+                          </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div className="mt-1.5 h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-700/80 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
-                            style={{ width: `${bar.val}%` }}
+                            className={`h-full rounded-full transition-[width] duration-300 ${tone.fill}`}
+                            style={{ width: `${Math.max(4, Math.min(100, bar.val))}%` }}
                           />
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              </div>
 
-              {/* Direct CV <-> JD Criteria Comparison Table */}
-              {atsAnalysis.jdCriteriaComparison && atsAnalysis.jdCriteriaComparison.length > 0 && (
-                <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs">
-                  <div className="min-w-[460px]">
-                    <div className="grid grid-cols-12 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-2 font-medium text-slate-700 dark:text-slate-300">
-                      <div className="col-span-3">{lang === 'en' ? 'Criterion' : 'Tiêu chí đối chiếu'}</div>
-                      <div className="col-span-4">{lang === 'en' ? 'In your CV' : 'Trong CV của bạn'}</div>
-                      <div className="col-span-4">{lang === 'en' ? 'Required in JD' : 'Yêu cầu trong JD'}</div>
-                      <div className="col-span-1 text-right">{lang === 'en' ? 'Fit' : 'Khớp'}</div>
-                    </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {atsAnalysis.jdCriteriaComparison.map((row, idx) => (
-                        <div key={idx} className="grid grid-cols-12 px-3 py-2.5 items-center gap-2 bg-white dark:bg-slate-900">
-                          <div className="col-span-3 font-medium text-slate-800 dark:text-slate-200">{row.criterion}</div>
-                          <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.cvValue}</div>
-                          <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.jdValue}</div>
-                          <div className="col-span-1 flex justify-end">
-                            {row.status === 'MATCH' ? (
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                                <Check className="w-3.5 h-3.5 stroke-[1.5]" />
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] font-mono bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                                ~
-                              </span>
-                            )}
+                {/* Direct CV <-> JD Criteria Comparison Table */}
+                {atsAnalysis.jdCriteriaComparison && atsAnalysis.jdCriteriaComparison.length > 0 && (
+                  <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs bg-white dark:bg-[#1C1B19]">
+                    <div className="min-w-[460px]">
+                      <div className="grid grid-cols-12 bg-slate-100/70 dark:bg-slate-800/70 px-3 py-2 font-medium text-slate-700 dark:text-slate-300">
+                        <div className="col-span-3">{lang === 'en' ? 'Criterion' : 'Tiêu chí đối chiếu'}</div>
+                        <div className="col-span-4">{lang === 'en' ? 'In your CV' : 'Trong CV của bạn'}</div>
+                        <div className="col-span-4">{lang === 'en' ? 'Required in JD' : 'Yêu cầu trong JD'}</div>
+                        <div className="col-span-1 text-right">{lang === 'en' ? 'Fit' : 'Khớp'}</div>
+                      </div>
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {atsAnalysis.jdCriteriaComparison.map((row, idx) => (
+                          <div key={idx} className="grid grid-cols-12 px-3 py-2.5 items-center gap-2">
+                            <div className="col-span-3 font-medium text-slate-800 dark:text-slate-200">{row.criterion}</div>
+                            <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.cvValue}</div>
+                            <div className="col-span-4 text-slate-600 dark:text-slate-300">{row.jdValue}</div>
+                            <div className="col-span-1 flex justify-end">
+                              {row.status === 'MATCH' ? (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                  <Check className="w-3.5 h-3.5 stroke-[1.5]" />
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] font-mono bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                  ~
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Matched vs Missing Skills from CV vs JD (flat hairline-divided layout) */}
+                <div className="grid sm:grid-cols-2 gap-4 pt-3.5 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                  <div>
+                    <p className="text-emerald-800 dark:text-emerald-300 font-medium mb-2 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
+                      {lang === 'en'
+                        ? `Matched skills (${atsAnalysis.matchedSkills.length})`
+                        : `Kỹ năng khớp với JD (${atsAnalysis.matchedSkills.length})`}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {atsAnalysis.matchedSkills.length > 0 ? (
+                        atsAnalysis.matchedSkills.map((sk) => (
+                          <span
+                            key={sk.name}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1B19] text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60"
+                          >
+                            <Check className="w-3 h-3 stroke-[1.5]" />
+                            {sk.name}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {lang === 'en' ? 'No direct skill keywords detected yet' : 'Chưa phát hiện từ khóa kỹ năng trùng khớp'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="sm:border-l sm:border-slate-200/70 sm:dark:border-slate-800 sm:pl-4">
+                    <p className="text-amber-800 dark:text-amber-300 font-medium mb-2 flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
+                      {lang === 'en'
+                        ? `Missing JD skills (${atsAnalysis.missingSkills.length})`
+                        : `Kỹ năng JD yêu cầu còn thiếu (${atsAnalysis.missingSkills.length})`}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {atsAnalysis.missingSkills.length > 0 ? (
+                        atsAnalysis.missingSkills.map((sk) => (
+                          <span
+                            key={sk.name}
+                            className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1B19] text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60"
+                          >
+                            + {sk.name}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                          <Check className="w-3.5 h-3.5 stroke-[1.5]" />
+                          {lang === 'en' ? 'Your CV covers all required JD skills.' : 'CV của bạn đã bao phủ đủ kỹ năng JD yêu cầu.'}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
-              )}
 
-              {/* Matched vs Missing Skills from CV vs JD */}
-              <div className="grid sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-3">
-                  <p className="text-emerald-800 dark:text-emerald-300 font-medium mb-1.5 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
-                    {lang === 'en'
-                      ? `Matched skills (${atsAnalysis.matchedSkills.length})`
-                      : `Kỹ năng khớp với JD (${atsAnalysis.matchedSkills.length})`}
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {atsAnalysis.matchedSkills.length > 0 ? (
-                      atsAnalysis.matchedSkills.map((sk) => (
-                        <span
-                          key={sk.name}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60"
-                        >
-                          <Check className="w-3 h-3 stroke-[1.5]" />
-                          {sk.name}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-slate-500">
-                        {lang === 'en' ? 'No direct skill keywords detected yet' : 'Chưa phát hiện từ khóa kỹ năng trùng khớp'}
-                      </span>
-                    )}
+                {/* AI Recommendations for CV Optimization */}
+                {atsAnalysis.preparationTips && atsAnalysis.preparationTips.length > 0 && (
+                  <div className="pt-3.5 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                    <p className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1.5">
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
+                      {lang === 'en' ? 'Suggestions before submitting:' : 'Gợi ý tối ưu trước khi nộp hồ sơ:'}
+                    </p>
+                    <ul className="space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {atsAnalysis.preparationTips.map((tip, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="text-emerald-600 dark:text-emerald-400 shrink-0">·</span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-
-                <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 p-3">
-                  <p className="text-amber-800 dark:text-amber-300 font-medium mb-1.5 flex items-center gap-1.5">
-                    <HelpCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
-                    {lang === 'en'
-                      ? `Missing JD skills (${atsAnalysis.missingSkills.length})`
-                      : `Kỹ năng JD yêu cầu còn thiếu (${atsAnalysis.missingSkills.length})`}
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {atsAnalysis.missingSkills.length > 0 ? (
-                      atsAnalysis.missingSkills.map((sk) => (
-                        <span
-                          key={sk.name}
-                          className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60"
-                        >
-                          + {sk.name}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
-                        <Check className="w-3.5 h-3.5 stroke-[1.5]" />
-                        {lang === 'en' ? 'Your CV covers all required JD skills.' : 'CV của bạn đã bao phủ đủ kỹ năng JD yêu cầu.'}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
-
-              {/* AI Recommendations for CV Optimization */}
-              {atsAnalysis.preparationTips && atsAnalysis.preparationTips.length > 0 && (
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 text-xs">
-                  <p className="font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[1.5]" />
-                    {lang === 'en' ? 'Suggestions before submitting:' : 'Gợi ý tối ưu trước khi nộp hồ sơ:'}
-                  </p>
-                  <ul className="space-y-1 text-slate-600 dark:text-slate-300">
-                    {atsAnalysis.preparationTips.map((tip, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <span className="text-emerald-600 dark:text-emerald-400">·</span>
-                        <span>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
+            );
+          })()}
         </div>
 
         {/* STEP 3: COVER LETTER */}

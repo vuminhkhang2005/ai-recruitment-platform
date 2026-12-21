@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Check,
+  Copy,
   Download,
   Eye,
   FileSearch,
@@ -92,6 +94,27 @@ export const AdminAuditLogsPage: React.FC = () => {
   // Inspector Modals
   const [inspectingAudit, setInspectingAudit] = useState<AuditLogEntry | null>(null);
   const [inspectingEmail, setInspectingEmail] = useState<EmailLogEntry | null>(null);
+  const [copiedAuditJson, setCopiedAuditJson] = useState(false);
+
+  const handleCopyAuditJson = (entry: AuditLogEntry) => {
+    const payload = JSON.stringify(
+      {
+        id: entry.id,
+        action: entry.action,
+        entity: `${entry.entityName} #${entry.entityId}`,
+        actor: `${entry.actorName} <${entry.actorEmail}>`,
+        ipAddress: entry.ipAddress || '127.0.0.1',
+        createdAt: entry.createdAt,
+        oldValues: tryParseJson(entry.oldValues) ?? entry.oldValues ?? null,
+        newValues: tryParseJson(entry.newValues) ?? entry.newValues ?? null,
+      },
+      null,
+      2
+    );
+    navigator.clipboard?.writeText(payload).catch(() => undefined);
+    setCopiedAuditJson(true);
+    window.setTimeout(() => setCopiedAuditJson(false), 1800);
+  };
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -800,9 +823,24 @@ export const AdminAuditLogsPage: React.FC = () => {
           maxWidth="2xl"
           footer={
             <>
-              <span className="text-xs font-mono text-slate-400">
-                IP: {inspectingAudit.ipAddress || '127.0.0.1'}
-              </span>
+              <button
+                type="button"
+                onClick={() => handleCopyAuditJson(inspectingAudit)}
+                data-testid="audit-copy-json-btn"
+                className={adminBtnSecondary}
+              >
+                {copiedAuditJson ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>{isVi ? 'Đã sao chép JSON' : 'Copied JSON'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{isVi ? 'Sao chép JSON' : 'Copy JSON'}</span>
+                  </>
+                )}
+              </button>
               <button type="button" onClick={() => setInspectingAudit(null)} className={adminBtnPrimary}>
                 {isVi ? 'Đóng' : 'Close'}
               </button>
@@ -837,7 +875,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                 <span className="text-[11.5px] font-medium text-rose-700 dark:text-rose-400 block mb-2">
                   {isVi ? 'Trạng thái cũ (Old JSON)' : 'Previous state (Old JSON)'}
                 </span>
-                <pre className="text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-all max-h-64 overflow-y-auto">
+                <pre className="text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words max-h-64 overflow-y-auto leading-relaxed">
                   {formatPrettyJson(inspectingAudit.oldValues)}
                 </pre>
               </div>
@@ -846,7 +884,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                 <span className="text-[11.5px] font-medium text-emerald-700 dark:text-emerald-400 block mb-2">
                   {isVi ? 'Trạng thái mới (New JSON)' : 'Updated state (New JSON)'}
                 </span>
-                <pre className="text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-all max-h-64 overflow-y-auto">
+                <pre className="text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words max-h-64 overflow-y-auto leading-relaxed">
                   {formatPrettyJson(inspectingAudit.newValues)}
                 </pre>
               </div>

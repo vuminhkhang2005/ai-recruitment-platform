@@ -765,7 +765,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
         <div className="lg:col-span-7 space-y-4">
           
           {/* Unified Code Editor Workbench (Merged Language Bar + Code Surface) */}
-          <div className="rounded-2xl bg-[#151513] border border-slate-800 overflow-hidden shadow-soft-sm">
+          <div className="rounded-2xl bg-[#151513] border border-slate-800 overflow-hidden shadow-soft-sm focus-within:ring-2 focus-within:ring-emerald-500/35 focus-within:border-emerald-500/60 transition-[border-color,box-shadow] duration-150">
             <div className="px-4 py-3 bg-[#1C1B19] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-slate-200">
               <div className="flex items-center gap-2.5">
                 <FileCode className="w-4 h-4 text-emerald-400 shrink-0 stroke-[1.6]" />

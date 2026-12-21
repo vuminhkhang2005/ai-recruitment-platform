@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BarChart3, Compass, Crown, MoreHorizontal, Plus, Star } from 'lucide-react';
 import { applicationApi, jobApi, subscriptionApi, userApi } from '../../lib/api';
@@ -78,7 +79,12 @@ export const EmployerDashboard: React.FC = () => {
   const [subStatus, setSubStatus] = useState<MySubscriptionStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [openMenu, setOpenMenu] = useState<{
+    jobId: number;
+    top: number;
+    right: number;
+    openUp: boolean;
+  } | null>(null);
   const [confirmAction, setConfirmAction] = useState<{
     title: string;
     message: string;
@@ -86,25 +92,47 @@ export const EmployerDashboard: React.FC = () => {
     danger: boolean;
     run: () => Promise<void>;
   } | null>(null);
-  const menuContainerRef = useRef<HTMLTableSectionElement>(null);
+  const menuPortalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (openMenuId === null) return;
+    if (!openMenu) return;
     const onOutside = (e: MouseEvent) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
+      const target = e.target as HTMLElement | null;
+      if (menuPortalRef.current?.contains(target)) return;
+      if (target?.closest?.(`[data-testid="job-row-more-${openMenu.jobId}"]`)) return;
+      setOpenMenu(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
+      if (e.key === 'Escape') setOpenMenu(null);
     };
+    const onViewportChange = () => setOpenMenu(null);
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onViewportChange, true);
+    window.addEventListener('resize', onViewportChange);
     return () => {
       document.removeEventListener('mousedown', onOutside);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onViewportChange, true);
+      window.removeEventListener('resize', onViewportChange);
     };
-  }, [openMenuId]);
+  }, [openMenu]);
+
+  const toggleRowMenu = (jobId: number, trigger: HTMLButtonElement) => {
+    if (openMenu?.jobId === jobId) {
+      setOpenMenu(null);
+      return;
+    }
+    const rect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < 230 && rect.top > 230;
+    setOpenMenu({
+      jobId,
+      top: openUp ? rect.top - 6 : rect.bottom + 6,
+      right: Math.max(12, window.innerWidth - rect.right),
+      openUp,
+    });
+  };
 
   const load = () => {
     setError(null);
@@ -371,13 +399,13 @@ export const EmployerDashboard: React.FC = () => {
                   <th className="px-5 py-3.5 font-medium text-right whitespace-nowrap">{isVi ? 'Thao tác' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody ref={menuContainerRef} className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {jobs.map((j) => {
                   const left = daysLeft(j.deadline);
                   const expired = left !== null && left < 0;
                   const c = countsByJob[j.id] ?? { total: 0, fresh: 0 };
                   const busy = busyId === j.id;
-                  const isMenuOpen = openMenuId === j.id;
+                  const isMenuOpen = openMenu?.jobId === j.id;
                   return (
                     <tr key={j.id} data-testid="my-job-row" className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
                       <td className="px-5 py-3.5">
@@ -420,8 +448,8 @@ export const EmployerDashboard: React.FC = () => {
                       <td className="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-300 tabular-nums">{j.viewsCount}</td>
                       <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">{formatDate(j.deadline, lang)}</td>
                       <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap relative">
-                          {/* 2 Primary Safe Actions + Overflow Menu isolating destructive actions (F13) */}
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                          {/* 2 Primary Safe Actions + Portaled Overflow Menu isolating destructive actions (F13) */}
                           <Link
                             to={`/employer/applicants?job=${j.id}`}
                             className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 transition-colors"
@@ -462,116 +490,19 @@ export const EmployerDashboard: React.FC = () => {
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => setOpenMenuId(isMenuOpen ? null : j.id)}
+                            onClick={(e) => toggleRowMenu(j.id, e.currentTarget)}
                             aria-label={isVi ? `Thao tác khác cho ${j.title}` : `More actions for ${j.title}`}
                             aria-expanded={isMenuOpen}
+                            aria-haspopup="menu"
                             data-testid={`job-row-more-${j.id}`}
-                            className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                            className={`min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                              isMenuOpen
+                                ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
                           >
                             <MoreHorizontal className="w-4 h-4" />
                           </button>
-
-                          {isMenuOpen && (
-                            <div
-                              role="menu"
-                              className="absolute right-0 top-9 z-30 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-soft-lg py-1 text-left"
-                            >
-                              <Link
-                                to={`/employer/jobs/${j.id}/edit`}
-                                role="menuitem"
-                                onClick={() => setOpenMenuId(null)}
-                                className="block px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                              >
-                                {isVi ? 'Chỉnh sửa tin' : 'Edit job'}
-                              </Link>
-                              {j.status === 'PUBLISHED' && !expired && !subStatus?.isActivePaidPlan && (
-                                <Link
-                                  to="/pricing?role=employer"
-                                  role="menuitem"
-                                  onClick={() => setOpenMenuId(null)}
-                                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                                >
-                                  <Crown className="w-3.5 h-3.5 stroke-[1.5]" />
-                                  {isVi ? 'Đẩy nổi bật (VIP)' : 'Boost job (VIP)'}
-                                </Link>
-                              )}
-                              {j.status === 'PUBLISHED' && !expired ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      void executeSetStatus(j, 'PAUSED');
-                                    }}
-                                    className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                  >
-                                    {isVi ? 'Tạm dừng nhận hồ sơ' : 'Pause posting'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setConfirmAction({
-                                        title: isVi ? 'Đóng tin tuyển dụng?' : 'Close this job posting?',
-                                        message: isVi
-                                          ? `Đóng tin "${j.title}"? Ứng viên sẽ không thể nộp hồ sơ mới cho đến khi bạn mở lại.`
-                                          : `Close "${j.title}"? Candidates will no longer be able to apply until reopened.`,
-                                        confirmLabel: isVi ? 'Đóng tin' : 'Close job',
-                                        danger: false,
-                                        run: () => executeSetStatus(j, 'CLOSED'),
-                                      });
-                                    }}
-                                    className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                  >
-                                    {isVi ? 'Đóng tin tuyển dụng' : 'Close job'}
-                                  </button>
-                                </>
-                              ) : (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    if (expired) {
-                                      toast(
-                                        isVi
-                                          ? 'Tin đã hết hạn. Hãy sửa tin và gia hạn hạn nộp để mở lại.'
-                                          : 'Job has expired. Please edit and extend the deadline to reopen.',
-                                        'info'
-                                      );
-                                    } else {
-                                      void executeSetStatus(j, 'PUBLISHED');
-                                    }
-                                  }}
-                                  className="w-full text-left px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
-                                >
-                                  {isVi ? 'Mở lại tin' : 'Reopen job'}
-                                </button>
-                              )}
-                              <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  setConfirmAction({
-                                    title: isVi ? 'Xóa tin tuyển dụng?' : 'Delete job posting?',
-                                    message: isVi
-                                      ? `Bạn có chắc muốn xóa vĩnh viễn tin "${j.title}"? Tin sẽ bị gỡ khỏi trang tìm việc.`
-                                      : `Permanently delete "${j.title}"? This posting will be removed from the job board.`,
-                                    confirmLabel: isVi ? 'Xóa tin' : 'Delete job',
-                                    danger: true,
-                                    run: () => executeRemove(j),
-                                  });
-                                }}
-                                className="w-full text-left px-3 py-2 text-xs font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
-                              >
-                                {isVi ? 'Xóa tin' : 'Delete'}
-                              </button>
-                            </div>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -582,6 +513,124 @@ export const EmployerDashboard: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Portaled Row Overflow Menu — immune to table overflow-x-auto clipping & inherited nowrap */}
+      {openMenu && (() => {
+        const j = jobs.find((item) => item.id === openMenu.jobId);
+        if (!j) return null;
+        const left = daysLeft(j.deadline);
+        const expired = left !== null && left < 0;
+        return createPortal(
+          <div
+            ref={menuPortalRef}
+            role="menu"
+            data-testid={`job-row-menu-${j.id}`}
+            style={{
+              position: 'fixed',
+              top: openMenu.top,
+              right: openMenu.right,
+              transform: openMenu.openUp ? 'translateY(-100%)' : undefined,
+            }}
+            className="z-[80] w-52 flex flex-col whitespace-normal bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-700 rounded-xl shadow-soft-lg py-1.5 text-left"
+          >
+            <Link
+              to={`/employer/jobs/${j.id}/edit`}
+              role="menuitem"
+              onClick={() => setOpenMenu(null)}
+              className="block w-full px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              {isVi ? 'Chỉnh sửa tin' : 'Edit job'}
+            </Link>
+            {j.status === 'PUBLISHED' && !expired && !subStatus?.isActivePaidPlan && (
+              <Link
+                to="/pricing?role=employer"
+                role="menuitem"
+                onClick={() => setOpenMenu(null)}
+                className="flex w-full items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors"
+              >
+                <Crown className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
+                <span>{isVi ? 'Đẩy nổi bật (VIP)' : 'Boost job (VIP)'}</span>
+              </Link>
+            )}
+            {j.status === 'PUBLISHED' && !expired ? (
+              <>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    void executeSetStatus(j, 'PAUSED');
+                  }}
+                  className="block w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  {isVi ? 'Tạm dừng nhận hồ sơ' : 'Pause posting'}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    setConfirmAction({
+                      title: isVi ? 'Đóng tin tuyển dụng?' : 'Close this job posting?',
+                      message: isVi
+                        ? `Đóng tin "${j.title}"? Ứng viên sẽ không thể nộp hồ sơ mới cho đến khi bạn mở lại.`
+                        : `Close "${j.title}"? Candidates will no longer be able to apply until reopened.`,
+                      confirmLabel: isVi ? 'Đóng tin' : 'Close job',
+                      danger: false,
+                      run: () => executeSetStatus(j, 'CLOSED'),
+                    });
+                  }}
+                  className="block w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  {isVi ? 'Đóng tin tuyển dụng' : 'Close job'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpenMenu(null);
+                  if (expired) {
+                    toast(
+                      isVi
+                        ? 'Tin đã hết hạn. Hãy sửa tin và gia hạn hạn nộp để mở lại.'
+                        : 'Job has expired. Please edit and extend the deadline to reopen.',
+                      'info'
+                    );
+                  } else {
+                    void executeSetStatus(j, 'PUBLISHED');
+                  }
+                }}
+                className="block w-full text-left px-3.5 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+              >
+                {isVi ? 'Mở lại tin' : 'Reopen job'}
+              </button>
+            )}
+            <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpenMenu(null);
+                setConfirmAction({
+                  title: isVi ? 'Xóa tin tuyển dụng?' : 'Delete job posting?',
+                  message: isVi
+                    ? `Bạn có chắc muốn xóa vĩnh viễn tin "${j.title}"? Tin sẽ bị gỡ khỏi trang tìm việc.`
+                    : `Permanently delete "${j.title}"? This posting will be removed from the job board.`,
+                  confirmLabel: isVi ? 'Xóa tin' : 'Delete job',
+                  danger: true,
+                  run: () => executeRemove(j),
+                });
+              }}
+              className="block w-full text-left px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+            >
+              {isVi ? 'Xóa tin' : 'Delete'}
+            </button>
+          </div>,
+          document.body
+        );
+      })()}
 
       <ConfirmDialog
         open={Boolean(confirmAction)}

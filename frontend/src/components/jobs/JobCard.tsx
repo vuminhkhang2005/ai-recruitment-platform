@@ -123,7 +123,7 @@ export const JobCard: React.FC<JobCardProps> = ({
   if (compact) {
     return (
       <article
-        className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-4 rounded-xl border ${
+        className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-4 rounded-xl border has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600 dark:has-[:focus-visible]:ring-emerald-400 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-[#F6F5F0] dark:has-[:focus-visible]:ring-offset-[#151513] ${
           selected
             ? 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#1C1B19] shadow-soft-xs lg:border-emerald-600/80 dark:lg:border-emerald-500/75 lg:bg-[#F3FAF6] dark:lg:bg-emerald-950/30 lg:shadow-soft-sm'
             : isVipCard
@@ -227,7 +227,7 @@ export const JobCard: React.FC<JobCardProps> = ({
 
   return (
     <article
-      className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-5 rounded-xl border ${
+      className={`group flex flex-col relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer p-5 rounded-xl border has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600 dark:has-[:focus-visible]:ring-emerald-400 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-[#F6F5F0] dark:has-[:focus-visible]:ring-offset-[#151513] ${
         selected
           ? 'border-emerald-600/80 dark:border-emerald-500/75 bg-[#F3FAF6] dark:bg-emerald-950/30 shadow-soft-sm'
           : isVipCard

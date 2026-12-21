@@ -600,7 +600,7 @@ export const AdminUsersPage: React.FC = () => {
                                 </button>
                                 <span className="text-[11px] font-mono text-slate-400 shrink-0">#{u.id}</span>
                                 {isSelf && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 shrink-0">
                                     {isVi ? 'Bạn' : 'You'}
                                   </span>
                                 )}

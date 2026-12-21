@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, MapPin, Users, Briefcase, BadgeCheck, Star, Crown, X, ArrowRight } from 'lucide-react';
 import { companyApi } from '../lib/api';
 import type { Company } from '../lib/types';
-import { CompanyAvatar, EmptyState, ErrorBox, PageLoader, inputCls, resolveCompanyBanner } from '../components/ui/primitives';
+import { CompanyAvatar, EmptyState, ErrorBox, PageLoader, btnSecondary, inputCls, resolveCompanyBanner } from '../components/ui/primitives';
 import { getCityLabel } from '../lib/format';
 import { TierBadge } from '../components/ui/TierBadge';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -249,7 +249,23 @@ export const CompaniesPage: React.FC = () => {
         ) : !companies ? (
           <PageLoader />
         ) : filtered.length === 0 ? (
-          <EmptyState title={isVi ? 'Không tìm thấy công ty' : 'No companies found'} />
+          <EmptyState
+            title={isVi ? 'Không tìm thấy công ty phù hợp' : 'No matching companies found'}
+            description={
+              hasCompanyFilters
+                ? isVi
+                  ? 'Thử nới lỏng bộ lọc ngành nghề, khu vực hoặc từ khóa tìm kiếm để xem thêm doanh nghiệp.'
+                  : 'Try broadening your industry, city, or keyword filters to explore more companies.'
+                : undefined
+            }
+            action={
+              hasCompanyFilters ? (
+                <button type="button" onClick={resetCompanyFilters} className={btnSecondary}>
+                  {isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((c) => {

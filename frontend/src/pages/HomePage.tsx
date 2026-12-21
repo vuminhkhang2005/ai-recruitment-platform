@@ -938,7 +938,7 @@ export const HomePage: React.FC = () => {
               action={
                 <div className="flex flex-wrap items-center gap-3 max-w-full min-w-0">
                   {candidateCvs.length > 0 && (
-                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 h-9 max-w-full min-w-0">
+                    <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 h-9 max-w-full min-w-0 focus-within:ring-2 focus-within:ring-emerald-600/20 focus-within:border-emerald-600 dark:focus-within:border-emerald-400 transition-colors">
                       <FileText className="w-4 h-4 stroke-[1.5] text-slate-500 dark:text-slate-400 shrink-0" />
                       <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
                         {isVi ? 'CV đối chiếu:' : 'Active CV:'}
