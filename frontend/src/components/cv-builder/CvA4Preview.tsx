@@ -27,6 +27,7 @@ import type {
   CvSectionVisibility,
 } from '../../lib/types';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 import {
   FONT_OPTIONS,
   FONT_SIZE_OPTIONS,
@@ -150,6 +151,7 @@ interface InlineFieldProps {
   darkSurface?: boolean;
   align?: 'left' | 'center' | 'right';
   uppercase?: boolean;
+  autoSize?: boolean;
   testId?: string;
   ariaLabel?: string;
 }
@@ -164,6 +166,7 @@ const InlineField: React.FC<InlineFieldProps> = ({
   darkSurface = false,
   align = 'left',
   uppercase = false,
+  autoSize = false,
   testId,
   ariaLabel,
 }) => {
@@ -178,6 +181,42 @@ const InlineField: React.FC<InlineFieldProps> = ({
   const surfaceCls = darkSurface
     ? 'hover:bg-white/15 focus:bg-white/20 placeholder:text-white/55 focus:ring-white/60'
     : 'hover:bg-emerald-50/60 focus:bg-emerald-50/75 placeholder:text-slate-500 focus:ring-emerald-500/60';
+  if (autoSize) {
+    return (
+      <span className="relative inline-grid items-center max-w-full align-middle">
+        <span
+          aria-hidden="true"
+          style={style}
+          className={`print:hidden col-start-1 row-start-1 invisible whitespace-pre px-1 ${
+            uppercase ? 'uppercase' : ''
+          } ${className}`}
+        >
+          {value || placeholder}
+        </span>
+        <input
+          type="text"
+          data-testid={testId}
+          aria-label={ariaLabel || placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          style={style}
+          className={`print:hidden col-start-1 row-start-1 w-full min-w-[2ch] bg-transparent outline-none rounded px-1 transition-colors focus:ring-1 ${alignCls} ${
+            uppercase ? 'uppercase' : ''
+          } ${surfaceCls} ${className}`}
+        />
+        <span
+          aria-hidden="true"
+          style={style}
+          className={`sr-only print:not-sr-only print:inline col-start-1 row-start-1 ${alignCls} ${
+            uppercase ? 'uppercase' : ''
+          } ${className}`}
+        >
+          {value}
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="relative block min-w-0 w-full">
       <input
@@ -281,8 +320,11 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
   id,
 }) => {
   const isVi = cvLanguage !== 'en';
+  const { language: appLanguage } = useLanguage();
+  const uiIsVi = appLanguage !== 'en';
   const toast = useToast();
   const t = LABELS[isVi ? 'vi' : 'en'];
+  const uiT = LABELS[uiIsVi ? 'vi' : 'en'];
   const p = content.personal;
   const vis = content.sections;
   const fontCss = FONT_OPTIONS.find((f) => f.key === fontFamily)?.cssFamily ?? FONT_OPTIONS[0].cssFamily;
@@ -510,8 +552,8 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                 e.stopPropagation();
                 moveSection(key, -1, columnVisibleKeys);
               }}
-              title={t.moveUp}
-              aria-label={`${t.moveUp} ${key}`}
+              title={uiT.moveUp}
+              aria-label={`${uiT.moveUp} ${key}`}
               className="p-1 rounded hover:bg-slate-100 text-slate-600 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed"
             >
               <ArrowUp className="w-3 h-3" />
@@ -524,8 +566,8 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                 e.stopPropagation();
                 moveSection(key, 1, columnVisibleKeys);
               }}
-              title={t.moveDown}
-              aria-label={`${t.moveDown} ${key}`}
+              title={uiT.moveDown}
+              aria-label={`${uiT.moveDown} ${key}`}
               className="p-1 rounded hover:bg-slate-100 text-slate-600 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed"
             >
               <ArrowDown className="w-3 h-3" />
@@ -554,8 +596,8 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                 e.stopPropagation();
                 hideSection(key);
               }}
-              title={t.hideSec}
-              aria-label={`${t.hideSec} ${key}`}
+              title={uiT.hideSec}
+              aria-label={`${uiT.hideSec} ${key}`}
               className="p-1 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer"
             >
               <EyeOff className="w-3 h-3" />
@@ -587,8 +629,10 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
           />
         ) : (
           <div
-            className={`${sizeCls} rounded-full flex items-center justify-center font-bold text-lg text-white shadow-sm`}
-            style={{ backgroundColor: accentColor }}
+            className={`${sizeCls} rounded-full flex items-center justify-center font-bold text-lg text-white shadow-sm ${
+              borderColor === '#ffffff' ? 'border-2 border-white/75' : ''
+            }`}
+            style={{ backgroundColor: borderColor === '#ffffff' ? 'rgba(255, 255, 255, 0.16)' : accentColor }}
           >
             {initials || <User className="w-7 h-7" />}
           </div>
@@ -606,11 +650,11 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             <button
               type="button"
               onClick={() => avatarInputRef.current?.click()}
-              aria-label={t.changePhoto}
+              aria-label={uiT.changePhoto}
               className="print:hidden opacity-0 max-lg:opacity-90 group-hover/avatar:opacity-100 focus-visible:opacity-100 transition-opacity absolute inset-0 rounded-full bg-slate-900/55 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
             >
               <Camera className="w-4 h-4" />
-              <span>{t.changePhoto}</span>
+              <span>{uiT.changePhoto}</span>
             </button>
             {p.avatarUrl && (
               <button
@@ -670,7 +714,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
       {visibleContacts.map((c) => (
         <div
           key={c.field}
-          className={`inline-flex items-center gap-1 min-w-[115px] max-w-[210px] ${
+          className={`inline-flex items-center gap-1 max-w-full ${
             darkSurface ? 'text-white/90' : 'text-slate-600'
           }`}
         >
@@ -683,6 +727,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             onChange={(v) => updatePersonal(c.field, v)}
             placeholder={c.placeholder}
             editable={canEdit}
+            autoSize
             darkSurface={darkSurface}
             testId={c.testId}
             ariaLabel={c.field}
@@ -701,7 +746,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               : 'text-emerald-700 hover:bg-emerald-50'
           }`}
         >
-          {showExtraContacts ? (isVi ? 'Thu gọn' : 'Less') : `+ ${t.moreContacts}`}
+          {showExtraContacts ? (uiIsVi ? 'Thu gọn' : 'Less') : `+ ${uiT.moreContacts}`}
         </button>
       )}
     </div>
@@ -736,7 +781,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             style={{ fontSize: fs(11), lineHeight: lh(1.58) }}
           />
         </div>,
-        { label: t.aiSuggest, icon: Wand2, onClick: handleAiPolishSummary }
+        { label: uiT.aiSuggest, icon: Wand2, onClick: handleAiPolishSummary }
       );
     }
 
@@ -836,7 +881,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         addSkillInline();
                       }
                     }}
-                    placeholder={t.addSkillPlaceholder}
+                    placeholder={uiT.addSkillPlaceholder}
                     className="flex-1 min-w-0 text-[10.5px] bg-white border border-slate-200 rounded-md px-2 py-1 text-slate-800 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                   <button
@@ -896,7 +941,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         addSkillInline();
                       }
                     }}
-                    placeholder={t.addSkillPlaceholder}
+                    placeholder={uiT.addSkillPlaceholder}
                     className="flex-1 min-w-0 text-[10.5px] bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-slate-800 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                   <button
@@ -936,7 +981,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               onClick={addExperience}
               className="print:hidden w-full py-2.5 rounded-lg border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:border-emerald-500 hover:text-emerald-700 cursor-pointer"
             >
-              + {t.addExp}
+              + {uiT.addExp}
             </button>
           ) : (
             <div className="space-y-3">
@@ -949,7 +994,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         disabled={idx === 0}
                         onClick={() => mutate((prev) => ({ ...prev, experiences: moveItem(prev.experiences, idx, -1) }))}
                         className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
-                        title={t.moveUp}
+                        title={uiT.moveUp}
                         aria-label={isVi ? `Chuyển kinh nghiệm ${exp.role || idx + 1} lên` : `Move experience ${exp.role || idx + 1} up`}
                       >
                         <ArrowUp className="w-3 h-3" />
@@ -959,7 +1004,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         disabled={idx === items.length - 1}
                         onClick={() => mutate((prev) => ({ ...prev, experiences: moveItem(prev.experiences, idx, 1) }))}
                         className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
-                        title={t.moveDown}
+                        title={uiT.moveDown}
                         aria-label={isVi ? `Chuyển kinh nghiệm ${exp.role || idx + 1} xuống` : `Move experience ${exp.role || idx + 1} down`}
                       >
                         <ArrowDown className="w-3 h-3" />
@@ -1101,7 +1146,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                       className="print:hidden opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity text-[10px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5 pl-3 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
-                      {t.addBullet}
+                      {uiT.addBullet}
                     </button>
                   )}
                 </div>
@@ -1109,7 +1154,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             </div>
           )}
         </div>,
-        { label: t.addExp, onClick: addExperience }
+        { label: uiT.addExp, onClick: addExperience }
       );
     }
 
@@ -1127,7 +1172,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               onClick={addProject}
               className="print:hidden w-full py-2 rounded-lg border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:border-emerald-500 hover:text-emerald-700 cursor-pointer"
             >
-              + {t.addProj}
+              + {uiT.addProj}
             </button>
           ) : (
             <div className="space-y-2.5">
@@ -1140,7 +1185,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         disabled={idx === 0}
                         onClick={() => mutate((prev) => ({ ...prev, projects: moveItem(prev.projects, idx, -1) }))}
                         aria-label={isVi ? `Chuyển dự án ${pr.name || idx + 1} lên` : `Move project ${pr.name || idx + 1} up`}
-                        title={t.moveUp}
+                        title={uiT.moveUp}
                         className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
                       >
                         <ArrowUp className="w-3 h-3" />
@@ -1150,7 +1195,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         disabled={idx === content.projects.length - 1}
                         onClick={() => mutate((prev) => ({ ...prev, projects: moveItem(prev.projects, idx, 1) }))}
                         aria-label={isVi ? `Chuyển dự án ${pr.name || idx + 1} xuống` : `Move project ${pr.name || idx + 1} down`}
-                        title={t.moveDown}
+                        title={uiT.moveDown}
                         className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
                       >
                         <ArrowDown className="w-3 h-3" />
@@ -1300,7 +1345,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                       className="print:hidden opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity text-[10px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5 pl-3 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
-                      {t.addBullet}
+                      {uiT.addBullet}
                     </button>
                   )}
                 </div>
@@ -1308,7 +1353,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             </div>
           )}
         </div>,
-        { label: t.addProj, onClick: addProject }
+        { label: uiT.addProj, onClick: addProject }
       );
     }
 
@@ -1330,7 +1375,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               onClick={addEducation}
               className="print:hidden w-full py-2 rounded-lg border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:border-emerald-500 hover:text-emerald-700 cursor-pointer"
             >
-              + {t.addEdu}
+              + {uiT.addEdu}
             </button>
           ) : (
             <div className="space-y-2">
@@ -1413,7 +1458,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             </div>
           )}
         </div>,
-        { label: t.addEdu, onClick: addEducation }
+        { label: uiT.addEdu, onClick: addEducation }
       );
     }
 
@@ -1473,7 +1518,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             ))}
           </div>
         </div>,
-        { label: t.addLang, onClick: addLanguage }
+        { label: uiT.addLang, onClick: addLanguage }
       );
     }
 
@@ -1547,7 +1592,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             ))}
           </div>
         </div>,
-        { label: t.addCert, onClick: addCertification }
+        { label: uiT.addCert, onClick: addCertification }
       );
     }
 
@@ -1622,7 +1667,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
             ))}
           </div>
         </div>,
-        { label: t.addAward, onClick: addAward }
+        { label: uiT.addAward, onClick: addAward }
       );
     }
 
@@ -1678,7 +1723,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                     onClick={() => setShowExtraContacts((v) => !v)}
                     className="print:hidden text-[10px] font-semibold text-emerald-700 hover:underline pt-0.5 cursor-pointer"
                   >
-                    {showExtraContacts ? (isVi ? 'Ẩn trường trống' : 'Hide empty fields') : `+ ${t.moreContacts}`}
+                    {showExtraContacts ? (isVi ? 'Ẩn trường trống' : 'Hide empty fields') : `+ ${uiT.moreContacts}`}
                   </button>
                 )}
               </div>

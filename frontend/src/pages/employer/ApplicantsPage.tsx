@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -385,8 +385,8 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync when modal opens or mode/targets change
-  useEffect(() => {
+  // Sync synchronously before paint when modal opens or mode/targets change (prevents 1-frame flash of previous stage)
+  useLayoutEffect(() => {
     if (!open) return;
     setError(null);
     setPreviewIndex(0);
@@ -413,11 +413,16 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
   if (!open || targets.length === 0) return null;
@@ -682,6 +687,7 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {advanceStages.map((item) => {
                   const active = targetStage === item.stage;
+                  const isCurrentStage = targets.length === 1 && targets[0].currentStage === item.stage;
                   return (
                     <button
                       key={item.stage}
@@ -690,13 +696,19 @@ const StageEmailComposerModal: React.FC<StageEmailComposerModalProps> = ({
                       onClick={() => handleStageSelect(item.stage)}
                       className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                         active
-                          ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/35 ring-1 ring-emerald-500'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300 bg-white dark:bg-[#161513]'
+                          ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50/75 dark:bg-emerald-950/35 ring-1 ring-emerald-600/80 dark:ring-emerald-500/80'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-[#161513]'
                       }`}
                     >
                       <div className="font-medium text-slate-900 dark:text-slate-100 text-xs flex items-start justify-between gap-1.5">
                         <span className="leading-snug">{isVi ? item.labelVi : item.labelEn}</span>
-                        {active && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />}
+                        {active ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[1.5]" />
+                        ) : isCurrentStage ? (
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
+                            {isVi ? 'Hiện tại' : 'Current'}
+                          </span>
+                        ) : null}
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                         {isVi ? item.descVi : item.descEn}
@@ -1898,6 +1910,7 @@ const CandidatePanel: React.FC<{
                               <input
                                 type="checkbox"
                                 checked={checked}
+                                className="accent-emerald-600 cursor-pointer"
                                 onChange={(e) => {
                                   const next = e.target.checked
                                     ? [...scheduleData.panelistUserIds, m.userId]
@@ -1996,10 +2009,10 @@ const CandidatePanel: React.FC<{
                                 [field.key]: score,
                               })
                             }
-                            className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                            className={`w-7 h-7 rounded-lg text-xs font-mono font-semibold tabular-nums transition-colors cursor-pointer ${
                               (evaluationData as Record<string, unknown>)[field.key] as number >= score
-                                ? 'bg-amber-500 text-white font-semibold shadow-soft-xs'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                                ? 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-soft-xs'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             {score}
