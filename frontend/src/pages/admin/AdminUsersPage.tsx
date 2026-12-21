@@ -827,7 +827,7 @@ export const AdminUsersPage: React.FC = () => {
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block">
                   {isVi ? 'Cập nhật trạng thái tài khoản & ghi chú Audit' : 'Update account status & audit reason'}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
                     { code: 'ACTIVE', label: isVi ? 'Hoạt động' : 'Active', icon: CheckCircle2 },
                     { code: 'SUSPENDED', label: isVi ? 'Tạm khóa' : 'Suspended', icon: Lock },
@@ -845,7 +845,7 @@ export const AdminUsersPage: React.FC = () => {
                             ? st.code === 'ACTIVE'
                               ? 'bg-emerald-600 text-white border-emerald-600'
                               : st.code === 'SUSPENDED'
-                              ? 'bg-amber-600 text-white border-amber-600'
+                              ? 'bg-slate-800 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-slate-800 dark:border-[#F2EFE9]'
                               : 'bg-rose-600 text-white border-rose-600'
                             : 'bg-white dark:bg-[#151513] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                         }`}

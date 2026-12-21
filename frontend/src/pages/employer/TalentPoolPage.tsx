@@ -292,8 +292,16 @@ export const TalentPoolPage: React.FC = () => {
                     <Target className="w-3.5 h-3.5 stroke-[1.5]" />
                     <span>{honestMatchLabel(score, cand.matchRating, isEn)}</span>
                   </span>
-                  <span className={`font-mono font-semibold tabular-nums ${matchTextTone}`}>
-                    {isEn ? `${score}% match` : `Khớp ${score}%`}
+                  <span className={`font-medium tabular-nums ${matchTextTone}`}>
+                    {isEn ? (
+                      <>
+                        <span className="font-mono font-semibold">{score}%</span> match
+                      </>
+                    ) : (
+                      <>
+                        Khớp <span className="font-mono font-semibold">{score}%</span>
+                      </>
+                    )}
                   </span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -429,14 +437,14 @@ export const TalentPoolPage: React.FC = () => {
       {/* 2-Row Filter Console with labeled Filter button */}
       <div className="bg-white dark:bg-[#1C1B19] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] space-y-3">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-3 relative">
+          <div className="md:col-span-4 relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 stroke-[1.5]" />
             <input
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               aria-label={isEn ? 'Search candidate keyword' : 'Tìm từ khóa ứng viên'}
-              placeholder={isEn ? 'Name, role, keywords...' : 'Tên ứng viên, vị trí, kinh nghiệm...'}
+              placeholder={isEn ? 'Name, role, keywords...' : 'Tên ứng viên, vị trí...'}
               className="w-full h-10 pl-9 pr-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 text-slate-900 dark:text-slate-100"
             />
           </div>
@@ -456,7 +464,7 @@ export const TalentPoolPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="md:col-span-4 relative">
+          <div className="md:col-span-3 relative">
             <Briefcase className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400 pointer-events-none stroke-[1.5]" />
             <select
               value={selectedJobId ?? ''}
@@ -579,7 +587,7 @@ export const TalentPoolPage: React.FC = () => {
                 {vipCandidates.length === 1 ? (
                   <div>{renderCandidateCard(vipCandidates[0], true)}</div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     {vipCandidates.map((cand) => renderCandidateCard(cand, false))}
                   </div>
                 )}
@@ -592,14 +600,14 @@ export const TalentPoolPage: React.FC = () => {
                       ? `Ranked by Skill Match (${regularCandidates.length})`
                       : `Ứng viên xếp theo độ khớp kỹ năng (${regularCandidates.length})`}
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     {regularCandidates.map((cand) => renderCandidateCard(cand, false))}
                   </div>
                 </section>
               )}
             </>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {sortedAllByMatch.map((cand) => renderCandidateCard(cand, false))}
             </div>
           )}

@@ -215,7 +215,9 @@ export const MessagesPage: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<ThreadFilter>('all');
-  const [showContextDrawer, setShowContextDrawer] = useState(true);
+  const [showContextDrawer, setShowContextDrawer] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
+  );
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showTemplatePopover, setShowTemplatePopover] = useState(false);
 
@@ -692,7 +694,7 @@ export const MessagesPage: React.FC = () => {
       <div className="flex-1 flex bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-sm overflow-hidden min-h-0">
         {/* COLUMN 1: Left Conversation Inbox Sidebar */}
         <div
-          className={`w-full md:w-[310px] lg:w-[330px] shrink-0 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-white dark:bg-slate-900 ${
+          className={`w-full md:w-[290px] xl:w-[330px] shrink-0 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-white dark:bg-slate-900 ${
             selectedAppId ? 'hidden md:flex' : 'flex'
           }`}
         >
@@ -725,7 +727,7 @@ export const MessagesPage: React.FC = () => {
               <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs shrink-0">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    connected ? 'bg-emerald-600' : 'bg-amber-500'
+                    connected ? 'bg-emerald-600' : 'bg-slate-400'
                   }`}
                 />
                 <span className="text-slate-700 dark:text-slate-300 font-medium">
@@ -1321,7 +1323,7 @@ export const MessagesPage: React.FC = () => {
           ) : (
             <div className="flex flex-col items-center justify-center h-full p-8 text-center text-slate-400">
               <MessageSquare className="w-12 h-12 mb-3 opacity-30 text-emerald-500" />
-              <p className="text-base font-bold text-slate-700 dark:text-slate-300">
+              <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
                 {isVi
                   ? 'Chọn một cuộc trò chuyện ở danh sách bên trái'
                   : 'Select a conversation from the left inbox'}
@@ -1337,7 +1339,7 @@ export const MessagesPage: React.FC = () => {
 
         {/* COLUMN 3: Right Context Drawer (Unified Architectural Dossier — Zero Nested Cards) */}
         {activeThread && showContextDrawer && (
-          <aside className="hidden lg:flex w-[285px] xl:w-[305px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-[#FAF9F5]/75 dark:bg-[#181715] flex-col h-full overflow-y-auto divide-y divide-slate-200/80 dark:divide-slate-800">
+          <aside className="hidden lg:flex w-[265px] xl:w-[305px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-[#FAF9F5]/75 dark:bg-[#181715] flex-col h-full overflow-y-auto divide-y divide-slate-200/80 dark:divide-slate-800">
             {/* Architectural Banner + Counterpart Identity */}
             <div>
               <div className="relative h-20 bg-slate-800 overflow-hidden">

@@ -1253,8 +1253,13 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="company" className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {isVi ? 'Công ty' : 'Company'}
             </label>
-            <select id="company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} className={`${inputCls} mt-1`}>
-              <option value="">{isVi ? '-- Chọn công ty --' : '-- Select company --'}</option>
+            <select
+              id="company"
+              value={companyId}
+              onChange={(e) => setCompanyId(e.target.value)}
+              className={`${inputCls} mt-1 text-sm cursor-pointer`}
+            >
+              <option value="">{isVi ? 'Chọn công ty của bạn' : 'Select your company'}</option>
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
