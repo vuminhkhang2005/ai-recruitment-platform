@@ -525,7 +525,7 @@ export const AdminReviewsPage: React.FC = () => {
       {hiding && (
         <AdminModal
           title={isVi ? 'Ẩn đánh giá vi phạm' : 'Hide policy-violating review'}
-          subtitle={`${hiding.companyName || `#${hiding.companyId}`} · ${hiding.rating}.0★`}
+          subtitle={`${hiding.companyName || `#${hiding.companyId}`} · ${hiding.rating}.0 / 5`}
           icon={
             <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center">
               <EyeOff className="w-4 h-4" />
@@ -535,16 +535,16 @@ export const AdminReviewsPage: React.FC = () => {
           maxWidth="lg"
           footer={
             <>
-              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 {note.length}/500 {isVi ? 'ký tự' : 'chars'}
               </span>
               <div className="flex items-center gap-2">
                 <button type="button" className={adminBtnSecondary} onClick={() => setHiding(null)}>
-                  {isVi ? 'Huỷ' : 'Cancel'}
+                  {isVi ? 'Hủy' : 'Cancel'}
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium transition-colors disabled:opacity-45 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   disabled={!note.trim() || busyId === hiding.id}
                   onClick={() => moderate(hiding, 'HIDDEN', note.trim())}
                   data-testid="admin-review-confirm-hide"
@@ -568,21 +568,30 @@ export const AdminReviewsPage: React.FC = () => {
               <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">
                 {isVi ? 'Chọn nhanh lý do phổ biến' : 'Quick preset reasons'}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {(isVi ? HIDE_REASON_PRESETS.vi : HIDE_REASON_PRESETS.en).map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setNote(preset)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                      note === preset
-                        ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300'
-                        : 'bg-white dark:bg-[#151513] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-300'
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 gap-1.5">
+                {(isVi ? HIDE_REASON_PRESETS.vi : HIDE_REASON_PRESETS.en).map((preset) => {
+                  const selected = note === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setNote(preset)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer flex items-center gap-2 ${
+                        selected
+                          ? 'bg-rose-50/80 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300'
+                          : 'bg-white dark:bg-[#151513] border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-rose-300 dark:hover:border-rose-800 hover:bg-rose-50/30 dark:hover:bg-rose-950/20'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          selected ? 'bg-rose-600 dark:bg-rose-400' : 'bg-slate-300 dark:bg-slate-600'
+                        }`}
+                      />
+                      <span>{preset}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
