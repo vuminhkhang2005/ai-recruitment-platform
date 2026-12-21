@@ -54,7 +54,7 @@ export interface CodeProblem {
 const PROBLEMS: CodeProblem[] = [
   {
     id: 'lru-cache',
-    titleVi: 'Thiết Kế Bộ Nhớ Đệm LRU Cache Với TTL & O(1) Operations',
+    titleVi: 'Thiết kế bộ nhớ đệm LRU Cache với TTL & độ phức tạp O(1)',
     titleEn: 'Design High-Throughput LRU Cache with TTL & O(1) Operations',
     difficulty: 'Hard',
     domain: 'Distributed Systems & Data Structures',
@@ -202,7 +202,7 @@ func (this *LRUCache) Get(key int) int {
   },
   {
     id: 'rate-limiter',
-    titleVi: 'Bộ Điều Tiết Lưu Lượng Phân Tán (Token Bucket Rate Limiter)',
+    titleVi: 'Bộ điều tiết lưu lượng phân tán (Token Bucket Rate Limiter)',
     titleEn: 'Distributed Token Bucket API Rate Limiter',
     difficulty: 'Medium',
     domain: 'System Design & Concurrency',
@@ -326,7 +326,7 @@ type TokenBucket struct {
   },
   {
     id: 'sliding-window',
-    titleVi: 'Cửa Sổ Trượt Tối Ưu Tìm Dị Thường Giao Dịch (Sliding Window Maximum)',
+    titleVi: 'Cửa sổ trượt tối ưu tìm dị thường giao dịch (Sliding Window Maximum)',
     titleEn: 'Sliding Window Maximum & Transaction Outlier Stream',
     difficulty: 'Medium',
     domain: 'Real-time Streaming Algorithms',
@@ -618,7 +618,13 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                   ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
                   : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
               }`}>
-                {activeProblem.difficulty}
+                {isVi
+                  ? activeProblem.difficulty === 'Hard'
+                    ? 'Khó'
+                    : activeProblem.difficulty === 'Medium'
+                      ? 'Trung bình'
+                      : 'Dễ'
+                  : activeProblem.difficulty}
               </span>
 
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -634,16 +640,16 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
           {/* Action pills: Problem Selector & Countdown Timer */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Problem Switcher */}
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center gap-1 bg-[#FAF9F5] dark:bg-[#161513] p-1 rounded-xl border border-slate-200/90 dark:border-slate-800">
               {PROBLEMS.map((prob) => (
                 <button
                   key={prob.id}
                   type="button"
                   data-testid={`btn-select-problem-${prob.id}`}
                   onClick={() => setSelectedProblemId(prob.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     selectedProblemId === prob.id
-                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-soft-xs font-semibold'
+                      ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >

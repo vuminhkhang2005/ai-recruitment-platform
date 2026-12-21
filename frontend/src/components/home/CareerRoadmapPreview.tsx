@@ -74,11 +74,16 @@ export const CareerRoadmapPreview: React.FC = () => {
 
   useEffect(() => {
     if (!isGeneratorModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsGeneratorModalOpen(false);
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
   }, [isGeneratorModalOpen]);
 
   const showToast = (msg: string) => toast(msg, 'success');

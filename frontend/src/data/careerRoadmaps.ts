@@ -3,19 +3,19 @@ export const CAREER_ROADMAPS = [
   {
     targetRole: 'Junior Frontend → Senior Fullstack Engineer',
     targetRoleEn: 'Junior Frontend → Senior Fullstack Engineer',
-    duration: '6 Tháng lộ trình học tập tập trung',
-    durationEn: '6 Months intensive curriculum',
+    duration: '6 tháng lộ trình học tập tập trung',
+    durationEn: '6 months intensive curriculum',
     matchCurrent: 65,
     matchTarget: 95,
     milestones: [
       {
         step: 1,
-        title: 'Nền tảng Nâng cao & TypeScript Chuyên sâu',
-        titleEn: 'Advanced Foundations & Deep TypeScript',
+        title: 'Nền tảng nâng cao & TypeScript chuyên sâu',
+        titleEn: 'Advanced foundations & deep TypeScript',
         status: 'completed',
         skills: ['TypeScript Strict Mode', 'Design Patterns', 'Modern Async/Await'],
-        estimatedHours: '40 Giờ',
-        estimatedHoursEn: '40 Hours'
+        estimatedHours: '40 giờ',
+        estimatedHoursEn: '40 hours'
       },
       {
         step: 2,
@@ -23,118 +23,118 @@ export const CAREER_ROADMAPS = [
         titleEn: 'Backend Engineering & Clean Architecture',
         status: 'in-progress',
         skills: ['NestJS / Express', 'Database Design 3NF', 'Prisma ORM'],
-        estimatedHours: '65 Giờ',
-        estimatedHoursEn: '65 Hours'
+        estimatedHours: '65 giờ',
+        estimatedHoursEn: '65 hours'
       },
       {
         step: 3,
-        title: 'Hệ thống Phân tán, Caching & Message Queue',
-        titleEn: 'Distributed Systems, Caching & Message Queues',
+        title: 'Hệ thống phân tán, Caching & Message Queue',
+        titleEn: 'Distributed systems, caching & message queues',
         status: 'upcoming',
         skills: ['Redis Caching', 'RabbitMQ / Kafka', 'Microservices'],
-        estimatedHours: '50 Giờ',
-        estimatedHoursEn: '50 Hours'
+        estimatedHours: '50 giờ',
+        estimatedHoursEn: '50 hours'
       },
       {
         step: 4,
-        title: 'DevOps, CI/CD & Triển khai Cloud',
-        titleEn: 'DevOps, CI/CD & Cloud Deployment',
+        title: 'DevOps, CI/CD & triển khai Cloud',
+        titleEn: 'DevOps, CI/CD & cloud deployment',
         status: 'upcoming',
         skills: ['Docker Multi-stage', 'Kubernetes Basic', 'AWS ECS / RDS'],
-        estimatedHours: '45 Giờ',
-        estimatedHoursEn: '45 Hours'
+        estimatedHours: '45 giờ',
+        estimatedHoursEn: '45 hours'
       }
     ]
   },
   {
     targetRole: 'Backend Dev → AI/ML Engineer',
     targetRoleEn: 'Backend Dev → AI/ML Engineer',
-    duration: '9 Tháng lộ trình AI & Machine Learning chuyên sâu',
-    durationEn: '9 Months specialized AI & ML track',
+    duration: '9 tháng lộ trình AI & Machine Learning chuyên sâu',
+    durationEn: '9 months specialized AI & ML track',
     matchCurrent: 55,
     matchTarget: 92,
     milestones: [
       {
         step: 1,
-        title: 'Toán học Ứng dụng & Nền tảng Python/Data Science',
-        titleEn: 'Applied Mathematics & Python/Data Science Foundations',
+        title: 'Toán học ứng dụng & nền tảng Python/Data Science',
+        titleEn: 'Applied mathematics & Python/Data Science foundations',
         status: 'completed',
         skills: ['Linear Algebra & Calculus', 'NumPy & Pandas', 'Data Preprocessing'],
-        estimatedHours: '50 Giờ',
-        estimatedHoursEn: '50 Hours'
+        estimatedHours: '50 giờ',
+        estimatedHoursEn: '50 hours'
       },
       {
         step: 2,
-        title: 'Machine Learning & Deep Learning Thực chiến',
+        title: 'Machine Learning & Deep Learning thực chiến',
         titleEn: 'Applied Machine Learning & Deep Learning',
         status: 'in-progress',
         skills: ['Scikit-learn', 'PyTorch / TensorFlow', 'CNN & RNN Architecture'],
-        estimatedHours: '80 Giờ',
-        estimatedHoursEn: '80 Hours'
+        estimatedHours: '80 giờ',
+        estimatedHoursEn: '80 hours'
       },
       {
         step: 3,
-        title: 'Generative AI, LLMs Fine-tuning & RAG Pipeline',
-        titleEn: 'Generative AI, LLMs Fine-tuning & RAG Pipeline',
+        title: 'Generative AI, fine-tuning LLM & RAG Pipeline',
+        titleEn: 'Generative AI, LLM fine-tuning & RAG pipelines',
         status: 'upcoming',
         skills: ['HuggingFace Transformers', 'LangChain / LlamaIndex', 'Vector DBs (Qdrant/Milvus)'],
-        estimatedHours: '70 Giờ',
-        estimatedHoursEn: '70 Hours'
+        estimatedHours: '70 giờ',
+        estimatedHoursEn: '70 hours'
       },
       {
         step: 4,
-        title: 'Triển khai Mô hình AI & Vận hành MLOps Production',
-        titleEn: 'AI Model Deployment & Production MLOps',
+        title: 'Triển khai mô hình AI & vận hành MLOps Production',
+        titleEn: 'AI model deployment & production MLOps',
         status: 'upcoming',
         skills: ['vLLM / TensorRT-LLM', 'FastAPI Inference', 'MLflow & Triton Server'],
-        estimatedHours: '60 Giờ',
-        estimatedHoursEn: '60 Hours'
+        estimatedHours: '60 giờ',
+        estimatedHoursEn: '60 hours'
       }
     ]
   },
   {
     targetRole: 'Software Engineer → Solutions Architect',
     targetRoleEn: 'Software Engineer → Solutions Architect',
-    duration: '12 Tháng kiến trúc hệ thống quy mô lớn & Cloud',
-    durationEn: '12 Months enterprise architecture & cloud track',
+    duration: '12 tháng kiến trúc hệ thống quy mô lớn & Cloud',
+    durationEn: '12 months enterprise architecture & cloud track',
     matchCurrent: 50,
     matchTarget: 88,
     milestones: [
       {
         step: 1,
-        title: 'Kiến trúc Doanh nghiệp & Domain-Driven Design (DDD)',
-        titleEn: 'Enterprise Architecture & Domain-Driven Design (DDD)',
+        title: 'Kiến trúc doanh nghiệp & Domain-Driven Design (DDD)',
+        titleEn: 'Enterprise architecture & Domain-Driven Design (DDD)',
         status: 'completed',
         skills: ['Bounded Context', 'Event Sourcing & CQRS', 'Microservices Patterns'],
-        estimatedHours: '60 Giờ',
-        estimatedHoursEn: '60 Hours'
+        estimatedHours: '60 giờ',
+        estimatedHoursEn: '60 hours'
       },
       {
         step: 2,
-        title: 'Kiến trúc Multi-Cloud & Độ sẵn sàng cao (High Availability)',
-        titleEn: 'Multi-Cloud Architecture & High Availability (HA)',
+        title: 'Kiến trúc Multi-Cloud & độ sẵn sàng cao (High Availability)',
+        titleEn: 'Multi-Cloud architecture & High Availability (HA)',
         status: 'in-progress',
         skills: ['AWS / GCP Solutions Architecture', 'Terraform IaC', 'Kubernetes Multi-Cluster'],
-        estimatedHours: '90 Giờ',
-        estimatedHoursEn: '90 Hours'
+        estimatedHours: '90 giờ',
+        estimatedHoursEn: '90 hours'
       },
       {
         step: 3,
-        title: 'Xử lý Dữ liệu Lớn theo Thời gian thực & Lakehouse',
-        titleEn: 'Big Data Streaming & Real-time Lakehouse Analytics',
+        title: 'Xử lý dữ liệu lớn theo thời gian thực & Lakehouse',
+        titleEn: 'Big data streaming & real-time Lakehouse analytics',
         status: 'upcoming',
         skills: ['Apache Kafka Cluster', 'Spark / Flink Streaming', 'Lakehouse & Snowflake'],
-        estimatedHours: '75 Giờ',
-        estimatedHoursEn: '75 Hours'
+        estimatedHours: '75 giờ',
+        estimatedHoursEn: '75 hours'
       },
       {
         step: 4,
-        title: 'Bảo mật Zero-Trust, Cloud FinOps & Quản trị Công nghệ',
-        titleEn: 'Zero-Trust Security, Cloud FinOps & Tech Governance',
+        title: 'Bảo mật Zero-Trust, Cloud FinOps & quản trị công nghệ',
+        titleEn: 'Zero-Trust security, Cloud FinOps & tech governance',
         status: 'upcoming',
         skills: ['Zero-Trust Architecture', 'FinOps Cloud Cost', 'ISO 27001 & SOC2'],
-        estimatedHours: '65 Giờ',
-        estimatedHoursEn: '65 Hours'
+        estimatedHours: '65 giờ',
+        estimatedHoursEn: '65 hours'
       }
     ]
   }

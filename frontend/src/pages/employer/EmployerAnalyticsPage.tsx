@@ -374,7 +374,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
                 {interviewOnlySeg > 0 && (
                   <div
                     style={{ width: `${interviewOnlySeg}%` }}
-                    className="bg-slate-500/75 dark:bg-slate-500 h-full"
+                    className="bg-teal-500/85 dark:bg-teal-500/80 h-full"
                     title={`${isEn ? 'Interview' : 'Phỏng vấn'}: ${overallInterviewPct}%`}
                   />
                 )}
@@ -392,7 +392,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
                   {isEn ? 'Hired' : 'Đã tuyển'} ({overallHirePct}%)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/75" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-teal-500/85 dark:bg-teal-500/80" />
                   {isEn ? 'Interview' : 'Phỏng vấn'} ({overallInterviewPct}%)
                 </span>
                 <span className="inline-flex items-center gap-1.5">

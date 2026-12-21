@@ -189,6 +189,17 @@ ${senderName}`;
     return new Intl.NumberFormat('vi-VN').format(n);
   };
 
+  const formatNumericInput = (n: number) =>
+    Number.isFinite(n) && n > 0 ? new Intl.NumberFormat(isVi ? 'vi-VN' : 'en-US').format(n) : '0';
+
+  const parseNumericInput = (raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    return digits ? Number(digits) : 0;
+  };
+
+  const offerFieldCls =
+    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-colors';
+
   const maxTC = Math.max(currentTC, newTC, 1);
   const currentBarPct = Math.max(8, Math.round((currentTC / maxTC) * 100));
   const newBarPct = Math.max(8, Math.round((newTC / maxTC) * 100));
@@ -298,12 +309,12 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{shortVnd(currentOffer.monthlyBase)}</span>
                 </div>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   data-testid="input-current-base"
-                  step="1000000"
-                  value={currentOffer.monthlyBase}
-                  onChange={(e) => setCurrentOffer({ ...currentOffer, monthlyBase: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
+                  value={formatNumericInput(currentOffer.monthlyBase)}
+                  onChange={(e) => setCurrentOffer({ ...currentOffer, monthlyBase: parseNumericInput(e.target.value) })}
+                  className={offerFieldCls}
                 />
               </div>
               <div>
@@ -313,7 +324,7 @@ ${senderName}`;
                 <select
                   value={currentOffer.monthsPerYear}
                   onChange={(e) => setCurrentOffer({ ...currentOffer, monthsPerYear: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-600"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-colors cursor-pointer"
                 >
                   <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
                   <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
@@ -332,11 +343,11 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{shortVnd(currentOffer.annualBonus)}</span>
                 </div>
                 <input
-                  type="number"
-                  step="5000000"
-                  value={currentOffer.annualBonus}
-                  onChange={(e) => setCurrentOffer({ ...currentOffer, annualBonus: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
+                  type="text"
+                  inputMode="numeric"
+                  value={formatNumericInput(currentOffer.annualBonus)}
+                  onChange={(e) => setCurrentOffer({ ...currentOffer, annualBonus: parseNumericInput(e.target.value) })}
+                  className={offerFieldCls}
                 />
               </div>
               <div>
@@ -347,11 +358,11 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{shortVnd(currentOffer.annualBenefits)}</span>
                 </div>
                 <input
-                  type="number"
-                  step="5000000"
-                  value={currentOffer.annualBenefits}
-                  onChange={(e) => setCurrentOffer({ ...currentOffer, annualBenefits: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:border-emerald-600"
+                  type="text"
+                  inputMode="numeric"
+                  value={formatNumericInput(currentOffer.annualBenefits)}
+                  onChange={(e) => setCurrentOffer({ ...currentOffer, annualBenefits: parseNumericInput(e.target.value) })}
+                  className={offerFieldCls}
                 />
               </div>
             </div>
@@ -400,12 +411,12 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums font-medium">{shortVnd(newOffer.monthlyBase)}</span>
                 </div>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   data-testid="input-new-base"
-                  step="1000000"
-                  value={newOffer.monthlyBase}
-                  onChange={(e) => setNewOffer({ ...newOffer, monthlyBase: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-emerald-600/40 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200 font-mono tabular-nums font-medium focus:outline-none focus:border-emerald-600"
+                  value={formatNumericInput(newOffer.monthlyBase)}
+                  onChange={(e) => setNewOffer({ ...newOffer, monthlyBase: parseNumericInput(e.target.value) })}
+                  className={`${offerFieldCls} font-medium`}
                 />
               </div>
               <div>
@@ -415,7 +426,7 @@ ${senderName}`;
                 <select
                   value={newOffer.monthsPerYear}
                   onChange={(e) => setNewOffer({ ...newOffer, monthsPerYear: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-600"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-colors cursor-pointer"
                 >
                   <option value={12}>{isVi ? '12 tháng (Chuẩn)' : '12 months (Standard)'}</option>
                   <option value={13}>{isVi ? '13 tháng (Tháng 13)' : '13 months (13th bonus)'}</option>
@@ -434,11 +445,11 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualBonus)}</span>
                 </div>
                 <input
-                  type="number"
-                  step="5000000"
-                  value={newOffer.annualBonus}
-                  onChange={(e) => setNewOffer({ ...newOffer, annualBonus: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  type="text"
+                  inputMode="numeric"
+                  value={formatNumericInput(newOffer.annualBonus)}
+                  onChange={(e) => setNewOffer({ ...newOffer, annualBonus: parseNumericInput(e.target.value) })}
+                  className={`${offerFieldCls} !px-2.5 text-xs`}
                 />
               </div>
               <div>
@@ -449,11 +460,11 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualRsu)}</span>
                 </div>
                 <input
-                  type="number"
-                  step="10000000"
-                  value={newOffer.annualRsu}
-                  onChange={(e) => setNewOffer({ ...newOffer, annualRsu: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  type="text"
+                  inputMode="numeric"
+                  value={formatNumericInput(newOffer.annualRsu)}
+                  onChange={(e) => setNewOffer({ ...newOffer, annualRsu: parseNumericInput(e.target.value) })}
+                  className={`${offerFieldCls} !px-2.5 text-xs`}
                 />
               </div>
               <div>
@@ -464,11 +475,11 @@ ${senderName}`;
                   <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">{shortVnd(newOffer.annualBenefits)}</span>
                 </div>
                 <input
-                  type="number"
-                  step="5000000"
-                  value={newOffer.annualBenefits}
-                  onChange={(e) => setNewOffer({ ...newOffer, annualBenefits: Number(e.target.value) })}
-                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  type="text"
+                  inputMode="numeric"
+                  value={formatNumericInput(newOffer.annualBenefits)}
+                  onChange={(e) => setNewOffer({ ...newOffer, annualBenefits: parseNumericInput(e.target.value) })}
+                  className={`${offerFieldCls} !px-2.5 text-xs`}
                 />
               </div>
             </div>
