@@ -28,7 +28,8 @@ export interface CodeProblem {
   timeLimitMinutes: number;
   descriptionVi: string;
   descriptionEn: string;
-  constraints: string[];
+  constraintsVi: string[];
+  constraintsEn: string[];
   examples: {
     input: string;
     output: string;
@@ -61,11 +62,17 @@ const PROBLEMS: CodeProblem[] = [
     timeLimitMinutes: 45,
     descriptionVi: 'Hiện thực một cấu trúc dữ liệu LRU (Least Recently Used) Cache hiệu năng cao cho hệ thống Microservices. Bộ nhớ đệm cần hỗ trợ get(key) và put(key, value) trong thời gian trung bình O(1). Khi bộ nhớ đầy (vượt quá capacity), phần tử ít được sử dụng nhất gần đây sẽ bị xóa bỏ (evict). Hỗ trợ cơ chế thời gian sống TTL (Time-To-Live) tùy chọn.',
     descriptionEn: 'Implement a high-performance Least Recently Used (LRU) Cache data structure for a distributed microservices pipeline. The cache must support get(key) and put(key, value) operations in average O(1) time complexity. When capacity is exceeded, evict the least recently accessed item. Support optional TTL (Time-To-Live).',
-    constraints: [
+    constraintsVi: [
       '1 <= capacity <= 3000',
       '0 <= key <= 10^5, 0 <= value <= 10^6',
       'Tối đa 2 * 10^5 lần gọi hàm get và put',
       'Độ phức tạp thời gian phải đạt O(1) cho mỗi thao tác'
+    ],
+    constraintsEn: [
+      '1 <= capacity <= 3000',
+      '0 <= key <= 10^5, 0 <= value <= 10^6',
+      'Up to 2 * 10^5 calls to get and put',
+      'Each operation must run in O(1) average time complexity'
     ],
     examples: [
       {
@@ -209,7 +216,13 @@ func (this *LRUCache) Get(key int) int {
     timeLimitMinutes: 35,
     descriptionVi: 'Xây dựng thuật toán Token Bucket kiểm soát lưu lượng gọi API cho hệ thống Payment Gateway. Mỗi client có số token tối đa (burst capacity) và tốc độ nạp lại token theo giây (refill rate). Trả về true nếu request được thông qua và trừ token tương ứng, false nếu client bị rate-limited (HTTP 429).',
     descriptionEn: 'Build a high-performance Token Bucket rate limiting algorithm for high-traffic payment APIs. Each client has a maximum burst capacity and a continuous refill rate per second. Return true if request is permitted and deduct token, false if rate limited (HTTP 429).',
-    constraints: [
+    constraintsVi: [
+      'Mã client (Client ID) là chuỗi tối đa 64 ký tự',
+      'Tốc độ nạp token (refill rate): số thực tokens/giây',
+      'Xử lý ổn định độ lệch mốc thời gian đến từng mili-giây',
+      'Mô phỏng an toàn đa luồng, không phát sinh deadlock'
+    ],
+    constraintsEn: [
       'Client IDs are string identifiers up to 64 chars',
       'Refill rate: floating point tokens/sec',
       'Must handle timestamp drift and sub-millisecond precision',
@@ -333,7 +346,12 @@ type TokenBucket struct {
     timeLimitMinutes: 30,
     descriptionVi: 'Cho một luồng giao dịch tài chính số nguyên và kích thước cửa sổ trượt k. Tìm giá trị giao dịch cao nhất trong từng khung cửa sổ trượt dịch chuyển từ trái sang phải với thời gian xử lý tuyến tính O(N) sử dụng Monotonic Deque.',
     descriptionEn: 'Given an array of transaction values and a sliding window of size k moving from left to right. Return the maximum transaction within each window in linear O(N) time complexity using a Monotonic Deque.',
-    constraints: [
+    constraintsVi: [
+      '1 <= nums.length <= 10^5',
+      '-10^4 <= nums[i] <= 10^4',
+      '1 <= k <= nums.length'
+    ],
+    constraintsEn: [
       '1 <= nums.length <= 10^5',
       '-10^4 <= nums[i] <= 10^4',
       '1 <= k <= nums.length'
@@ -705,7 +723,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
                 <span>{isVi ? 'Ràng buộc hệ thống & Độ phức tạp' : 'Constraints & Complexity'}</span>
               </h4>
               <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono">
-                {activeProblem.constraints.map((c, i) => (
+                {(isVi ? activeProblem.constraintsVi : activeProblem.constraintsEn).map((c, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">•</span>
                     <span>{c}</span>

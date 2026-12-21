@@ -49,7 +49,7 @@ const TEXT = {
     insuranceOfficial: 'Trên lương chính thức',
     insuranceCustom: 'Mức khác...',
     customInsuranceLabel: 'Mức lương đóng bảo hiểm (VNĐ)',
-    regulationNote: 'Áp dụng quy định mới nhất từ 01/07/2024: Mức lương cơ sở 2,340,000 đ/tháng; Giảm trừ cá nhân 11 tr, người phụ thuộc 4.4 tr.',
+    regulationNote: 'Áp dụng quy định mới nhất từ 01/07/2024: Mức lương cơ sở 2.340.000 đ/tháng; Giảm trừ cá nhân 11 tr, người phụ thuộc 4,4 tr.',
     grossCardLabel: 'Lương Gross',
     currency: 'VNĐ',
     grossCardDesc: 'Tổng thu nhập theo hợp đồng trước khi trích bảo hiểm và thuế thu nhập cá nhân.',
@@ -395,7 +395,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
               id="salary-input-amount"
               type="text"
               inputMode="numeric"
-              value={Number(salaryInput).toLocaleString(numLocale)}
+              value={salaryInput ? Number(salaryInput).toLocaleString(numLocale) : ''}
               onChange={(e) => setSalaryInput(e.target.value.replace(/\D/g, ''))}
               placeholder={isEn ? '30,000,000' : '30.000.000'}
               className={`${inputCls} font-mono tabular-nums`}
@@ -455,7 +455,7 @@ export const SalaryCalculatorSection: React.FC<SalaryCalculatorSectionProps> = (
               id="salary-input-custom-insurance"
               type="text"
               inputMode="numeric"
-              value={Number(customInsurance).toLocaleString(numLocale)}
+              value={customInsurance ? Number(customInsurance).toLocaleString(numLocale) : ''}
               onChange={(e) => setCustomInsurance(e.target.value.replace(/\D/g, ''))}
               className={`${inputCls} font-mono tabular-nums`}
             />
