@@ -130,14 +130,14 @@ export const EmployerAnalyticsPage: React.FC = () => {
           <h1 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
             <span>{isEn ? 'Recruitment Analytics & Funnel' : 'Thống kê & Phễu tuyển dụng'}</span>
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {data?.companyName && (
               <>
-                <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
-                  <BarChart3 className="w-3.5 h-3.5 stroke-[1.5]" />
+                <span className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 align-baseline">
+                  <BarChart3 className="w-3.5 h-3.5 stroke-[1.5] shrink-0 self-center" />
                   {data.companyName}
                 </span>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
+                <span className="text-slate-300 dark:text-slate-700 mx-2" aria-hidden="true">·</span>
               </>
             )}
             <span>
@@ -263,7 +263,7 @@ export const EmployerAnalyticsPage: React.FC = () => {
                     : 'Hiển thị tỷ lệ trên tổng hồ sơ ở mỗi vòng kèm tỷ lệ chuyển tiếp so với vòng liền trước.'}
                 </p>
               </div>
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
                 {isEn ? `Base: ${applied} applicants` : `Cơ sở tính: ${applied} hồ sơ đã nộp`}
               </span>
             </div>

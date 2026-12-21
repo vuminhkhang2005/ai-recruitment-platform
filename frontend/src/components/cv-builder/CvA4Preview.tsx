@@ -538,10 +538,10 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
       >
         {canEdit && (
           <div
-            className={`print:hidden transition-opacity absolute -top-3 right-1.5 z-20 flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 text-[11px] ${
+            className={`print:hidden transition-opacity absolute -top-4 right-1 z-20 flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg shadow-md px-1 py-0.5 text-[11px] ${
               isSelected
                 ? 'opacity-100'
-                : 'opacity-0 max-lg:opacity-100 group-hover/sec:opacity-100 group-focus-within/sec:opacity-100'
+                : 'opacity-0 group-hover/sec:opacity-100 group-focus-within/sec:opacity-100'
             }`}
           >
             <button
@@ -651,10 +651,19 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               type="button"
               onClick={() => avatarInputRef.current?.click()}
               aria-label={uiT.changePhoto}
-              className="print:hidden opacity-0 max-lg:opacity-90 group-hover/avatar:opacity-100 focus-visible:opacity-100 transition-opacity absolute inset-0 rounded-full bg-slate-900/55 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
+              className="print:hidden opacity-0 group-hover/avatar:opacity-100 focus-visible:opacity-100 transition-opacity absolute inset-0 rounded-full bg-slate-900/55 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium cursor-pointer"
             >
               <Camera className="w-4 h-4" />
               <span>{uiT.changePhoto}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              aria-label={uiT.changePhoto}
+              title={uiT.changePhoto}
+              className="lg:hidden print:hidden absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-white text-slate-700 border border-slate-300 shadow-sm flex items-center justify-center cursor-pointer"
+            >
+              <Camera className="w-3 h-3" />
             </button>
             {p.avatarUrl && (
               <button
@@ -988,7 +997,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               {items.map((exp, idx) => (
                 <div key={exp.id} className="group/item relative space-y-1 rounded-md p-1 -m-1 hover:bg-slate-50/70">
                   {canEdit && (
-                    <div className="print:hidden opacity-0 max-lg:opacity-100 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity absolute -top-2 right-0 z-10 flex items-center gap-0.5 bg-white border border-slate-200 rounded-md shadow-sm px-0.5">
+                    <div className="print:hidden opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity absolute -top-2 right-0 z-10 flex items-center gap-0.5 bg-white border border-slate-200 rounded-md shadow-sm px-0.5">
                       <button
                         type="button"
                         disabled={idx === 0}
@@ -1179,7 +1188,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
               {content.projects.map((pr, idx) => (
                 <div key={pr.id} className="group/item relative space-y-0.5 rounded-md p-1 -m-1 hover:bg-slate-50/70">
                   {canEdit && (
-                    <div className="print:hidden opacity-0 max-lg:opacity-100 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity absolute -top-2 right-0 z-10 flex items-center gap-0.5 bg-white border border-slate-200 rounded-md shadow-sm px-0.5">
+                    <div className="print:hidden opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 transition-opacity absolute -top-2 right-0 z-10 flex items-center gap-0.5 bg-white border border-slate-200 rounded-md shadow-sm px-0.5">
                       <button
                         type="button"
                         disabled={idx === 0}
@@ -1215,7 +1224,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                   )}
 
                   <div className="grid grid-cols-[1fr_auto] items-baseline gap-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-[1.2fr_1fr] items-baseline gap-x-2 min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
                       <InlineField
                         value={pr.name}
                         onChange={(v) =>
@@ -1226,6 +1235,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         }
                         placeholder={isVi ? 'Tên dự án' : 'Project Name'}
                         editable={canEdit}
+                        autoSize
                         className="font-bold text-slate-900"
                         style={{ fontSize: fs(11.3) }}
                       />
@@ -1239,11 +1249,12 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         }
                         placeholder={isVi ? 'Vai trò (VD: Lead Dev)' : 'Role'}
                         editable={canEdit}
+                        autoSize
                         className="font-medium text-slate-600"
                         style={{ fontSize: fs(10.3) }}
                       />
                     </div>
-                    <div className="w-24 shrink-0">
+                    <div className="w-20 shrink-0">
                       <InlineField
                         value={pr.period}
                         onChange={(v) =>
@@ -1262,7 +1273,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                   </div>
 
                   {(canEdit || pr.techStack.trim() || pr.link.trim()) && (
-                    <div className="grid sm:grid-cols-2 gap-x-2" style={{ fontSize: fs(10) }}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5" style={{ fontSize: fs(10) }}>
                       <InlineField
                         value={pr.techStack}
                         onChange={(v) =>
@@ -1273,6 +1284,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         }
                         placeholder={`${t.tech}: Spring Boot, React...`}
                         editable={canEdit}
+                        autoSize
                         className="font-semibold"
                         style={{ fontSize: fs(10), color: accentColor }}
                       />
@@ -1286,6 +1298,7 @@ export const CvA4Preview: React.FC<CvA4PreviewProps> = ({
                         }
                         placeholder="github.com/..."
                         editable={canEdit}
+                        autoSize
                         className="text-slate-500"
                         style={{ fontSize: fs(10) }}
                       />

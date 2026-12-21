@@ -555,7 +555,7 @@ export const AdminModerationPage: React.FC = () => {
                         <th className="py-2.5 px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Doanh nghiệp' : 'Enterprise'}
                         </th>
-                        <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                        <th className="hidden lg:table-cell py-2.5 px-4 font-medium whitespace-nowrap">
                           {isVi ? 'Mã số thuế' : 'Tax code'}
                         </th>
                         <th className="py-2.5 px-4 font-medium whitespace-nowrap">
@@ -577,7 +577,7 @@ export const AdminModerationPage: React.FC = () => {
                           className="hover:bg-[#FAF9F5] dark:hover:bg-[#23221F] transition-colors"
                         >
                           <td className="py-2.5 px-4">
-                            <div className="flex items-center gap-3 min-w-[240px]">
+                            <div className="flex items-center gap-3 min-w-[200px] lg:min-w-[240px]">
                               <CompanyAvatar name={comp.name} logoUrl={comp.logoUrl} size="sm" />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
@@ -587,7 +587,7 @@ export const AdminModerationPage: React.FC = () => {
                                       setInspectingCompany(comp);
                                       setCompanyNote('');
                                     }}
-                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[280px]"
+                                    className="font-medium text-slate-900 dark:text-[#F2EFE9] hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left cursor-pointer max-w-[240px] lg:max-w-[280px]"
                                   >
                                     {comp.name}
                                   </button>
@@ -600,32 +600,35 @@ export const AdminModerationPage: React.FC = () => {
                                     <ExternalLink className="w-3.5 h-3.5" />
                                   </Link>
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
-                                  <span className="truncate max-w-[160px]">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                  <span className="truncate max-w-[155px]">
                                     {comp.industry || (isVi ? 'Chưa cập nhật' : 'N/A')}
                                   </span>
-                                  <span>·</span>
-                                  <span>{comp.city ? getCityLabel(comp.city, language) : '—'}</span>
+                                  <span className="whitespace-nowrap">
+                                    · {comp.city ? getCityLabel(comp.city, language) : '—'}
+                                  </span>
                                   {comp.website && (
-                                    <>
-                                      <span>·</span>
-                                      <a
-                                        href={comp.website}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 hover:underline"
-                                      >
-                                        <Globe className="w-3 h-3 shrink-0" />
-                                        <span>Web</span>
-                                      </a>
-                                    </>
+                                    <a
+                                      href={comp.website}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap"
+                                    >
+                                      <Globe className="w-3 h-3 shrink-0" />
+                                      <span>Web</span>
+                                    </a>
+                                  )}
+                                  {comp.taxCode && (
+                                    <span className="lg:hidden font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                                      MST {comp.taxCode}
+                                    </span>
                                   )}
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-4 whitespace-nowrap">
+                          <td className="hidden lg:table-cell py-2.5 px-4 whitespace-nowrap">
                             {comp.taxCode ? (
                               <span className="font-mono text-xs text-slate-800 dark:text-slate-200 tabular-nums">
                                 {comp.taxCode}
@@ -683,30 +686,32 @@ export const AdminModerationPage: React.FC = () => {
                                   <span>{isVi ? 'Xác minh' : 'Verify'}</span>
                                 </button>
                               )}
-                              {comp.verificationStatus !== 'PENDING' && (
-                                <button
-                                  type="button"
-                                  disabled={busyAction}
-                                  onClick={() => handleVerifyCompany(comp, 'PENDING')}
-                                  data-testid={`btn-pending-company-${comp.id}`}
-                                  className={adminRowBtnWarn}
-                                >
-                                  <Clock className="w-3.5 h-3.5 shrink-0" />
-                                  <span>{isVi ? 'Chờ duyệt' : 'Pending'}</span>
-                                </button>
-                              )}
-                              {comp.verificationStatus !== 'REJECTED' && (
-                                <button
-                                  type="button"
-                                  disabled={busyAction}
-                                  onClick={() => handleVerifyCompany(comp, 'REJECTED')}
-                                  data-testid={`btn-reject-company-${comp.id}`}
-                                  className={adminRowBtnDanger}
-                                >
-                                  <XCircle className="w-3.5 h-3.5 shrink-0" />
-                                  <span>{isVi ? 'Từ chối' : 'Reject'}</span>
-                                </button>
-                              )}
+                              <span className="hidden lg:inline-flex items-center gap-1.5">
+                                {comp.verificationStatus !== 'PENDING' && (
+                                  <button
+                                    type="button"
+                                    disabled={busyAction}
+                                    onClick={() => handleVerifyCompany(comp, 'PENDING')}
+                                    data-testid={`btn-pending-company-${comp.id}`}
+                                    className={adminRowBtnWarn}
+                                  >
+                                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{isVi ? 'Chờ duyệt' : 'Pending'}</span>
+                                  </button>
+                                )}
+                                {comp.verificationStatus !== 'REJECTED' && (
+                                  <button
+                                    type="button"
+                                    disabled={busyAction}
+                                    onClick={() => handleVerifyCompany(comp, 'REJECTED')}
+                                    data-testid={`btn-reject-company-${comp.id}`}
+                                    className={adminRowBtnDanger}
+                                  >
+                                    <XCircle className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{isVi ? 'Từ chối' : 'Reject'}</span>
+                                  </button>
+                                )}
+                              </span>
                             </div>
                           </td>
                         </tr>

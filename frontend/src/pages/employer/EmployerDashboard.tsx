@@ -391,10 +391,10 @@ export const EmployerDashboard: React.FC = () => {
             <table className="w-full text-sm" data-testid="my-jobs">
               <thead className="bg-[#FAF9F5] dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-left text-xs">
                 <tr>
-                  <th className="px-5 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Vị trí' : 'Position'}</th>
+                  <th className="px-5 py-3.5 font-medium whitespace-nowrap min-w-[220px]">{isVi ? 'Vị trí' : 'Position'}</th>
                   <th className="px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Trạng thái' : 'Status'}</th>
                   <th className="px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Hồ sơ' : 'Applicants'}</th>
-                  <th className="px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Lượt xem' : 'Views'}</th>
+                  <th className="hidden lg:table-cell px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Lượt xem' : 'Views'}</th>
                   <th className="px-4 py-3.5 font-medium whitespace-nowrap">{isVi ? 'Hạn nộp' : 'Deadline'}</th>
                   <th className="px-5 py-3.5 font-medium text-right whitespace-nowrap">{isVi ? 'Thao tác' : 'Actions'}</th>
                 </tr>
@@ -445,7 +445,7 @@ export const EmployerDashboard: React.FC = () => {
                           )}
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-300 tabular-nums">{j.viewsCount}</td>
+                      <td className="hidden lg:table-cell px-4 py-3.5 font-mono text-slate-600 dark:text-slate-300 tabular-nums">{j.viewsCount}</td>
                       <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">{formatDate(j.deadline, lang)}</td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">

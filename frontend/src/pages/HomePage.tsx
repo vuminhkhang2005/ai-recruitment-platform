@@ -596,8 +596,16 @@ export const HomePage: React.FC = () => {
           <div className="hero-sunset-wash absolute inset-0" />
           <div className="hero-sunrise-wash absolute inset-0" />
           {/* Whisper-soft directional veil over the left architectural plaster wall (crossfades Day <-> Night) */}
+          {/* Tablet (md..lg): slightly wider warm-paper veil so headline & links stay crisp over the dark window mullion */}
           <div
-            className="hero-scrim-layer absolute inset-0 opacity-100 dark:opacity-0"
+            className="hero-scrim-layer lg:hidden absolute inset-0 opacity-100 dark:opacity-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(246,245,240,0.96) 0%, rgba(246,245,240,0.90) 46%, rgba(246,245,240,0.58) 66%, rgba(246,245,240,0.10) 84%, rgba(246,245,240,0) 100%)',
+            }}
+          />
+          <div
+            className="hero-scrim-layer hidden lg:block absolute inset-0 opacity-100 dark:opacity-0"
             style={{
               background:
                 'linear-gradient(90deg, rgba(246,245,240,0.90) 0%, rgba(246,245,240,0.78) 36%, rgba(246,245,240,0.26) 53%, rgba(246,245,240,0) 68%)',
@@ -656,7 +664,7 @@ export const HomePage: React.FC = () => {
         {/* Center Editorial Stage — Aligned cleanly inside the left architectural negative space across all breakpoints */}
         <div className="relative z-10 flex-1 flex items-center">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-1 pb-5 md:py-12 lg:py-14">
-            <div className="max-w-[500px] lg:max-w-[550px] xl:max-w-[625px] animate-fade-rise">
+            <div className="max-w-[560px] lg:max-w-[580px] xl:max-w-[635px] animate-fade-rise">
               <h1 className="font-editorial text-[2.1rem] sm:text-5xl lg:text-[56px] xl:text-[64px] text-slate-900 dark:text-[#F2EFE9] leading-[1.05] tracking-[-0.028em] transition-colors duration-700 ease-in-out">
                 {isVi ? (
                   <>
@@ -801,7 +809,7 @@ export const HomePage: React.FC = () => {
                 </span>
               )}
               {cities !== null && cities > 0 && (
-                <span className="hidden md:inline sm:border-l sm:border-slate-900/15 dark:sm:border-[#F2EFE9]/15 sm:pl-5">
+                <span className="hidden lg:inline sm:border-l sm:border-slate-900/15 dark:sm:border-[#F2EFE9]/15 sm:pl-5">
                   {isVi ? `${cities} thành phố lớn` : `${cities} major cities`}
                 </span>
               )}

@@ -607,7 +607,7 @@ export const JobsPage: React.FC = () => {
           />
 
           {/* Row 2: Multi-Skill Input + Compact Quick Selects + Advanced Filter Trigger */}
-          <div className="flex flex-col xl:flex-row xl:items-center gap-2">
+          <div className="flex flex-col xl:flex-row xl:items-start gap-2">
             {/* Compact Multi-Skill Filter (collapsed on <lg unless skills active so mobile cards stay above the fold) */}
             <div className={`${selectedSkills.length > 0 ? 'block' : 'hidden lg:block'} flex-1 min-w-0`}>
               <MultiSkillSelector

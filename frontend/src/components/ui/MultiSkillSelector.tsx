@@ -182,7 +182,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
 
   return (
     <div ref={containerRef} className="space-y-2" data-testid={`${testIdPrefix}-container`}>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-2">
         {/* Multi-skill tag input box */}
         <div
           onClick={() => {
@@ -239,7 +239,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
                 : 'Add skill...'
             }
             aria-label={isVi ? 'Lọc theo nhiều kỹ năng' : 'Filter by multiple skills'}
-            className="flex-1 min-w-[130px] bg-transparent text-xs font-normal text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none py-0.5"
+            className={`flex-1 ${selectedSkills.length > 0 ? 'min-w-[92px]' : 'min-w-[130px]'} bg-transparent text-xs font-normal text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none py-0.5`}
           />
 
           {selectedSkills.length > 0 && (
@@ -264,7 +264,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
             <div
               role="listbox"
               data-testid={`${testIdPrefix}-dropdown`}
-              className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-soft-xl max-h-72 overflow-y-auto p-2 space-y-2"
+              className="absolute left-0 min-w-[280px] sm:min-w-[320px] w-full max-w-[min(360px,calc(100vw-2rem))] top-full mt-1.5 z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-soft-xl max-h-72 overflow-y-auto p-2 space-y-2"
             >
               {/* Popular multi-industry quick-pick pills shown inside the dropdown when query is empty */}
               {!query.trim() && !showQuickPicks && quickPicks.length > 0 && (
@@ -353,7 +353,7 @@ export const MultiSkillSelector: React.FC<MultiSkillSelectorProps> = ({
         {/* Clean Match Mode Toggle — only revealed once user selects skills (or alwaysShowModeToggle) */}
         {showModeToggle && (
           <div
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:self-center"
+            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:mt-0.5"
             role="group"
             aria-label={isVi ? 'Chế độ khớp nhiều kỹ năng' : 'Multi-skill match mode'}
           >

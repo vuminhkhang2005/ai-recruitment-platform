@@ -1576,18 +1576,40 @@ const CandidatePanel: React.FC<{
           )}
 
           <div>
-            <p className="font-medium text-slate-900 dark:text-white mb-1.5">{isVi ? 'Lịch sử' : 'History'}</p>
-            <ol className="border-l-2 border-slate-200 dark:border-slate-700 pl-4 space-y-2">
-              {history.map((h, i) => (
-                <li key={i} className="relative">
-                  <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-slate-400" />
-                  <span className="text-slate-800 dark:text-slate-200">
-                    {h.fromStage ? `${stageLabels[h.fromStage]} → ${stageLabels[h.toStage]}` : isVi ? 'Nộp hồ sơ' : 'Submitted application'}
-                  </span>
-                  <span className="text-xs text-slate-400 ml-2">{formatDateTime(h.createdAt, lang)}</span>
-                  {h.note && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{h.note}</p>}
-                </li>
-              ))}
+            <p className="font-medium text-slate-900 dark:text-white mb-2">{isVi ? 'Lịch sử' : 'History'}</p>
+            <ol className="space-y-0">
+              {history.map((h, i) => {
+                const isLast = i === history.length - 1;
+                const dotTone =
+                  h.toStage === 'REJECTED'
+                    ? 'bg-rose-500 dark:bg-rose-400'
+                    : h.toStage === 'INTERVIEW'
+                      ? 'bg-sky-500 dark:bg-sky-400'
+                      : h.toStage === 'SCREENING'
+                        ? 'bg-amber-500 dark:bg-amber-400'
+                        : 'bg-emerald-600 dark:bg-emerald-400';
+                return (
+                  <li key={i} className={`relative pl-5 ${isLast ? '' : 'pb-3'}`}>
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-[4px] top-3 bottom-0 w-px bg-slate-200 dark:bg-slate-700"
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#1C1B19] ${dotTone}`}
+                    />
+                    <span className="text-slate-800 dark:text-slate-200 font-medium">
+                      {h.fromStage ? `${stageLabels[h.fromStage]} → ${stageLabels[h.toStage]}` : isVi ? 'Nộp hồ sơ' : 'Submitted application'}
+                    </span>
+                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400 ml-2 tabular-nums">
+                      {formatDateTime(h.createdAt, lang)}
+                    </span>
+                    {h.note && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{h.note}</p>}
+                  </li>
+                );
+              })}
             </ol>
           </div>
 
@@ -1604,8 +1626,12 @@ const CandidatePanel: React.FC<{
               >
                 <Mail className="w-4 h-4" />
                 {isVi
-                  ? `Mời vòng tiếp theo (${next ? stageLabels[next.stage] : 'Tiếp tục'}) & Gửi mail`
-                  : `Invite Next Round (${next ? stageLabels[next.stage] : 'Advance'}) & Send Email`}
+                  ? next
+                    ? `Mời vòng ${next.stage === 'OFFERED' ? 'Đề nghị (Offer)' : stageLabels[next.stage]} & Gửi mail`
+                    : 'Mời vòng tiếp theo & Gửi mail'
+                  : next
+                    ? `Invite to ${stageLabels[next.stage]} & Send Email`
+                    : 'Invite Next Round & Send Email'}
               </button>
               <button
                 type="button"
