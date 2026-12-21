@@ -88,7 +88,7 @@ export const CareerRoadmapPreview: React.FC = () => {
 
   const showToast = (msg: string) => toast(msg, 'success');
 
-  const handleGenerateCustomPlan = () => {
+  const handleGenerateCustomPlan = (silent = false) => {
     setIsSynthesizingPlan(true);
     setGeneratedCustomPlan(null);
 
@@ -99,8 +99,8 @@ export const CareerRoadmapPreview: React.FC = () => {
         senior_fullstack: {
           roleTitle: isVi ? 'Senior Fullstack Software Architect' : 'Senior Fullstack Software Architect',
           timelineWeeks: Math.round(120 / weeklyHours),
-          currentIncome: '30 - 40 Triệu/tháng ($1,300 - $1,700)',
-          projectedIncome: '65 - 85 Triệu/tháng ($2,800 - $3,600)',
+          currentIncome: isVi ? '30 – 40 triệu/tháng ($1,300 – $1,700)' : '$1,300 – $1,700 / month',
+          projectedIncome: isVi ? '65 – 85 triệu/tháng ($2,800 – $3,600)' : '$2,800 – $3,600 / month',
           growthPercent: '+115%',
           phases: [
             {
@@ -126,8 +126,8 @@ export const CareerRoadmapPreview: React.FC = () => {
         ai_engineer: {
           roleTitle: isVi ? 'Senior AI / Generative AI Engineer' : 'Senior Generative AI Engineer',
           timelineWeeks: Math.round(140 / weeklyHours),
-          currentIncome: '32 - 42 Triệu/tháng ($1,400 - $1,800)',
-          projectedIncome: '75 - 95 Triệu/tháng ($3,200 - $4,100)',
+          currentIncome: isVi ? '32 – 42 triệu/tháng ($1,400 – $1,800)' : '$1,400 – $1,800 / month',
+          projectedIncome: isVi ? '75 – 95 triệu/tháng ($3,200 – $4,100)' : '$3,200 – $4,100 / month',
           growthPercent: '+135%',
           phases: [
             {
@@ -153,8 +153,8 @@ export const CareerRoadmapPreview: React.FC = () => {
         tech_lead: {
           roleTitle: isVi ? 'Engineering Manager / Technical Lead' : 'Technical Lead / Engineering Manager',
           timelineWeeks: Math.round(110 / weeklyHours),
-          currentIncome: '45 - 55 Triệu/tháng ($1,900 - $2,300)',
-          projectedIncome: '80 - 110 Triệu/tháng ($3,400 - $4,700)',
+          currentIncome: isVi ? '45 – 55 triệu/tháng ($1,900 – $2,300)' : '$1,900 – $2,300 / month',
+          projectedIncome: isVi ? '80 – 110 triệu/tháng ($3,400 – $4,700)' : '$3,400 – $4,700 / month',
           growthPercent: '+85%',
           phases: [
             {
@@ -180,8 +180,8 @@ export const CareerRoadmapPreview: React.FC = () => {
         devops_cloud: {
           roleTitle: isVi ? 'Staff Cloud DevOps / Platform Engineer' : 'Staff Cloud Platform & DevOps Engineer',
           timelineWeeks: Math.round(130 / weeklyHours),
-          currentIncome: '35 - 45 Triệu/tháng ($1,500 - $1,900)',
-          projectedIncome: '70 - 90 Triệu/tháng ($3,000 - $3,850)',
+          currentIncome: isVi ? '35 – 45 triệu/tháng ($1,500 – $1,900)' : '$1,500 – $1,900 / month',
+          projectedIncome: isVi ? '70 – 90 triệu/tháng ($3,000 – $3,850)' : '$3,000 – $3,850 / month',
           growthPercent: '+105%',
           phases: [
             {
@@ -207,7 +207,9 @@ export const CareerRoadmapPreview: React.FC = () => {
       };
 
       setGeneratedCustomPlan(plans[targetCareerLevel]);
-      showToast(isVi ? 'Đã tạo lộ trình thăng tiến cá nhân hóa.' : 'Personalized career roadmap generated.');
+      if (!silent) {
+        showToast(isVi ? 'Đã tạo lộ trình thăng tiến cá nhân hóa.' : 'Personalized career roadmap generated.');
+      }
     }, 600);
   };
 
@@ -359,7 +361,7 @@ export const CareerRoadmapPreview: React.FC = () => {
             onClick={() => {
               setIsGeneratorModalOpen(true);
               if (!generatedCustomPlan) {
-                handleGenerateCustomPlan();
+                handleGenerateCustomPlan(true);
               }
             }}
               className="px-5 py-2.5 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center gap-2 cursor-pointer shrink-0 transition-colors duration-150"
@@ -383,16 +385,16 @@ export const CareerRoadmapPreview: React.FC = () => {
         >
           <div className="relative w-full max-w-4xl bg-white dark:bg-[#1C1B19] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-soft-xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-[#FAF9F5] dark:bg-[#171614]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 bg-[#FAF9F5] dark:bg-[#171614]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                   <Target className="w-4 h-4 stroke-[1.5]" />
                 </div>
-                <div>
-                  <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight">
-                    {language === 'vi' ? 'Thiết kế lộ trình thăng tiến cá nhân hóa' : 'Personalized career roadmap planner'}
+                <div className="min-w-0">
+                  <h3 className="font-editorial text-lg sm:text-xl font-medium text-slate-900 dark:text-slate-50 leading-tight truncate">
+                    {language === 'vi' ? 'Thiết kế lộ trình cá nhân hóa' : 'Personalized roadmap planner'}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {language === 'vi'
                       ? 'Lập kế hoạch từng giai đoạn học tập, bù đắp lỗ hổng kỹ năng và mục tiêu thu nhập.'
                       : 'Stage-by-stage learning plan to close skill gaps and progress toward your target role.'}
@@ -404,7 +406,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                 type="button"
                 data-testid="close-roadmap-modal-btn"
                 onClick={() => setIsGeneratorModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer shrink-0"
                 title={language === 'vi' ? 'Đóng' : 'Close'}
                 aria-label={language === 'vi' ? 'Đóng' : 'Close'}
               >
@@ -413,7 +415,7 @@ export const CareerRoadmapPreview: React.FC = () => {
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6">
               {/* Flat Hairline Parameters Selector Bar */}
               <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 space-y-4">
                 <div>
@@ -423,9 +425,9 @@ export const CareerRoadmapPreview: React.FC = () => {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { id: 'senior_fullstack', icon: Code2, label: 'Senior Fullstack' },
-                      { id: 'ai_engineer', icon: Cpu, label: 'Generative AI Eng' },
+                      { id: 'ai_engineer', icon: Cpu, label: 'Generative AI' },
                       { id: 'tech_lead', icon: Users, label: 'Technical Lead' },
-                      { id: 'devops_cloud', icon: Cloud, label: 'Cloud Platform Lead' },
+                      { id: 'devops_cloud', icon: Cloud, label: 'Cloud Platform' },
                     ].map((opt) => {
                       const OptIcon = opt.icon;
                       return (
@@ -433,14 +435,14 @@ export const CareerRoadmapPreview: React.FC = () => {
                           key={opt.id}
                           type="button"
                           onClick={() => setTargetCareerLevel(opt.id as any)}
-                          className={`p-2.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                          className={`p-2.5 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                             targetCareerLevel === opt.id
                               ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
                               : 'bg-[#FAF9F5] dark:bg-[#161513] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
                           }`}
                         >
                           <OptIcon className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
-                          <span>{opt.label}</span>
+                          <span className="truncate">{opt.label}</span>
                         </button>
                       );
                     })}
@@ -448,7 +450,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {language === 'vi' ? '2. Thời gian học mỗi tuần:' : '2. Weekly dedicated time:'}
                     </span>
@@ -458,7 +460,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                           key={hrs}
                           type="button"
                           onClick={() => setWeeklyHours(hrs)}
-                          className={`px-2.5 py-1 rounded-md text-xs font-mono tabular-nums font-medium transition-colors duration-150 cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-md text-xs tabular-nums font-medium transition-colors duration-150 cursor-pointer ${
                             weeklyHours === hrs
                               ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513]'
                               : 'bg-[#FAF9F5] dark:bg-[#161513] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800'
@@ -474,7 +476,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                     type="button"
                     data-testid="generate-roadmap-btn"
                     disabled={isSynthesizingPlan}
-                    onClick={handleGenerateCustomPlan}
+                    onClick={() => handleGenerateCustomPlan(false)}
                     className="px-4 py-2 rounded-lg bg-emerald-600 dark:bg-[#F2EFE9] hover:bg-emerald-700 dark:hover:bg-white text-white dark:text-[#151513] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors duration-150 disabled:opacity-60"
                   >
                     {isSynthesizingPlan ? (
@@ -502,8 +504,9 @@ export const CareerRoadmapPreview: React.FC = () => {
                         <span className="px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300">
                           {language === 'vi' ? 'Vai trò mục tiêu' : 'Target role'}
                         </span>
-                        <span className="text-xs font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                          {generatedCustomPlan.growthPercent} {language === 'vi' ? 'tăng trưởng thu nhập' : 'income upside'}
+                        <span className="text-xs tabular-nums font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                          <span className="font-mono font-semibold">{generatedCustomPlan.growthPercent}</span>{' '}
+                          {language === 'vi' ? 'tăng trưởng thu nhập' : 'income upside'}
                         </span>
                       </div>
                       <h4 className="font-editorial text-xl sm:text-2xl font-medium text-slate-900 dark:text-slate-50">
@@ -516,15 +519,15 @@ export const CareerRoadmapPreview: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 sm:gap-5 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-5 pt-3 border-t border-slate-200/70 dark:border-slate-800">
                       <div>
                         <span className="text-[11px] text-slate-500 block">{language === 'vi' ? 'Thu nhập hiện tại' : 'Current comp'}</span>
-                        <strong className="text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300 font-medium">{generatedCustomPlan.currentIncome}</strong>
+                        <strong className="text-xs tabular-nums text-slate-700 dark:text-slate-300 font-semibold">{generatedCustomPlan.currentIncome}</strong>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
+                      <ArrowRight className="hidden sm:block w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" />
                       <div>
                         <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">{language === 'vi' ? 'Thu nhập mục tiêu' : 'Projected comp'}</span>
-                        <strong className="text-xs font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{generatedCustomPlan.projectedIncome}</strong>
+                        <strong className="text-xs tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{generatedCustomPlan.projectedIncome}</strong>
                       </div>
                     </div>
                   </div>
@@ -543,7 +546,7 @@ export const CareerRoadmapPreview: React.FC = () => {
                           className="p-4 space-y-2.5 flex flex-col justify-between"
                         >
                           <div className="space-y-1.5">
-                            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-white dark:bg-[#1C1B19] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 inline-block">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-medium tabular-nums bg-white dark:bg-[#1C1B19] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 inline-block">
                               {language === 'vi' ? ph.phase : ph.phaseEn}
                             </span>
                             <h6 className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
@@ -568,7 +571,7 @@ export const CareerRoadmapPreview: React.FC = () => {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-[#FAF9F5] dark:bg-[#171614]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 bg-[#FAF9F5] dark:bg-[#171614]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"

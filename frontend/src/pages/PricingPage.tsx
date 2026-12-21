@@ -522,7 +522,7 @@ export const PricingPage: React.FC = () => {
                   <div className="mt-5">
                     <div className="flex items-baseline gap-1.5 flex-wrap">
                       <span
-                        className={`font-mono text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums ${
+                        className={`text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums ${
                           isVip
                             ? 'text-amber-800 dark:text-amber-300'
                             : 'text-slate-900 dark:text-slate-50'
@@ -785,7 +785,7 @@ export const PricingPage: React.FC = () => {
                         {isVi ? rec.planNameVi : rec.planNameEn}
                       </td>
                       <td className="px-3.5 py-3 text-slate-600 dark:text-slate-300">{rec.billingCycle}</td>
-                      <td className="px-3.5 py-3 font-mono font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
+                      <td className="px-3.5 py-3 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                         {formatVnd(rec.amountPaid, lang)}
                       </td>
                       <td className="px-3.5 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
@@ -877,7 +877,7 @@ export const PricingPage: React.FC = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-slate-400">{isVi ? 'Tổng thanh toán' : 'Total paid'}</span>
-                      <span className="font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                         {formatVnd(receipt.amountPaid, lang)}
                       </span>
                     </div>
@@ -980,7 +980,7 @@ export const PricingPage: React.FC = () => {
                       <span className="font-medium text-slate-900 dark:text-slate-100">
                         {isVi ? 'Tổng thanh toán' : 'Total due'}
                       </span>
-                      <span className="font-mono text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      <span className="text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                         {formatVnd(priceForCycle(checkoutPlan, billingCycle), lang)}
                       </span>
                     </div>
