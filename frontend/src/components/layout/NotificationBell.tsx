@@ -118,7 +118,7 @@ export const NotificationBell: React.FC = () => {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#1C1B19] text-slate-900 dark:text-slate-100 rounded-2xl shadow-soft-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden z-50">
+        <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96 bg-white dark:bg-[#1C1B19] text-slate-900 dark:text-slate-100 rounded-2xl shadow-soft-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden z-50">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]/80">
             <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{isVi ? 'Thông báo' : 'Notifications'}</span>
             {count > 0 && (

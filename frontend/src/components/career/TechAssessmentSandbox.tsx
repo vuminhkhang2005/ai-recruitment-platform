@@ -621,7 +621,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
   return (
     <div data-testid="tech-assessment-sandbox" className="space-y-6">
       {/* Top Banner / Problem Header & Controls */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm">
+      <div className="bg-white dark:bg-[#1C1B19] rounded-2xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           
           <div className="space-y-2">

@@ -1811,8 +1811,8 @@ const CandidatePanel: React.FC<{
                 if (e.target === e.currentTarget) setShowScheduleModal(false);
               }}
             >
-              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200/90 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full shadow-soft-xl border border-slate-200/90 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden">
+                <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]">
                   <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">
                     {isVi ? 'Lên lịch phỏng vấn mới' : 'Schedule New Interview'}
                   </h3>
@@ -1825,7 +1825,8 @@ const CandidatePanel: React.FC<{
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <form onSubmit={handleScheduleSubmit} className="space-y-4 text-xs sm:text-sm">
+                <form onSubmit={handleScheduleSubmit} className="flex flex-col flex-1 min-h-0 text-xs sm:text-sm">
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3.5">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block font-medium mb-1 text-slate-700 dark:text-slate-300">
@@ -1974,8 +1975,9 @@ const CandidatePanel: React.FC<{
                       className={inputCls}
                     />
                   </div>
+                  </div>
 
-                  <div className="flex justify-end gap-2 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                  <div className="shrink-0 flex justify-end gap-2 px-6 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]">
                     <button
                       type="button"
                       onClick={() => setShowScheduleModal(false)}
@@ -2010,8 +2012,8 @@ const CandidatePanel: React.FC<{
                 if (e.target === e.currentTarget) setEvaluatingInterview(null);
               }}
             >
-              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full p-6 shadow-soft-xl border border-slate-200/90 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+              <div className="bg-white dark:bg-[#1C1B19] rounded-2xl max-w-lg w-full shadow-soft-xl border border-slate-200/90 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden">
+                <div className="shrink-0 flex items-start justify-between gap-3 px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]">
                   <div>
                     <h3 className="font-editorial text-xl font-medium text-slate-900 dark:text-slate-50">
                       {isVi
@@ -2034,7 +2036,8 @@ const CandidatePanel: React.FC<{
                   </button>
                 </div>
 
-                <form onSubmit={handleEvaluationSubmit} className="space-y-3.5 text-xs sm:text-sm">
+                <form onSubmit={handleEvaluationSubmit} className="flex flex-col flex-1 min-h-0 text-xs sm:text-sm">
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3.5">
                   {[
                     { key: 'technical', label: isVi ? '1. Kỹ năng chuyên môn' : '1. Technical Skills' },
                     { key: 'communication', label: isVi ? '2. Giao tiếp & Trình bày' : '2. Communication' },
@@ -2107,8 +2110,9 @@ const CandidatePanel: React.FC<{
                       className={inputCls}
                     />
                   </div>
+                  </div>
 
-                  <div className="flex justify-end gap-2 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                  <div className="shrink-0 flex justify-end gap-2 px-6 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-[#FAF9F5] dark:bg-[#171614]">
                     <button
                       type="button"
                       onClick={() => setEvaluatingInterview(null)}
