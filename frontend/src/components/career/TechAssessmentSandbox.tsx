@@ -656,16 +656,16 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
           </div>
 
           {/* Action pills: Problem Selector & Countdown Timer */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
             {/* Problem Switcher */}
-            <div className="flex items-center gap-1 bg-[#FAF9F5] dark:bg-[#161513] p-1 rounded-xl border border-slate-200/90 dark:border-slate-800">
+            <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 bg-[#FAF9F5] dark:bg-[#161513] p-1 rounded-xl border border-slate-200/90 dark:border-slate-800">
               {PROBLEMS.map((prob) => (
                 <button
                   key={prob.id}
                   type="button"
                   data-testid={`btn-select-problem-${prob.id}`}
                   onClick={() => setSelectedProblemId(prob.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap text-center ${
                     selectedProblemId === prob.id
                       ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] shadow-soft-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -677,7 +677,7 @@ export const TechAssessmentSandbox: React.FC<TechAssessmentSandboxProps> = ({
             </div>
 
             {/* Timer Pill */}
-            <div className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border font-mono text-sm font-semibold tabular-nums transition-colors ${
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono text-sm font-semibold tabular-nums transition-colors ${
               secondsRemaining < 300
                 ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 text-rose-700 dark:text-rose-300'
                 : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'

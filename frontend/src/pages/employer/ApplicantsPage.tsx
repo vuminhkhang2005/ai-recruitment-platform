@@ -1358,15 +1358,19 @@ const CandidatePanel: React.FC<{
             {app.candidateHeadline && (
               <p className="text-sm text-slate-600 dark:text-slate-300">{app.candidateHeadline}</p>
             )}
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {isVi ? 'Ứng tuyển ' : 'Applied for '}
-              <Link
-                to={`/jobs/${app.jobId}`}
-                className="font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400"
-              >
-                {app.jobTitle}
-              </Link>{' '}
-              · {formatDate(app.appliedAt, lang)}
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>
+                {isVi ? 'Ứng tuyển ' : 'Applied for '}
+                <Link
+                  to={`/jobs/${app.jobId}`}
+                  className="font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400"
+                >
+                  {app.jobTitle}
+                </Link>
+              </span>
+              <span className="tabular-nums text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                {formatDate(app.appliedAt, lang)}
+              </span>
             </p>
           </div>
           <StageBadge stage={app.currentStage} />

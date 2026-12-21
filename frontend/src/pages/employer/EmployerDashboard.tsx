@@ -240,15 +240,15 @@ export const EmployerDashboard: React.FC = () => {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/employer/talent-pool" className={`${btnSecondary} text-xs sm:text-sm py-2 px-3.5`} data-testid="btn-employer-talent-pool">
-            <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" /> {isVi ? 'Kho ứng viên' : 'Talent pool'}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <Link to="/employer/talent-pool" className={`${btnSecondary} text-xs sm:text-sm py-2 px-3 sm:px-3.5 justify-center`} data-testid="btn-employer-talent-pool">
+            <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" /> {isVi ? 'Kho ứng viên' : 'Talent pool'}
           </Link>
-          <Link to="/employer/analytics" className={`${btnSecondary} text-xs sm:text-sm py-2 px-3.5`} data-testid="btn-employer-analytics">
-            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" /> {isVi ? 'Thống kê tuyển dụng' : 'Analytics'}
+          <Link to="/employer/analytics" className={`${btnSecondary} text-xs sm:text-sm py-2 px-3 sm:px-3.5 justify-center`} data-testid="btn-employer-analytics">
+            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[1.5] shrink-0" /> {isVi ? 'Thống kê' : 'Analytics'}
           </Link>
-          <Link to="/employer/jobs/new" className={`${btnPrimary} text-xs sm:text-sm py-2 px-3.5`}>
-            <Plus className="w-4 h-4 stroke-[1.75]" /> {isVi ? 'Đăng tin mới' : 'Post job'}
+          <Link to="/employer/jobs/new" className={`${btnPrimary} col-span-2 sm:col-span-1 text-xs sm:text-sm py-2.5 sm:py-2 px-3.5 justify-center`}>
+            <Plus className="w-4 h-4 stroke-[1.75] shrink-0" /> {isVi ? 'Đăng tin mới' : 'Post job'}
           </Link>
         </div>
       </div>
@@ -419,6 +419,20 @@ export const EmployerDashboard: React.FC = () => {
                           {getCityLabel(j.locationCity, language)} · {formatSalary(j.salaryFormatted, lang)} · {isVi ? 'Đăng ' : 'Posted '}
                           {formatDate(j.createdAt, lang)}
                         </p>
+                        <div className="mt-2 flex items-center gap-2 sm:hidden">
+                          <Link
+                            to={`/employer/applicants?job=${j.id}`}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 tabular-nums"
+                          >
+                            {isVi ? `Ứng viên (${c.total})` : `Applicants (${c.total})`}
+                          </Link>
+                          <Link
+                            to={`/employer/jobs/${j.id}/edit`}
+                            className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                          >
+                            {isVi ? 'Sửa' : 'Edit'}
+                          </Link>
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span

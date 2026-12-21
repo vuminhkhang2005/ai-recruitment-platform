@@ -137,14 +137,14 @@ export const CompaniesPage: React.FC = () => {
         </div>
 
         {/* Multi-option Company Filter Bar */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] flex flex-wrap items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 shadow-soft-xs dark:shadow-[inset_0_1px_0_rgba(242,239,233,0.04)] grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
           {industries.length > 0 && (
             <select
               aria-label={isVi ? 'Lọc theo lĩnh vực' : 'Filter by industry'}
               data-testid="company-filter-industry"
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
-              className={`${selectCls} max-w-[220px]`}
+              className={`${selectCls} w-full sm:w-auto sm:max-w-[220px]`}
             >
               <option value="">{isVi ? 'Tất cả lĩnh vực' : 'All industries'}</option>
               {industries.map((ind) => (
@@ -161,7 +161,7 @@ export const CompaniesPage: React.FC = () => {
               data-testid="company-filter-city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className={selectCls}
+              className={`${selectCls} w-full sm:w-auto`}
             >
               <option value="">{isVi ? 'Tất cả thành phố' : 'All cities'}</option>
               {cities.map((c) => (
@@ -178,7 +178,7 @@ export const CompaniesPage: React.FC = () => {
               data-testid="company-filter-size"
               value={companySize}
               onChange={(e) => setCompanySize(e.target.value)}
-              className={selectCls}
+              className={`${selectCls} w-full sm:w-auto`}
             >
               <option value="">{isVi ? 'Mọi quy mô' : 'All sizes'}</option>
               {sizes.map((s) => (
@@ -194,7 +194,7 @@ export const CompaniesPage: React.FC = () => {
             data-testid="company-filter-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as CompanySort)}
-            className={selectCls}
+            className={`${selectCls} w-full sm:w-auto`}
           >
             <option value="priority">{isVi ? 'Ưu tiên VIP Partner' : 'VIP priority'}</option>
             <option value="jobs">{isVi ? 'Nhiều việc làm nhất' : 'Most open jobs'}</option>
@@ -206,13 +206,13 @@ export const CompaniesPage: React.FC = () => {
             type="button"
             data-testid="company-filter-vip"
             onClick={() => setVipOnly((v) => !v)}
-            className={`h-10 px-3 rounded-lg text-xs font-medium border inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`h-10 px-3 rounded-lg text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               vipOnly
                 ? 'bg-amber-600 text-white border-amber-600'
                 : 'bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-300/70 dark:border-amber-700/60 hover:border-amber-500'
             }`}
           >
-            <Crown className="w-3.5 h-3.5 stroke-[1.5]" />
+            <Crown className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
             <span>VIP Partner</span>
           </button>
 
@@ -220,13 +220,13 @@ export const CompaniesPage: React.FC = () => {
             type="button"
             data-testid="company-filter-hiring"
             onClick={() => setHiringOnly((v) => !v)}
-            className={`h-10 px-3 rounded-lg text-xs font-medium border inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`h-10 px-3 rounded-lg text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               hiringOnly
                 ? 'bg-emerald-600 dark:bg-[#F2EFE9] text-white dark:text-[#151513] border-emerald-600 dark:border-[#F2EFE9]'
                 : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-400'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5 stroke-[1.5]" />
+            <Briefcase className="w-3.5 h-3.5 stroke-[1.5] shrink-0" />
             <span>{isVi ? 'Đang tuyển' : 'Actively hiring'}</span>
           </button>
 
@@ -235,7 +235,7 @@ export const CompaniesPage: React.FC = () => {
               type="button"
               data-testid="company-filter-reset"
               onClick={resetCompanyFilters}
-              className="h-10 px-3 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer ml-auto"
+              className="col-span-2 sm:col-span-1 h-10 px-3 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer sm:ml-auto"
             >
               {isVi ? 'Đặt lại' : 'Reset'}
             </button>
