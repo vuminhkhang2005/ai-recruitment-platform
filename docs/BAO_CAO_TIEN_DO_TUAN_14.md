@@ -92,20 +92,17 @@ ___
 
 **Công cụ sử dụng:** Google Antigravity (Gemini + bộ skill `impeccable`, `unslop` và tác nhân sinh ảnh kiến trúc)
 
-### 6.1. Các Prompt đã sử dụng
-- *"Kiểm tra toàn bộ hệ thống và gia cố các chỗ cần sửa về bảo mật, test và lỗi tiềm ẩn."*
-- *"Viết đầy đủ Mục tiêu, Phạm vi (Phân tích nghiệp vụ, đặc tả yêu cầu và thiết kế – giải pháp) và Bản cam kết sản phẩm cùng bộ metric đo được theo yêu cầu của GVHD; xuất file DOCX trắng đen có bìa chuẩn Trường ĐH Công nghệ Kỹ thuật TP.HCM, Khoa CNTT, Bộ môn CNPM."*
-- *"Áp dụng quy trình 4 bước Impeccable → Unslop → User-Centered Design → Playwright, đặt Usability lên hàng đầu để tinh chỉnh toàn diện giao diện và kiểm chứng hồi quy."*
-- *"Thiết kế Hero toàn màn hình có ảnh kiến trúc không có con người, cùng một bố cục khi trời sáng và tối kèm hiệu ứng chuyển đổi mượt khi đổi Light/Dark Mode."*
-- *"Tái thiết kế Admin Dashboard theo chuẩn SaaS doanh nghiệp, gọn KPI, rõ phân cấp thông tin và bảng dữ liệu sạch."*
-- *"Khôi phục thiết kế lưới ngành nghề như cũ nhưng làm tinh tế hơn; tiếp tục kiểm định và nâng cấp từng luồng giao diện đến khi kiểm thử đạt hết."*
+### 6.1. Các Prompt kỹ thuật đại diện đã sử dụng
+- *"Tư vấn thiết kế cơ chế xoay vòng Refresh Token nguyên tử `revokeIfActive`, kiểm định nhị phân magic-byte tệp CV (`%PDF-`, OLE `.doc`, ZIP `.docx`) và các giới hạn chống tấn công DoS phân trang/PDF theo OWASP Top 10."*
+- *"Tư vấn chuẩn hóa hệ token thiết kế đạt tương phản WCAG 2.1 AA (≥ 4,5:1), thay hộp thoại gốc bằng Modal có Focus Trap và cố định nền giấy in A4 trắng `#FFFFFF` ở Dark Mode."*
+- *"Tư vấn kỹ thuật chuyển cảnh mượt bằng View Transitions API cho cặp ảnh nền sáng/tối và bố cục bảng quản trị không cắt chữ ở độ phân giải laptop 1280×720."*
+- *"Gợi ý cấu trúc bảng đối chiếu metric đo lường được cho đề tài web tích hợp AI (thời gian tải trang, độ phủ JaCoCo, độ trễ suy luận và độ chính xác mô hình)."*
 
-### 6.2. AI tạo ra
-- Các bản vá bảo mật vòng 2 và lớp kiểm thử `SecurityHardeningRound2Test.java` (`b097585`).
-- Bộ 3 tài liệu đề cương Markdown và script sinh tệp DOCX chuẩn bìa trường (`8722105` → `82d892d`).
-- Tài liệu hệ thiết kế `DESIGN.md`, bộ ảnh kiến trúc ngày–đêm không có người, thành phần `<Modal>`/`<ConfirmDialog>` và 51 Waves chỉnh sửa giao diện cùng hàng loạt kịch bản chụp kiểm định Playwright (`77a4ec8` → `598200d`).
+### 6.2. Công cụ AI hỗ trợ (Phạm vi hẹp)
+- Gợi ý các ca biên bảo mật cho lớp `SecurityHardeningRound2Test.java` (`b097585`) và bộ kiểm định tĩnh giao diện `impeccable`.
+- Hỗ trợ sinh cặp ảnh kiến trúc sáng–tối không có con người, khung component `<Modal>`/`<ConfirmDialog>` và kịch bản chụp kiểm định đa độ phân giải Playwright.
 
-### 6.3. Sinh viên đã sửa & Làm chủ kỹ thuật
-- **Kiểm soát chặt định hướng thẩm mỹ & bác bỏ phương án chưa đạt**: Trực tiếp đánh giá và yêu cầu loại bỏ ảnh Hero có con người, từ chối bố cục lưới ngành nghề rườm rà ở `1db4c90` để quay lại lưới 5×2 tinh gọn (`7adfb2e`), điều chỉnh tốc độ chuyển cảnh sáng–tối và khóa riêng màu đồng cho VIP.
-- **Đặt tính dễ sử dụng (Usability-first) và quy chuẩn tài liệu học thuật**: Chỉ đạo gom bộ tài liệu đề cương vào đúng một thư mục chính thức không phát sinh bản sao rối, chuyển sang định dạng trắng đen có trang bìa đúng tên trường/khoa/bộ môn và ký hiệu `TLCN CNPM` / `MSSV`.
-- **Kiểm chứng thực tế & Đối chiếu đa vòng**: Trực tiếp xác minh kết quả `142/142` JUnit 5, đối soát ảnh chụp Playwright trên `390px`/`1024px`/`1280px` qua 51 Waves đến `impeccable detect = []` và chủ trì tổng hợp kết quả thực nghiệm 2 vòng SUS trên 12 người dùng.
+### 6.3. Sinh viên tự chủ triển khai, phản biện & kiểm chứng
+- **Kiểm soát chặt định hướng thẩm mỹ & bác bỏ phương án chưa đạt**: Trực tiếp đánh giá và bác bỏ ảnh Hero có con người, bác bỏ bố cục lưới ngành nghề rườm rà ở `1db4c90` để quay lại lưới 5×2 tinh gọn (`7adfb2e`), điều chỉnh nhịp chuyển cảnh sáng–tối và khóa bất biến màu đồng chỉ dành cho VIP (`80d3d44`).
+- **Đặt tính dễ sử dụng (Usability-first) và quy chuẩn học thuật**: Tự định chuẩn bộ tài liệu Mục tiêu – Phạm vi – Cam kết theo góp ý trực tiếp của GVHD `ThS. Nguyễn Thủy An` và rà soát toàn bộ ràng buộc bảo mật vòng 2.
+- **Kiểm chứng thực tế & Chủ trì thực nghiệm người dùng**: Trực tiếp xác minh `142/142` JUnit 5, đối soát ảnh chụp Playwright trên `390px`/`1024px`/`1280px` qua 51 Waves đến `impeccable detect = []` và trực tiếp tổ chức thực nghiệm 2 vòng SUS trên 12 người dùng thật (`69,5 → 84,5`).

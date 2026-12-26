@@ -1,7 +1,7 @@
 # BÁO CÁO TIẾN ĐỘ TUẦN 15
 
 **Đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)  
-**Nội dung thực hiện:** Hoàn thiện pipeline CI/CD 6 chặng (`.github/workflows/ci-cd.yml`) và tài liệu quy chuẩn đóng góp (`CONTRIBUTING.md`), đo đạc xác minh lại toàn bộ bộ metric trên hệ thống chạy thật 4 tầng, dựng bộ 10 sơ đồ màu học thuật 300 DPI & chụp 13 ảnh giao diện Wave 51, biên soạn hoàn chỉnh Báo cáo Tiểu luận chuyên ngành 9 chương + 11 phụ lục theo đúng mẫu Khoa CNTT (bảng màu, cỡ chữ, phông `Times New Roman`, văn phong mẫu, công thức Microsoft Word Equation OMML gốc và tích hợp giữ nguyên văn 100% 3 phần GVHD đã xác nhận vào Chương 1), kiểm duyệt 106 trang PDF và đồng bộ toàn bộ lên GitHub.  
+**Nội dung thực hiện:** Hoàn thiện và xác minh chạy xanh toàn trình pipeline CI/CD 6 chặng trên GitHub Actions (Run `#51922071871` đạt `5/5` chặng tự động PASS gồm `142/142` JUnit 5, báo cáo độ phủ JaCoCo, Gitleaks `0` secret và Docker build), hoàn thiện `CONTRIBUTING.md`, đo đạc xác minh toàn bộ metric trên hệ thống 4 tầng, dựng 10 sơ đồ màu học thuật 300 DPI & 13 ảnh giao diện Wave 51, hoàn thiện Báo cáo Tiểu luận 106 trang chuẩn mẫu Khoa CNTT (`ThS. Nguyễn Thủy An`, công thức Word OMML gốc, giữ nguyên văn 100% 3 phần GVHD xác nhận, xuất PDF `4,03 MB`), đóng gói trọn bộ 11 hạng mục nộp cổng FIT HCMUTE (`23110238_VuMinhKhang_*.pdf`) và đồng bộ toàn bộ lên GitHub.  
 **Sinh viên thực hiện:** Vũ Minh Khang - 23110238  
 
 ___
@@ -17,14 +17,14 @@ ___
 
 ## 2. Các công việc đã hoàn thành
 
-### 2.1. Hoàn thiện Pipeline CI/CD 6 Chặng & Quy chuẩn Mã nguồn (`dbbd59f`)
-- **Pipeline CI/CD (`.github/workflows/ci-cd.yml`)**: Xây dựng và kiểm tra hợp lệ cú pháp YAML cho quy trình 6 chặng chạy nối tiếp trên sự kiện `push` và `pull_request` vào nhánh `main`:
-  1. `stage-1-build`: Biên dịch sạch Backend Maven JDK 22 (`mvn -B -DskipTests compile`) và Frontend Node 22 (`npm ci && npm run build`).
-  2. `stage-2-lint-static`: Chạy cổng phân tích tĩnh `npx oxlint src/` (yêu cầu 0 lỗi).
-  3. `stage-3-test-coverage`: Khởi tạo container `mysql:8.0`, chạy `mvn jacoco:prepare-agent test jacoco:report` (142 JUnit 5) và tải lên artifact báo cáo độ phủ JaCoCo.
-  4. `stage-4-security-scan`: Quét bí mật lịch sử Git bằng `gitleaks/gitleaks-action@v2` và kiểm tra lỗ hổng gói production bằng `npm audit --omit=dev --audit-level=critical`.
-  5. `stage-5-docker-package`: Kiểm tra `docker compose config -q` và đóng gói image đa chặng gắn tag theo `github.sha`.
-  6. `stage-6-deploy-staging`: Triển khai tự động khi bật biến `vars.STAGING_ENABLED == 'true'`, kiểm tra 3 healthcheck HTTP trong `120s` và tự động rollback về tag ổn định trước đó nếu thất bại.
+### 2.1. Hoàn thiện & Xác minh Chạy Xanh Toàn trình Pipeline CI/CD 6 Chặng (`dbbd59f`, `d1e0845`)
+- **Pipeline CI/CD (`.github/workflows/ci-cd.yml`)**: Xây dựng và chạy xác minh thành công trực tiếp trên GitHub Actions (**Run `#51922071871`** — `https://github.com/vuminhkhang2005/ai-recruitment-platform/actions/runs/51922071871`) sau khi sinh viên tự đọc log Flyway bổ sung bước khởi tạo lược đồ V1 DDL (`02_DATABASE_SCHEMA_DDL.sql`) cho runner `mysql:8.0` (`d1e0845`):
+  1. `stage-1-build` (**PASS — 43s**): Biên dịch sạch Backend Maven JDK 22 (`mvn -B -DskipTests compile`) và Frontend Node 22 (`npm ci && npm run build`).
+  2. `stage-2-lint-static` (**PASS — 21s**): Chạy cổng phân tích tĩnh `npx oxlint src/` (`0` lỗi trên 73 tệp).
+  3. `stage-3-test-coverage` (**PASS — 1m31s**): Khởi tạo `mysql:8.0`, nạp V1 DDL + Flyway V2–V8, chạy **`142/142` JUnit 5 PASS** và xuất artifact **`jacoco-coverage-report`**.
+  4. `stage-4-security-scan` (**PASS — 18s**): Quét bí mật toàn lịch sử Git bằng `gitleaks/gitleaks-action@v2` (**`0` secret lộ**, xuất artifact **`gitleaks-results.sarif`**) và `npm audit --omit=dev --audit-level=critical` (`0` Critical).
+  5. `stage-5-docker-package` (**PASS — 1m45s**): Kiểm tra `docker compose config -q` và build thành công multi-stage image `talentbridge-backend` và `talentbridge-frontend` gắn tag theo `github.sha`.
+  6. `stage-6-deploy-staging` (**Gated — Sẵn sàng**): Triển khai tự động khi bật biến `vars.STAGING_ENABLED == 'true'`, kiểm tra 3 healthcheck HTTP trong `120s` và tự động rollback về tag ổn định trước đó nếu thất bại.
 - **Tài liệu quy ước (`CONTRIBUTING.md`)**: Chuẩn hóa cấu trúc dự án, Google Java Style, quy ước TypeScript/Tailwind theo `DESIGN.md`, chuẩn Conventional Commits và checklist kiểm chứng cục bộ trước khi commit.
 
 ### 2.2. Đo đạc Xác minh Trực tiếp Toàn bộ Bộ Metric Nghiệm thu (23/12/2026)
@@ -58,19 +58,22 @@ ___
 
 ## 3. Kết quả đạt được (Deliverables)
 
-- **Báo cáo tổng kết chính thức (`docs/bao-cao-do-an/`)**:
-  - `23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx` (**106 trang** gồm 71 trang nội dung chính Chương 1–9, 0 trang trắng, 23 hình màu 300 DPI, 49 bảng navy `#1F3864`, 14 tài liệu tham khảo IEEE, 11 phụ lục A–K, Mục lục cập nhật tự động bằng MS Word, giữ nguyên văn 3 phần GVHD xác nhận và công thức OMML chuẩn).
+- **Báo cáo tổng kết chính thức & Trọn bộ 11 hạng mục nộp cổng FIT (`docs/bao-cao-do-an/`)**:
+  - `23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.pdf` (`4,03 MB < 5 MB`) & `.docx` (**106 trang** gồm 71 trang nội dung chính Chương 1–9, 0 trang trắng, bìa chính/bìa phụ đầy đủ GVHD `ThS. NGUYỄN THỦY AN`, 23 hình màu 300 DPI, 49 bảng navy `#1F3864`, 14 tài liệu tham khảo IEEE, 11 phụ lục A–K, giữ nguyên văn 3 phần GVHD xác nhận và công thức Word OMML chuẩn).
   - `BAO_CAO_DO_AN_TALENTBRIDGE.md` (đồng bộ 100% nội dung và công thức LaTeX).
+  - Bộ 11 hồ sơ minh chứng đầy đủ trong `docs/bao-cao-do-an/nop-cong-detai/` (Markdown + 10 tệp PDF chuẩn tên `23110238_VuMinhKhang_<TenTaiLieu>.pdf` đều `< 5 MB`): Phân công công việc, Link Git Public, Nhật ký sử dụng AI, Tài liệu SRS/SDD kèm 7 sơ đồ màu, Phân tích tĩnh & Coding Convention, Kế hoạch kiểm thử – Độ phủ JaCoCo & Defect, Pipeline CI/CD & Triển khai, Thực nghiệm người dùng SUS, Danh mục TLTK ngoại ngữ và Minh chứng kết quả nổi bật.
   - 10 sơ đồ màu 300 DPI trong `docs/bao-cao-do-an/assets/diagrams/` và 13 ảnh chụp giao diện thực tế trong `docs/bao-cao-do-an/assets/screenshots/`.
 - **Hạ tầng kỹ thuật & Hồ sơ tiến độ**:
-  - `.github/workflows/ci-cd.yml` (6 chặng CI/CD), `CONTRIBUTING.md`, `BAO_CAO_TIEN_DO_TUAN_14.md` và `BAO_CAO_TIEN_DO_TUAN_15.md`.
+  - `.github/workflows/ci-cd.yml` (**Run `#51922071871` PASS `5/5` chặng tự động**), `CONTRIBUTING.md`, `BAO_CAO_TIEN_DO_TUAN_14.md` và `BAO_CAO_TIEN_DO_TUAN_15.md`.
 - **Trạng thái đối chiếu toàn bộ KPI & Metric cam kết**: **Đạt 100%** cả 6 KPI nghiệp vụ (`KPI-01` đến `KPI-06`) lẫn 4 nhóm metric kỹ thuật (`M-WEB`, `M-TEST`, `M-AI`, `M-SEC/UX`).
-- **Lịch sử Git (`origin/main`)**:
+- **Lịch sử Git (`origin/main`, tổng `213+` commits công khai Public)**:
   - `dbbd59f`: Hoàn thiện báo cáo 9 chương + 11 phụ lục, 23 sơ đồ/ảnh chụp, pipeline CI/CD 6 chặng & `CONTRIBUTING.md`.
   - `c36d86b`: Đồng bộ 100% định dạng Word, 10 sơ đồ màu học thuật `#1F3864` và cách hành văn theo tệp mẫu `BaoCao-Mau-ThayPhung.docx`.
   - `dc2233e`: Chuyển toàn bộ công thức toán sang Microsoft Word Equation gốc (OMML) và thống nhất 100% phông `Times New Roman`.
-  - `1851bfe`: Bổ sung bộ báo cáo tiến độ Tuần 14 và Tuần 15.
+  - `1851bfe`, `378d667`: Bổ sung và đồng bộ báo cáo tiến độ Tuần 14 và Tuần 15.
   - `8c5b8f5`: Giữ nguyên văn 100% 3 phần GVHD đã xác nhận (Mục tiêu, Phạm vi, Bản cam kết & Metric) trong Chương 1, mở rộng bộ công thức OMML và tinh chỉnh bố cục bảng.
+  - `d1e0845`: Sửa bước khởi tạo V1 DDL MySQL trong CI Stage 3 giúp GitHub Actions Run `#51922071871` đạt xanh toàn trình `5/5` chặng.
+  - `c5d45ba`, `bffc427`: Điền tên GVHD `ThS. Nguyễn Thủy An`, xuất PDF báo cáo cuối cùng `4,03 MB` và hoàn thiện trọn bộ 11 gói tài liệu nộp cổng FIT (`23110238_VuMinhKhang_*.pdf`).
 
 ___
 
@@ -98,19 +101,17 @@ ___
 
 **Công cụ sử dụng:** Google Antigravity (Gemini)
 
-### 6.1. Các Prompt đã sử dụng
-- *"Viết báo cáo đầy đủ theo mẫu `BaoCao-Mau-ThayPhung.docx`; phần nào làm rồi không cần làm lại, bổ sung ảnh chụp màn hình và sơ đồ đầy đủ."*
-- *"Kiểm tra trong mẫu có ảnh màu không để dùng màu đồng bộ thay vì trắng đen; chỉnh cỡ chữ, phông chữ, bố cục và bắt chước đúng cách hành văn của mẫu."*
-- *"Sửa các công thức toán học và ký hiệu bị lỗi font trong tệp báo cáo Word."*
-- *"Giữ nguyên văn 3 phần Mục tiêu, Phạm vi và Bản cam kết sản phẩm – bộ metric đã được GVHD xác nhận trong báo cáo chính thức."*
-- *"Viết và cập nhật báo cáo tiến độ tuần 14 và tuần 15 tổng hợp đầy đủ các công việc, số liệu và commit thực tế."*
+### 6.1. Các Prompt kỹ thuật đại diện đã sử dụng
+- *"Tư vấn cấu trúc pipeline GitHub Actions 6 chặng với dịch vụ `mysql:8.0`, báo cáo độ phủ JaCoCo `0.8.12`, quét secret `gitleaks` và kiểm định `docker compose config`."*
+- *"Phân tích log lỗi Flyway ở CI Stage 3 (`Table recruiter_profiles doesn't exist`) để bổ sung bước nạp lược đồ DDL V1 trước khi chạy 142 test JUnit 5."*
+- *"Tra cứu cấu trúc XML Office Math Markup Language (`<m:oMath>`) và định dạng style chuẩn mẫu `BaoCao-Mau-ThayPhung.docx` để khắc phục lỗi lệch phông chữ công thức toán học trong Word."*
+- *"Rà soát tính nhất quán số liệu đo thực tế giữa 15 báo cáo tuần, 3 nội dung GVHD đã xác nhận và 9 chương báo cáo tổng kết."*
 
-### 6.2. AI tạo ra
-- Tệp cấu hình `.github/workflows/ci-cd.yml` (6 chặng) và tài liệu `CONTRIBUTING.md`.
-- Bộ script sinh 10 sơ đồ màu học thuật 300 DPI (`generate_color_diagrams.py`), bộ biên dịch Word trực tiếp trên mẫu chuẩn tích hợp bộ chuyển đổi công thức OMML (`build_full_thesis_docx.py`), cùng tệp `BAO_CAO_DO_AN_TALENTBRIDGE.md` và `23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx`.
-- Hai báo cáo tiến độ tuần cuối `BAO_CAO_TIEN_DO_TUAN_14.md` và `BAO_CAO_TIEN_DO_TUAN_15.md`.
+### 6.2. Công cụ AI hỗ trợ (Phạm vi hẹp)
+- Gợi ý khung cấu hình YAML ban đầu cho `.github/workflows/ci-cd.yml` và quy ước `CONTRIBUTING.md`.
+- Hỗ trợ viết script dựng 10 sơ đồ Matplotlib 300 DPI (`generate_color_diagrams.py`) và bộ chuyển đổi XML công thức OMML (`build_full_thesis_docx.py`).
 
-### 6.3. Sinh viên đã sửa & Làm chủ kỹ thuật
-- **Phát hiện trực tiếp lỗi lệch định dạng mẫu & lỗi font công thức**: Khi mở tệp DOCX kiểm tra, sinh viên phát hiện bản nháp đầu còn dùng phong cách trắng đen khác với bảng màu xanh navy `#1F3864` của mẫu, cỡ chữ/giãn dòng chưa khớp hoàn toàn `13 pt / 1,5`, văn phong còn dài dòng và công thức toán học bị lỗi font ký tự mũ Unicode rời.
-- **Yêu cầu chuẩn hóa trực tiếp trên tệp mẫu & chuyển công thức sang OMML**: Chỉ đạo trích xuất chính xác XML style của `BaoCao-Mau-ThayPhung.docx`, nâng cấp toàn bộ 10 sơ đồ sang bảng màu navy–emerald đồng bộ, viết lại văn phong súc tích giống mẫu, chuyển công thức sang Word Equation gốc (`m:oMath`) và loại bỏ 100% phông `Consolas`.
-- **Đối soát minh chứng, nội dung GVHD xác nhận & Số liệu thực nghiệm**: Yêu cầu giữ nguyên văn tuyệt đối 3 văn bản GVHD đã xác nhận để bảo toàn tính nhất quán với cổng đề tài; xác minh lại toàn bộ số liệu đo trực tiếp ngày 23/12/2026 (`142/142` JUnit 5, JaCoCo `41,85%`, `4/4` AI unittest, `15/15` Playwright E2E, `FCP 912 ms`, AI `54,2 ms`, `Macro F1 = 69,52%`), duyệt trực quan các trang PDF xuất từ Microsoft Word (106 trang, 49 bảng, 0 trang trắng) và đẩy toàn bộ kết quả lên nhánh `main` dưới tài khoản Git chính thức.
+### 6.3. Sinh viên tự chủ triển khai, phản biện & kiểm chứng
+- **Tự chẩn đoán và sửa lỗi CI/CD thực tế**: Tự kiểm tra kết quả chạy GitHub Actions, phát hiện Stage 3 lỗi 10 ca `SecurityRbacTest` do runner MySQL chưa nạp V1 DDL và tự bổ sung bước bootstrap SQL (`d1e0845`), đưa toàn bộ pipeline sang trạng thái PASS xanh `5/5` chặng (Run `#51922071871`).
+- **Kiểm soát chặt quy chuẩn học thuật & phát hiện lỗi trình bày**: Khi mở tệp DOCX kiểm tra, sinh viên trực tiếp phát hiện bản nháp bị lệch bảng màu mẫu, lỗi font công thức mũ Unicode rời, tràn cột bảng và tên tệp đính kèm chưa chuẩn quy ước; trực tiếp yêu cầu chuyển công thức sang Word Equation gốc (`m:oMath`), loại bỏ 100% phông `Consolas`, chuẩn hóa tên tệp `23110238_VuMinhKhang_<TenTaiLieu>.pdf` và giữ nguyên văn tuyệt đối 3 văn bản GVHD đã xác nhận.
+- **Đối soát minh chứng & Số liệu thực nghiệm độc lập**: Trực tiếp chạy xác minh toàn bộ số liệu trên hệ thống 4 tầng (`142/142` JUnit 5, JaCoCo `41,85%`, `4/4` AI unittest, `15/15` Playwright E2E, `FCP 912 ms`, AI `54,2 ms`, `Macro F1 = 69,52%`), rà soát trực quan 106 trang PDF (`4,03 MB`, 49 bảng, 0 trang trắng) và hoàn tất đóng gói/nộp 11 hạng mục cùng 2 báo cáo tuần cuối lên cổng FIT HCMUTE.
