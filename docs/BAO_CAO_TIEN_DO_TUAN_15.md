@@ -1,7 +1,7 @@
 # BÁO CÁO TIẾN ĐỘ TUẦN 15
 
 **Đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)  
-**Nội dung thực hiện:** Hoàn thiện pipeline CI/CD 6 chặng (`.github/workflows/ci-cd.yml`) và tài liệu quy chuẩn đóng góp (`CONTRIBUTING.md`), đo đạc xác minh lại toàn bộ bộ metric trên hệ thống chạy thật 4 tầng, dựng bộ 10 sơ đồ màu học thuật 300 DPI & chụp 13 ảnh giao diện Wave 51, biên soạn hoàn chỉnh Báo cáo Tiểu luận chuyên ngành 9 chương + 11 phụ lục theo đúng mẫu Khoa CNTT (bảng màu, cỡ chữ, phông `Times New Roman`, cách hành văn và công thức Microsoft Word Equation OMML gốc), kiểm duyệt 94 trang PDF và đồng bộ toàn bộ lên GitHub.  
+**Nội dung thực hiện:** Hoàn thiện pipeline CI/CD 6 chặng (`.github/workflows/ci-cd.yml`) và tài liệu quy chuẩn đóng góp (`CONTRIBUTING.md`), đo đạc xác minh lại toàn bộ bộ metric trên hệ thống chạy thật 4 tầng, dựng bộ 10 sơ đồ màu học thuật 300 DPI & chụp 13 ảnh giao diện Wave 51, biên soạn hoàn chỉnh Báo cáo Tiểu luận chuyên ngành 9 chương + 11 phụ lục theo đúng mẫu Khoa CNTT (bảng màu, cỡ chữ, phông `Times New Roman`, văn phong mẫu, công thức Microsoft Word Equation OMML gốc và tích hợp giữ nguyên văn 100% 3 phần GVHD đã xác nhận vào Chương 1), kiểm duyệt 106 trang PDF và đồng bộ toàn bộ lên GitHub.  
 **Sinh viên thực hiện:** Vũ Minh Khang - 23110238  
 
 ___
@@ -42,13 +42,16 @@ ___
 - **13 ảnh màn hình màu chụp trực tiếp trên hệ thống 4 tầng (`assets/screenshots/`)**: Hero ngày–đêm, Ngăn lọc đa tiêu chí & nhiều kỹ năng, Master-Detail AI Match `96%`, CV Builder WYSIWYG, Công cụ Lương Gross/Net, Phễu ATS 5 vòng, Analytics phễu thật, Talent Pool VIP, Bảng giá VIP, Nhắn tin thời gian thực STOMP, Admin Dashboard, Swagger OpenAPI 3.0 và bộ ảnh Responsive di động `390×844`.
 - **10 sơ đồ kiến trúc và biểu đồ thực nghiệm 300 DPI (`assets/diagrams/`)**: Nâng cấp từ bản đơn sắc lên **bảng màu học thuật hài hòa** với mẫu chính thức (xanh navy `#1F3864`, xanh thép `#2E5B88`, xanh lục `#15614B`, nhấn hổ phách nhẹ): Quy trình As-Is/To-Be (`fig_3_1`), Sơ đồ ngữ cảnh C4 (`fig_4_1`), Kiến trúc 4 tầng (`fig_4_2`), ERD 6 miền khớp 26 JPA Entities (`fig_4_3`), Tuần tự AI–ATS–STOMP (`fig_4_4`), Kiến trúc mạng Bi-Encoder v3.0 có ký hiệu toán học chuẩn (`fig_4_5`), Triển khai Docker 4 container (`fig_4_6`), Hội tụ huấn luyện & đối chứng 4 mô hình AI (`fig_6_1`), Pipeline CI/CD 6 chặng (`fig_7_1`) và So sánh SUS Vòng 1–Vòng 2 (`fig_8_1`).
 
-### 2.4. Biên soạn Báo cáo Tổng kết Chuẩn Mẫu Khoa CNTT & Chuẩn hóa Công thức Word Equation (`c36d86b`, `dc2233e`)
+### 2.4. Biên soạn Báo cáo Tổng kết Chuẩn Mẫu Khoa CNTT, Chuẩn hóa Công thức Word Equation & Tích hợp Nguyên văn 3 Phần GVHD Xác nhận (`c36d86b`, `dc2233e`, `8c5b8f5`)
 - **Bám sát 100% tệp mẫu `BaoCao-Mau-ThayPhung.docx`**:
   - Biên dịch trực tiếp trên cấu trúc style/theme/footer/section gốc của mẫu: khổ A4, lề `2/2/3/2 cm`, khung viền đôi (`pgBorders display="firstPage"`) chỉ hiện ở Bìa chính (trang 1) và bỏ khung ở Bìa phụ (trang 2), không chạy header, đánh số trang căn giữa dưới chân (`i, ii...` phần đầu; `1, 2...` từ Chương 1), bảng tiêu đề xanh navy `#1F3864` chữ trắng đậm, `Heading 1` `14 pt` đậm căn giữa tự ngắt trang (không gạch chân), `Heading 2`/`3` `13 pt` đậm căn trái, `TableCaption`/`FigureCaption` `11 pt` đậm căn giữa và Tài liệu tham khảo IEEE `11 pt` thụt lề treo `1,0 cm`.
-  - Chạy Microsoft Word tự động cập nhật **Mục lục**, **Danh mục hình** (23 hình) và **Danh mục bảng** (41 bảng) với số trang thực tế chính xác.
+  - Chạy Microsoft Word tự động cập nhật **Mục lục**, **Danh mục hình** (23 hình) và **Danh mục bảng** (49 bảng) với số trang thực tế chính xác.
+- **Giữ nguyên văn 100% 3 phần đã được GVHD xác nhận trong Chương 1 (`8c5b8f5`)**:
+  - Thay thế các đoạn tóm tắt cũ bằng nguyên văn 3 văn bản đã chốt trên cổng hệ thống của GVHD: **Mục tiêu của đề tài** (Mục `1.2`, `1.5`, `Bảng 1.2` & `Bảng 1.5`, xác nhận `15:23 17/12/2026`), **Phạm vi thực hiện của đề tài** (Mục `1.6.1`, xác nhận `19:43 04/12/2026`), và **Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá** (Mục `1.8.1`–`1.8.4`, `Bảng 1.7`–`Bảng 1.13`, xác nhận `15:23 17/12/2026`); đồng thời đánh lại số thứ tự đồng nhất từ `Bảng 1.1` đến `Bảng 1.16`.
+  - Chỉnh độ rộng cột `STT` (`Bảng 1.7`), cột `Trạng thái` (`Bảng 1.8`, `1.9`, `1.12`) không gãy chữ giữa từ và ghim dòng tiêu đề bảng với dòng dữ liệu đầu tiên (`keep_with_next`) để loại bỏ hoàn toàn tiêu đề bảng nằm lẻ cuối trang.
 - **Viết lại toàn bộ văn phong theo mẫu**: Chuyển toàn bộ *Lời cảm ơn*, *Tóm tắt* (1 đoạn liền mạch), *Abstract*, 9 chương nội dung và 11 phụ lục (A–K) sang văn phong kỹ thuật ngắn gọn, trực diện, khách quan; bỏ lối viết màu mè và tình trạng in đậm/đóng khung dàn trải.
-- **Khắc phục triệt để lỗi font công thức & thống nhất phông chữ (`dc2233e`)**:
-  - Chuyển toàn bộ biểu thức toán ở Mục 4.5 — gồm hai công thức đánh số `(4.1)`, `(4.2)` căn giữa một dòng và toàn bộ công thức trong dòng ($d = 384$, $2 \times 10^{-5}$, $3 \times 10^{-4}$, $L_2$, $e_{\mathrm{CV}}, e_{\mathrm{JD}} \in \mathbb{R}^{384}$, $u, v \in \mathbb{R}^{128}$, $x_{\mathrm{struct}} \in \mathbb{R}^{6}$, $r_{\mathrm{skill}} < 0{,}25$) — sang đối tượng **Microsoft Word Equation gốc (`m:oMath` / Cambria Math)** có thể chỉnh sửa trực tiếp trong Word.
+- **Khắc phục triệt để lỗi font công thức & thống nhất phông chữ (`dc2233e`, `8c5b8f5`)**:
+  - Chuyển toàn bộ biểu thức toán ở Chương 1 (`M-FUNC-01` phân số tiếng Việt, `M-AI-03` công thức `MAE`, `M-AI-04` công thức `RMSE`) và Mục 4.5 — gồm hai công thức đánh số `(4.1)`, `(4.2)` căn giữa một dòng và toàn bộ công thức trong dòng ($d = 384$, $2 \times 10^{-5}$, $3 \times 10^{-4}$, $L_2$, $e_{\mathrm{CV}}, e_{\mathrm{JD}} \in \mathbb{R}^{384}$, $u, v \in \mathbb{R}^{128}$, $x_{\mathrm{struct}} \in \mathbb{R}^{6}$, $r_{\mathrm{skill}} < 0{,}25$) — sang đối tượng **Microsoft Word Equation gốc (`m:oMath` / Cambria Math + Times New Roman cho `\text{}` tiếng Việt)** có thể chỉnh sửa trực tiếp trong Word, không bị cắt mép ô bảng.
   - Loại bỏ toàn bộ 318 đoạn `Consolas` lệch phông trong văn bản và bảng biểu, thống nhất 100% phông **`Times New Roman`** toàn tài liệu (xác minh bằng kiểm tra font nhúng trong PDF).
 
 ___
@@ -56,7 +59,7 @@ ___
 ## 3. Kết quả đạt được (Deliverables)
 
 - **Báo cáo tổng kết chính thức (`docs/bao-cao-do-an/`)**:
-  - `23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx` (**94 trang**, 0 trang trắng, 23 hình màu 300 DPI, 41 bảng navy `#1F3864`, 14 tài liệu tham khảo IEEE, 11 phụ lục A–K, Mục lục cập nhật tự động bằng MS Word, công thức OMML chuẩn).
+  - `23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx` (**106 trang** gồm 71 trang nội dung chính Chương 1–9, 0 trang trắng, 23 hình màu 300 DPI, 49 bảng navy `#1F3864`, 14 tài liệu tham khảo IEEE, 11 phụ lục A–K, Mục lục cập nhật tự động bằng MS Word, giữ nguyên văn 3 phần GVHD xác nhận và công thức OMML chuẩn).
   - `BAO_CAO_DO_AN_TALENTBRIDGE.md` (đồng bộ 100% nội dung và công thức LaTeX).
   - 10 sơ đồ màu 300 DPI trong `docs/bao-cao-do-an/assets/diagrams/` và 13 ảnh chụp giao diện thực tế trong `docs/bao-cao-do-an/assets/screenshots/`.
 - **Hạ tầng kỹ thuật & Hồ sơ tiến độ**:
@@ -66,6 +69,8 @@ ___
   - `dbbd59f`: Hoàn thiện báo cáo 9 chương + 11 phụ lục, 23 sơ đồ/ảnh chụp, pipeline CI/CD 6 chặng & `CONTRIBUTING.md`.
   - `c36d86b`: Đồng bộ 100% định dạng Word, 10 sơ đồ màu học thuật `#1F3864` và cách hành văn theo tệp mẫu `BaoCao-Mau-ThayPhung.docx`.
   - `dc2233e`: Chuyển toàn bộ công thức toán sang Microsoft Word Equation gốc (OMML) và thống nhất 100% phông `Times New Roman`.
+  - `1851bfe`: Bổ sung bộ báo cáo tiến độ Tuần 14 và Tuần 15.
+  - `8c5b8f5`: Giữ nguyên văn 100% 3 phần GVHD đã xác nhận (Mục tiêu, Phạm vi, Bản cam kết & Metric) trong Chương 1, mở rộng bộ công thức OMML và tinh chỉnh bố cục bảng.
 
 ___
 
@@ -97,7 +102,8 @@ ___
 - *"Viết báo cáo đầy đủ theo mẫu `BaoCao-Mau-ThayPhung.docx`; phần nào làm rồi không cần làm lại, bổ sung ảnh chụp màn hình và sơ đồ đầy đủ."*
 - *"Kiểm tra trong mẫu có ảnh màu không để dùng màu đồng bộ thay vì trắng đen; chỉnh cỡ chữ, phông chữ, bố cục và bắt chước đúng cách hành văn của mẫu."*
 - *"Sửa các công thức toán học và ký hiệu bị lỗi font trong tệp báo cáo Word."*
-- *"Viết báo cáo tiến độ tuần 14 và tuần 15 tổng hợp đầy đủ các công việc, số liệu và commit thực tế."*
+- *"Giữ nguyên văn 3 phần Mục tiêu, Phạm vi và Bản cam kết sản phẩm – bộ metric đã được GVHD xác nhận trong báo cáo chính thức."*
+- *"Viết và cập nhật báo cáo tiến độ tuần 14 và tuần 15 tổng hợp đầy đủ các công việc, số liệu và commit thực tế."*
 
 ### 6.2. AI tạo ra
 - Tệp cấu hình `.github/workflows/ci-cd.yml` (6 chặng) và tài liệu `CONTRIBUTING.md`.
@@ -107,4 +113,4 @@ ___
 ### 6.3. Sinh viên đã sửa & Làm chủ kỹ thuật
 - **Phát hiện trực tiếp lỗi lệch định dạng mẫu & lỗi font công thức**: Khi mở tệp DOCX kiểm tra, sinh viên phát hiện bản nháp đầu còn dùng phong cách trắng đen khác với bảng màu xanh navy `#1F3864` của mẫu, cỡ chữ/giãn dòng chưa khớp hoàn toàn `13 pt / 1,5`, văn phong còn dài dòng và công thức toán học bị lỗi font ký tự mũ Unicode rời.
 - **Yêu cầu chuẩn hóa trực tiếp trên tệp mẫu & chuyển công thức sang OMML**: Chỉ đạo trích xuất chính xác XML style của `BaoCao-Mau-ThayPhung.docx`, nâng cấp toàn bộ 10 sơ đồ sang bảng màu navy–emerald đồng bộ, viết lại văn phong súc tích giống mẫu, chuyển công thức sang Word Equation gốc (`m:oMath`) và loại bỏ 100% phông `Consolas`.
-- **Đối soát minh chứng & Số liệu thực nghiệm**: Xác minh lại toàn bộ số liệu đo trực tiếp ngày 23/12/2026 (`142/142` JUnit 5, JaCoCo `41,85%`, `4/4` AI unittest, `15/15` Playwright E2E, `FCP 912 ms`, AI `54,2 ms`, `Macro F1 = 69,52%`), duyệt trực quan các trang PDF xuất từ Microsoft Word (94 trang, 0 trang trắng) và đẩy toàn bộ kết quả lên nhánh `main` dưới tài khoản Git chính thức.
+- **Đối soát minh chứng, nội dung GVHD xác nhận & Số liệu thực nghiệm**: Yêu cầu giữ nguyên văn tuyệt đối 3 văn bản GVHD đã xác nhận để bảo toàn tính nhất quán với cổng đề tài; xác minh lại toàn bộ số liệu đo trực tiếp ngày 23/12/2026 (`142/142` JUnit 5, JaCoCo `41,85%`, `4/4` AI unittest, `15/15` Playwright E2E, `FCP 912 ms`, AI `54,2 ms`, `Macro F1 = 69,52%`), duyệt trực quan các trang PDF xuất từ Microsoft Word (106 trang, 49 bảng, 0 trang trắng) và đẩy toàn bộ kết quả lên nhánh `main` dưới tài khoản Git chính thức.
