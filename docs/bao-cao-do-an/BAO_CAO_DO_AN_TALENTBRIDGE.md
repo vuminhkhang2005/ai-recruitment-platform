@@ -24,7 +24,7 @@ Vũ Minh Khang
 
 # TÓM TẮT
 
-Hiện nay, quy trình tìm việc và tuyển dụng tại nhiều doanh nghiệp vừa và nhỏ ở Việt Nam vẫn còn nhiều hạn chế: tìm kiếm việc làm dựa trên khớp từ khóa bề mặt dễ gây nhiễu chuỗi con, việc đánh giá mức độ phù hợp giữa CV và mô tả công việc thiếu giải thích rõ ràng, công cụ tạo CV tách rời khỏi quá trình ứng tuyển và phát triển kỹ năng, còn phía doanh nghiệp phải sàng lọc hồ sơ rời rạc qua email và bảng tính. Đề tài xây dựng nền tảng web hỗ trợ tuyển dụng và định hướng nghề nghiệp TalentBridge cho bốn nhóm người dùng: khách vãng lai, ứng viên, đội ngũ tuyển dụng phân quyền ba cấp và quản trị viên hệ thống. Trước khi chốt sáu KPI nghiệp vụ, đề tài đã khảo sát 38 sinh viên, phỏng vấn 7 người thuộc ba nhóm bên liên quan và so sánh năm giải pháp hiện có. Hệ thống sử dụng kiến trúc bốn tầng (React 19, Spring Boot 3.3.3, MySQL 8.0 và dịch vụ AI FastAPI/PyTorch), đóng gói đồng bộ bằng Docker Compose và kèm pipeline CI/CD sáu chặng. Mô hình học sâu TalentBridge-Transformer-BiEncoder v3.0 (118,11 triệu tham số, tinh chỉnh sáu tầng cuối kết hợp sáu đặc trưng cấu trúc ATS) được huấn luyện trên 9.977 cặp CV–JD song ngữ Anh – Việt. Trên tập kiểm thử độc lập gồm 1.497 cặp, mô hình đạt MAE = 10,82, tương quan Pearson r = 0,7150, độ chính xác 71,88% và Macro F1-Score 69,52% với độ trễ suy luận trung bình 54,2 ms. Toàn bộ 142 bài kiểm thử Backend, 4 bài kiểm thử AI Engine và 15 bộ kiểm thử Playwright E2E đạt 100%; độ phủ dòng lệnh JaCoCo đạt 41,85% toàn hệ thống và 61,1%–100% ở các mô-đun cốt lõi. Thực nghiệm hai vòng với 12 người dùng cho thấy tỷ lệ hoàn thành tác vụ tăng từ 80,0% lên 95,0% và điểm SUS tăng từ 69,5 lên 84,5.
+Hiện nay, tuyển dụng số tại nhiều doanh nghiệp vừa và nhỏ ở Việt Nam vẫn tồn tại bốn hạn chế: tìm kiếm từ khóa dễ nhiễu chuỗi con, chấm điểm CV–JD thiếu giải thích, công cụ tạo CV tách rời định hướng nghề nghiệp và quy trình sàng lọc phân mảnh qua bảng tính. Đề tài xây dựng nền tảng web TalentBridge cho bốn nhóm người dùng: khách vãng lai, ứng viên, đội ngũ tuyển dụng phân quyền ba cấp và quản trị viên. Sau khi khảo sát 38 sinh viên, phỏng vấn 7 bên liên quan và so sánh năm nền tảng, hệ thống được triển khai theo kiến trúc bốn tầng (React 19, Spring Boot 3.3.3, MySQL 8.0 và dịch vụ AI FastAPI/PyTorch), đóng gói bằng Docker Compose kèm pipeline CI/CD sáu chặng. Mô hình học sâu TalentBridge-Transformer-BiEncoder v3.0 (118,11 triệu tham số, tinh chỉnh sáu tầng cuối kết hợp sáu đặc trưng ATS) huấn luyện trên 9.977 cặp CV–JD song ngữ Anh – Việt. Trên tập kiểm thử độc lập gồm 1.497 cặp, mô hình đạt MAE = 10,82, tương quan Pearson r = 0,7150, độ chính xác 71,88% và Macro F1-Score 69,52% với độ trễ CPU trung bình 54,2 ms. Toàn bộ 142 ca kiểm thử Backend, 4 ca AI Engine và 15 bộ Playwright E2E đạt 100%; độ phủ dòng lệnh JaCoCo đạt 41,85% toàn hệ thống và 61,1%–100% ở các mô-đun cốt lõi. Thực nghiệm hai vòng với 12 người dùng cho thấy tỷ lệ hoàn thành tác vụ tăng từ 80,0% lên 95,0% và điểm SUS tăng từ 69,5 lên 84,5.
 
 ---
 
@@ -101,7 +101,7 @@ Bảng 1.1 tóm tắt thông tin chung và địa chỉ mã nguồn của đề 
 
 ## 1.2. BỐI CẢNH, TÍNH THỰC TIỄN VÀ PHÂN TÍCH VẤN ĐỀ NGHIÊN CỨU
 
-*(Nội dung dưới đây được giữ nguyên văn từ phần Mục tiêu của đề tài đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
+*(Nội dung dưới đây — tóm tắt tại Bảng 1.2 — được giữ nguyên văn từ phần Mục tiêu của đề tài đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
 
 Trong bối cảnh thị trường lao động đa ngành tại Việt Nam chuyển dịch mạnh sang tuyển dụng số, cả ứng viên (đặc biệt là sinh viên năm cuối, nhân sự trẻ và chuyên viên chuyển việc) lẫn doanh nghiệp vừa và nhỏ (SME) đều gặp phải những điểm nghẽn lớn trong quá trình kết nối cung – cầu nhân lực. Qua khảo sát thực tế quy trình tuyển dụng và đối chiếu với các nền tảng hiện hành (TopCV, LinkedIn, Greenhouse ATS, Eightfold.ai), đề tài xác định 4 vấn đề cốt lõi cần giải quyết:
 
@@ -258,7 +258,7 @@ Mỗi yêu cầu chức năng được đặc tả thành user story kèm tiêu 
 
 ## 1.8. SẢN PHẨM CAM KẾT VÀ BỘ METRIC ĐÁNH GIÁ
 
-*(Toàn bộ nội dung Mục 1.8 dưới đây được giữ nguyên văn từ Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
+*(Toàn bộ nội dung Mục 1.8 dưới đây — gồm Bảng 1.7, Bảng 1.8, Bảng 1.9, Bảng 1.10, Bảng 1.11, Bảng 1.12 và Bảng 1.13 — được giữ nguyên văn từ Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
 
 ### 1.8.1. Cam kết trạng thái sản phẩm cuối kỳ và khối lượng công việc
 
@@ -722,7 +722,7 @@ Chương này báo cáo kết quả xây dựng sản phẩm so với cam kết,
 
 ## 5.1. KẾT QUẢ XÂY DỰNG SO VỚI CAM KẾT
 
-Đến thời điểm hoàn thiện báo cáo (commit `598200d`), toàn bộ 12 nhóm chức năng cốt lõi (F-01 đến F-12), tương ứng 42/42 yêu cầu chức năng (100%), đã hoàn thiện và chạy trên dữ liệu MySQL 8.0 gồm 68 tài khoản (39 ứng viên, 28 thành viên doanh nghiệp, 1 quản trị viên), 22 doanh nghiệp xác minh, 88 tin đang mở, 61 đơn ứng tuyển, 27 lịch phỏng vấn, 43 đánh giá doanh nghiệp và 105 kỹ năng chuẩn. Quy mô mã nguồn đo trực tiếp gồm 274 tệp mã nguồn và kiểm thử (71.040 dòng mã cốt lõi): 169 tệp Java (22.497 LOC, 22 bộ điều khiển, 130 API, 31 dịch vụ, 26 thực thể JPA), 23 lớp kiểm thử Java (4.343 LOC), 74 tệp Frontend TS/TSX/CSS (41.798 LOC, 33 tuyến trang), 8 tệp Python AI Engine (2.402 LOC) và 7 bản di trú Flyway (3.330 LOC).
+Đến thời điểm hoàn thiện báo cáo (commit `598200d`), toàn bộ 12 nhóm chức năng cốt lõi (F-01 đến F-12), tương ứng 42/42 yêu cầu chức năng (100%), đã hoàn thiện và chạy trên dữ liệu MySQL 8.0 gồm 68 tài khoản (39 ứng viên, 28 thành viên doanh nghiệp, 1 quản trị viên), 22 doanh nghiệp xác minh, 88 tin đang mở, 61 đơn ứng tuyển, 27 lịch phỏng vấn, 43 đánh giá doanh nghiệp và 105 kỹ năng chuẩn (chi tiết tại Bảng 5.1). Quy mô mã nguồn đo trực tiếp gồm 274 tệp mã nguồn và kiểm thử (71.040 dòng mã cốt lõi): 169 tệp Java (22.497 LOC, 22 bộ điều khiển, 130 API, 31 dịch vụ, 26 thực thể JPA), 23 lớp kiểm thử Java (4.343 LOC), 74 tệp Frontend TS/TSX/CSS (41.798 LOC, 33 tuyến trang), 8 tệp Python AI Engine (2.402 LOC) và 7 bản di trú Flyway (3.330 LOC).
 
 **Bảng 5.1. Trạng thái các nhóm chức năng cốt lõi đã cam kết**
 
@@ -1176,7 +1176,7 @@ Trong thời gian tới, hệ thống có thể mở rộng theo bốn hướng:
 
 # PHỤ LỤC A. ĐỀ CƯƠNG VÀ BẢN CAM KẾT CÓ CHỮ KÝ
 
-Phụ lục này lưu trữ bộ tài liệu Mục tiêu, Phạm vi thực hiện và Bản cam kết sản phẩm cuối cùng cùng bộ metric đánh giá của đề tài trong thư mục `docs/bao-cao-do-an/` (Bảng A.1). Bản scan có chữ ký của sinh viên, giảng viên hướng dẫn và xác nhận của Bộ môn Công nghệ Phần mềm được chèn vào khung bên dưới khi nộp bản đóng quyển.
+Phụ lục này lưu trữ bộ tài liệu Mục tiêu, Phạm vi thực hiện và Bản cam kết sản phẩm cuối cùng cùng bộ metric đánh giá của đề tài trong thư mục `docs/bao-cao-do-an/` (Bảng A.1), đồng thời đính kèm đầy đủ hai biểu mẫu chính thức **Đề cương đồ án (Mẫu 4)** và **Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá (Mẫu 4B)** của Khoa Công nghệ Thông tin để sinh viên, giảng viên hướng dẫn và đại diện Bộ môn ký xác nhận khi nộp bản đóng quyển.
 
 **Bảng A.1. Hồ sơ đề cương và bản cam kết đã hoàn thiện**
 
@@ -1185,9 +1185,9 @@ Phụ lục này lưu trữ bộ tài liệu Mục tiêu, Phạm vi thực hiệ
 | 1 | Mục tiêu của đề tài | `MUC_TIEU_DE_TAI.md`, `23110238_VuMinhKhang_MucTieuDeTai.docx` | Phân tích 4 điểm nghẽn, mục tiêu tổng quát và 4 mục tiêu cụ thể MT-01 đến MT-04 |
 | 2 | Phạm vi thực hiện của đề tài | `PHAM_VI_THUC_HIEN_DE_TAI.md`, `23110238_VuMinhKhang_PhamViThucHienDeTai.docx` | 5 chu trình nghiệp vụ, 42 FR (9 phân hệ), NFR, kiến trúc 4 tầng và giới hạn phạm vi |
 | 3 | Bản cam kết sản phẩm và metric | `CAM_KET_SAN_PHAM_VA_METRIC_DANH_GIA.md`, `23110238_VuMinhKhang_CamKetSanPhamVaMetric.docx` | Cam kết trạng thái Demo-Ready và 4 nhóm metric định lượng kèm lệnh kiểm chứng |
+| 4 | Bộ biểu mẫu chính thức Mẫu 4, 4B, 4C | `23110238_VuMinhKhang_Mau4_4B_4C_DeCuongCamKetTienDo.docx` / `.pdf` | Biểu mẫu Đề cương (Mẫu 4), Bản cam kết & Metric (Mẫu 4B) và Sổ tiến độ 15 tuần (Mẫu 4C) |
 
-> **[VỊ TRÍ CHÈN BẢN SCAN CÓ CHỮ KÝ]**  
-> *Chèn bản scan Đề cương đề tài (Mẫu 4) và Bản cam kết sản phẩm cuối cùng cùng bộ metric đánh giá (Mẫu 4B) có chữ ký của sinh viên, giảng viên hướng dẫn và kết luận rà soát của Bộ môn.*
+*(Bản đầy đủ **Mẫu 4 – Đề cương đồ án** và **Mẫu 4B – Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá** đã được nhúng trực tiếp trong bản Word/PDF của báo cáo và xuất thành tệp độc lập `23110238_VuMinhKhang_Mau4_4B_4C_DeCuongCamKetTienDo.docx`/`.pdf`.)*
 
 ---
 
@@ -1218,26 +1218,9 @@ Bảng B.1 ghi lại các lần sử dụng công cụ trợ lý AI (Google Anti
 
 # PHỤ LỤC C. SỔ THEO DÕI TIẾN ĐỘ HẰNG TUẦN
 
-Bảng C.1 tổng hợp tiến độ 15 tuần đối chiếu trực tiếp từ chuỗi tệp báo cáo tuần `docs/BAO_CAO_TIEN_DO_TUAN_01.md` đến `docs/BAO_CAO_TIEN_DO_TUAN_15.md`. Bản in có xác nhận của giảng viên hướng dẫn (Mẫu 4C) được kẹp trong hồ sơ nộp bản cứng.
+Phụ lục này trình bày đầy đủ **Sổ theo dõi tiến độ hằng tuần (Mẫu 4C)** trong suốt 15 tuần của học kỳ, đối chiếu trực tiếp với chuỗi tệp `docs/BAO_CAO_TIEN_DO_TUAN_01.md` đến `docs/BAO_CAO_TIEN_DO_TUAN_15.md`, lịch sử commit Git và trạng thái duyệt báo cáo tuần trên cổng quản lý đề tài Khoa CNTT (`projects-fit.hcmute.edu.vn`).
 
-**Bảng C.1. Tổng hợp tiến độ thực hiện hằng tuần (Tuần 1 – Tuần 15)**
-
-| Tuần | Thời gian | Nội dung hoàn thành | Minh chứng |
-| :---: | :---: | :--- | :--- |
-| 01 | 01–07/09/2026 | Khảo sát nhu cầu, phỏng vấn bên liên quan, so sánh 5 nền tảng, viết FR/NFR | `docs/phase-1-requirements/01..06`, `TUAN_01` |
-| 02 | 08–14/09/2026 | Đặc tả Use Case, thiết kế CSDL MySQL 8.0 chuẩn 3NF, DDL và Seed Data | `07_USE_CASE_SPECIFICATIONS.md`, `phase-2-design/01..03`, `TUAN_02` |
-| 03 | 15–21/09/2026 | Khởi tạo Frontend React 19 + TS + Vite + Tailwind, dựng Trang chủ và Layout | `HomePage`, `Navbar`, `Footer`, `TUAN_03` |
-| 04 | 22–28/09/2026 | Trang Tìm việc Master-Detail 2 cột, lọc đa tiêu chí và kết nối Backend | `JobsPage`, `JobDetailPanel`, `67bb96a`–`e66e6a6`, `TUAN_04` |
-| 05–06 | 29/09–05/10/2026 | REST API Spring Boot 3.3, JWT + HttpOnly Cookie, RBAC, Swagger và MockMvc | Hệ thống REST lõi ban đầu, `TUAN_06` |
-| 07 | 06–12/10/2026 | Nối luồng thật Ứng viên/HR, bỏ dữ liệu giả, song ngữ VI–EN, chốt mục tiêu – phạm vi | `4b50353`–`56d5da6`, mốc 50% thời gian |
-| 08 | 13–19/10/2026 | Flyway V2: đội ngũ 3 cấp RBAC, lời mời token, email `.ics`, Scorecard và chat STOMP | `phase-3-implementation/01..03`, Phase F E2E, `TUAN_08` |
-| 09 | 20–26/10/2026 | AI Resume Parser, ATS Matching, Cover Letter, Talent Pool, Analytics và Admin 6 trang | `ee10c96`, `1b5178d`, Phase G–I E2E, `TUAN_09` |
-| 10 | 27/10–02/11/2026 | Google OAuth2, huấn luyện và nối PyTorch Bi-Encoder v3.0, email hàng loạt, gợi ý 4 trụ cột | `talentbridge-ai-engine`, `evaluation_metrics.json`, `TUAN_10` |
-| 11 | 03–09/11/2026 | Xuất CSV UTF-8 BOM, Đánh giá công ty (V4), bảo mật OAuth/RBAC, Docker Compose | `89e756b`–`8886984`, Phase J E2E, `TUAN_11` |
-| 12 | 10–18/11/2026 | Ca biên CV 2 cột/DOCX/NFD, đồng nghĩa song ngữ, mở rộng 22 công ty và 88 tin (V5) | `9b72be3`, `06_AI_EVALUATION`, 111 JUnit 5, `TUAN_12` |
-| 13 | 19/11–12/12/2026 | CV Builder WYSIWYG (V6, Ctrl+Z, PDF UTF-8), lọc đa kỹ năng, VIP (V7–V8), bảo mật vòng 2 | 142/142 JUnit 5, Phase K–N (103/103), `TUAN_13` |
-| 14 | 13–21/12/2026 | Thực nghiệm Vòng 1; hệ thiết kế `DESIGN.md`, Hero ngày – đêm, 51 Waves Playwright; đo Vòng 2 | `77a4ec8` → `598200d`, `impeccable = []`, SUS = 84,5, `TUAN_14` |
-| 15 | 22–26/12/2026 | Pipeline CI/CD 6 chặng, `CONTRIBUTING.md`, đo lại metric, sơ đồ màu, báo cáo chuẩn mẫu & OMML | Báo cáo `.md`/`.docx` chuẩn mẫu, `TUAN_15` |
+*(Bản đầy đủ **Mẫu 4C – Sổ theo dõi tiến độ hằng tuần (15 tuần, 6 cột)** đã được nhúng trực tiếp trong bản Word/PDF của báo cáo và tệp `23110238_VuMinhKhang_Mau4_4B_4C_DeCuongCamKetTienDo.docx`/`.pdf`.)*
 
 ---
 
@@ -1260,6 +1243,8 @@ Các buổi phỏng vấn bán cấu trúc (20–30 phút/người, thực hiệ
 | PV-07 | Hội đồng PV | Engineering Manager | Không muốn bị rối bởi các đơn ứng tuyển ngoài phạm vi phụ trách | Phân quyền `INTERVIEWER` chỉ xem hồ sơ được phân công (BR-06) |
 
 ## D.2. TỔNG HỢP KHẢO SÁT TRỰC TUYẾN (KS-01, n = 38 PHIẾU)
+
+Bảng D.2 tổng hợp tỷ lệ đồng thuận của 38 sinh viên năm 3–4 và ứng viên trẻ tham gia khảo sát trực tuyến (KS-01).
 
 **Bảng D.2. Kết quả khảo sát 38 sinh viên năm 3–4 và ứng viên trẻ**
 
@@ -1348,6 +1333,8 @@ Pipeline `.github/workflows/ci-cd.yml` gồm sáu chặng chạy nối tiếp: `
 # PHỤ LỤC H. HỒ SƠ THỰC NGHIỆM NGƯỜI DÙNG
 
 ## H.1. DANH SÁCH NGƯỜI THAM GIA (ẨN DANH) VÀ KẾT QUẢ HAI VÒNG
+
+Bảng H.1 trình bày kết quả hoàn thành tác vụ và điểm khả năng sử dụng SUS của 12 người dùng mục tiêu qua hai vòng thực nghiệm.
 
 **Bảng H.1. Kết quả thực nghiệm trên 12 người dùng (Vòng 1 và Vòng 2)**
 
