@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 22
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "22"
@@ -84,11 +84,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 22
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "22"
           cache: maven
+
+      - name: Initialize Base MySQL Schema (V1 DDL)
+        env:
+          MYSQL_PWD: ${{ secrets.CI_DB_PASSWORD || '123456' }}
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root --default-character-set=utf8mb4 ai_recruitment_db < docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql
 
       - name: Run JUnit 5 Tests (142 tests) & JaCoCo 0.8.12 Coverage
         working-directory: backend
