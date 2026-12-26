@@ -2,7 +2,7 @@
 
 - **Đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)
 - **Sinh viên thực hiện:** Vũ Minh Khang — **MSSV:** `23110238`
-- **Giảng viên hướng dẫn:** [Học hàm, Học vị. Họ và tên GVHD]
+- **Giảng viên hướng dẫn:** ThS. Nguyễn Thủy An
 - **Khoa / Bộ môn:** Khoa Công nghệ Thông tin — Bộ môn Công nghệ Phần mềm
 - **Thời gian hoàn thiện:** Tháng 12 năm 2026
 
@@ -582,7 +582,7 @@ Cơ sở dữ liệu MySQL 8.0 gồm 38 bảng vật lý (26 thực thể JPA ho
 | | `match_score` | `DECIMAL(5,2)` | Điểm phù hợp CV–JD lưu kèm để sắp xếp và thống kê |
 | | `applied_at`, `updated_at` | `DATETIME(3)` | Thời điểm nộp đơn và lần cập nhật gần nhất (UTC) |
 
-**Bảng 3.5. Trích từ điển dữ liệu của hai thực thể `cv_documents` và `user_subscriptions`**
+**Bảng 3.5. Từ điển dữ liệu thực thể `cv_documents` và `user_subscriptions`**
 
 | Bảng | Thuộc tính | Kiểu dữ liệu | Mô tả và ràng buộc |
 | :--- | :--- | :--- | :--- |
@@ -1243,7 +1243,7 @@ Bảng C.1 tổng hợp tiến độ 15 tuần đối chiếu trực tiếp từ
 
 # PHỤ LỤC D. BIÊN BẢN KHẢO SÁT VÀ PHỎNG VẤN
 
-## D.1. Tóm tắt biên bản phỏng vấn (7 người tham gia ẩn danh)
+## D.1. TÓM TẮT BIÊN BẢN PHỎNG VẤN (7 NGƯỜI THAM GIA ẨN DANH)
 
 Các buổi phỏng vấn bán cấu trúc (20–30 phút/người, thực hiện tháng 09/2026) ghi nhận trực tiếp điểm nghẽn và yêu cầu ưu tiên của ba nhóm người dùng (Bảng D.1).
 
@@ -1259,7 +1259,7 @@ Các buổi phỏng vấn bán cấu trúc (20–30 phút/người, thực hiệ
 | PV-06 | Hội đồng PV | Tech Lead Backend (8 năm) | Thiếu thang điểm chấm thống nhất giữa các thành viên hội đồng | Scorecard 4 tiêu chí và ghi chú nội bộ ẩn với ứng viên (FR-31) |
 | PV-07 | Hội đồng PV | Engineering Manager | Không muốn bị rối bởi các đơn ứng tuyển ngoài phạm vi phụ trách | Phân quyền `INTERVIEWER` chỉ xem hồ sơ được phân công (BR-06) |
 
-## D.2. Tổng hợp khảo sát trực tuyến (KS-01, n = 38 phiếu)
+## D.2. TỔNG HỢP KHẢO SÁT TRỰC TUYẾN (KS-01, n = 38 PHIẾU)
 
 **Bảng D.2. Kết quả khảo sát 38 sinh viên năm 3–4 và ứng viên trẻ**
 
@@ -1288,7 +1288,7 @@ Kết quả chạy các công cụ kiểm soát chất lượng mã nguồn trê
 
 # PHỤ LỤC F. HỒ SƠ KIỂM THỬ
 
-## F.1. Danh sách 23 lớp kiểm thử Backend JUnit 5 (142/142 PASS)
+## F.1. DANH SÁCH 23 LỚP KIỂM THỬ BACKEND JUNIT 5 (142/142 PASS)
 
 Bảng F.1 liệt kê toàn bộ 23 lớp kiểm thử Backend chạy bằng lệnh `mvn org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report` ngày 23/12/2026.
 
@@ -1321,7 +1321,7 @@ Bảng F.1 liệt kê toàn bộ 23 lớp kiểm thử Backend chạy bằng l�
 | 23 | `service.SubscriptionServiceTest` | Unit | 7 | PASS | 0,36 s |
 | | **Tổng cộng Backend (23 lớp)** | | **142** | **100% PASS** | **01:29 phút** |
 
-## F.2. Kiểm thử dịch vụ AI (4/4 PASS) và 15 bộ Playwright E2E
+## F.2. KIỂM THỬ DỊCH VỤ AI (4/4 PASS) VÀ 15 BỘ PLAYWRIGHT E2E
 
 - AI Engine (`talentbridge-ai-engine/tests/test_ai_engine.py`, 4/4 PASS trong 12,18 s): kiểm tra chuẩn hóa NFD tiếng Việt, tải thật 199/199 tensor MiniLM-L12-v2 trên `/health`, `/metrics`, `/predict`, từ chối đầu vào âm/quá cỡ (HTTP 422) và ranh giới từ tránh khớp nhầm chuỗi con.
 - 15 bộ Playwright E2E (100% PASS): `test_phase_b_public.cjs`, `test_phase_c_candidate.cjs`, `test_phase_d_employer.cjs`, `test_phase_e_full_flow.cjs`, `test_phase_f_enterprise_flow.cjs`, `test_phase_g_ai_and_analytics.cjs`, `test_phase_h_talent_pool_and_recommendations.cjs`, `test_phase_i_admin_governance.cjs`, `test_phase_j_week11.cjs`, `test_phase_k_cv_builder.cjs` (27/27), `test_phase_l_multi_skill.cjs` (14/14), `test_phase_m_vip_plan.cjs` (33/33), `test_phase_n_advanced_search.cjs` (29/29), `test_language_switch.cjs`, `test_en_deep_verification.cjs` (27/27), cùng các kịch bản xác minh `test_progress_tracker.cjs`, `test_real_backend_flow.cjs` và `verify_w51_final.cjs`.
@@ -1347,7 +1347,7 @@ Pipeline `.github/workflows/ci-cd.yml` gồm sáu chặng chạy nối tiếp: `
 
 # PHỤ LỤC H. HỒ SƠ THỰC NGHIỆM NGƯỜI DÙNG
 
-## H.1. Danh sách người tham gia (ẩn danh) và kết quả hai vòng
+## H.1. DANH SÁCH NGƯỜI THAM GIA (ẨN DANH) VÀ KẾT QUẢ HAI VÒNG
 
 **Bảng H.1. Kết quả thực nghiệm trên 12 người dùng (Vòng 1 và Vòng 2)**
 
@@ -1367,7 +1367,7 @@ Pipeline `.github/workflows/ci-cd.yml` gồm sáu chặng chạy nối tiếp: `
 | U12 | Hội đồng PV | Senior Fullstack Engineer | 4/5 | 5/5 | 72,5 | 85,0 | +12,5 |
 | | **Tổng / TB** | **12 người dùng mục tiêu** | **80,0% (48/60)** | **95,0% (57/60)** | **69,5** | **84,5** | **+15,0** |
 
-## H.2. Thang đo SUS sử dụng trong thực nghiệm
+## H.2. THANG ĐO SUS SỬ DỤNG TRONG THỰC NGHIỆM
 
 Mỗi người tham gia đánh giá 10 câu chuẩn của Brooke [4] trên thang Likert 1–5 (câu lẻ lấy điểm trừ 1, câu chẵn lấy 5 trừ điểm, nhân tổng với 2,5 để quy về thang 100): (1) muốn sử dụng hệ thống thường xuyên; (2) thấy hệ thống phức tạp không cần thiết; (3) thấy hệ thống dễ sử dụng; (4) cần hỗ trợ kỹ thuật mới dùng được; (5) các chức năng tích hợp mạch lạc; (6) thấy có nhiều điểm thiếu nhất quán; (7) đa số người dùng sẽ nhanh làm quen; (8) thấy hệ thống cồng kềnh khi thao tác; (9) cảm thấy tự tin khi sử dụng; (10) phải học nhiều thứ trước khi bắt đầu dùng.
 
@@ -1392,12 +1392,12 @@ Các minh chứng định lượng có thể kiểm tra trực tiếp trong repo
 
 # PHỤ LỤC K. HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG
 
-## K.1. Yêu cầu môi trường và cài đặt
+## K.1. YÊU CẦU MÔI TRƯỜNG VÀ CÀI ĐẶT
 
 - Cách 1 — Chạy bằng Docker Compose (khuyến nghị): cài Docker Desktop ≥ 24.0; sao chép `.env.example` thành `.env`, rồi chạy `docker compose up --build -d` tại thư mục gốc `ai-recruitment-platform`. Kiểm tra trạng thái bằng `docker compose ps`, sau đó truy cập web tại `http://localhost:5173`, Swagger tại `http://localhost:8080/swagger-ui/index.html` và AI Health tại `http://localhost:8000/health`.
 - Cách 2 — Chạy trực tiếp trên máy phát triển: cài JDK 22, Maven 3.9+, Node.js 22+, MySQL 8.0 và Python 3.12 (cài `requirements.txt` trong `../talentbridge-ai-engine`). Tạo CSDL `ai_recruitment_db` và nạp hai tệp `docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql`, `03_SEED_DATA.sql` (Flyway tự chạy V2–V8 khi Backend khởi động). Sau đó lần lượt khởi chạy AI Engine (`python main.py` cổng 8000), Backend (`mvn spring-boot:run` cổng 8080) và Frontend (`npm install && npm run dev -- --port 5173`).
 
-## K.2. Tài khoản dùng thử cho Hội đồng
+## K.2. TÀI KHOẢN DÙNG THỬ CHO HỘI ĐỒNG
 
 Trang `/login` có sẵn nút đăng nhập nhanh cho ba vai trò với mật khẩu chung `Password@123` (Bảng K.1).
 
