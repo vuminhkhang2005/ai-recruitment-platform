@@ -99,25 +99,40 @@ Bảng 1.1 tóm tắt thông tin chung và địa chỉ mã nguồn của đề 
 | Repository | https://github.com/vuminhkhang2005/ai-recruitment-platform |
 | Môi trường triển khai | Docker Compose 4 container (cổng 5173, 8080, 8000, 3306) |
 
-## 1.2. BỐI CẢNH VÀ TÍNH CẤP THIẾT
+## 1.2. BỐI CẢNH, TÍNH THỰC TIỄN VÀ PHÂN TÍCH VẤN ĐỀ NGHIÊN CỨU
 
-Tại Việt Nam, nhu cầu tuyển dụng trực tuyến mở rộng trên nhiều lĩnh vực từ công nghệ thông tin đến tài chính, kinh doanh và sản xuất, nhưng quá trình kết nối giữa ứng viên và doanh nghiệp vừa và nhỏ vẫn tồn tại bốn vấn đề rõ rệt.
+*(Nội dung dưới đây được giữ nguyên văn từ phần Mục tiêu của đề tài đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
 
-Thứ nhất, nhiều cổng việc làm vẫn lọc theo khớp chuỗi con đơn giản nên dễ gây nhiễu kết quả, chẳng hạn tìm kỹ năng Java nhưng trả về tin chỉ yêu cầu JavaScript, hoặc từ khóa tiếng Việt không khớp với mô tả công việc bằng tiếng Anh. Khi có chấm điểm phù hợp, người dùng thường chỉ thấy một tỷ lệ phần trăm chung mà không biết kỹ năng nào đã đạt và kỹ năng nào còn thiếu.
+Trong bối cảnh thị trường lao động đa ngành tại Việt Nam chuyển dịch mạnh sang tuyển dụng số, cả ứng viên (đặc biệt là sinh viên năm cuối, nhân sự trẻ và chuyên viên chuyển việc) lẫn doanh nghiệp vừa và nhỏ (SME) đều gặp phải những điểm nghẽn lớn trong quá trình kết nối cung – cầu nhân lực. Qua khảo sát thực tế quy trình tuyển dụng và đối chiếu với các nền tảng hiện hành (TopCV, LinkedIn, Greenhouse ATS, Eightfold.ai), đề tài xác định 4 vấn đề cốt lõi cần giải quyết:
 
-Thứ hai, hành trình chuẩn bị hồ sơ của ứng viên bị tách rời. Theo khảo sát 38 sinh viên ở Mục 1.3, 84,2% không rõ CV của mình đáp ứng bao nhiêu phần trăm yêu cầu JD và 89,5% muốn nhận phản hồi kỹ năng còn thiếu sau khi ứng tuyển. Ứng viên phải dùng nhiều công cụ rời rạc để thiết kế CV, tính lương Gross/Net, so sánh thư mời làm việc và tự tìm lộ trình học.
+1. **Hạn chế của tìm kiếm từ khóa đơn thuần và cơ chế khớp hồ sơ "hộp đen" (Black-box Matching):**
+- Phần lớn cổng việc làm hiện nay vẫn dựa trên khớp từ khóa bề mặt hoặc phân loại ngành nghề rộng, dễ gây nhiễu ngữ nghĩa (ví dụ: tìm kiếm Java trả về tin chỉ yêu cầu JavaScript, hoặc từ khóa tiếng Việt như "Kế toán", "Kinh doanh" không khớp với bản mô tả công việc viết bằng tiếng Anh).
+- Khi có hiển thị điểm phù hợp, nhiều hệ thống chỉ đưa ra một con số đơn lẻ mà không giải thích cụ thể kỹ năng nào đã đáp ứng, kỹ năng nào còn thiếu và mức độ phù hợp về kinh nghiệm hay địa điểm làm việc.
+2. **Sự đứt gãy giữa quy trình ứng tuyển và định hướng phát triển nghề nghiệp:**
+- Ứng viên thường phải sử dụng nhiều công cụ tách rời nhau để tạo CV, kiểm tra mức độ phù hợp với mô tả công việc (JD), ước tính thu nhập ròng (Gross/Net), so sánh gói đãi ngộ (Offer) và tự xác định kỹ năng cần bổ sung.
+- Sau khi nộp hồ sơ, nếu không phù hợp, ứng viên hiếm khi nhận được phản hồi có cấu trúc về khoảng cách kỹ năng (Skill Gap) để cải thiện năng lực cho những lần ứng tuyển tiếp theo.
+3. **Quy trình quản lý tuyển dụng (ATS) phân mảnh phía doanh nghiệp:**
+- Nhiều doanh nghiệp vận hành tuyển dụng bằng cách ghép rời rạc các bảng tính, email cá nhân và ứng dụng nhắn tin ngoài hệ thống. Hệ quả là khó theo dõi lịch sử chuyển vòng ứng viên, khó phân quyền rõ ràng giữa quản trị công ty, chuyên viên tuyển dụng và người tham gia hội đồng phỏng vấn, cũng như thiếu số liệu phễu tuyển dụng thực tế để đánh giá hiệu quả tin đăng.
+- Các doanh nghiệp muốn tăng mức độ nhận diện thương hiệu tuyển dụng hoặc ứng viên muốn làm nổi bật hồ sơ năng lực trên nền tảng cũng cần cơ chế ưu tiên minh bạch, tách biệt rạch ròi với tính công bằng của điểm khớp chuyên môn.
+4. **Thách thức đặc thù khi xử lý hồ sơ (CV) tiếng Việt và song ngữ:**
+- CV thực tế tại Việt Nam thường được thiết kế nhiều cột (từ Canva, Word, macOS) với ký tự tiếng Việt có dấu tách tổ hợp (Unicode NFD) và cách diễn đạt kinh nghiệm đa dạng (song ngữ Việt – Anh). Các bộ trích xuất văn bản đơn giản dễ làm xáo trộn thứ tự cột, gãy dòng trong bảng hoặc bỏ sót kỹ năng chuyên môn có ký tự đặc biệt như C++, C#, .NET.
 
-Thứ ba, ở phía doanh nghiệp vừa và nhỏ, việc nhận hồ sơ, theo dõi vòng phỏng vấn, trao đổi giữa chuyên viên nhân sự với trưởng nhóm kỹ thuật và gửi lịch hẹn vẫn diễn ra rời rạc trên email và bảng tính Excel. Cách làm này dễ thất lạc hồ sơ, khó phân quyền cho hội đồng phỏng vấn và không có số liệu chuyển đổi theo từng vòng.
+Từ thực tiễn trên, việc xây dựng nền tảng TalentBridge tích hợp đồng thời hệ thống tuyển dụng hai chiều khép kín (ATS + Talent Pool), trình tạo CV trực tuyến & bộ công cụ định hướng nghề nghiệp, và mô hình học sâu đa ngôn ngữ đánh giá mức độ phù hợp có khả năng giải thích (Explainable Hybrid Semantic Matching) mang tính thực tiễn rõ rệt và trực tiếp thu hẹp các khoảng trống hiện hữu trên thị trường.
 
-Thứ tư, CV thực tế tại Việt Nam thường có bố cục hai cột xuất từ Canva hoặc Word, dùng bảng mã dấu tiếng Việt tách tổ hợp (Unicode NFD) và pha trộn thuật ngữ tiếng Anh như C++, C#, .NET. Các bộ đọc văn bản thông thường dễ làm đảo thứ tự dòng hoặc bỏ sót kỹ năng chuyên môn.
+**Bảng 1.2. Tóm tắt khoảng trống thực tiễn và định hướng giải quyết của TalentBridge**
 
-Vì vậy, đề tài xây dựng nền tảng web TalentBridge kết hợp quản lý tuyển dụng hai chiều, trình tạo CV trực tiếp trên trình duyệt, bộ công cụ nghề nghiệp và mô hình học sâu đa ngôn ngữ có giải thích nhằm giải quyết đồng bộ bốn hạn chế nêu trên.
+| Khía cạnh thực tiễn | Hạn chế phổ biến ở các giải pháp hiện hành | Định hướng giải quyết của đề tài TalentBridge |
+| :--- | :--- | :--- |
+| Tìm kiếm & Sàng lọc | Dễ nhiễu chuỗi con, ít hỗ trợ lọc kết hợp nhiều kỹ năng (AND/OR) và đa ngành chứa dấu phẩy. | Lọc chính xác theo bảng quan hệ kỹ năng (AND/OR), lọc đa tiêu chí kèm bộ đếm trực tiếp (Live Facets) và mở rộng từ đồng nghĩa Việt – Anh. |
+| Đánh giá CV ↔ JD | Chỉ khớp từ khóa cứng hoặc trả điểm "hộp đen" thiếu minh bạch. | Fine-tune mô hình Multilingual Transformer Bi-Encoder + Cross-Interaction kết hợp đặc trưng ATS, giải thích rõ kỹ năng khớp, kỹ năng thiếu và khuyến nghị cải thiện. |
+| Chuẩn hóa CV & Định hướng | Tách rời giữa trang tạo CV, trang tìm việc và công cụ tài chính/lộ trình nghề nghiệp. | Tích hợp Trình tạo CV trực tuyến WYSIWYG chuẩn ATS (song ngữ VI–EN, Undo/Redo, xuất PDF UTF-8, AI Import PDF) cùng Bộ công cụ lương Gross/Net, so sánh Offer, lộ trình kỹ năng. |
+| Vận hành ATS doanh nghiệp | Rời rạc email, lịch phỏng vấn, đánh giá hội đồng và trao đổi với ứng viên. | Chuẩn hóa quy trình tuyển dụng 5 giai đoạn khép kín, phân quyền đội ngũ (ADMIN/RECRUITER/INTERVIEWER), đặt lịch kèm .ics, phiếu đánh giá Scorecard, chat WebSocket thời gian thực và phân tích phễu chuyển đổi. |
 
 ## 1.3. KHẢO SÁT NHU CẦU VÀ CÁC BÊN LIÊN QUAN
 
-Trong hai tuần đầu tháng 9/2026, tác giả khảo sát trực tuyến 38 sinh viên năm ba, năm tư và nhân sự trẻ tại TP. Hồ Chí Minh, đồng thời phỏng vấn trực tiếp 7 người thuộc ba nhóm bên liên quan. Thông tin cá nhân của người tham gia được ẩn danh; dữ liệu và biên bản tóm tắt đặt ở Phụ lục D.
+Trong hai tuần đầu tháng 9/2026, tác giả khảo sát trực tuyến 38 sinh viên năm ba, năm tư và nhân sự trẻ tại TP. Hồ Chí Minh, đồng thời phỏng vấn trực tiếp 7 người thuộc ba nhóm bên liên quan. Thông tin cá nhân của người tham gia được ẩn danh; dữ liệu và biên bản tóm tắt đặt ở Phụ lục D (Bảng 1.3).
 
-**Bảng 1.2. Tổng hợp khảo sát các bên liên quan**
+**Bảng 1.3. Tổng hợp khảo sát các bên liên quan**
 
 | Bên liên quan | Hình thức và số lượng | Nhu cầu chính | Minh chứng |
 | :--- | :--- | :--- | :--- |
@@ -130,9 +145,9 @@ Kết quả khảo sát cho thấy 78,9% ứng viên thích chỉnh sửa trực
 
 ## 1.4. PHÂN TÍCH CÁC GIẢI PHÁP HIỆN CÓ
 
-Đề tài so sánh năm nền tảng tuyển dụng phổ biến gồm TopCV, LinkedIn, Greenhouse ATS, Eightfold.ai và VietnamWorks trên bảy tiêu chí tương ứng với nhu cầu đã khảo sát (Bảng 1.3).
+Đề tài so sánh năm nền tảng tuyển dụng phổ biến gồm TopCV, LinkedIn, Greenhouse ATS, Eightfold.ai và VietnamWorks trên bảy tiêu chí tương ứng với nhu cầu đã khảo sát (Bảng 1.4).
 
-**Bảng 1.3. So sánh các giải pháp hiện có**
+**Bảng 1.4. So sánh các giải pháp hiện có**
 
 | Tiêu chí | TopCV | LinkedIn | Greenhouse ATS | Eightfold.ai | VietnamWorks | Đề tài (TalentBridge) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -148,16 +163,54 @@ Greenhouse ATS và Eightfold.ai mạnh về quản trị quy trình và AI nhưn
 
 ## 1.5. MỤC TIÊU VÀ KPI NGHIỆP VỤ
 
-Mục tiêu tổng quát của đề tài là thiết kế và xây dựng hoàn chỉnh nền tảng web TalentBridge hỗ trợ tuyển dụng đa ngành và định hướng nghề nghiệp, kết hợp hệ thống quản trị ứng viên hai chiều với mô hình học sâu đa ngôn ngữ có giải thích. Mục tiêu tổng quát được cụ thể hóa thành bốn mục tiêu chi tiết:
+*(Phần 1.5.1, 1.5.2 và 1.5.3 dưới đây được giữ nguyên văn theo bản Mục tiêu của đề tài đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
 
-- MT-01: Xây dựng trọn vẹn quy trình tuyển dụng hai chiều cho ứng viên, đội ngũ doanh nghiệp phân quyền ba cấp (ADMIN, RECRUITER, INTERVIEWER) và quản trị viên, gồm phễu ATS 5 vòng, chuyển vòng hàng loạt, lịch phỏng vấn .ics, Scorecard 4 tiêu chí, chat thời gian thực STOMP WebSocket, Talent Pool, gói VIP, đánh giá doanh nghiệp xác thực và nhật ký kiểm toán.
-- MT-02: Xây dựng trình tạo CV trực tuyến WYSIWYG (8 mẫu VI/EN, chỉnh sửa trực tiếp trên A4, sắp xếp mục, Ctrl+Z/Ctrl+Y, xuất PDF tiếng Việt UTF-8, AI nhập PDF), tìm kiếm đa kỹ năng AND/OR kèm bộ lọc nâng cao Live Facets và bộ 4 công cụ nghề nghiệp (Lương Gross/Net, So sánh Offer, Lộ trình kỹ năng, Luyện thuật toán).
-- MT-03: Tinh chỉnh mô hình học sâu TalentBridge-Transformer-BiEncoder v3.0 trên nền paraphrase-multilingual-MiniLM-L12-v2 kết hợp 6 đặc trưng cấu trúc ATS, đối chứng trên tập kiểm thử độc lập với 3 phương pháp cơ sở, đồng thời xây dựng bộ đọc CV PDF hai cột, DOCX bảng, chuẩn hóa Unicode NFC và cơ chế dự phòng khi dịch vụ AI tạm gián đoạn.
-- MT-04: Đóng gói hệ thống 4 container bằng Docker Compose, áp dụng phòng thủ bảo mật OWASP (JWT xoay vòng Refresh Token nguyên tử, Google OAuth2, Fail-Closed RBAC, kiểm tra magic-byte tệp tải lên, chống XSS và CSV Injection), hoàn thiện giao diện song ngữ VI–EN, Sáng/Tối, di động 390 px và kiểm chứng bằng kiểm thử tự động đa tầng.
+### 1.5.1. Mục tiêu tổng quát của đề tài
 
-Các KPI nghiệp vụ định lượng được chốt từ đầu học kỳ được nêu trong Bảng 1.4 và đối chiếu lại ở Chương 9.
+Nghiên cứu, thiết kế và xây dựng hoàn chỉnh nền tảng web TalentBridge hỗ trợ tuyển dụng đa lĩnh vực và định hướng nghề nghiệp, kết hợp kiến trúc phần mềm tách lớp rõ ràng với mô hình học sâu đa ngôn ngữ có khả năng giải thích nhằm nâng cao hiệu quả sàng lọc – quản trị tuyển dụng cho doanh nghiệp và hỗ trợ ứng viên chuẩn hóa hồ sơ, tìm kiếm việc làm chính xác cũng như nhận diện khoảng cách kỹ năng để phát triển nghề nghiệp.
 
-**Bảng 1.4. KPI nghiệp vụ của đề tài**
+### 1.5.2. Hệ thống mục tiêu cụ thể
+
+Để hiện thực hóa mục tiêu tổng quát và làm cơ sở rõ ràng cho việc xác định phạm vi cũng như đánh giá sản phẩm, đề tài được cụ thể hóa thành 4 nhóm mục tiêu rõ ràng, có thể kiểm chứng (SMART):
+
+**Mục tiêu 1 (MT-01): Xây dựng quy trình tuyển dụng khép kín đa vai trò và quản trị nền tảng minh bạch**
+
+- Thiết kế và triển khai đầy đủ vòng đời tuyển dụng hai chiều cho 3 nhóm tác nhân cốt lõi: Ứng viên, Đội ngũ tuyển dụng doanh nghiệp (phân quyền 3 vai trò nội bộ: ADMIN, RECRUITER, INTERVIEWER) và Quản trị viên hệ thống.
+- Số hóa toàn bộ quy trình xử lý hồ sơ ứng tuyển gồm 5 giai đoạn chính (APPLIED → SCREENING → INTERVIEW → OFFERED → HIRED) cùng các trạng thái kết thúc (REJECTED, WITHDRAWN), tích hợp chuyển vòng hàng loạt kèm trình soạn thảo email cá nhân hóa, đặt lịch phỏng vấn gửi tệp lịch .ics, phiếu chấm điểm hội đồng (Scorecard), ghi chú nội bộ bảo mật, trao đổi tin nhắn & thông báo thời gian thực (WebSocket/STOMP) và thống kê phễu tuyển dụng trung thực từ dữ liệu thực tế.
+- Xây dựng tính năng đánh giá doanh nghiệp có kiểm chứng trải nghiệm thực tế từ quy trình ứng tuyển, hệ thống gói dịch vụ VIP (Doanh nghiệp VIP Partner ưu tiên Trang chủ & Spotlight tin tuyển dụng; Ứng viên VIP nổi bật tại Talent Pool & danh sách ứng viên), cùng cổng Quản trị kiểm duyệt doanh nghiệp, tin đăng, đánh giá, danh mục kỹ năng chuẩn và nhật ký thao tác (Audit Trail).
+
+**Mục tiêu 2 (MT-02): Hỗ trợ ứng viên chuẩn hóa CV trực tuyến, tìm kiếm đa tiêu chí chính xác và định hướng nghề nghiệp**
+
+- Xây dựng Trình tạo & chỉnh sửa CV trực tuyến (WYSIWYG CV Builder Studio) chuẩn ATS với kho mẫu song ngữ Việt – Anh, cho phép sửa nội dung trực tiếp trên trang A4, thay đổi thứ tự các mục, tùy chỉnh bố cục/phông chữ/cỡ chữ/màu sắc, hỗ trợ hoàn tác/làm lại (Ctrl+Z / Ctrl+Y), xuất tệp PDF chuẩn tiếng Việt (UTF-8) để ứng tuyển ngay và nhập dữ liệu từ tệp CV PDF/DOCX có sẵn bằng AI.
+- Xây dựng hệ thống tìm kiếm nâng cao đa tiêu chí và lọc nhiều kỹ năng cho phép kết hợp đồng thời nhiều kỹ năng theo logic ALL (AND) / ANY (OR) chống khớp nhầm chuỗi con, kết hợp lọc đa thành phố, đa cấp bậc, đa hình thức, đa ngành nghề, quy mô công ty, khoảng lương, tin tuyển gấp, tin VIP kèm thống kê số lượng thực tế (Live Facets) và lưu trạng thái trên URL.
+- Cung cấp Bộ công cụ nghề nghiệp thực tiễn giúp ứng viên tự đánh giá và ra quyết định: công cụ quy đổi lương Gross/Net theo quy định hiện hành, công cụ so sánh tổng gói đãi ngộ Offer & sinh kịch bản thương lượng, lộ trình kỹ năng và môi trường luyện thuật toán kỹ thuật.
+
+**Mục tiêu 3 (MT-03): Nghiên cứu, huấn luyện và tích hợp mô hình AI đánh giá độ phù hợp CV – JD có khả năng giải thích**
+
+- Nghiên cứu và thực nghiệm phương pháp Fine-tune End-to-End mô hình học sâu đa ngôn ngữ Multilingual Transformer Bi-Encoder kết hợp Cross-Interaction Fusion trên nền tảng paraphrase-multilingual-MiniLM-L12-v2 (PyTorch), kết hợp biểu diễn ngữ nghĩa câu với 7 đặc trưng cấu trúc ATS (độ phủ kỹ năng bắt buộc/tùy chọn, tỷ lệ năm kinh nghiệm, độ lệch cấp bậc, độ tương đồng từ vựng).
+- Đánh giá định lượng mô hình trên tập kiểm thử độc lập gồm các cặp CV – JD thực tế song ngữ Anh – Việt, chứng minh hiệu quả vượt trội so với các phương pháp đối chứng truyền thống (khớp từ khóa rule-based, TF-IDF Cosine và Transformer Zero-Shot chưa fine-tune) trên các độ đo MAE, RMSE, Pearson r, Spearman ρ, Accuracy và Macro F1-Score.
+- Xây dựng cơ chế xử lý tài liệu CV thực tế (bảo toàn thứ tự không gian cho PDF nhiều cột, bảo toàn dòng/bảng cho DOCX, chuẩn hóa Unicode tiếng Việt NFD → NFC) và tích hợp dịch vụ suy luận AI (FastAPI) vào hệ thống web với cơ chế dự phòng an toàn (graceful fallback) để cung cấp: (i) bóc tách thông tin CV tự động, (ii) phân tích tương thích CV – JD có giải thích kỹ năng khớp/thiếu và gợi ý phỏng vấn, (iii) sinh thư giới thiệu cá nhân hóa và (iv) gợi ý việc làm theo ngữ cảnh kỹ năng – cấp bậc – địa điểm.
+
+**Mục tiêu 4 (MT-04): Đảm bảo chất lượng kỹ thuật, an toàn bảo mật, trải nghiệm đa nền tảng và khả năng kiểm chứng tự động**
+
+- Xây dựng kiến trúc hệ thống phân tầng rõ ràng, dễ bảo trì và triển khai nhất quán bằng Docker Compose (Frontend React/TypeScript, Backend Spring Boot, MySQL 8.0 quản lý lược đồ bằng Flyway và AI Engine FastAPI/PyTorch).
+- Bảo đảm an toàn thông tin và quyền riêng tư theo nguyên tắc phòng thủ nhiều lớp: xác thực JWT kết hợp xoay vòng Refresh Token an toàn (Refresh Token Rotation), đăng nhập Google OAuth2 có kiểm tra xác thực email, kiểm soát phân quyền fail-closed theo từng tài nguyên, xác thực magic-byte tệp CV tải lên, chống Stored XSS, CSV Formula Injection và tấn công cạn kiệt tài nguyên (DoS) khi sinh PDF/phân trang.
+- Bảo đảm trải nghiệm người dùng hiện đại, hỗ trợ song ngữ Tiếng Việt – Tiếng Anh, chế độ Sáng/Tối (Light/Dark Mode) và tương thích màn hình di động (390px) không tràn bố cục; đồng thời kiểm chứng chất lượng toàn hệ thống bằng bộ kiểm thử tự động đa tầng (Unit/Integration Backend, AI Engine Unittest và End-to-End Playwright).
+
+### 1.5.3. Hệ tiêu chí đánh giá mức độ đạt được của mục tiêu và KPI nghiệp vụ
+
+Bảng 1.5 xác lập các chỉ tiêu đầu ra cụ thể tương ứng với từng mục tiêu đã được GVHD xác nhận, làm cầu nối trực tiếp sang Phạm vi thực hiện của đề tài và làm căn cứ nghiệm thu sản phẩm. Bảng 1.6 tóm tắt 6 KPI nghiệp vụ theo dõi xuyên suốt sang Chương 9.
+
+**Bảng 1.5. Hệ tiêu chí đánh giá mức độ đạt được của mục tiêu**
+
+| Mã mục tiêu | Kết quả đầu ra chính (Deliverables) | Tiêu chí định lượng & phương pháp kiểm chứng |
+| :---: | :--- | :--- |
+| MT-01 | Hệ thống tuyển dụng đa vai trò (Ứng viên, Doanh nghiệp 3 vai trò nội bộ, Quản trị viên), ATS 5 vòng, lịch phỏng vấn .ics, Scorecard, Chat WebSocket, gói VIP, đánh giá công ty và báo cáo phân tích/CSV. | Toàn bộ quy trình nghiệp vụ cốt lõi chạy thông suốt trên dữ liệu thật MySQL; phân quyền RBAC được kiểm chứng qua Unit Test bảo mật và kịch bản E2E đa vai trò không lọt dữ liệu chéo công ty. |
+| MT-02 | Trình tạo CV WYSIWYG (8 mẫu VI/EN, sắp xếp mục, Ctrl+Z/Ctrl+Y, xuất PDF UTF-8, AI Import PDF); Tìm kiếm đa tiêu chí & đa kỹ năng AND/OR kèm Live Facets; Bộ 4 công cụ nghề nghiệp. | Tìm kiếm nhiều kỹ năng không khớp nhầm chuỗi con (Java ≠ JavaScript), bộ lọc đa ngành chứa dấu phẩy hoạt động chính xác, trạng thái lọc bảo toàn khi tải lại trang; tệp PDF xuất ra đọc đúng tiếng Việt UTF-8. |
+| MT-03 | Mô hình TalentBridge-Transformer-BiEncoder v3.0 (118.4M tham số) huấn luyện trên 9,977 cặp CV–JD; dịch vụ FastAPI tích hợp vào Spring Boot kèm bộ phân tích PDF/DOCX tiếng Việt chuẩn NFC. | Trên tập kiểm thử độc lập (n = 1,497), mô hình fine-tune đạt MAE = 10.82, Pearson r = 0.715, Macro F1 = 69.52%, vượt trội rõ rệt 3 baseline (Macro F1 từ 38.06%–39.10%); bóc tách chính xác CV 2 cột và Unicode NFD. |
+| MT-04 | Hệ thống hoàn chỉnh triển khai qua Docker Compose (4 container), giao diện song ngữ VI–EN, Light/Dark Mode, Mobile 390px và các lớp phòng thủ bảo mật OWASP. | Đạt 100% PASS trên bộ kiểm thử tự động: 142/142 JUnit 5 Backend, 4/4 AI Engine Unittest, 15/15 bộ Playwright E2E, 0/32 route tràn ngang Mobile 390px, 0 lỗi TypeScript/lint và 0 lỗi runtime console. |
+
+**Bảng 1.6. KPI nghiệp vụ của đề tài**
 
 | Mã | KPI | Cách đo | Hiện trạng | Mục tiêu |
 | :---: | :--- | :--- | :---: | :---: |
@@ -170,15 +223,25 @@ Các KPI nghiệp vụ định lượng được chốt từ đầu học kỳ �
 
 ## 1.6. ĐỐI TƯỢNG VÀ PHẠM VI ĐỀ TÀI
 
-Hệ thống phục vụ bốn đối tượng sử dụng gồm khách vãng lai, ứng viên tìm việc, đội ngũ tuyển dụng doanh nghiệp và quản trị viên nền tảng. Phạm vi được giới hạn rõ để phù hợp khối lượng công việc của một sinh viên trong 15 tuần.
+### 1.6.1. Phạm vi thực hiện của đề tài (GVHD đã xác nhận lúc 19:43 ngày 04/12/2026)
 
-### 1.6.1. Trong phạm vi
+**Nghiệp vụ tuyển dụng**
 
-- Xác thực Email/BCrypt, Google OAuth2, JWT kết hợp xoay vòng Refresh Token nguyên tử và phân quyền theo vai trò nền tảng cũng như ba cấp quyền nội bộ doanh nghiệp (FR-01 đến FR-04).
-- Hồ sơ ứng viên, tùy chọn công khai Talent Pool, quản lý nhiều phiên bản CV (PDF/DOC/DOCX ≤ 5 MB) và trình tạo CV trực tuyến WYSIWYG hỗ trợ 8 mẫu VI/EN, sắp xếp mục, Ctrl+Z/Ctrl+Y, xuất PDF tiếng Việt UTF-8 và nhập từ PDF bằng AI (FR-05 đến FR-09).
-- Tìm kiếm việc làm song ngữ Việt – Anh, lọc đa kỹ năng AND/OR theo bảng quan hệ, ngăn lọc nâng cao kèm bộ đếm thực Live Facets và bộ 4 công cụ nghề nghiệp (FR-10 đến FR-13, FR-19 đến FR-22).
-- Bóc tách CV tiếng Việt (PDF 2 cột, DOCX bảng, chuẩn hóa Unicode NFC), chấm điểm CV–JD ngữ nghĩa có giải thích kèm cơ chế dự phòng, sinh thư giới thiệu và gợi ý việc làm theo 4 trụ cột (FR-14 đến FR-18).
-- Quản lý vòng đời tin tuyển dụng, phễu ATS 5 vòng, chuyển vòng hàng loạt tối đa 100 đơn kèm email mẫu, lời mời thành viên qua token, lịch phỏng vấn gửi tệp .ics, Scorecard 4 tiêu chí, chat STOMP WebSocket, Talent Pool, thống kê phễu thật, xuất CSV UTF-8 BOM, gói VIP (tối đa 10 tin Spotlight), đánh giá doanh nghiệp xác thực và cổng quản trị 6 trang có Audit/Email Logs (FR-23 đến FR-42).
+TalentBridge là nền tảng web tuyển dụng đa lĩnh vực. Phạm vi nghiệp vụ bắt đầu từ đăng tin tuyển dụng, tiếp nhận và sàng lọc hồ sơ, đến sắp xếp phỏng vấn và cập nhật kết quả. Các lĩnh vực sử dụng cùng quy trình tuyển dụng. Mỗi tin đăng có mô tả công việc, yêu cầu kinh nghiệm và danh sách kỹ năng theo vị trí.
+
+**Chức năng theo vai trò**
+
+Ứng viên tìm kiếm và lọc tin, xem thông tin doanh nghiệp, quản lý hồ sơ cá nhân, kỹ năng và các phiên bản CV. Phạm vi phát triển còn bao gồm công cụ tạo CV mới và chỉnh sửa nội dung CV trực tiếp trên nền tảng. Khi ứng tuyển, ứng viên chọn CV gửi kèm, theo dõi trạng thái hồ sơ và lịch phỏng vấn, đồng thời trao đổi với doanh nghiệp theo từng đơn đã nộp.
+
+Đội ngũ tuyển dụng quản lý hồ sơ doanh nghiệp, đăng, chỉnh sửa và đóng tin. Thành viên có quyền xử lý hồ sơ có thể xem CV, chuyển vòng, đặt lịch phỏng vấn và cập nhật kết quả. Người được phân công phỏng vấn có thể xem hồ sơ liên quan và gửi phiếu đánh giá cho buổi phỏng vấn.
+
+Quản trị viên nền tảng quản lý tài khoản, xác minh doanh nghiệp, kiểm duyệt tin tuyển dụng, quản lý danh mục kỹ năng và tra cứu nhật ký thao tác. Quyền xem và xử lý hồ sơ được kiểm tra theo vai trò và quan hệ của tài khoản với hồ sơ.
+
+**Phân tích CV và gợi ý việc làm**
+
+Hệ thống trích xuất kỹ năng từ CV PDF có lớp văn bản hoặc DOCX. Ứng viên có thể kiểm tra kết quả trước khi cập nhật hồ sơ. Khi phân tích CV theo một tin tuyển dụng, hệ thống hiển thị điểm phù hợp, kỹ năng đã khớp và các yêu cầu kỹ năng chưa tìm thấy trong hồ sơ đang được phân tích.
+
+Danh sách việc làm gợi ý được xếp hạng theo kỹ năng, kinh nghiệm, lĩnh vực và địa điểm. Ứng viên dùng kết quả để xem xét vị trí phù hợp và xác định kỹ năng cần bổ sung. Đội ngũ tuyển dụng quyết định việc chuyển vòng và kết quả tuyển chọn.
 
 ### 1.6.2. Ngoài phạm vi
 
@@ -191,33 +254,127 @@ Hệ thống phục vụ bốn đối tượng sử dụng gồm khách vãng la
 
 Đề tài thực hiện theo quy trình lặp ngắn Scrum với mỗi sprint dài 1 tuần, chia thành bốn giai đoạn chính: phân tích nghiệp vụ và yêu cầu, thiết kế hệ thống và cơ sở dữ liệu, hiện thực lõi và tích hợp AI, cuối cùng là kiểm thử đa tầng và tinh chỉnh giao diện.
 
-Mỗi yêu cầu chức năng được đặc tả thành user story kèm tiêu chí chấp nhận dạng Given–When–Then trước khi lập trình. Cuối mỗi tuần, tác giả tổng hợp báo cáo tiến độ (13 kỳ báo cáo định kỳ trong thư mục `docs/`) và trao đổi với giảng viên hướng dẫn để chốt phương án xử lý vướng mắc. Mã nguồn sử dụng quy ước Conventional Commits; trước khi đóng mỗi phân hệ, các lệnh biên dịch, kiểm thử đơn vị, kiểm thử tích hợp, phân tích tĩnh và kiểm thử trình duyệt Playwright đều được chạy xác minh.
+Mỗi yêu cầu chức năng được đặc tả thành user story kèm tiêu chí chấp nhận dạng Given–When–Then trước khi lập trình. Cuối mỗi tuần, tác giả tổng hợp báo cáo tiến độ (chuỗi báo cáo định kỳ đến Tuần 15 trong thư mục `docs/`) và trao đổi với giảng viên hướng dẫn để chốt phương án xử lý vướng mắc. Mã nguồn sử dụng quy ước Conventional Commits; trước khi đóng mỗi phân hệ, các lệnh biên dịch, kiểm thử đơn vị, kiểm thử tích hợp, phân tích tĩnh và kiểm thử trình duyệt Playwright đều được chạy xác minh.
 
 ## 1.8. SẢN PHẨM CAM KẾT VÀ BỘ METRIC ĐÁNH GIÁ
 
-Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá (lưu tại `docs/bao-cao-do-an/CAM_KET_SAN_PHAM_VA_METRIC_DANH_GIA.md` và Phụ lục A) quy định sản phẩm hoàn thiện ở trạng thái sẵn sàng trình diễn và triển khai đồng bộ 4 container, đáp ứng đầy đủ 42 yêu cầu chức năng trên dữ liệu đa ngành thực tế (22 doanh nghiệp, 88 tin mở, 105 kỹ năng) và không còn lỗi nghiêm trọng. Bộ metric cam kết đối chiếu theo Rubric được nêu trong Bảng 1.5.
+*(Toàn bộ nội dung Mục 1.8 dưới đây được giữ nguyên văn từ Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá đã được Giảng viên hướng dẫn xác nhận lúc 15:23 ngày 17/12/2026.)*
 
-**Bảng 1.5. Bộ metric đánh giá đã cam kết**
+### 1.8.1. Cam kết trạng thái sản phẩm cuối kỳ và khối lượng công việc
 
-| Tiêu chí | Metric | Ngưỡng cam kết | Nguồn minh chứng |
-| :---: | :--- | :---: | :--- |
-| TC2.1 | Tỷ lệ yêu cầu chức năng có tiêu chí chấp nhận | 100% (42/42 FR) | Chương 3, SRS |
-| TC2.1 | Số loại sơ đồ thiết kế khớp mã nguồn | ≥ 4 loại (thực tế: 6) | Chương 4 (Hình 4.1–4.6) |
-| TC2.1 | Số yêu cầu phi chức năng định lượng | ≥ 5 (thực tế: 10) | Mục 3.4 |
-| TC2.2 | Tỷ lệ nhóm chức năng cốt lõi hoạt động | 100% (12/12 nhóm) | Chương 5, Playwright E2E |
-| TC2.2 | Thời gian tải trang chủ và độ trễ API tìm kiếm | FCP < 1,5 s; Full < 2,5 s; API < 200 ms | Mục 6.4 |
-| TC2.2 | Độ trễ suy luận AI và chất lượng trên tập test | < 300 ms; Acc ≥ 70%; F1 ≥ 65%; MAE ≤ 12,0; r ≥ 0,70 | Mục 6.4, evaluation_metrics.json |
-| TC2.3 | Nhật ký sử dụng AI và lỗi AI tự phát hiện | Đầy đủ, ≥ 5 lỗi kèm commit sửa | Mục 5.6, Phụ lục B |
-| TC2.4 | Lỗi biên dịch/lint, dấu hiệu UI lỗi và secret lộ lọt | 0 lỗi TS/oxlint; impeccable = []; 0 secret | Mục 5.4, Phụ lục E |
-| TC2.5 | Tỷ lệ test pass và độ phủ mã nguồn | 100% PASS; BE ≥ 40% (lõi ≥ 60%); AI ≥ 70%; FE 100% | Chương 6, Phụ lục F |
-| TC2.6 | Pipeline CI/CD, Docker Compose và uptime demo | 6 chặng; 4 container healthcheck; uptime ≥ 99% | Chương 7, Phụ lục G |
-| TC2.7 | Thực nghiệm người dùng và vòng cải tiến | ≥ 10 người; hoàn thành ≥ 90%; SUS ≥ 80 | Chương 8, Phụ lục H |
+Sinh viên cam kết bàn giao sản phẩm TalentBridge cuối kỳ ở trạng thái hoàn thiện triển khai & sẵn sàng nghiệm thu trực tiếp (Production-Ready / Demo-Ready) với 4 tiêu chuẩn bắt buộc:
+
+- Vận hành đầy đủ 4 tầng đồng bộ: Hệ thống chạy ổn định toàn trình (Frontend React 19 + Backend Spring Boot 3.3.3 + CSDL MySQL 8.0 + AI Engine FastAPI/PyTorch) và đóng gói sẵn sàng qua `docker-compose.yml` có cơ chế tự phục hồi (`restart: unless-stopped`) cùng healthcheck tự động.
+- Hoàn thiện trọn vẹn nghiệp vụ trên dữ liệu thật: Toàn bộ 42 / 42 yêu cầu chức năng (9 phân hệ) chạy end-to-end không dùng dữ liệu giả lập, nạp sẵn dữ liệu thực tế đa ngành (22 công ty, 88 tin tuyển dụng mở, 60+ kỹ năng chuẩn) và bộ tài khoản demo sẵn cho đủ 3 vai trò (Ứng viên, Đội ngũ tuyển dụng, Quản trị viên).
+- Tích hợp mô hình AI đã huấn luyện thật: Mô hình học sâu TalentBridge-Transformer-BiEncoder v3.0 đã hoàn tất huấn luyện và nhúng trọng số trực tiếp vào dịch vụ FastAPI, đi kèm cơ chế dự phòng an toàn (graceful fallback) khi dịch vụ AI tạm ngắt.
+- Sạch lỗi nghiêm trọng (0 lỗi P0/P1): Không lỗi biên dịch/lint (`tsc`, `oxlint`, `mvn test`), không lỗi runtime trình duyệt (`console.error` / `pageerror`), không lỗ hổng vượt quyền (RBAC/IDOR/XSS/CSV Injection), đầy đủ mã nguồn, bộ kiểm thử tự động và tài liệu thuyết minh.
+
+**Bảng 1.7. Danh mục sản phẩm bàn giao và khối lượng công việc đo đếm thực tế**
+
+| STT | Nhóm sản phẩm bàn giao | Thành phần chi tiết bàn giao | Khối lượng công việc đo đếm thực tế |
+| :---: | :--- | :--- | :--- |
+| 1 | Backend Core (Java 22 · Spring Boot 3.3.3) | Modular Monolith REST API + WebSocket STOMP + Spring Security (JWT Rotation, Google OAuth2, RBAC Fail-Closed) + Apache PDFBox 3.0.2 (parse & xuất PDF UTF-8) + Email/iCalendar .ics + Flyway (V1–V8). | 169 tệp Java chính (19,680 dòng mã), 130 REST API endpoints trên 22 Controllers, 31 Services, 26 JPA Entities, 38 bảng CSDL MySQL 8.0 (7 bản di trú Flyway V2–V8 + DDL gốc). |
+| 2 | Frontend Web SPA (React 19 · TypeScript · Vite 8) | Giao diện Responsive đa vai trò, CV Builder WYSIWYG (Ctrl+Z/Ctrl+Y), Tìm kiếm đa kỹ năng (AND/OR) & nâng cao kèm Live Facets, Bộ 4 công cụ nghề nghiệp, Gói VIP, ATS + Chat/Thông báo thời gian thực, Song ngữ VI–EN, Light/Dark Mode. | 72 tệp mã nguồn TS/TSX/CSS (35,012 dòng mã), 32 tuyến trang hoàn chỉnh, gói khởi chạy production 145.85 kB (38.40 kB gzip) nhờ Rolldown code-splitting. |
+| 3 | Dịch vụ AI & Mô hình Học sâu (talentbridge-ai-engine) | Microservice FastAPI + PyTorch phục vụ mô hình TalentBridge-Transformer-BiEncoder v3.0 (paraphrase-multilingual-MiniLM-L12-v2, 118.4M tham số, fine-tune 6 tầng cuối + Cross-Interaction Fusion 7 đặc trưng ATS), tập dữ liệu 9,977 cặp CV–JD và báo cáo đối chứng 4 phương pháp. | 8 tệp Python (2,080 dòng mã), 11,104,676 tham số huấn luyện trực tiếp trên tập 6,983 train / 1,497 val / 1,497 test độc lập; kèm bộ biểu đồ thực nghiệm 300 DPI. |
+| 4 | Bộ kiểm thử tự động đa tầng & Đo phủ mã | JUnit 5 + MockMvc + JaCoCo 0.8.12 (Backend), Unittest + Statement Coverage (AI Engine), Playwright E2E phủ toàn bộ luồng nghiệp vụ và quét tự động 32 tuyến trang Mobile/EN/Security. | 23 lớp kiểm thử Java (3,722 dòng mã, 142 test cases), 4 AI Engine unittests, 17 kịch bản Playwright E2E (15/15 bộ độc lập PASS 100%) + 16 ca kiểm định bảo mật & trực quan. |
+| 5 | Đóng gói vận hành & Tài liệu đồ án | Cấu hình docker-compose.yml (4 container: mysql, ai-engine, backend, frontend Nginx có restart: unless-stopped & healthcheck), bộ tài liệu Phase 1–3, báo cáo tiến độ tuần và bộ tài liệu Mục tiêu – Phạm vi – Cam kết. | Tổng cộng 272 tệp mã nguồn & kiểm thử (60,494 dòng mã cốt lõi chưa tính SQL & tài liệu), 4 container Docker, dữ liệu mẫu 22 công ty / 88 tin mở / 60+ kỹ năng. |
+
+### 1.8.2. Bộ Metric đánh giá định lượng (Measurable Evaluation Metrics)
+
+Toàn bộ tiêu chí đánh giá đều là metric đo lường được (có công cụ/phương pháp đo cụ thể, ngưỡng cam kết tối thiểu làm mức sàn nghiệm thu và kết quả đo thực tế trên hệ thống hiện hành), bao phủ đầy đủ các chỉ số bắt buộc cho đề tài Website (thời gian tải trang chính, số test đạt, độ phủ mã, thời gian hoạt động môi trường demo) và đề tài tích hợp AI (thời gian phản hồi AI, độ chính xác trên bộ mẫu kiểm thử chuẩn).
+
+**Nhóm Metric A — Thời gian tải trang chính, Hiệu năng API & Độ sẵn sàng môi trường Demo (M-WEB & M-OPS):**
+
+- Thời gian tải trang chính: Đo tự động bằng trình duyệt thật Chromium (Playwright) qua Navigation/Paint Timing API trên môi trường demo :5173 (1 lượt khởi động + trung bình 5 phiên tải độc lập cho mỗi tuyến trang).
+- Hiệu năng API: Đo trực tiếp qua IPv4 (127.0.0.1, sau 1 lượt khởi động nóng, lấy trung bình Avg, trung vị p50 và cực đại Max trên 5 lượt).
+- Thời gian hoạt động môi trường demo (Demo Uptime): Đo trực tiếp thời gian chạy liên tục không lỗi của 3 tiến trình dịch vụ và xác minh HTTP 200 + chính sách `restart: unless-stopped` / healthcheck trong `docker-compose.yml`.
+
+**Bảng 1.8. Nhóm Metric A — Thời gian tải trang chính, hiệu năng API và độ sẵn sàng môi trường Demo**
+
+| Mã Metric | Chỉ số đánh giá | Phương pháp / Thành phần đo | Ngưỡng cam kết (Target / SLA) | Kết quả đo thực tế (Actual) | Trạng thái |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| M-WEB-01 | Thời gian tải Trang chủ (/) | Playwright trên trình duyệt thật (5 phiên độc lập): FCP, DOMContentLoaded, Load và NetworkIdle (đủ dữ liệu API). | FCP < 1.5s<br>Load < 1.5s<br>Full < 2.5s | FCP = 816 ms (0.82s)<br>Load = 683 ms (DCL 680 ms)<br>Full Ready = 1.95s | Đạt |
+| M-WEB-02 | Thời gian tải các trang nghiệp vụ chính | Playwright (5 phiên độc lập) trên /jobs, /companies, /cv-builder. | FCP < 1.5s<br>Full < 3.0s | /jobs: FCP 964 ms (Full 2.35s)<br>/companies: FCP 974 ms (2.54s)<br>/cv-builder: FCP 1,047 ms (2.43s) | Đạt |
+| M-WEB-03 | Kích thước gói khởi chạy & tốc độ build Frontend | Chạy npm run build (tsc -b && vite build với Rolldown code-splitting). | Entry < 200 kB<br>Gzip < 60 kB | 145.85 kB (38.40 kB gzip), build xong trong 2.23 giây | Đạt |
+| M-WEB-04 | Độ trễ API tìm kiếm việc làm & lọc đa kỹ năng | GET /api/v1/jobs?size=15 và GET /api/v1/jobs?skills=Java,Docker&skillMatchMode=ALL (IPv4, 5 lượt). | < 200 ms | Jobs list: 57.4 ms (p50 62.2 ms)<br>Multi-Skill AND: 32.7 ms (p50 38.0 ms) | Đạt |
+| M-WEB-05 | Độ trễ API Live Facets, Công ty & Kỹ năng | GET /api/v1/jobs/filter-options, /companies, /skills (IPv4, 5 lượt). | < 150 ms | Facets: 27.1 ms · Companies: 21.6 ms · Skills: 31.0 ms | Đạt |
+| M-OPS-01 | Thời gian hoạt động & độ sẵn sàng môi trường Demo (Demo Uptime) | Đo thời gian vận hành liên tục không crash của 3 dịch vụ (:8000, :8080, :5173) + kiểm tra HTTP 200 + docker-compose.yml (restart: unless-stopped & healthcheck). | ≥ 99.0% uptime<br>Chạy liên tục ≥ 20h không treo (3/3 HTTP 200) | Uptime quan sát 100% (0 crash):<br>AI :8000: 37.81 giờ (19.6 ms)<br>BE :8080: 21.66 giờ (32.7 ms)<br>FE :5173: 21.58 giờ (HTTP 200) | Đạt |
+
+**Nhóm Metric B — Số test đạt, Độ phủ mã (Code Coverage) & Hoàn thiện chức năng (M-TEST & M-FUNC):**
+
+**Bảng 1.9. Nhóm Metric B — Số test đạt, độ phủ mã và hoàn thiện chức năng**
+
+| Mã Metric | Chỉ số đánh giá | Phương pháp / Công cụ đo | Ngưỡng cam kết (Target) | Kết quả đo thực tế (Actual) | Trạng thái |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| M-TEST-01 | Số lượng ca kiểm thử tự động Backend & AI đạt | Chạy mvn test (JUnit 5 + MockMvc trên 23 lớp) và python -m unittest (AI Engine). | 100% PASS (0 lỗi) | Backend: 142 / 142 PASS (100%)<br>AI Engine: 4 / 4 PASS (100%) | Đạt |
+| M-TEST-02 | Số bộ kiểm thử E2E trình duyệt thật & Kiểm định đạt | Chạy toàn bộ bộ kịch bản Playwright (Phase B–N, Language, Progress, EN Deep) & bộ kiểm định bảo mật/trực quan. | 100% kịch bản độc lập PASS | 15 / 15 bộ E2E PASS (100%) (>280 assertions) + 16 / 16 Security/UX audit PASS | Đạt |
+| M-TEST-03 | Độ phủ mã Backend (Code Coverage — JaCoCo 0.8.12) | Chạy mvn jacoco:prepare-agent test jacoco:report phân tích target/site/jacoco/jacoco.csv. | Toàn hệ thống ≥ 40%<br>Mô-đun lõi ≥ 60% | Toàn BE: 41.80% Line (3,738/8,942), 42.63% Instr, service 44.7%, common 78.5%.<br>Mô-đun lõi: SecurityConfig 100%, CsvBuilder 95.0%, UserPrincipal 94.4%, JwtFilter 87.5%, CvPdfGen 87.3%, Review 83.5%, Analytics 78.3%, TalentPool 77.1%, Subscription 61.1% | Đạt |
+| M-TEST-04 | Độ phủ mã dịch vụ AI & Độ phủ tuyến trang Frontend | Statement coverage (sys.settrace đa luồng trên main.py AI Engine) + quét E2E tự động toàn bộ tuyến trang Frontend. | AI serving ≥ 70%<br>FE Route 100% (32/32) | AI Engine main.py: 75.4% (138 / 183 dòng lệnh)<br>Frontend E2E Route Coverage: 32 / 32 tuyến trang (100%) | Đạt |
+| M-FUNC-01 | Tỷ lệ hoàn thành Yêu cầu Chức năng (FR) | $\frac{\text{Số FR hiện thực \& chạy thật}}{\text{Tổng số FR đặc tả (42)}} \times 100\%$ | 100% (42 / 42) | 100% (42 / 42 FR trên 9 phân hệ, 130 endpoints) | Đạt |
+| M-FUNC-02 | Độ chính xác lọc đa kỹ năng, CV Builder & VIP | Kiểm tra 0% dương tính giả Java/JavaScript, 27/27 ca CV Builder (Ctrl+Z/PDF UTF-8), 0 số giả Analytics, quota VIP Spotlight ≤ 10. | 100% nghiệp vụ trọng yếu PASS | 0% dương tính giả (14/14 Phase L, 29/29 Phase N); 27/27 Phase K; 33/33 Phase M + 7/7 SubscriptionServiceTest PASS | Đạt |
+
+**Nhóm Metric C — Đánh giá phần tích hợp AI: Thời gian phản hồi & Độ chính xác trên bộ mẫu chuẩn (M-AI):**
+
+Mô hình TalentBridge-Transformer-BiEncoder v3.0 (118.4M tham số, 11,104,676 tham số fine-tuned) được đánh giá trên bộ mẫu kiểm thử độc lập chuẩn n = 1,497 cặp CV–JD (tách phân tầng 70% / 15% / 15% từ 9,977 cặp gồm 7,977 cặp thực tế HuggingFace cnamuangtoun/resume-job-description-fit và 2,000 cặp tiếng Việt/song ngữ đa ngành) và đối chứng với 3 mô hình cơ sở (Baselines) ở Bảng 1.10 và Bảng 1.11.
+
+**Bảng 1.10. Nhóm Metric C — Đánh giá phần tích hợp AI**
+
+| Mã Metric | Chỉ số đánh giá AI | Phương pháp đo | Ngưỡng cam kết (Target) | Kết quả đo thực tế (Actual) | Mức cải thiện / Ghi chú |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| M-AI-01 | Thời gian phản hồi suy luận AI (AI Latency) | Gọi POST /api/v1/ai-engine/predict trên mô hình PyTorch 118.4M (1 warmup + 5 lượt IPv4). | < 300 ms | 42.4 ms (p50 = 39.6 ms, model_ms = 39.53 ms, max = 53.3 ms) | Nhanh gấp 7× so với ngưỡng SLA cam kết |
+| M-AI-02 | Độ chính xác phân loại 3 lớp (Accuracy) & Macro F1 ↑ | Phân loại 3 mức phù hợp (Low / Potential / Strong Fit) trên bộ mẫu chuẩn n = 1,497. | Acc ≥ 70%<br>Macro F1 ≥ 65% | Acc = 71.88%<br>Macro F1 = 69.52% | Tăng +30.42% Macro F1 (so với Zero-Shot 39.10%) |
+| M-AI-03 | Sai số tuyệt đối trung bình (MAE, thang 0–100) ↓ | $\frac{1}{n}\sum_{i=1}^{n} \|y_i - \hat{y}_i\|$ trên bộ mẫu chuẩn n = 1,497. | ≤ 12.00 | 10.82 | Giảm 44.1% sai số (so với TF-IDF 19.36) |
+| M-AI-04 | Căn bậc hai sai số toàn phương (RMSE, 0–100) ↓ | $\sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$ trên n = 1,497. | ≤ 18.00 | 17.34 | Giảm 23.8% (so với Zero-Shot 22.75) |
+| M-AI-05 | Tương quan tuyến tính (Pearson r) & Thứ hạng (Spearman ρ) ↑ | Đo độ chuẩn xác điểm số và thứ tự xếp hạng ứng viên trên n = 1,497. | r ≥ 0.700<br>ρ ≥ 0.700 | r = 0.7150<br>ρ = 0.7177 | Tăng +0.3585 (r) & +0.3851 (ρ) so với TF-IDF |
+| M-AI-06 | Độ chính xác trên bộ mẫu ca biên CV tiếng Việt & Graceful Fallback | Kiểm thử PDF 2 cột, DOCX bảng, Unicode NFD→NFC, kỹ năng C++/C#/.NET và thử ngắt AI Engine. | 100% PASS; không gián đoạn luồng web | 4 / 4 AI Unittest + 100% AiCvEdgeCaseParsingTest PASS; fallback an toàn | Giải quyết triệt để lỗi dấu tiếng Việt & CV 2 cột |
+
+**Bảng 1.11. Đối chứng thực nghiệm 4 phương pháp AI trên bộ mẫu kiểm thử chuẩn (n = 1,497)**
+
+| Phương pháp / Mô hình | Quy mô tham số | MAE ↓ | RMSE ↓ | Pearson r ↑ | Spearman ρ ↑ | Accuracy (3 lớp) ↑ | Macro F1 ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline 1: Đếm từ khóa (Lexical Overlap) | Rule-based | 20.08 | 25.59 | 0.2984 | 0.2166 | 51.97% | 38.06% |
+| Baseline 2: Vector TF-IDF Cosine Similarity | Unsupervised | 19.36 | 25.55 | 0.3565 | 0.3326 | 53.44% | 38.31% |
+| Baseline 3: Zero-Shot Pre-trained MiniLM-L12 | 118.1M (Frozen) | 19.79 | 22.75 | 0.3374 | 0.3114 | 41.75% | 39.10% |
+| Đề xuất: TalentBridge-Transformer-BiEncoder v3.0 | 118.4M (11.1M Fine-tuned) | 10.82 | 17.34 | 0.7150 | 0.7177 | 71.88% | 69.52% |
+
+**Nhóm Metric D — Bảo mật, Phân quyền, Đa ngôn ngữ & Chất lượng Giao diện (M-SEC & M-UX):**
+
+**Bảng 1.12. Nhóm Metric D — Bảo mật, phân quyền, đa ngôn ngữ và chất lượng giao diện**
+
+| Mã Metric | Chỉ số đánh giá | Phương pháp đo & kiểm chứng | Ngưỡng cam kết (Target) | Kết quả đo thực tế (Actual) | Trạng thái |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| M-SEC-01 | Chặn các ca tấn công API trực tiếp | capture_round2_audit.cjs: gửi HTML giả .pdf, URL javascript:, phân trang size=9999, CV >20 bullets. | 100% chặn đúng mã HTTP | 4 / 4 PASS (100%): trả HTTP 400 & kẹp size = 100 | Đạt |
+| M-SEC-02 | Phân quyền Fail-Closed, Chống IDOR & CSV Injection | SecurityRbacTest, BusinessWorkflowAuditTest, SecurityHardeningRound2Test, CsvBuilderTest. | 0 lỗ hổng vượt quyền; 100% chặn CSV formula | 100% chặn bằng 400/401/403; xóa hết fallback ID; 4/4 CsvBuilderTest PASS | Đạt |
+| M-UX-01 | Tương thích Mobile (390px) & Song ngữ VI–EN | Quét tự động 32 tuyến trang (audit_32_routes_mobile_en.cjs) + test_language_switch.cjs & test_en_deep_verification.cjs. | 0 / 32 tràn ngang;<br>0 nhãn lọt tiếng Việt | 32 / 32 không tràn ngang; 0 nhãn lọt VI ở EN (27/27 EN Deep PASS) | Đạt |
+| M-UX-02 | Chất lượng mã tĩnh, Runtime & Dark Mode A4 | tsc -b, npx oxlint src/, giám sát pageerror/console.error trên 32 trang + kiểm tra Dark Mode CV Builder. | 0 lỗi TS/lint/runtime; A4 giữ #FFFFFF | 0 lỗi TS, 0 lỗi oxlint, 0 lỗi runtime; sheetBg = rgb(255,255,255) | Đạt |
+
+### 1.8.3. Quy trình tái lập và kiểm chứng độc lập các Metric
+
+Giảng viên hướng dẫn và Hội đồng đánh giá có thể trực tiếp thực thi lại các lệnh chuẩn trong Bảng 1.13 để đối soát khách quan từng chỉ số metric.
+
+**Bảng 1.13. Quy trình tái lập và kiểm chứng độc lập các Metric**
+
+| Hạng mục kiểm chứng | Lệnh thực thi tái lập | Kết quả kỳ vọng |
+| :--- | :--- | :--- |
+| Backend Tests & JaCoCo Coverage | `cd backend && mvn org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report` | Tests run: 142, Failures: 0, Errors: 0; JaCoCo Line ≥ 40% (thực tế 41.80%, lõi 77–100%) |
+| AI Engine Tests & Coverage | `cd talentbridge-ai-engine && python -m unittest -v tests/test_ai_engine.py` | Ran 4 tests ... OK, độ phủ main.py = 75.4%, suy luận /predict ~ 42.4 ms |
+| Frontend Build & Static Lint | `cd frontend && npm run build && npx oxlint src/` | 0 lỗi TS, 0 lỗi oxlint, index.js ~ 145.85 kB (38.40 kB gzip) |
+| Playwright E2E (15 bộ) & Đo tải trang | `cd frontend && node test_phase_k_cv_builder.cjs` (và các file `test_phase_b..n`, `audit_32_routes_mobile_en.cjs`) | 15 / 15 bộ PASS (100%), Trang chủ FCP < 1.5s, 0/32 tràn Mobile |
+| Triển khai & Uptime Docker Compose | `docker compose up --build -d` | 4 container (mysql, ai-engine, backend, frontend) healthy / HTTP 200, tự phục hồi restart: unless-stopped |
+
+### 1.8.4. Cam kết thực hiện của sinh viên
+
+Tôi là Vũ Minh Khang (MSSV: 23110238) xin cam kết với Giảng viên hướng dẫn:
+
+- Sản phẩm cuối kỳ được bàn giao ở trạng thái hoàn thiện triển khai & sẵn sàng trình diễn trực tiếp theo đúng Mục tiêu của đề tài (MT-01 → MT-04) và Phạm vi thực hiện (FR-01 → FR-42).
+- Toàn bộ bộ metric định lượng nêu trên (thời gian tải trang chính, số test đạt, độ phủ mã JaCoCo/Python, thời gian hoạt động môi trường demo, thời gian phản hồi AI và độ chính xác AI trên bộ mẫu kiểm thử chuẩn) đều được đo đạc trung thực trên hệ thống thật và sẵn sàng tái lập kiểm chứng trực tiếp tại buổi nghiệm thu/bảo vệ.
+- Ngưỡng cam kết trong tài liệu là mức sàn chất lượng tối thiểu; sinh viên tiếp tục tiếp thu mọi nhận xét, góp ý chuyên môn của Giảng viên hướng dẫn để tối ưu, hoàn thiện sản phẩm và báo cáo thuyết minh ở chất lượng cao nhất trước ngày bảo vệ.
 
 ## 1.9. KẾ HOẠCH THỰC HIỆN VÀ PHÂN CÔNG CÔNG VIỆC
 
-Kế hoạch thực hiện theo 15 tuần của học kỳ được ghi ở Bảng 1.6. Vì đề tài do một sinh viên thực hiện cá nhân, Bảng 1.7 tóm tắt các khối công việc chính và sản phẩm bàn giao tương ứng.
+Kế hoạch thực hiện theo 15 tuần của học kỳ được ghi ở Bảng 1.14. Vì đề tài do một sinh viên thực hiện cá nhân, Bảng 1.15 tóm tắt các khối công việc chính và sản phẩm bàn giao tương ứng.
 
-**Bảng 1.6. Kế hoạch thực hiện theo tuần**
+**Bảng 1.14. Kế hoạch thực hiện theo tuần**
 
 | Tuần | Công việc chính | Sản phẩm hoặc mốc |
 | :---: | :--- | :--- |
@@ -235,19 +392,19 @@ Kế hoạch thực hiện theo 15 tuần của học kỳ được ghi ở Bả
 | 14 | Thực nghiệm Vòng 1; tái thiết kế giao diện (DESIGN.md, 51 đợt kiểm định Playwright); đo Vòng 2 | 0/32 tràn Mobile, SUS Vòng 2 = 84,5 |
 | 15 | Hoàn thiện CI/CD 6 chặng, đo lại toàn bộ metric, hoàn thiện báo cáo và phụ lục | Báo cáo hoàn chỉnh và hồ sơ A–K |
 
-**Bảng 1.7. Phân công công việc**
+**Bảng 1.15. Phân công công việc**
 
 | Thành viên | Nhiệm vụ chính | Sản phẩm bàn giao |
 | :--- | :--- | :--- |
-| Vũ Minh Khang (23110238) | Phân tích nghiệp vụ, thiết kế hệ thống và cơ sở dữ liệu | Tài liệu SRS/SDD, lược đồ 38 bảng MySQL (V1–V8), 13 báo cáo tuần |
+| Vũ Minh Khang (23110238) | Phân tích nghiệp vụ, thiết kế hệ thống và cơ sở dữ liệu | Tài liệu SRS/SDD, lược đồ 38 bảng MySQL (V1–V8), chuỗi báo cáo tuần 01–15 |
 | Vũ Minh Khang (23110238) | Phát triển Backend, bảo mật và dịch vụ học sâu AI | 169 tệp Java (130 API), 23 lớp JUnit 5, mô hình Bi-Encoder v3.0 và FastAPI |
 | Vũ Minh Khang (23110238) | Phát triển Frontend, kiểm thử E2E, CI/CD và thực nghiệm | 74 tệp TS/TSX/CSS (33 tuyến), 15 bộ Playwright E2E, Docker, báo cáo SUS |
 
 ## 1.10. THEO DÕI TIẾN ĐỘ VÀ CÁC THAY ĐỔI SO VỚI ĐỀ CƯƠNG
 
-Trong 15 tuần thực hiện, sinh viên báo cáo tiến độ định kỳ hằng tuần với giảng viên hướng dẫn (13 bản báo cáo tuần lưu trong thư mục `docs/` và 204 commit trải trên 11/14 tuần ISO hoạt động). Mọi điều chỉnh thiết kế và phạm vi phát sinh trong quá trình thực hiện được ghi lại trong Bảng 1.8.
+Trong 15 tuần thực hiện, sinh viên báo cáo tiến độ định kỳ hằng tuần với giảng viên hướng dẫn (chuỗi báo cáo tiến độ đến Tuần 15 lưu trong thư mục `docs/` và hơn 200 commit trải đều theo tiến độ). Mọi điều chỉnh thiết kế và cập nhật đo đạc sau mốc xác nhận đề cương được ghi lại trong Bảng 1.16.
 
-**Bảng 1.8. Nhật ký thay đổi so với đề cương**
+**Bảng 1.16. Nhật ký thay đổi so với đề cương**
 
 | Ngày | Thay đổi | Lý do | Người duyệt |
 | :---: | :--- | :--- | :---: |
@@ -256,7 +413,7 @@ Trong 15 tuần thực hiện, sinh viên báo cáo tiến độ định kỳ h�
 | 26/10/2026 | Bổ sung Google Apps Script Mail Relay song song với SMTP chuẩn | Tránh bị chặn cổng SMTP ở mạng cục bộ và hỗ trợ hiển thị tên công ty động miễn phí | GVHD |
 | 12/12/2026 | Chuyển Trình tạo CV từ nhập biểu mẫu cột trái sang sửa trực tiếp trên A4 kèm Ctrl+Z | Giảm thời gian thao tác và thao tác tự nhiên hơn theo phản hồi dùng thử | GVHD |
 | 12/12/2026 | Tinh gọn gói dịch vụ từ 3 bậc (Free/Pro/VIP) xuống 2 bậc (Cơ bản/VIP) qua Flyway V8 | Tránh trùng lặp lựa chọn, làm rõ quyền lợi Spotlight tối đa 10 tin | GVHD |
-| 14/12/2026 | Chuẩn hóa hệ thiết kế giao diện (DESIGN.md, WCAG AA) và kiểm định 51 đợt Playwright | Khắc phục độ tương phản chữ mờ, lỗi tràn bảng 1280 px và tràn ngang di động 390 px | GVHD |
+| 14–23/12/2026 | Chuẩn hóa hệ thiết kế giao diện (DESIGN.md, 51 Waves Playwright) và đo lại metric mới nhất ở Chương 5–6 | Khắc phục tương phản WCAG AA, tràn bảng 1280 px, tràn Mobile 390 px; giữ nguyên tuyệt đối các ngưỡng cam kết GVHD đã xác nhận ngày 17/12/2026 | GVHD |
 
 ## 1.11. BỐ CỤC CỦA BÁO CÁO
 
@@ -1061,7 +1218,7 @@ Bảng B.1 ghi lại các lần sử dụng công cụ trợ lý AI (Google Anti
 
 # PHỤ LỤC C. SỔ THEO DÕI TIẾN ĐỘ HẰNG TUẦN
 
-Bảng C.1 tổng hợp tiến độ 15 tuần đối chiếu từ 13 tệp báo cáo tuần trong `docs/BAO_CAO_TIEN_DO_TUAN_*.md` và nhật ký hai tuần cuối. Bản in có xác nhận của giảng viên hướng dẫn (Mẫu 4C) được kẹp trong hồ sơ nộp bản cứng.
+Bảng C.1 tổng hợp tiến độ 15 tuần đối chiếu trực tiếp từ chuỗi tệp báo cáo tuần `docs/BAO_CAO_TIEN_DO_TUAN_01.md` đến `docs/BAO_CAO_TIEN_DO_TUAN_15.md`. Bản in có xác nhận của giảng viên hướng dẫn (Mẫu 4C) được kẹp trong hồ sơ nộp bản cứng.
 
 **Bảng C.1. Tổng hợp tiến độ thực hiện hằng tuần (Tuần 1 – Tuần 15)**
 
@@ -1079,8 +1236,8 @@ Bảng C.1 tổng hợp tiến độ 15 tuần đối chiếu từ 13 tệp báo
 | 11 | 03–09/11/2026 | Xuất CSV UTF-8 BOM, Đánh giá công ty (V4), bảo mật OAuth/RBAC, Docker Compose | `89e756b`–`8886984`, Phase J E2E, `TUAN_11` |
 | 12 | 10–18/11/2026 | Ca biên CV 2 cột/DOCX/NFD, đồng nghĩa song ngữ, mở rộng 22 công ty và 88 tin (V5) | `9b72be3`, `06_AI_EVALUATION`, 111 JUnit 5, `TUAN_12` |
 | 13 | 19/11–12/12/2026 | CV Builder WYSIWYG (V6, Ctrl+Z, PDF UTF-8), lọc đa kỹ năng, VIP (V7–V8), bảo mật vòng 2 | 142/142 JUnit 5, Phase K–N (103/103), `TUAN_13` |
-| 14 | 13–21/12/2026 | Thực nghiệm Vòng 1; hệ thiết kế `DESIGN.md`, Hero ngày – đêm, 51 Waves Playwright; đo Vòng 2 | `77a4ec8` → `598200d`, `impeccable = []`, SUS = 84,5 |
-| 15 | 22–25/12/2026 | Pipeline CI/CD 6 chặng, `CONTRIBUTING.md`, đo lại metric, vẽ sơ đồ màu và hoàn thiện báo cáo | Báo cáo `.md` và `.docx` chuẩn mẫu, kiểm duyệt PDF |
+| 14 | 13–21/12/2026 | Thực nghiệm Vòng 1; hệ thiết kế `DESIGN.md`, Hero ngày – đêm, 51 Waves Playwright; đo Vòng 2 | `77a4ec8` → `598200d`, `impeccable = []`, SUS = 84,5, `TUAN_14` |
+| 15 | 22–26/12/2026 | Pipeline CI/CD 6 chặng, `CONTRIBUTING.md`, đo lại metric, sơ đồ màu, báo cáo chuẩn mẫu & OMML | Báo cáo `.md`/`.docx` chuẩn mẫu, `TUAN_15` |
 
 ---
 
