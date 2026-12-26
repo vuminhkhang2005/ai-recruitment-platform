@@ -10,7 +10,7 @@
 
 # LỜI CẢM ƠN
 
-Em xin chân thành cảm ơn Giảng viên hướng dẫn [Học hàm, Học vị. Họ và tên GVHD] đã hướng dẫn em trong suốt học kỳ, từ lúc chọn đề tài, xác định sản phẩm cam kết cho đến khi hoàn thiện sản phẩm và báo cáo. Những buổi trao đổi định kỳ hằng tuần giúp em sớm nhận ra các yêu cầu chưa rõ, phát hiện kịp thời các thiếu sót về kỹ thuật và điều chỉnh kế hoạch phù hợp.
+Em xin chân thành cảm ơn Giảng viên hướng dẫn ThS. Nguyễn Thủy An đã hướng dẫn em trong suốt học kỳ, từ lúc chọn đề tài, xác định sản phẩm cam kết cho đến khi hoàn thiện sản phẩm và báo cáo. Những buổi trao đổi định kỳ hằng tuần giúp em sớm nhận ra các yêu cầu chưa rõ, phát hiện kịp thời các thiếu sót về kỹ thuật và điều chỉnh kế hoạch phù hợp.
 
 Em xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin và Bộ môn Công nghệ Phần mềm, Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh đã truyền thụ cho em những kiến thức nền tảng về kỹ nghệ phần mềm, cơ sở dữ liệu, bảo mật web và trí tuệ nhân tạo để thực hiện đề tài. Em cũng xin cảm ơn các anh/chị chuyên viên tuyển dụng, kỹ sư trưởng và các bạn sinh viên đã dành thời gian trả lời phỏng vấn, điền phiếu khảo sát và dùng thử hệ thống.
 
@@ -93,7 +93,7 @@ Bảng 1.1 tóm tắt thông tin chung và địa chỉ mã nguồn của đề 
 | Tên đề tài (tiếng Việt) | Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge) |
 | Tên đề tài (tiếng Anh) | Building an AI-Powered Recruitment and Career Guidance Platform (TalentBridge) |
 | Loại đồ án | Tiểu luận chuyên ngành Công nghệ Phần mềm (TLCN CNPM) |
-| Giảng viên hướng dẫn | [Học hàm, Học vị. Họ và tên GVHD] |
+| Giảng viên hướng dẫn | ThS. Nguyễn Thủy An |
 | Thời gian thực hiện | 01/09/2026 – 23/12/2026 (15 tuần); mốc 50% thời gian: 23/10/2026 |
 | Sinh viên thực hiện | Vũ Minh Khang – 23110238 |
 | Repository | https://github.com/vuminhkhang2005/ai-recruitment-platform |

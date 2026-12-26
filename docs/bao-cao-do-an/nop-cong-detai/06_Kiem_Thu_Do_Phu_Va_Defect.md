@@ -1,0 +1,61 @@
+# KẾ HOẠCH KIỂM THỬ, BỘ TEST CASE, MÃ NGUỒN TEST TỰ ĐỘNG, BÁO CÁO ĐỘ PHỦ VÀ DANH SÁCH DEFECT
+
+- **Đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)
+- **Sinh viên thực hiện:** Vũ Minh Khang — MSSV: 23110238 · **GVHD:** ThS. Nguyễn Thủy An
+- **Minh chứng thực thi trực tiếp trên GitHub Actions (Stage 3):** [CI Run #51922071871 — 142/142 JUnit 5 PASS & Artifact `jacoco-coverage-report`](https://github.com/vuminhkhang2005/ai-recruitment-platform/actions/runs/51922071871)
+
+## 1. Kế hoạch kiểm thử đa tầng (Test Plan)
+
+- **Phạm vi:** Phủ 100% 42 yêu cầu chức năng (9 phân hệ), 10 yêu cầu phi chức năng, các ca biên bảo mật OWASP Top 10 và mô hình học sâu `TalentBridge-Transformer-BiEncoder v3.0`.
+- **Tiêu chí vào (Entry):** Biên dịch sạch (`mvn compile`, `tsc -b`), nạp lược đồ DDL V1 + Flyway V2–V8 thành công.
+- **Tiêu chí ra (Exit):** 100% kiểm thử tự động PASS (`0` lỗi, `0` bỏ qua), độ phủ Backend `≥ 40%` (mô-đun lõi `≥ 60%`), độ phủ AI serving `≥ 70%`, `0` defect mức Critical/Major tồn đọng.
+
+| Tầng kiểm thử | Công cụ | Quy mô thực tế | Tự động hóa | Trọng tâm kiểm chứng |
+| :--- | :--- | :--- | :---: | :--- |
+| **1. Unit Test** | JUnit 5, Mockito, Python `unittest` | `104` ca Backend (12 lớp) + `4` ca AI Engine | 100% | Gợi ý AI 4 trụ cột, bóc tách CV NFD/2 cột, lọc đa kỹ năng, sinh PDF UTF-8, VIP, CSV |
+| **2. Integration & RBAC** | Spring Boot Test, MockMvc | `38` ca Backend (11 lớp controller/security) | 100% | Phân quyền Fail-Closed (401/403), Google OAuth2, ATS CRUD, Talent Pool, Admin |
+| **3. API & Bảo mật OWASP** | Playwright API, Python Bench | `4` ca tấn công trực tiếp + `8` endpoint đo độ trễ | 100% | Giả magic-byte `.pdf`, URL `javascript:`, `size=9999`, CV >20 bullets, đo độ trễ p50/Avg |
+| **4. E2E / UI & Responsive** | Playwright 1.63 (Chromium thật) | `15` bộ E2E (`>280` assertions) + quét `32` tuyến trang | 100% | Toàn luồng Ứng viên–AI–ATS–Chat–Admin, CV `Ctrl+Z`, `0 px` tràn Mobile `390px`, EN sạch |
+| **5. Phi chức năng & AI** | PyTorch Eval, Playwright Timing | `1.497` cặp test AI độc lập + `4` tuyến đo FCP | 100% | Đối chứng 4 mô hình AI (MAE/RMSE/r/ρ/Accuracy/Macro F1), FCP/Load/Full |
+| **6. Thủ công / UAT** | Kịch bản 5 tác vụ & Thang SUS | `12` người dùng × `5` tác vụ × `2` vòng (`120` lượt) | 0% | Tỷ lệ hoàn thành tác vụ (`80%→95%`) và điểm SUS (`69,5→84,5`) |
+
+## 2. Minh chứng kiểm thử & độ phủ chuyên sâu theo 4 phân hệ trọng điểm
+
+*(Bổ sung chi tiết theo góp ý kiểm định cho 4 phân hệ: Auth, CV Parser, ATS và Gợi ý AI)*
+
+| Phân hệ trọng điểm | Lớp / Kịch bản Test tự động (Link GitHub) | Số ca / Bộ test | Độ phủ mã nguồn thực tế (JaCoCo / Python) | Ca âm & ca biên đã kiểm chứng |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Auth, OAuth2 & RBAC** | [AuthControllerTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/controller/AuthControllerTest.java), [AuthServiceOAuthSecurityTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/AuthServiceOAuthSecurityTest.java), [SecurityRbacTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/security/SecurityRbacTest.java), [SecurityHardeningRound2Test.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/SecurityHardeningRound2Test.java) | `26` ca JUnit 5 + `test_real_backend_flow.cjs` | `SecurityConfig`: **100,0%** · `UserPrincipal`: **94,4%** · `JwtFilter`: **87,5%** | Chặn OAuth email-only khi tắt sandbox (400), chặn tái sử dụng Refresh Token đã xoay vòng, chặn vượt quyền 401/403 ở mọi role |
+| **2. CV Parser & CV Builder** | [AiCvEdgeCaseParsingTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/AiCvEdgeCaseParsingTest.java), [CvBuilderAndPdfTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/CvBuilderAndPdfTest.java), `test_ai_engine.py`, [test_phase_k_cv_builder.cjs](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/frontend/test_phase_k_cv_builder.cjs) | `9` ca JUnit 5 + `4` ca AI + `27/27` E2E | `CvPdfGeneratorService`: **87,3%** · AI `main.py`: **75,4%** (`138/183`) | PDF 2 cột Canva, DOCX bảng, dấu tổ hợp NFD→NFC, kỹ năng `C++/C#/.NET`, chặn tệp HTML đổi đuôi `.pdf` (400), trần 8 trang PDF, A4 trắng `#FFFFFF` ở Dark Mode |
+| **3. ATS 5 vòng, Lịch `.ics` & Chat STOMP** | [ApplicationControllerTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/controller/ApplicationControllerTest.java), [BusinessWorkflowAuditTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/BusinessWorkflowAuditTest.java), [CompanyReviewServiceTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/CompanyReviewServiceTest.java), [CsvBuilderTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/common/CsvBuilderTest.java), [test_phase_e/f/g/j](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/frontend) | `32` ca JUnit 5 + `5` bộ E2E | `CsvBuilder`: **95,0%** · `CompanyReview`: **83,5%** · `Analytics`: **78,3%** · `TalentPool`: **77,1%** · `ApplicationSvc`: **54,8%** | Nộp trùng đơn, tự ứng tuyển công ty mình, chặn `INTERVIEWER` ngoài phạm vi (403), chặn SUBSCRIBE STOMP chéo đơn (IDOR), vô hiệu hóa CSV Formula Injection (`=`,`+`,`-`,`@`) |
+| **4. AI Matching & Gợi ý việc làm** | [AiControllerTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/controller/AiControllerTest.java), [AiRecommendationScoringTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/AiRecommendationScoringTest.java), [AiServiceCityDetectionTest.java](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/backend/src/test/java/com/talentbridge/backend/service/AiServiceCityDetectionTest.java), [test_phase_h](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/frontend/test_phase_h_talent_pool_and_recommendations.cjs) | `41` ca JUnit 5 + `1.497` mẫu test AI | `AiController`: **69,2%** · `AiService`: **58,8%** · AI `main.py`: **75,4%** | Lệch thâm niên ≥2 bậc bị kẹp `≤52%`, khác thành phố onsite bị kẹp `≤68%`, địa chỉ ưu tiên CV trước trường học, Graceful Fallback khi ngắt AI Engine, input âm trả HTTP 422 |
+
+## 3. Liên kết toàn bộ mã nguồn kiểm thử tự động & Báo cáo độ phủ (JaCoCo 0.8.12)
+
+- **23 lớp kiểm thử Backend JUnit 5 (`142/142 PASS`, 0 lỗi, 0 bỏ qua — [Xem toàn bộ tại `backend/src/test`](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/backend/src/test/java/com/talentbridge/backend)):**
+  - *Unit & Service (12 lớp, 104 ca):* `CsvBuilderTest` (4), `AdminServiceTest` (5), `AiCvEdgeCaseParsingTest` (5), `AiRecommendationScoringTest` (29), `AiServiceCityDetectionTest` (7), `AuthServiceOAuthSecurityTest` (6), `BusinessWorkflowAuditTest` (11), `CompanyReviewServiceTest` (9), `CvBuilderAndPdfTest` (4), `JobServiceTest` (9), `MultiSkillSearchTest` (2), `SecurityHardeningRound2Test` (6), `SubscriptionServiceTest` (7).
+  - *Controller & Security Integration (11 lớp, 38 ca):* `AdminControllerTest` (6), `AiControllerTest` (5), `AnalyticsControllerTest` (1), `ApplicationControllerTest` (1), `AuthControllerTest` (4), `CompanyControllerTest` (2), `ExportControllerTest` (3), `JobControllerTest` (4), `TalentPoolControllerTest` (2), `SecurityRbacTest` (10).
+- **17 kịch bản Playwright E2E ([Xem tại `frontend/`](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/frontend)):** `test_phase_b_public.cjs` đến `test_phase_n_advanced_search.cjs`, `test_language_switch.cjs`, `test_en_deep_verification.cjs`, `test_progress_tracker.cjs`, `test_real_backend_flow.cjs` (**15/15 bộ độc lập PASS 100%**, `>280` assertions).
+- **Độ phủ mã nguồn tổng thể:**
+  - **Backend (JaCoCo `0.8.12`):** Toàn Backend **`41,85%` Line** (`3.742/8.942`), **`42,68%` Instruction**, **`31,54%` Branch**, **`39,96%` Method** (vượt mục tiêu `≥ 40%`); các mô-đun cốt lõi đạt **`61,1%–100%`** (`SecurityConfig 100%`, `OpenApiConfig 100%`, `CsvBuilder 95,0%`, `CvPdfGeneratorService 87,3%`, `CompanyReviewService 83,5%`, `AnalyticsService 78,3%`, `TalentPoolService 77,1%`, `AiController 69,2%`, `SubscriptionService 61,1%`). Báo cáo HTML JaCoCo tự sinh có thể tải trực tiếp từ Artifact `jacoco-coverage-report` tại [CI Run #51922071871](https://github.com/vuminhkhang2005/ai-recruitment-platform/actions/runs/51922071871).
+  - **AI Engine (`main.py`):** **`75,4%`** (`138/183` dòng lệnh); đối chứng trên tập độc lập `n = 1.497`: `MAE = 10,82`, `RMSE = 17,34`, `Pearson r = 0,7150`, `Spearman ρ = 0,7177`, `Accuracy = 71,88%`, **`Macro F1 = 69,52%`** (`+30,42%` so với Zero-Shot `39,10%`).
+  - **Frontend E2E Route Coverage:** **`32/32` tuyến trang (`100%`)**, `0/32` tràn ngang Mobile `390px`.
+
+## 4. Danh sách Defect đã phát hiện và trạng thái khắc phục (42 nhóm lỗi — 100% Closed)
+
+| Mã Defect | Mức độ | Phân hệ | Mô tả lỗi thực tế đã phát hiện | Commit sửa & Kiểm thử hồi quy | Trạng thái |
+| :---: | :---: | :--- | :--- | :--- | :---: |
+| `DEF-01` | **Critical** | Security / OAuth2 | Mở mặc định OAuth sandbox email-only & endpoint cấu hình không khóa Admin | `89e756b` · `AuthServiceOAuthSecurityTest` | **Closed** |
+| `DEF-02` | **Critical** | Upload / XSS / CSV | Thiếu kiểm định magic-byte tệp CV, chưa chặn URL `javascript:` & CSV formula xuống dòng | `b097585` · `SecurityHardeningRound2Test`, `CsvBuilderTest` | **Closed** |
+| `DEF-03` | **Critical** | Database / Jobs | Khóa ngoại `jobs.recruiter_id` trỏ nhầm `users.id` thay vì `recruiter_profiles.id` | `1734549` · `JobControllerTest` | **Closed** |
+| `DEF-04` | **Critical** | Auth / Session | Frontend tự xóa token đăng nhập khi mất mạng cục bộ (`status 0`) lúc restart Backend | `b097585` · `AuthContext.tsx` & E2E | **Closed** |
+| `DEF-05` | **Major** | AI CV Parser | Trộn hồ sơ demo vào CV PDF tải lên; chấm CV Intern >90% cho JD Junior | `b75f0d4`, `8103e9a` · `AiRecommendationScoringTest` (29 ca) | **Closed** |
+| `DEF-06` | **Major** | Search / Skills | Khớp nhầm chuỗi con (`Java` dính `JavaScript`, `HR` dính `HRM`) & từ đồng nghĩa rộng | `35ce219`, `9b72be3` · `MultiSkillSearchTest`, Phase L | **Closed** |
+| `DEF-07` | **Major** | AI CV Vietnamese | Lỗi Unicode tách tổ hợp NFD từ Canva, đảo cột PDF 2 cột & lệch múi giờ `NOW()` | `9b72be3` · `AiCvEdgeCaseParsingTest` (5 ca) | **Closed** |
+| `DEF-08` | **Major** | Search / Filters | Cắt sai tên ngành chứa dấu phẩy (VD: *"Finance, Tax & Audit"*) khi truyền URL | `26ac0c3` · Đổi sang dấu `\|`, Phase N (`29/29`) | **Closed** |
+| `DEF-09` | **Major** | Email / ATS | Không lưu `email_logs` do chạy trong giao dịch `readOnly = true` | `6749c5e` · `BusinessWorkflowAuditTest` | **Closed** |
+| `DEF-10` | **Major** | Migration / VIP | Sai kiểu `BIGINT` không khớp `BIGINT UNSIGNED` ở Flyway V7 (`Error 3780`) | `c9ddeea` · `SubscriptionServiceTest` (7 ca), Phase M | **Closed** |
+| `DEF-11` | **Major** | CI/CD Pipeline | GitHub Actions Stage 3 lỗi `Table recruiter_profiles doesn't exist` do chưa nạp DDL V1 | `d1e0845` · CI Run `#51922071871` Stage 3 PASS | **Closed** |
+| `DEF-12` | **Minor** | UI / Print | Xuất in CV từ Dark Mode làm biến nền tờ giấy A4 sang màu tối (`M-UX-05`) | `375d296` · Khóa `.cv-paper-light` `#FFFFFF` | **Closed** |
+| `DEF-13` | **Minor** | UI / Responsive | Tràn ngang 7/32 tuyến trên Mobile `390px`, cắt bảng Admin ở `1280×720` | `0f58e40`, `598200d` · `0/32` tràn Mobile, `6/6` Admin sạch | **Closed** |
+| `DEF-14` | **Minor** | UI / Modals | Modal đặt lịch phỏng vấn khuất nút xác nhận ở `1280×720`, popover thông báo lệch lề | `598200d` · Sticky footer modal & popover `12px/12px` | **Closed** |

@@ -1,0 +1,44 @@
+# TÀI LIỆU ĐẶC TẢ YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG (SRS / SDD) KÈM SƠ ĐỒ THIẾT KẾ
+
+- **Đề tài:** Xây dựng nền tảng hỗ trợ tuyển dụng và định hướng nghề nghiệp (TalentBridge)
+- **Sinh viên thực hiện:** Vũ Minh Khang — MSSV: 23110238 · **GVHD:** ThS. Nguyễn Thủy An
+- **Thư mục hồ sơ đầy đủ trên GitHub:** [Phase 1 (SRS & EA Use Cases)](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/phase-1-requirements) · [Phase 2 (Database & ERD/DDL)](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/phase-2-design) · [Phase 3 (Architecture, Email, WebSocket, RBAC, API & AI)](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/phase-3-implementation)
+
+## 1. Danh mục hồ sơ SRS / SDD đầy đủ trong Repository
+
+| Nhóm tài liệu | Tệp tin trong Repository | Nội dung cốt lõi |
+| :--- | :--- | :--- |
+| **SRS · Nghiệp vụ & Khảo sát** | [01_RECRUITMENT_PROCESS_ANALYSIS.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/01_RECRUITMENT_PROCESS_ANALYSIS.md), [02_BENCHMARK_AND_MARKET_SURVEY.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/02_BENCHMARK_AND_MARKET_SURVEY.md), [03_STAKEHOLDERS_AND_PERSONAS.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/03_STAKEHOLDERS_AND_PERSONAS.md) | Quy trình tuyển dụng As-Is/To-Be, khảo sát 38 sinh viên + 7 phỏng vấn, so sánh 5 nền tảng (TopCV, LinkedIn, Greenhouse, Eightfold, ITviec) |
+| **SRS · Đặc tả Yêu cầu & Use Cases** | [04_FUNCTIONAL_REQUIREMENTS.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/04_FUNCTIONAL_REQUIREMENTS.md), [05_NON_FUNCTIONAL_REQUIREMENTS.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/05_NON_FUNCTIONAL_REQUIREMENTS.md), [07_USE_CASE_SPECIFICATIONS.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/07_USE_CASE_SPECIFICATIONS.md), [AI_TalentBridge_UseCases.eapx](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-1-requirements/AI_TalentBridge_UseCases.eapx) | 42 Yêu cầu chức năng (9 phân hệ), 10 Yêu cầu phi chức năng định lượng, 14 User Stories & AC, dự án Enterprise Architect + [38 sơ đồ Use Case](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/phase-1-requirements/diagrams) |
+| **SDD · Thiết kế Dữ liệu** | [01_DATABASE_DESIGN_DOCUMENT.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-2-design/01_DATABASE_DESIGN_DOCUMENT.md), [02_DATABASE_SCHEMA_DDL.sql](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql), [03_SEED_DATA.sql](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-2-design/03_SEED_DATA.sql), [db/migration V2–V8](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/backend/src/main/resources/db/migration) | Lược đồ quan hệ 3NF gồm **38 bảng MySQL 8.0** chia 6 miền dữ liệu, khóa ngoại `BIGINT UNSIGNED`, chỉ mục composite, Flyway V1–V8 |
+| **SDD · Kiến trúc, API & AI** | [01_TRANSACTIONAL_EMAIL_SYSTEM.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-3-implementation/01_TRANSACTIONAL_EMAIL_SYSTEM.md), [02_REALTIME_MESSAGING_WEBSOCKET.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-3-implementation/02_REALTIME_MESSAGING_WEBSOCKET.md), [03_ENTERPRISE_HIRING_TEAM_RBAC.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-3-implementation/03_ENTERPRISE_HIRING_TEAM_RBAC.md), [04_API_SPECIFICATION.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-3-implementation/04_API_SPECIFICATION.md), [05_AI_RECOMMENDATION_ENGINE.md](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/phase-3-implementation/05_AI_RECOMMENDATION_ENGINE.md) | Kiến trúc 4 tầng, 130 REST Endpoints + STOMP WebSocket `/ws`, ma trận RBAC 3 cấp doanh nghiệp, kiến trúc mạng sâu `TalentBridge-Transformer-BiEncoder v3.0` |
+
+## 2. Tóm tắt Đặc tả Yêu cầu Phần mềm (SRS)
+
+### 2.1. Quy tắc nghiệp vụ cốt lõi (`BR-01` – `BR-09`)
+- **BR-01 (Khớp kỹ năng chính xác):** Lọc nhiều kỹ năng `ALL`/`ANY` đối chiếu trực tiếp bảng `job_skills` theo `skill_id`, tuyệt đối không khớp chuỗi con (`Java ≠ JavaScript`).
+- **BR-02 (Bảo toàn tính toàn vẹn ATS):** Mỗi ứng viên chỉ nộp 1 đơn hợp lệ cho 1 tin tuyển dụng đang mở; không cho tự ứng tuyển vào công ty mình thuộc đội ngũ tuyển dụng; chuyển vòng hàng loạt giới hạn `≤ 100` đơn/lượt.
+- **BR-03 (Chuyển đổi trạng thái 5 vòng):** `APPLIED → SCREENING → INTERVIEW → OFFERED → HIRED`, kèm nhánh kết thúc `REJECTED` (bắt buộc lý do) và `WITHDRAWN` (chỉ ứng viên tự rút trước `HIRED`).
+- **BR-04 (Phân quyền đội ngũ 3 cấp Fail-Closed):** `ADMIN` (toàn quyền công ty, luôn giữ tối thiểu 1 ADMIN), `RECRUITER` (đăng tin, chuyển vòng, đặt lịch), `INTERVIEWER` (chỉ xem ứng viên được phân công và chấm Scorecard).
+- **BR-05 (Bảo mật kênh chat STOMP):** Chặn tại `StompAuthChannelInterceptor` mọi yêu cầu `SUBSCRIBE`/`SEND` nếu người dùng không thuộc chủ sở hữu hoặc thành viên hợp lệ của `applicationId`.
+- **BR-06 (Minh bạch VIP & AI):** Gói VIP chỉ ưu tiên vị trí hiển thị (`is_spotlight`, `VIP Partner`, tối đa 10 tin Spotlight hoạt động/công ty) và **không can thiệp điểm khớp chuyên môn AI**.
+- **BR-07 (Đánh giá công ty xác thực):** Chỉ ứng viên từng nộp đơn vào công ty mới được đánh giá (1 đánh giá/công ty, thang 1–5 sao, chế độ ẩn danh công khai nhưng vẫn truy vết với Admin kiểm duyệt).
+- **BR-08 (Phòng thủ tài liệu CV):** Kiểm tra magic-byte nhị phân (`%PDF-`, OLE `.doc`, ZIP `.docx` có `word/document.xml`, `≤ 5 MB`, `≤ 20` trang đọc, `≤ 8` trang sinh PDF), gắn `Content-Security-Policy: sandbox` và chuẩn hóa Unicode `NFD → NFC`.
+- **BR-09 (Phiên đăng nhập an toàn):** Xoay vòng Refresh Token nguyên tử 1 lần (`revokeIfActive`), khóa mặc định `OAUTH2_SANDBOX_ENABLED=false` và không xóa phiên khi gặp lỗi mạng cục bộ (`status 0`).
+
+### 2.2. Tổng hợp 42 Yêu cầu chức năng (9 phân hệ) & 10 Yêu cầu phi chức năng
+- **9 Phân hệ (42/42 FR đã hiện thực & kiểm chứng 100%):** (1) Xác thực & Phân quyền (`FR-01..06`), (2) Tìm kiếm đa tiêu chí & Đa kỹ năng (`FR-07..10`), (3) Hồ sơ ứng viên & CV Builder WYSIWYG (`FR-11..14`), (4) AI Parse CV, Matching & Gợi ý việc làm (`FR-15..18`), (5) Bộ 4 công cụ nghề nghiệp (`FR-19..22`), (6) Cổng Doanh nghiệp, ATS 5 vòng & Lịch `.ics` (`FR-23..31`), (7) Chat STOMP & Thông báo thời gian thực (`FR-32..33`), (8) Talent Pool, Analytics, Export CSV & Gói VIP (`FR-34..37`), (9) Đánh giá công ty & Cổng Quản trị Admin (`FR-38..42`).
+- **Yêu cầu phi chức năng trọng tâm:** Tải trang chủ `FCP < 1,5 s` (đo thực tế `912 ms`), API tìm kiếm `< 200 ms` (`21,7 ms`), AI suy luận `< 300 ms` (`54,2 ms`), `0/32` tuyến tràn ngang Mobile `390 px`, tương phản WCAG 2.1 AA `≥ 4,5:1`, song ngữ VI–EN sạch 100%, đóng gói 4 container Docker kèm `HEALTHCHECK`.
+
+## 3. Tóm tắt Thiết kế Hệ thống (SDD) & 7 Sơ đồ Thiết kế 300 DPI
+
+1. **Kiến trúc tổng thể 4 tầng:** Presentation SPA (`React 19 + TypeScript + Vite 8 + Tailwind`) ↔ Core Backend (`Spring Boot 3.3.3 + Java 22`, Modular Monolith 22 Controllers / 31 Services / 26 JPA Entities + STOMP Broker) ↔ AI Inference Microservice (`FastAPI + PyTorch` phục vụ `TalentBridge-Transformer-BiEncoder v3.0`) ↔ Persistence (`MySQL 8.0` 38 bảng `utf8mb4` + Flyway V1–V8).
+2. **Thiết kế mô hình học sâu `TalentBridge-Transformer-BiEncoder v3.0`:** Xương sống đa ngôn ngữ `paraphrase-multilingual-MiniLM-L12-v2` (118,11M tham số, mở băng tinh chỉnh 6 tầng Transformer cuối `11,10M` tham số), biểu diễn vector `e_CV, e_JD ∈ R^384`, nén chiếu `u, v ∈ R^128` kết hợp tương tác chéo `[u; v; |u - v|; u ⊙ v]` (512 chiều) và 6 đặc trưng cấu trúc ATS (`518` chiều tổng hợp) qua lớp MLP đầu ra độ phù hợp `0–100` kèm giải thích kỹ năng khớp/thiếu và cơ chế dự phòng an toàn (Graceful Fallback).
+3. **7 Sơ đồ thiết kế chuẩn màu học thuật 300 DPI** *(đính kèm trực tiếp trong tệp PDF và lưu tại [docs/bao-cao-do-an/assets/diagrams/](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/bao-cao-do-an/assets/diagrams))* gồm:
+   - `Hình 3.1`: Quy trình tuyển dụng hiện trạng (As-Is) và mục tiêu (To-Be)
+   - `Hình 4.1`: Sơ đồ ngữ cảnh hệ thống (C4 Context)
+   - `Hình 4.2`: Kiến trúc tổng thể bốn tầng TalentBridge
+   - `Hình 4.3`: Sơ đồ thực thể kết hợp (ERD 6 miền dữ liệu khớp 26 JPA Entities / 38 bảng)
+   - `Hình 4.4`: Sơ đồ tuần tự liên dịch vụ AI – ATS – STOMP WebSocket
+   - `Hình 4.5`: Kiến trúc mạng nơ-ron `TalentBridge-Transformer-BiEncoder v3.0`
+   - `Hình 4.6`: Sơ đồ triển khai 4 container Docker Compose
