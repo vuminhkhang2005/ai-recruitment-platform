@@ -4,7 +4,7 @@
 - **Sinh viên thực hiện:** Vũ Minh Khang — **MSSV:** `23110238`
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Thủy An
 - **Đơn vị:** Bộ môn Công nghệ Phần mềm — Khoa Công nghệ Thông tin — Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh
-- **Tệp báo cáo PDF chính thức đính kèm (đúng quy ước Mục 6.1):** `319_23110238_BaoCao.pdf` (`119` trang gồm bìa chính/phụ có logo HCMUTE, phần đầu `i–xv`, nội dung chính Chương 1–9, Tài liệu tham khảo chuẩn IEEE và 11 Phụ lục A–K đánh số `1–102`; dung lượng `4,38 MB < 5 MB`, `0` trang trắng).
+- **Tệp báo cáo PDF chính thức đính kèm (đúng quy ước Mục 6.1):** `319_23110238_BaoCao.pdf` (`119` trang gồm bìa chính/phụ có logo HCMUTE, phần đầu `i–xv`, nội dung chính Chương 1–9, Tài liệu tham khảo chuẩn IEEE và 11 Phụ lục A–K đánh số `1–102`; dung lượng `4,49 MB < 5 MB`, `0` trang trắng).
 - **Bản PDF/Word nguồn & bộ hồ sơ bảo vệ công khai trên GitHub:**
   - [319_23110238_BaoCao.pdf](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/bao-cao-do-an/319_23110238_BaoCao.pdf)
   - [23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx](https://github.com/vuminhkhang2005/ai-recruitment-platform/blob/main/docs/bao-cao-do-an/23110238_VuMinhKhang_BaoCaoDoAn_TalentBridge.docx)
