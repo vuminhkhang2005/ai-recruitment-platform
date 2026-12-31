@@ -28,12 +28,6 @@ Hiện nay, tuyển dụng số tại nhiều doanh nghiệp vừa và nhỏ ở
 
 ---
 
-# ABSTRACT
-
-Job search and hiring workflows at many small and medium enterprises in Vietnam still face practical limitations: basic keyword search produces substring noise, automated CV-to-JD matching rarely explains its score, resume authoring is separated from job discovery and skill planning, and recruiters rely on scattered emails and spreadsheets. This project builds TalentBridge, a web-based recruitment and career guidance platform for four user groups: guests, candidates, three-tier enterprise hiring teams, and platform administrators. Before fixing six business KPIs, we surveyed 38 students, interviewed seven participants across three stakeholder groups, and compared five existing platforms. The system follows a four-tier architecture (React 19, Spring Boot 3.3.3, MySQL 8.0, and a FastAPI/PyTorch AI service), packaged with Docker Compose and supported by a six-stage CI/CD pipeline. The proposed deep learning model, TalentBridge-Transformer-BiEncoder v3.0 (118.11M parameters, selectively fine-tuning the top six Transformer layers fused with six structural ATS features), was trained on 9,977 bilingual English–Vietnamese CV–JD pairs. On an independent test split of 1,497 pairs, it achieved MAE = 10.82, Pearson r = 0.7150, three-class accuracy of 71.88%, and Macro F1-Score of 69.52%, with an average CPU inference latency of 54.2 ms. All 142 Backend JUnit 5 tests, 4 AI Engine unit tests, and 15 Playwright E2E suites passed at 100%; JaCoCo line coverage reached 41.85% overall and 61.1%–100% across core modules. In a two-round evaluation with 12 target users, task completion rose from 80.0% to 95.0%, and the mean SUS score improved from 69.5 to 84.5.
-
----
-
 # DANH MỤC CHỮ VIẾT TẮT
 
 | Chữ viết tắt | Ý nghĩa |
