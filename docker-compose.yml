@@ -22,7 +22,7 @@ services:
 
   ai-engine:
     build:
-      context: ../talentbridge-ai-engine
+      context: ./talentbridge-ai-engine
       dockerfile: Dockerfile
     container_name: talentbridge-ai-engine
     restart: unless-stopped

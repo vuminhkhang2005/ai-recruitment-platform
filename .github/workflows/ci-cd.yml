@@ -41,6 +41,15 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      - name: Set up Python 3.12 & Syntax Check AI Engine
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile-check AI Engine Python sources & tests
+        working-directory: talentbridge-ai-engine
+        run: python -m py_compile main.py model_arch.py transformer_model.py train_transformer.py train_and_evaluate.py build_real_dataset.py generate_dataset.py tests/test_ai_engine.py
+
   # Stage 2: Lint & Static Analysis (oxlint + TypeScript strict check)
   stage-2-lint-static:
     name: "Stage 2 · Lint & Static Analysis"

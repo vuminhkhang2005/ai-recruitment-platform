@@ -34,6 +34,12 @@ lerna-debug.log*
 *.sw?
 .DS_Store
 
+# Large AI model backbone weights (>100 MB GitHub file limit)
+# All Python code, training scripts, dataset, evaluation_metrics.json, tokenizer, and
+# the fine-tuned Dual-Tower head (cv_jd_transformer_biencoder.pt, 1.85 MB) ARE tracked in Git.
+talentbridge-ai-engine/models/transformer_backbone_finetuned/model.safetensors
+talentbridge-ai-engine/models/transformer_backbone_finetuned/*.bin
+
 # Temporary scratch & test artifacts
 ~$*
 *.pyc

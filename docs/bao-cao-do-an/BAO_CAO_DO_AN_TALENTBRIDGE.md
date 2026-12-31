@@ -40,7 +40,6 @@ Hiện nay, tuyển dụng số tại nhiều doanh nghiệp vừa và nhỏ ở
 | CSV | Comma-Separated Values – định dạng tệp bảng phân tách dấu phẩy |
 | CV | Curriculum Vitae – hồ sơ năng lực ứng viên |
 | E2E | End-to-End – kiểm thử toàn trình từ đầu đến cuối |
-| ERD | Entity Relationship Diagram – sơ đồ thực thể kết hợp |
 | FCP | First Contentful Paint – thời điểm hiển thị nội dung đầu tiên |
 | FR | Functional Requirement – yêu cầu chức năng |
 | GVHD | Giảng viên hướng dẫn |
@@ -66,6 +65,7 @@ Hiện nay, tuyển dụng số tại nhiều doanh nghiệp vừa và nhỏ ở
 | SUS | System Usability Scale – thang đo khả năng sử dụng hệ thống |
 | TLCN CNPM | Tiểu luận chuyên ngành Công nghệ Phần mềm |
 | UAT | User Acceptance Testing – kiểm thử chấp nhận người dùng |
+| UML | Unified Modeling Language – ngôn ngữ mô hình hóa thống nhất |
 | VIP | Gói ưu tiên hiển thị có trả phí trên nền tảng |
 | WCAG | Web Content Accessibility Guidelines – tiêu chuẩn khả năng tiếp cận web |
 | WYSIWYG | What You See Is What You Get – cơ chế soạn thảo trực quan khớp bản xuất |
@@ -470,7 +470,7 @@ Bảng 2.1 tóm tắt các công nghệ chính, lý do lựa chọn và các ph�
 
 # CHƯƠNG 3. PHÂN TÍCH NGHIỆP VỤ VÀ ĐẶC TẢ YÊU CẦU
 
-Chương này trình bày mô hình quy trình nghiệp vụ, 12 quy tắc nghiệp vụ cốt lõi, đặc tả 42 yêu cầu chức năng thông qua 14 user story đại diện, 10 yêu cầu phi chức năng định lượng và trích từ điển dữ liệu của các bảng trọng tâm.
+Chương này trình bày mô hình quy trình nghiệp vụ, 12 quy tắc nghiệp vụ cốt lõi, sơ đồ Use Case tổng thể chuẩn UML 2.5, đặc tả 42 yêu cầu chức năng thông qua 14 user story đại diện, 10 yêu cầu phi chức năng định lượng và trích từ điển dữ liệu của các bảng trọng tâm.
 
 ## 3.1. MÔ HÌNH QUY TRÌNH NGHIỆP VỤ
 
@@ -512,6 +512,12 @@ Bảng 3.1 tổng hợp 12 quy tắc nghiệp vụ cốt lõi được cài đ�
 ## 3.3. YÊU CẦU CHỨC NĂNG
 
 Hệ thống gồm 42 yêu cầu chức năng (FR-01 đến FR-42) chia thành chín phân hệ: xác thực và RBAC (FR-01–FR-04), hồ sơ và CV Builder WYSIWYG (FR-05–FR-09), tìm kiếm đa kỹ năng (FR-10–FR-13), AI đọc CV và chấm điểm giải thích (FR-14–FR-18), bộ bốn công cụ nghề nghiệp (FR-19–FR-22), tin tuyển dụng và phễu ATS (FR-23–FR-28), đội ngũ, phỏng vấn .ics và chat STOMP (FR-29–FR-33), Talent Pool, thống kê, VIP và đánh giá công ty (FR-34–FR-38), cùng cổng quản trị (FR-39–FR-42).
+
+Hình 3.2 mô hình hóa sơ đồ Use Case tổng thể theo chuẩn UML 2.5 của hệ thống TalentBridge, thể hiện ranh giới hệ thống, bốn nhóm tác nhân người dùng (trong đó Ứng viên kế thừa toàn bộ quyền khám phá công khai và công cụ nghề nghiệp của Khách vãng lai), ba hệ thống bên ngoài (`AI Engine`, `Google OAuth2`, `SMTP / GAS Relay`) cùng các quan hệ phụ thuộc bắt buộc `«include»` và mở rộng tùy chọn `«extend»`.
+
+![Hình 3.2. Sơ đồ Use Case tổng thể của hệ thống TalentBridge (UML 2.5)](./assets/diagrams/fig_3_2_use_case_diagram.png)
+
+*Hình 3.2. Sơ đồ Use Case tổng thể của hệ thống TalentBridge (UML 2.5)*
 
 Bảng 3.2 trình bày 14 user story trọng tâm đại diện cho toàn bộ chín phân hệ kèm tiêu chí chấp nhận để truy vết sang Chương 6.
 
@@ -594,7 +600,7 @@ Cơ sở dữ liệu MySQL 8.0 gồm 38 bảng vật lý (26 thực thể JPA ho
 
 # CHƯƠNG 4. THIẾT KẾ HỆ THỐNG
 
-Chương này trình bày sáu loại sơ đồ thiết kế của hệ thống TalentBridge gồm sơ đồ ngữ cảnh, sơ đồ thành phần, sơ đồ thực thể kết hợp (ERD), sơ đồ tuần tự, kiến trúc mô hình học sâu AI và sơ đồ triển khai Docker, cùng các quyết định đánh đổi thiết kế và bảng đối chiếu với mã nguồn.
+Chương này trình bày sáu loại sơ đồ thiết kế của hệ thống TalentBridge gồm sơ đồ ngữ cảnh, sơ đồ thành phần, sơ đồ lớp (Class Diagram), sơ đồ tuần tự, kiến trúc mô hình học sâu AI và sơ đồ triển khai Docker, cùng các quyết định đánh đổi thiết kế và bảng đối chiếu với mã nguồn.
 
 ## 4.1. SƠ ĐỒ NGỮ CẢNH
 
@@ -619,13 +625,13 @@ Hệ thống chia thành bốn tầng: giao diện React 19, máy chủ nghiệp
 - Tầng 3 (MySQL 8.0 và lưu trữ tệp): Gồm 38 bảng vật lý (26 thực thể JPA đang dùng) quản lý lược đồ bằng Flyway (V1–V8) và thư mục `/app/uploads` lưu tệp CV/ảnh đại diện thông qua API kiểm quyền.
 - Tầng 4 (AI Engine FastAPI/PyTorch): Đóng gói mô hình `TalentBridge-Transformer-BiEncoder v3.0`, nạp sẵn trọng số vào RAM khi khởi động (`lifespan`), khóa luồng suy luận bằng `threading.Lock` và mở các điểm cuối `/health`, `/api/v1/ai-engine/predict`, `/api/v1/ai-engine/metrics`.
 
-## 4.3. THIẾT KẾ DỮ LIỆU
+## 4.3. THIẾT KẾ DỮ LIỆU VÀ SƠ ĐỒ LỚP
 
-Lược đồ cơ sở dữ liệu được chuẩn hóa 3NF cho các bảng giao dịch và chỉ bổ sung cột đếm/ưu tiên có đánh chỉ mục ở các truy vấn đọc tần suất cao (`views_count`, `applications_count`, `is_featured`, `priority_weight`). Các thực thể chính dùng khóa kép gồm khóa nội bộ `BIGINT UNSIGNED` cho chỉ mục InnoDB và `uuid CHAR(36)` công khai ra API. Hình 4.3 thể hiện sơ đồ thực thể kết hợp (ERD) của 26 thực thể JPA cốt lõi chia theo sáu miền dữ liệu; Bảng 4.1 tóm tắt tiến trình di trú Flyway.
+Lược đồ cơ sở dữ liệu được chuẩn hóa 3NF cho các bảng giao dịch và chỉ bổ sung cột đếm/ưu tiên có đánh chỉ mục ở các truy vấn đọc tần suất cao (`views_count`, `applications_count`, `is_featured`, `priority_weight`). Các thực thể chính dùng khóa kép gồm khóa nội bộ `BIGINT UNSIGNED` cho chỉ mục InnoDB và `uuid CHAR(36)` công khai ra API. Do từng lớp `@Entity` ở tầng JPA ánh xạ trực tiếp 1:1 tới các bảng vật lý trong MySQL 8.0, báo cáo sử dụng thống nhất **Sơ đồ lớp (UML 2.5 Class Diagram)** tại Hình 4.3 thay cho việc lặp lại thêm sơ đồ thực thể kết hợp riêng biệt, vừa thể hiện đầy đủ thuộc tính, khóa liên kết, bội số quan hệ (`1`, `0..1`, `0..*`, `1..*`) và sở hữu vòng đời hợp thành (*Composition*), vừa phản ánh rõ hành vi nghiệp vụ cốt lõi của từng lớp miền; Bảng 4.1 tóm tắt đầy đủ sáu miền bảng vật lý và tiến trình di trú Flyway (V1–V8).
 
-![Hình 4.3. Sơ đồ thực thể kết hợp (ERD) 6 miền dữ liệu của TalentBridge](./assets/diagrams/fig_4_3_erd_6_domains.png)
+![Hình 4.3. Sơ đồ lớp (Class Diagram) miền nghiệp vụ cốt lõi của hệ thống TalentBridge (UML 2.5)](./assets/diagrams/fig_4_3_class_diagram.png)
 
-*Hình 4.3. Sơ đồ thực thể kết hợp (ERD) 6 miền dữ liệu của TalentBridge*
+*Hình 4.3. Sơ đồ lớp (Class Diagram) miền nghiệp vụ cốt lõi của hệ thống TalentBridge (UML 2.5)*
 
 **Bảng 4.1. Tổng hợp 6 miền dữ liệu và các bản di trú Flyway (V1–V8)**
 
@@ -656,11 +662,11 @@ Thiết kế luồng bảo đảm ba nguyên tắc: gửi email và sinh tệp `
 
 *Hình 4.5. Kiến trúc mô hình học sâu TalentBridge-Transformer-BiEncoder v3.0*
 
-Mô hình kế thừa backbone paraphrase-multilingual-MiniLM-L12-v2 (12 tầng, chiều ẩn $d = 384$, tổng 118.111.652 tham số). Đề tài đóng băng 6 tầng đầu (Layer 0–5) để giữ ngữ nghĩa tổng quát Việt – Anh và mở khóa tinh chỉnh 6 tầng cuối cùng lớp Pooler (11.104.676 tham số huấn luyện, tốc độ học $2 \times 10^{-5}$ cho backbone và $3 \times 10^{-4}$ cho tầng hợp nhất, Mixed Precision FP16). Sau lớp Attention-Mask Mean Pooling và chuẩn hóa $L_2$, hệ thống thu được cặp vector biểu diễn $e_{\mathrm{CV}}, e_{\mathrm{JD}} \in \mathbb{R}^{384}$. Hai tháp chiếu `cv_proj` và `jd_proj` (gồm Linear 384 → 128, LayerNorm, GELU và ResidualSemanticBlock 128) tiếp tục ánh xạ hai vector này sang không gian ẩn chuyên biệt $u, v \in \mathbb{R}^{128}$. Tầng hợp nhất tương tác chéo (Cross-Interaction Fusion Head) ghép nối các thành phần tương tác vector, hai độ tương đồng cosine và sáu đặc trưng cấu trúc ATS $x_{\mathrm{struct}} \in \mathbb{R}^{6}$ (độ phủ kỹ năng bắt buộc, độ phủ kỹ năng ưu tiên, tỷ lệ thâm niên, độ lệch cấp bậc, tương đồng Jaccard và mật độ kỹ năng) thành vector đầu vào 520 chiều theo công thức (4.1):
+Mô hình được đặt tên định danh dự án là `TalentBridge-Transformer-BiEncoder v3.0`, thực chất là phương pháp **tinh chỉnh (fine-tune) trên nền mô hình tiền huấn luyện đa ngôn ngữ `paraphrase-multilingual-MiniLM-L12-v2`** (12 tầng Encoder, chiều ẩn $d = 384$, tổng cộng chính xác `118.111.652` tham số theo tệp `models/evaluation_metrics.json`, làm tròn ~118,4 triệu tham số trong bản cam kết ban đầu) kết hợp với **đầu hợp nhất tương tác chéo đa nhiệm tự xây dựng** (`CvJdBiEncoderHead`). Đề tài đóng băng 6 tầng đầu (Layer 0–5) để giữ tri thức ngữ nghĩa tổng quát Việt – Anh và mở khóa tinh chỉnh 6 tầng cuối cùng lớp Pooler và đầu dự đoán (`11.104.676` tham số trực tiếp huấn luyện trong `451,1` giây qua 6 epoch với tốc độ học $2 \times 10^{-5}$ cho backbone và $3 \times 10^{-4}$ cho tầng hợp nhất, Mixed Precision FP16). Sau lớp Attention-Mask Mean Pooling và chuẩn hóa $L_2$, hệ thống thu được cặp vector biểu diễn $e_{\mathrm{CV}}, e_{\mathrm{JD}} \in \mathbb{R}^{384}$. Hai tháp chiếu `cv_proj` và `jd_proj` (gồm Linear 384 → 128, LayerNorm, GELU và ResidualSemanticBlock 128) tiếp tục ánh xạ hai vector này sang không gian ẩn chuyên biệt $u, v \in \mathbb{R}^{128}$. Tầng hợp nhất tương tác chéo (Cross-Interaction Fusion Head) ghép nối các thành phần tương tác vector, hai độ tương đồng cosine và sáu đặc trưng cấu trúc ATS $x_{\mathrm{struct}} \in \mathbb{R}^{6}$ tính bởi hàm `extract_struct_features` trong `model_arch.py` (gồm độ phủ kỹ năng bắt buộc, độ phủ kỹ năng tùy chọn, độ phong phú kỹ năng ứng viên, tỷ lệ đáp ứng năm kinh nghiệm, độ lệch năm kinh nghiệm chuẩn hóa và tỷ lệ trùng khớp từ vựng) thành vector đầu vào 520 chiều theo công thức (4.1):
 
 $$z = [u;\; v;\; |u - v|;\; u \odot v;\; \cos(e_{\mathrm{CV}}, e_{\mathrm{JD}});\; \cos(u, v);\; x_{\mathrm{struct}}] \in \mathbb{R}^{520}$$
 
-Vector $z$ đi qua chuỗi biến đổi Linear (520 → 256), ResidualSemanticBlock (256), Linear (256 → 96) và lớp đầu ra Linear (96 → 4) kết hợp hàm Sigmoid để dự đoán đồng thời bốn điểm số (Overall, Skill, Experience, Keyword) bằng hàm mất mát Multi-Task Huber Loss.
+Vector $z$ đi qua chuỗi biến đổi Linear (520 → 256), ResidualSemanticBlock (256), Linear (256 → 96) và lớp đầu ra Linear (96 → 4) kết hợp hàm Sigmoid để dự đoán đồng thời bốn điểm số (Overall, Skill, Experience, Keyword) bằng hàm mất mát Multi-Task Huber Loss. Về đóng gói triển khai, toàn bộ mã nguồn dịch vụ FastAPI, mã huấn luyện, dữ liệu, `evaluation_metrics.json` và checkpoint đầu hợp nhất `cv_jd_transformer_biencoder.pt` (`1,85 MB`) được lưu trực tiếp trong thư mục `talentbridge-ai-engine/` của repository Git; riêng tệp trọng số backbone `model.safetensors` (`448,8 MB`, vượt giới hạn `100 MB` của GitHub) được nạp trực tiếp từ ổ đĩa cục bộ khi triển khai demo/Docker và có cơ chế dự phòng hai lớp: FastAPI tự động tải backbone tiền huấn luyện `MiniLM-L12-v2` kết hợp đầu đã tinh chỉnh khi clone sạch, còn tầng Backend (`AiService.java`) tự chuyển về chấm điểm cấu trúc cục bộ (*graceful fallback*) nếu dịch vụ FastAPI tạm ngắt.
 
 Ở tầng Backend (`AiService.java`), kết quả AI được kết hợp với bộ gợi ý việc làm theo bốn trụ cột theo công thức (4.2) — gồm kỹ năng (tối đa 45 điểm), chức danh (25 điểm), địa điểm (15 điểm) và kinh nghiệm (15 điểm):
 
@@ -695,18 +701,19 @@ Bảng 4.2 tổng hợp các quyết định kiến trúc chính cùng phương 
 
 ## 4.8. ĐỐI CHIẾU THIẾT KẾ VỚI MÃ NGUỒN
 
-Bảng 4.3 đối chiếu trực tiếp từng sơ đồ thiết kế ở Chương 4 với các thư mục và tệp mã nguồn thực tế trong repository.
+Bảng 4.3 đối chiếu trực tiếp các sơ đồ phân tích và thiết kế ở Chương 3 và Chương 4 với các thư mục và tệp mã nguồn thực tế trong repository.
 
-**Bảng 4.3. Đối chiếu sơ đồ thiết kế với mã nguồn**
+**Bảng 4.3. Đối chiếu sơ đồ phân tích và thiết kế với mã nguồn**
 
 | Sơ đồ | Tệp hoặc thư mục tương ứng trong mã nguồn |
 | :--- | :--- |
-| Sơ đồ ngữ cảnh (Hình 4.1) | `frontend/src/lib/api.ts`, `backend/.../config/SecurityConfig.java`, `backend/.../service/EmailService.java`, `../talentbridge-ai-engine/main.py` |
+| Sơ đồ Use Case (Hình 3.2) | `docs/phase-1-requirements/07_USE_CASE_SPECIFICATIONS.md`, `frontend/src/App.tsx`, `backend/.../controller/*.java` (22 Controllers) |
+| Sơ đồ ngữ cảnh (Hình 4.1) | `frontend/src/lib/api.ts`, `backend/.../config/SecurityConfig.java`, `backend/.../service/EmailService.java`, `talentbridge-ai-engine/main.py` |
 | Sơ đồ thành phần (Hình 4.2) | `frontend/src/App.tsx`, `frontend/src/pages/**`, `backend/.../{controller,service,repository,security,realtime}/` |
-| Sơ đồ ERD (Hình 4.3) | `backend/.../entity/*.java` (26 thực thể), `docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql`, `backend/src/main/resources/db/migration/V2..V8*.sql` |
+| Sơ đồ lớp (Hình 4.3) | `backend/.../entity/*.java` (26 thực thể JPA ánh xạ 1:1 lược đồ MySQL), `docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql`, `backend/src/main/resources/db/migration/V2..V8*.sql` |
 | Sơ đồ tuần tự (Hình 4.4) | `backend/.../controller/{Ai,Application,Interview,Message}Controller.java`, `.../event/TransactionalEmailListener.java`, `.../realtime/StompAuthChannelInterceptor.java` |
-| Kiến trúc mô hình AI (Hình 4.5) | `../talentbridge-ai-engine/{transformer_model.py,model_arch.py,train_transformer.py,main.py}`, `models/evaluation_metrics.json` |
-| Sơ đồ triển khai (Hình 4.6) | `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `../talentbridge-ai-engine/Dockerfile` |
+| Kiến trúc mô hình AI (Hình 4.5) | `talentbridge-ai-engine/{transformer_model.py,model_arch.py,train_transformer.py,main.py}`, `talentbridge-ai-engine/models/evaluation_metrics.json` |
+| Sơ đồ triển khai (Hình 4.6) | `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `talentbridge-ai-engine/Dockerfile` |
 
 ---
 
@@ -1376,7 +1383,7 @@ Các minh chứng định lượng có thể kiểm tra trực tiếp trong repo
 ## K.1. YÊU CẦU MÔI TRƯỜNG VÀ CÀI ĐẶT
 
 - Cách 1 — Chạy bằng Docker Compose (khuyến nghị): cài Docker Desktop ≥ 24.0; sao chép `.env.example` thành `.env`, rồi chạy `docker compose up --build -d` tại thư mục gốc `ai-recruitment-platform`. Kiểm tra trạng thái bằng `docker compose ps`, sau đó truy cập web tại `http://localhost:5173`, Swagger tại `http://localhost:8080/swagger-ui/index.html` và AI Health tại `http://localhost:8000/health`.
-- Cách 2 — Chạy trực tiếp trên máy phát triển: cài JDK 22, Maven 3.9+, Node.js 22+, MySQL 8.0 và Python 3.12 (cài `requirements.txt` trong `../talentbridge-ai-engine`). Tạo CSDL `ai_recruitment_db` và nạp hai tệp `docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql`, `03_SEED_DATA.sql` (Flyway tự chạy V2–V8 khi Backend khởi động). Sau đó lần lượt khởi chạy AI Engine (`python main.py` cổng 8000), Backend (`mvn spring-boot:run` cổng 8080) và Frontend (`npm install && npm run dev -- --port 5173`).
+- Cách 2 — Chạy trực tiếp trên máy phát triển: cài JDK 22, Maven 3.9+, Node.js 22+, MySQL 8.0 và Python 3.12 (cài `requirements.txt` trong `talentbridge-ai-engine/`). Tạo CSDL `ai_recruitment_db` và nạp hai tệp `docs/phase-2-design/02_DATABASE_SCHEMA_DDL.sql`, `03_SEED_DATA.sql` (Flyway tự chạy V2–V8 khi Backend khởi động). Sau đó lần lượt khởi chạy AI Engine (`python main.py` cổng 8000), Backend (`mvn spring-boot:run` cổng 8080) và Frontend (`npm install && npm run dev -- --port 5173`).
 
 ## K.2. TÀI KHOẢN DÙNG THỬ CHO HỘI ĐỒNG
 

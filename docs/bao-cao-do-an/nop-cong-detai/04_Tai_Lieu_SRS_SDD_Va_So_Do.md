@@ -30,15 +30,16 @@
 - **9 Phân hệ (42/42 FR đã hiện thực & kiểm chứng 100%):** (1) Xác thực & Phân quyền (`FR-01..06`), (2) Tìm kiếm đa tiêu chí & Đa kỹ năng (`FR-07..10`), (3) Hồ sơ ứng viên & CV Builder WYSIWYG (`FR-11..14`), (4) AI Parse CV, Matching & Gợi ý việc làm (`FR-15..18`), (5) Bộ 4 công cụ nghề nghiệp (`FR-19..22`), (6) Cổng Doanh nghiệp, ATS 5 vòng & Lịch `.ics` (`FR-23..31`), (7) Chat STOMP & Thông báo thời gian thực (`FR-32..33`), (8) Talent Pool, Analytics, Export CSV & Gói VIP (`FR-34..37`), (9) Đánh giá công ty & Cổng Quản trị Admin (`FR-38..42`).
 - **Yêu cầu phi chức năng trọng tâm:** Tải trang chủ `FCP < 1,5 s` (đo thực tế `912 ms`), API tìm kiếm `< 200 ms` (`21,7 ms`), AI suy luận `< 300 ms` (`54,2 ms`), `0/32` tuyến tràn ngang Mobile `390 px`, tương phản WCAG 2.1 AA `≥ 4,5:1`, song ngữ VI–EN sạch 100%, đóng gói 4 container Docker kèm `HEALTHCHECK`.
 
-## 3. Tóm tắt Thiết kế Hệ thống (SDD) & 7 Sơ đồ Thiết kế 300 DPI
+## 3. Tóm tắt Thiết kế Hệ thống (SDD) & 8 Sơ đồ Phân tích – Thiết kế 300 DPI
 
 1. **Kiến trúc tổng thể 4 tầng:** Presentation SPA (`React 19 + TypeScript + Vite 8 + Tailwind`) ↔ Core Backend (`Spring Boot 3.3.3 + Java 22`, Modular Monolith 22 Controllers / 31 Services / 26 JPA Entities + STOMP Broker) ↔ AI Inference Microservice (`FastAPI + PyTorch` phục vụ `TalentBridge-Transformer-BiEncoder v3.0`) ↔ Persistence (`MySQL 8.0` 38 bảng `utf8mb4` + Flyway V1–V8).
-2. **Thiết kế mô hình học sâu `TalentBridge-Transformer-BiEncoder v3.0`:** Xương sống đa ngôn ngữ `paraphrase-multilingual-MiniLM-L12-v2` (118,11M tham số, mở băng tinh chỉnh 6 tầng Transformer cuối `11,10M` tham số), biểu diễn vector `e_CV, e_JD ∈ R^384`, nén chiếu `u, v ∈ R^128` kết hợp tương tác chéo `[u; v; |u - v|; u ⊙ v]` (512 chiều) và 6 đặc trưng cấu trúc ATS (`518` chiều tổng hợp) qua lớp MLP đầu ra độ phù hợp `0–100` kèm giải thích kỹ năng khớp/thiếu và cơ chế dự phòng an toàn (Graceful Fallback).
-3. **7 Sơ đồ thiết kế chuẩn màu học thuật 300 DPI** *(đính kèm trực tiếp trong tệp PDF và lưu tại [docs/bao-cao-do-an/assets/diagrams/](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/bao-cao-do-an/assets/diagrams))* gồm:
+2. **Thiết kế mô hình học sâu `TalentBridge-Transformer-BiEncoder v3.0`:** Xương sống đa ngôn ngữ `paraphrase-multilingual-MiniLM-L12-v2` (118,11M tham số, mở băng tinh chỉnh 6 tầng Transformer cuối `11,10M` tham số), biểu diễn vector `e_CV, e_JD ∈ R^384`, nén chiếu `u, v ∈ R^128` kết hợp tương tác chéo `[u; v; |u - v|; u ⊙ v]` (512 chiều) và 6 đặc trưng cấu trúc ATS (`520` chiều tổng hợp gồm 2 độ tương đồng cosine) qua lớp MLP đầu ra độ phù hợp `0–100` kèm giải thích kỹ năng khớp/thiếu và cơ chế dự phòng an toàn (Graceful Fallback).
+3. **8 Sơ đồ phân tích & thiết kế chuẩn màu học thuật 300 DPI** *(đính kèm trực tiếp trong báo cáo PDF và lưu tại [docs/bao-cao-do-an/assets/diagrams/](https://github.com/vuminhkhang2005/ai-recruitment-platform/tree/main/docs/bao-cao-do-an/assets/diagrams))* gồm:
    - `Hình 3.1`: Quy trình tuyển dụng hiện trạng (As-Is) và mục tiêu (To-Be)
+   - `Hình 3.2`: Sơ đồ Use Case tổng thể chuẩn UML 2.5 (4 nhóm tác nhân người dùng, 3 hệ thống ngoài, `«include»`/`«extend»`)
    - `Hình 4.1`: Sơ đồ ngữ cảnh hệ thống (C4 Context)
    - `Hình 4.2`: Kiến trúc tổng thể bốn tầng TalentBridge
-   - `Hình 4.3`: Sơ đồ thực thể kết hợp (ERD 6 miền dữ liệu khớp 26 JPA Entities / 38 bảng)
+   - `Hình 4.3`: Sơ đồ lớp (UML 2.5 Class Diagram) miền nghiệp vụ cốt lõi (ánh xạ 1:1 tới 26 JPA Entities / 38 bảng MySQL, thay thế ERD riêng để tránh trùng lặp)
    - `Hình 4.4`: Sơ đồ tuần tự liên dịch vụ AI – ATS – STOMP WebSocket
    - `Hình 4.5`: Kiến trúc mạng nơ-ron `TalentBridge-Transformer-BiEncoder v3.0`
    - `Hình 4.6`: Sơ đồ triển khai 4 container Docker Compose

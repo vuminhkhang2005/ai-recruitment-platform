@@ -37,7 +37,7 @@ Toàn văn quy chuẩn lập trình và đóng góp mã nguồn lưu tại [CONT
 ## 1. Kiến trúc và Tổ chức Mã nguồn
 - **Backend (`backend/`)**: Java 22, Spring Boot 3.3.3 theo mô hình Modular Monolith phân lớp chặt chẽ `controller -> service -> repository -> entity`, sử dụng DTO tách biệt (`dto/`) và xử lý ngoại lệ tập trung (`GlobalExceptionHandler`).
 - **Frontend (`frontend/`)**: React 19, TypeScript strict (`tsc -b`), Vite 8 (Rolldown code-splitting), Tailwind CSS tuân thủ hệ token thiết kế tại [`DESIGN.md`](DESIGN.md) (WCAG AA >= 4.5:1, hỗ trợ song ngữ VI–EN và Light/Dark Mode).
-- **AI Engine (`../talentbridge-ai-engine/`)**: Python 3.12, FastAPI, PyTorch, HuggingFace `transformers`, kiểm định đầu vào bằng Pydantic và khóa đa luồng suy luận bằng `threading.Lock`.
+- **AI Engine (`talentbridge-ai-engine/`)**: Python 3.12, FastAPI, PyTorch, HuggingFace `transformers`, kiểm định đầu vào bằng Pydantic và khóa đa luồng suy luận bằng `threading.Lock`.
 - **Database (`backend/src/main/resources/db/migration/`)**: Quản lý tiến hóa lược đồ hoàn toàn tự động qua Flyway (`V2`–`V8`), đồng bộ khóa ngoại `BIGINT UNSIGNED`, bảng mã `utf8mb4` và thời gian chuẩn UTC.
 
 ## 2. Quy ước Lập trình (Coding Conventions)
